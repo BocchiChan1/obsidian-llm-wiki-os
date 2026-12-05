@@ -1,0 +1,52 @@
+/* status-bar-collapse — 상태표시줄 넘침 방지 + 접기/펴기 토글 */
+
+/* 1) 상태표시줄이 우측 본문으로 튀어나오지 않도록 가로 스크롤로 가둔다 */
+.status-bar {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.status-bar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.status-bar::-webkit-scrollbar-thumb {
+  background: var(--background-modifier-border);
+  border-radius: 999px;
+}
+
+/* 2) 토글 핸들: 좌측 끝에 고정 + 스크롤해도 항상 보이게 sticky */
+.status-bar .status-bar-item.sbc-toggle {
+  order: -9999;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  /* 펼침/접힘 어느 상태든 동일한 고정 크기 박스로 렌더 (글리프·바 높이 차이 무시) */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 6px;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border-right: 1px solid var(--background-modifier-border);
+}
+
+.status-bar .status-bar-item.sbc-toggle:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+/* 3) 접힘 상태: 토글만 남기고 나머지 항목 숨김 */
+.status-bar.sbc-collapsed > .status-bar-item:not(.sbc-toggle) {
+  display: none !important;
+}

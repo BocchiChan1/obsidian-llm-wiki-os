@@ -1,0 +1,138 @@
+/* PDF Power Enhancer (Obsidian LLM-Wiki OS) */
+
+.ppe-floating-bar {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  user-select: none;
+}
+
+.ppe-color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.ppe-color-dot:hover {
+  transform: scale(1.18);
+}
+
+.ppe-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--background-modifier-border);
+  margin: 0 2px;
+}
+
+.ppe-bar-btn {
+  padding: 2px 7px;
+  font-size: 0.74rem;
+  height: 24px;
+  line-height: 1.2;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ppe-bar-btn:hover {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+.ppe-rect-overlay {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  border: 2px dashed var(--interactive-accent);
+  background: rgba(151, 178, 190, 0.18);
+  border-radius: 3px;
+}
+
+.ppe-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 76vh;
+}
+
+.ppe-section-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin: 6px 0 4px;
+}
+
+.ppe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+
+.ppe-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  cursor: pointer;
+}
+
+.ppe-item:hover {
+  border-color: var(--interactive-accent);
+}
+
+.ppe-item-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ppe-item-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppe-item-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+}
+
+.ppe-page-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  white-space: nowrap;
+}
+
+.ppe-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}

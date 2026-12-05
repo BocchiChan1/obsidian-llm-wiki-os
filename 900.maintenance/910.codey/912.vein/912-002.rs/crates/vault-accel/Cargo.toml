@@ -1,0 +1,15 @@
+[package]
+name = "vault-accel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "vault_accel"
+crate-type = ["cdylib"]
+path = "src/,.rs.accel.lib.rs"
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["extension-module"] }
+vault-core = { path = "../vault-core" }
+vault-audit = { path = "../vault-audit" }

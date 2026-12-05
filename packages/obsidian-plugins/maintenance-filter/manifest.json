@@ -1,0 +1,9 @@
+{
+  "id": "maintenance-filter",
+  "name": "Maintenance Filter",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Per-surface folder hiding across Quick Switcher, Link Suggest, Search, Graph View, Backlinks, and Outgoing Links without touching Obsidian built-in userIgnoreFilters.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

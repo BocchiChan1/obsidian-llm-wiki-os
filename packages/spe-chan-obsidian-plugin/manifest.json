@@ -1,0 +1,9 @@
+{
+  "id": "llm-wiki-chat",
+  "name": "스페짱 · LLM Wiki Read-Only Chat",
+  "version": "1.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "스페짱(Spe-chan) — 940.llm-wiki + 921.skill 통합 읽기전용(Read-Only Jail) 로컬 AI 챗봇 (Harrier 1024d + Jina Reranker v3.5 + 3-Model CoT)",
+  "author": "obsidian-llm-wiki-os",
+  "isDesktopOnly": true
+}

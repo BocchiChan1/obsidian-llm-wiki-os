@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "obsidian-llm-wiki-os-ai-stack"
+version = "2.0.0"
+description = "Local 3-Model CoT (Spe-chan OSK), LanceDB Hybrid RAG, OpenDecider, and 10-Layer tcheck stack for Obsidian LLM-Wiki OS"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "lancedb>=0.17.0",
+  "onnxruntime>=1.20.0",
+  "pyarrow>=18.0.0",
+  "numpy>=2.0.0",
+  "httpx>=0.28.0",
+  "pydantic>=2.10.0",
+  "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+ai = [
+  "lancedb>=0.17.0",
+  "onnxruntime>=1.20.0",
+  "pyarrow>=18.0.0",
+  "numpy>=2.0.0",
+  "httpx>=0.28.0",
+  "pydantic>=2.10.0",
+  "pyyaml>=6.0.2",
+]
+gate = [
+  "ruff>=0.8.0",
+  "pyflakes>=3.2.0",
+  "mypy>=1.13.0",
+  "bandit>=1.8.0",
+  "vulture>=2.14",
+  "pytest>=8.3.0",
+  "radon>=6.0.1",
+  "hypothesis>=6.120.0",
+]
+dev = [
+  "ruff>=0.8.0",
+  "mypy>=1.13.0",
+  "pytest>=8.3.0",
+  "hypothesis>=6.120.0",
+]
+math = [
+  "pylatexenc>=2.10",
+  "latex2mathml>=3.77.0",
+  "defusedxml>=0.7.1",
+  "sympy>=1.13.3",
+]
+
+[tool.setuptools]
+# Dependency & tooling manifest metapackage (CLI scripts run directly via python -B -X utf8)
+packages = []
+py-modules = []
+
+[tool.ruff]
+target-version = "py312"
+line-length = 140
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "PLE", "RUF012", "RUF013", "RUF015"]
+ignore = ["F401", "B007", "B904", "B905"]

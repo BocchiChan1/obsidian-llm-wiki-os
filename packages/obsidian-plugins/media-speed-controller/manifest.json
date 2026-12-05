@@ -1,0 +1,9 @@
+{
+  "id": "media-speed-controller",
+  "name": "Media Speed Controller",
+  "version": "0.1.0",
+  "minAppVersion": "1.0.0",
+  "description": "Adds 5x-capable playback speed controls for all audio and video elements in the vault.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

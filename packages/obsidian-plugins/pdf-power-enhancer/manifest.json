@@ -1,0 +1,9 @@
+{
+  "id": "pdf-power-enhancer",
+  "name": "PDF Power Enhancer",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Color-coded PDF callout quotes, clean line-break text copy, instant side-note insertion, Alt+Drag native vector crop embeds, per-page PDF backlinks, and outline/bookmark navigation.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

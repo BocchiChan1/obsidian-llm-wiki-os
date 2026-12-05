@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "os_version": "2.0.2",
+  "mode": "repatch",
+  "raw_mode": "hybrid_inplace",
+  "created_at": "",
+  "updated_at": "",
+  "vault": {
+    "root": "",
+    "name": "",
+    "platform": "",
+    "existing_top_level_dirs": [],
+    "preserved_user_dirs": []
+  },
+  "domains": {
+    "inbox": "000.inbox",
+    "vault": "100.vault",
+    "plan": "200.plan",
+    "areas": "300.areas",
+    "resource": "400.resource",
+    "outbox": "400.resource/480.outbox",
+    "hub": "500.hub",
+    "maintenance": "900.maintenance",
+    "raw": "900.maintenance/940.llm-wiki/941.raw",
+    "wiki": "900.maintenance/940.llm-wiki/942.wiki"
+  },
+  "features": {
+    "with_hub": false,
+    "with_hooks": false,
+    "plugins_preset": "minimal",
+    "installed_plugins": [],
+    "preserved_existing_plugins": []
+  },
+  "ports": {
+    "ollama": 11434,
+    "opendecider": 8000,
+    "vault_hub": 17940,
+    "llm_wiki_chat": 18793,
+    "ghost_bridge": 27129
+  },
+  "rollback": {
+    "last_snapshot_id": "",
+    "snapshots_root": "900.maintenance/910.codey/919.logs/repatch-snapshots"
+  },
+  "notes": "Canonical per-vault portability profile for obsidian-llm-wiki-os. Safe to customize domains/ports/raw_mode; upgrade mode preserves user values."
+}

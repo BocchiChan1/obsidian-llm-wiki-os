@@ -1,0 +1,9 @@
+{
+  "id": "native-os-file-drag",
+  "name": "Native OS File Drag (Windows CF_HDROP)",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Enables Windows Explorer-compatible native CF_HDROP file drag (Electron webContents.startDrag) and Windows clipboard file copy from Obsidian File Explorer, recent files, and tabs into external desktop apps & browsers, while preserving internal vault drop moves and wikilink insertion.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

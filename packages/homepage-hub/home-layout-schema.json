@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "2.0.0",
+  "hubFolder": "500.hub",
+  "theme": {
+    "id": "warm-obsidian-bento",
+    "mode": "dark",
+    "zeroBackdropFilter": true,
+    "zeroTransitionAll": true,
+    "icons": "lucide-svg-only",
+    "tokens": {
+      "bg": "#141210",
+      "surface": "#1c1916",
+      "surfaceElevated": "#24201c",
+      "border": "rgba(232, 196, 134, 0.14)",
+      "borderStrong": "rgba(232, 196, 134, 0.28)",
+      "text": "#f3ece1",
+      "subtle": "#9b9080",
+      "accentGold": "#e2b86b",
+      "accentAmber": "#d48c46",
+      "statusGood": "#6bbf8a",
+      "statusWarn": "#e2b86b",
+      "statusDanger": "#d96b6b"
+    }
+  },
+  "portals": [
+    { "id": "home", "file": "500.hub/home.md", "label": "Home" },
+    { "id": "today", "file": "500.hub/today.md", "label": "Today" },
+    { "id": "projects", "file": "500.hub/projects.md", "label": "Projects" },
+    { "id": "spaces", "file": "500.hub/spaces.md", "label": "Spaces" },
+    { "id": "knowledge", "file": "500.hub/knowledge.md", "label": "Knowledge" }
+  ],
+  "homeLayoutOrder": [
+    {
+      "order": 1,
+      "id": "navbar",
+      "component": "vsh-navbar",
+      "heightPx": 48,
+      "features": ["5-portal-tabs", "instant-search-jump-enter", "quick-refresh"]
+    },
+    {
+      "order": 2,
+      "id": "hero",
+      "component": "vsh-hero",
+      "heightPx": 168,
+      "features": ["greeting-clock", "left-scrim-contrast", "daily-focus-banner"]
+    },
+    {
+      "order": 3,
+      "id": "kpi-strip",
+      "component": "vsh-kpi-grid",
+      "columns": 6,
+      "metrics": [
+        { "key": "total_notes", "label": "Knowledge Notes", "format": "comma" },
+        { "key": "wiki_hubs", "label": "Wiki Hubs", "format": "comma" },
+        { "key": "active_workpapers", "label": "Active Workpapers", "excludeArchive": true },
+        { "key": "due_today", "label": "Due Today", "format": "today-next-time" },
+        { "key": "sr_due", "label": "Review Due", "gauge": "hairline" },
+        { "key": "sync_health", "label": "Kernel & Sync", "gauge": "hairline" }
+      ]
+    },
+    {
+      "order": 4,
+      "id": "weathernext3-strip",
+      "component": "vsh-weather-bar",
+      "heightPx": 115,
+      "providerChain": [
+        "google_weathernext3_ensemble_mean",
+        "google_weathernext2_ensemble_mean",
+        "open_meteo_forecast"
+      ],
+      "airQuality": "open-meteo-air-quality-pm25-pm10",
+      "cache": {
+        "strategy": "swr-disk-0ms",
+        "ttlMinutes": 20,
+        "lruMaxCities": 14,
+        "maxPinnedCities": 6
+      },
+      "defaultCities": ["Seoul", "Tokyo", "New York", "London", "Paris", "Sydney"]
+    },
+    {
+      "order": 5,
+      "id": "command-bento",
+      "component": "vsh-bento-grid",
+      "columns": "1.65fr 1fr",
+      "leftPane": {
+        "id": "deadline-and-schedule-rail",
+        "sortOrder": ["d-day-asc", "timeHm-asc"],
+        "badges": ["milestone", "deadline", "review", "release"]
+      },
+      "rightPane": {
+        "id": "quick-actions-and-status",
+        "tiles": ["new-note", "open-wiki-chat", "open-workpaper", "open-outbox"]
+      }
+    },
+    {
+      "order": 6,
+      "id": "domain-cards",
+      "component": "vsh-domain-grid",
+      "columns": 6,
+      "domains": [
+        { "code": "000", "folder": "000.inbox", "title": "Inbox" },
+        { "code": "100", "folder": "100.vault", "title": "Knowledge Library" },
+        { "code": "200", "folder": "200.plan", "title": "Plan & Workpaper" },
+        { "code": "300", "folder": "300.areas", "title": "Projects & Domains" },
+        { "code": "400", "folder": "400.resource", "title": "Resources & Outbox" },
+        { "code": "900", "folder": "900.maintenance", "title": "Kernel & LLM-Wiki" }
+      ]
+    },
+    {
+      "order": 7,
+      "id": "recent-stream",
+      "component": "vsh-recent-stream",
+      "tabs": ["recent-modified", "wiki-hubs", "workpapers"],
+      "filters": {
+        "preferRealMtime": true,
+        "excludeFutureTimelineNotes": true,
+        "excludeSupersededArchive": true
+      }
+    }
+  ],
+  "invariants": {
+    "R-UI-01": "Explicit button appearance/box-shadow/background reset for every interactive button.",
+    "R-UI-04": "Zero backdrop-filter across desktop and mobile stylesheets.",
+    "R-VSH-SCROLL-01": "Never apply display:none !important to preview siblings; use flow-preserving 0px collapse.",
+    "R-VSH-STARTUP-01": "Never force rerender(true) on an already-mounted .vsh-root container."
+  }
+}

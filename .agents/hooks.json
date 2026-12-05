@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "description": "Universal blueprint for native PreToolUse / PostToolUse 13-rail blunder-guard, model-routing enforcement, and intent-constraint hooks.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.agy.hook.blunder-guard.py",
+            "timeoutMs": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "invoke_subagent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.agy.hook.enforce-hydrogen.py",
+            "timeoutMs": 3000
+          }
+        ]
+      },
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.intent.constraint-gate.py",
+            "timeoutMs": 3000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.agy.hook.blunder-guard.py --phase post",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

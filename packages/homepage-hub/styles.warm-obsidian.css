@@ -1,0 +1,377 @@
+/* ==========================================================================
+ * Warm Obsidian Bento — 500.hub Starter Stylesheet (v2.0.0)
+ * Invariants:
+ *   - R-UI-01: Explicit button reset (appearance / box-shadow / background)
+ *   - R-UI-04: Zero backdrop-filter (compositor-safe 60fps desktop & mobile)
+ *   - Zero `transition: all` (explicit properties only)
+ *   - R-VSH-SCROLL-01: Flow-preserving 0px collapse instead of display:none
+ * ========================================================================== */
+
+.site-hub-page {
+  --vsh-bg: #141210;
+  --vsh-surface: #1c1916;
+  --vsh-surface-elevated: #24201c;
+  --vsh-border: rgba(232, 196, 134, 0.14);
+  --vsh-border-strong: rgba(232, 196, 134, 0.28);
+  --vsh-text: #f3ece1;
+  --vsh-subtle: #9b9080;
+  --vsh-gold: #e2b86b;
+  --vsh-amber: #d48c46;
+  --vsh-good: #6bbf8a;
+  --vsh-danger: #d96b6b;
+  --vsh-radius-sm: 8px;
+  --vsh-radius-md: 12px;
+  --vsh-radius-lg: 16px;
+}
+
+/* Flow-preserving collapse for Obsidian preview chrome (R-VSH-SCROLL-01) */
+.site-hub-page .vsh-collapsed-sibling {
+  height: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vsh-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 12px 16px 32px;
+  color: var(--vsh-text);
+  background: var(--vsh-bg);
+  font-family: var(--font-interface, system-ui, -apple-system, sans-serif);
+}
+
+/* R-UI-01: Explicit interactive button reset */
+.vsh-root button,
+.vsh-btn,
+.vsh-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: none;
+  border: 1px solid var(--vsh-border);
+  background: var(--vsh-surface-elevated);
+  color: var(--vsh-text);
+  border-radius: var(--vsh-radius-sm);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.25;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.vsh-root button:hover,
+.vsh-btn:hover,
+.vsh-pill:hover {
+  border-color: var(--vsh-border-strong);
+  background: #2c2621;
+}
+
+.vsh-pill.is-active {
+  border-color: var(--vsh-gold);
+  color: var(--vsh-gold);
+  background: rgba(226, 184, 107, 0.12);
+}
+
+/* 1. Navbar */
+.vsh-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  background: var(--vsh-surface);
+  border: 1px solid var(--vsh-border);
+  border-radius: var(--vsh-radius-md);
+}
+
+.vsh-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vsh-nav-tab {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vsh-search-input {
+  width: 240px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--vsh-radius-sm);
+  border: 1px solid var(--vsh-border);
+  background: var(--vsh-bg);
+  color: var(--vsh-text);
+  font-size: 13px;
+}
+
+/* 2. Hero */
+.vsh-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 148px;
+  padding: 20px 24px;
+  border-radius: var(--vsh-radius-lg);
+  border: 1px solid var(--vsh-border);
+  background: linear-gradient(125deg, #211c17 0%, #191512 58%, #261e15 100%);
+  overflow: hidden;
+}
+
+.vsh-hero-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.vsh-hero-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--vsh-subtle);
+}
+
+/* 3. 6-KPI Strip */
+.vsh-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vsh-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--vsh-surface);
+  border: 1px solid var(--vsh-border);
+  border-radius: var(--vsh-radius-md);
+}
+
+.vsh-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--vsh-subtle);
+}
+
+.vsh-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vsh-kpi-gauge {
+  height: 2px;
+  width: 100%;
+  background: rgba(232, 196, 134, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.vsh-kpi-gauge-fill {
+  height: 100%;
+  background: var(--vsh-gold);
+}
+
+/* 4. WeatherNext 3 Free Slim Strip (~115px) */
+.vsh-weather-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 112px;
+  padding: 10px 14px;
+  background: var(--vsh-surface);
+  border: 1px solid var(--vsh-border);
+  border-radius: var(--vsh-radius-md);
+}
+
+.vsh-weather-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vsh-weather-deck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 92%, transparent 100%);
+}
+
+.vsh-weather-deck::-webkit-scrollbar {
+  display: none;
+}
+
+.vsh-weather-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.vsh-weather-temp {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--vsh-gold);
+}
+
+.vsh-weather-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--vsh-subtle);
+}
+
+.vsh-model-badge,
+.vsh-aqi-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--vsh-border-strong);
+  background: var(--vsh-surface-elevated);
+  color: var(--vsh-gold);
+}
+
+.vsh-aqi-pill.is-good {
+  color: var(--vsh-good);
+  border-color: rgba(107, 191, 138, 0.35);
+}
+
+.vsh-aqi-pill.is-unhealthy {
+  color: var(--vsh-danger);
+  border-color: rgba(217, 107, 107, 0.4);
+}
+
+/* 5. Command Bento */
+.vsh-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.vsh-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--vsh-surface);
+  border: 1px solid var(--vsh-border);
+  border-radius: var(--vsh-radius-md);
+}
+
+.vsh-panel-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vsh-gold);
+}
+
+.vsh-rail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--vsh-radius-sm);
+  background: var(--vsh-surface-elevated);
+  border: 1px solid var(--vsh-border);
+}
+
+.vsh-rail-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* 6. 6-Domain Cards */
+.vsh-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vsh-domain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: var(--vsh-surface);
+  border: 1px solid var(--vsh-border);
+  border-radius: var(--vsh-radius-md);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.vsh-domain-card:hover {
+  border-color: var(--vsh-gold);
+  transform: translateY(-1px);
+}
+
+.vsh-domain-code {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vsh-gold);
+}
+
+.vsh-domain-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 7. Recent Stream */
+.vsh-recent-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Responsive Breakpoints (Tablet & Mobile) */
+@media (max-width: 1024px) {
+  .vsh-kpi-grid,
+  .vsh-domain-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vsh-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .vsh-root {
+    padding: 10px 10px 24px;
+  }
+  .vsh-kpi-grid,
+  .vsh-domain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vsh-navbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .vsh-search-input {
+    width: 100%;
+  }
+}

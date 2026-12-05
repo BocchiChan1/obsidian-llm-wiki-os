@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "2.0.0",
+  "architecture": "Local 3-Model CoT Wiki Manager (Spe-chan OSK + airq 8GB VRAM Swap) + Hybrid RAG + Calibrated System-1 Router",
+  "cloudTokenCost": 0,
+  "airqProfile": {
+    "targetVramGb": 8,
+    "strategy": "ImaJev-2B pinned to CPU (num_gpu=0) while Qwen3.8-4B and Spark-X2.6-1.7B alternate on GPU with keep_alive=0 and strict /api/ps + nvidia-smi handoff.",
+    "ollamaKeepAlive": 0,
+    "step1GpuModel": "qwen3.8-4b:latest",
+    "step2CpuModel": "imajev-2b-gguf-cpu:latest",
+    "step3GpuModel": "spark-x2.6-1.7b:latest",
+    "calibTemperature": 1.646
+  },
+  "endpoints": {
+    "ollama": "http://127.0.0.1:11434",
+    "opendecider": "http://127.0.0.1:8000/v1/systemone",
+    "wikiReadonlyDaemon": "http://127.0.0.1:18793"
+  },
+  "ollamaModels": [
+    {
+      "id": "qwen3.8-4b:latest",
+      "role": "cot_step1_deep_reasoning",
+      "parameters": "4B",
+      "device": "gpu",
+      "numGpu": -1,
+      "keepAlive": 0,
+      "handoff": "strict_vram_swap",
+      "framework": "ThinkBooster DeepConf/MUR + Structured JSON Planning",
+      "acquisition": "Local GGUF import via `ollama create qwen3.8-4b -f Modelfile` (source: empero-ai/Qwen3.8-4B-Distill-GGUF Q4_K_M or compatible Qwen3 4B GGUF)",
+      "required": true,
+      "notes": "Primary deep reasoning planner & evidence synthesis model for twiki / Read-Only Wiki Chat. Unloaded immediately after Step 1 (keep_alive=0) to free 8GB GPU VRAM."
+    },
+    {
+      "id": "imajev-2b-gguf-cpu:latest",
+      "aliases": [
+        "imajev-2b-gguf-cpu",
+        "imajev-2b-gguf:latest",
+        "imajev-2b-gguf"
+      ],
+      "role": "cot_step2_prm_critic_and_system_one_cpu",
+      "parameters": "2B",
+      "device": "cpu",
+      "numGpu": 0,
+      "keepAlive": -1,
+      "temperature": 1.646,
+      "thresholdSharp": 0.85,
+      "framework": "ThinkBooster PRM + CePO Reflection Critic + System-1 Calibrated Router",
+      "acquisition": "Local GGUF import via `ollama create imajev-2b-gguf-cpu -f Modelfile` with `PARAMETER num_gpu 0` (pins critic/router to system RAM with 0 MiB VRAM footprint)",
+      "required": true,
+      "notes": "airq CPU-pinned process-reward critic & calibrated System-1 router verifying citation grounding and sharp (p>=0.85) vs split routing without competing for GPU VRAM."
+    },
+    {
+      "id": "spark-x2.6-1.7b:latest",
+      "role": "cot_step3_fast_synthesis",
+      "parameters": "1.7B",
+      "device": "gpu",
+      "numGpu": -1,
+      "keepAlive": 0,
+      "handoff": "strict_vram_swap",
+      "framework": "Pi-Wiki Citation-Disciplined Fast Synthesis",
+      "acquisition": "Local GGUF import via `ollama create spark-x2.6-1.7b -f Modelfile` (or substitute any fast 1.5B-2B Korean-capable Ollama model)",
+      "required": true,
+      "notes": "Ultra-fast final synthesis and context compression for twiki / tgrep local briefings. Alternates GPU residency with Step 1 via keep_alive=0."
+    },
+    {
+      "id": "opendecider-small:latest",
+      "role": "system_one_calibrated_router_fallback",
+      "parameters": "SLM",
+      "device": "cpu",
+      "numGpu": 0,
+      "keepAlive": 0,
+      "thresholdSharp": 0.85,
+      "acquisition": "Optional alias/fallback for `imajev-2b-gguf-cpu:latest` created via `ollama create opendecider-small -f Modelfile`",
+      "required": false,
+      "notes": "Optional fallback calibrated probability router when `imajev-2b-gguf-cpu:latest` is not used as the OpenDecider backend."
+    },
+    {
+      "id": "nomic-embed-text-v1.5",
+      "aliases": [
+        "nomic-embed-text:latest",
+        "nomic-embed-text"
+      ],
+      "role": "blunder_ledger_embedding",
+      "dimensions": 768,
+      "device": "cpu",
+      "numGpu": 0,
+      "keepAlive": 0,
+      "storage": "900.maintenance/910.codey/912.vein/912-011.npz",
+      "acquisition": "Public Ollama registry: `ollama pull nomic-embed-text` (or HuggingFace `nomic-ai/nomic-embed-text-v1.5`)",
+      "required": false,
+      "notes": "768d compact NPZ embeddings for fast similarity recall over 921-300.corskill blunder records."
+    }
+  ],
+  "onnxModels": [
+    {
+      "id": "Harrier-OSS-v1-0.6B",
+      "repo": "microsoft/harrier-oss-v1-0.6b",
+      "role": "primary_dense_embedding",
+      "dimensions": 1024,
+      "runtime": "onnxruntime (CUDA / DirectML / CPU)",
+      "storage": "900.maintenance/910.codey/914.data/914-009.onnx",
+      "lancedbTables": [
+        "llm_wiki.lance",
+        "skills_compact.lance",
+        "selective_docs.lance"
+      ],
+      "notes": "Primary 1024d hybrid RAG embedding powering hsearch, hskill, houtlink, and hclassify."
+    },
+    {
+      "id": "Jina-Reranker-v3.5",
+      "repo": "jinaai/jina-reranker-v3.5",
+      "role": "cross_encoder_reranker",
+      "runtime": "PyTorch / onnxruntime (CUDA / DirectML / CPU)",
+      "storage": "900.maintenance/910.codey/914.data/914-009.onnx",
+      "notes": "High-precision listwise reranking over top-K BM25F + LanceDB dense candidates."
+    }
+  ]
+}

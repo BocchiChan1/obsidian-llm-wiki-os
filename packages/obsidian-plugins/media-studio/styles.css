@@ -1,0 +1,2965 @@
+/* Media Studio v3.1 — Pro Streaming Cinema Hub (YouTube × Twitch × RSS × HLS Synthesis) */
+
+.ms-view {
+  --ms-bg-canvas: #0e1015;
+  --ms-bg-rail: #13161d;
+  --ms-bg-surface: #1a1e28;
+  --ms-bg-surface-hover: #242a38;
+  --ms-bg-input: #090b0f;
+  --ms-bg-chip: #1c212c;
+  --ms-border-subtle: rgba(255, 255, 255, 0.07);
+  --ms-border-strong: rgba(255, 255, 255, 0.15);
+  --ms-text-primary: #f1f4f9;
+  --ms-text-secondary: #a2acc0;
+  --ms-text-muted: #6c768a;
+  --ms-brand-live: #00ffa3;
+  --ms-brand-live-ink: #041d13;
+  --ms-brand-live-dim: rgba(0, 255, 163, 0.14);
+  --ms-brand-yt: #ff2b4a;
+  --ms-brand-yt-dim: rgba(255, 43, 74, 0.16);
+  --ms-brand-twitch: #9147ff;
+  --ms-brand-twitch-dim: rgba(145, 71, 255, 0.18);
+  --ms-brand-soop: #2b95ff;
+  --ms-brand-soop-dim: rgba(43, 149, 255, 0.16);
+  --ms-live-red: #ff2442;
+  --ms-accent: #00ffa3;
+  --ms-accent-dim: rgba(0, 255, 163, 0.14);
+  --ms-accent-ink: #041d13;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 14px 10px;
+  gap: 10px;
+  background-color: var(--ms-bg-canvas);
+  background-image: radial-gradient(920px 260px at 14% -80px, rgba(0, 255, 163, 0.09), transparent 72%),
+    radial-gradient(760px 240px at 86% -90px, rgba(145, 71, 255, 0.09), transparent 72%);
+  color: var(--ms-text-primary);
+  overflow: hidden;
+  outline: none;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+.ms-view[data-ms-tab='youtube'] {
+  --ms-accent: var(--ms-brand-yt);
+  --ms-accent-dim: var(--ms-brand-yt-dim);
+  --ms-accent-ink: #ffffff;
+  background-image: radial-gradient(960px 260px at 18% -80px, rgba(255, 43, 74, 0.12), transparent 72%),
+    radial-gradient(640px 220px at 88% -80px, rgba(255, 102, 74, 0.06), transparent 72%);
+}
+
+.ms-view[data-ms-tab='algo'] {
+  --ms-accent: #8b5cf6;
+  --ms-accent-dim: rgba(139, 92, 246, 0.2);
+  --ms-accent-ink: #ffffff;
+  background-image: radial-gradient(960px 260px at 18% -80px, rgba(139, 92, 246, 0.16), transparent 72%),
+    radial-gradient(640px 220px at 88% -80px, rgba(0, 229, 255, 0.09), transparent 72%);
+}
+
+.ms-view[data-ms-tab='live'] {
+  --ms-accent: var(--ms-brand-live);
+  --ms-accent-dim: var(--ms-brand-live-dim);
+  --ms-accent-ink: var(--ms-brand-live-ink);
+  background-image: radial-gradient(960px 260px at 18% -80px, rgba(0, 255, 163, 0.13), transparent 72%),
+    radial-gradient(640px 220px at 88% -80px, rgba(0, 214, 160, 0.06), transparent 72%);
+}
+
+.ms-view[data-ms-tab='playlists'] {
+  --ms-accent: var(--ms-brand-twitch);
+  --ms-accent-dim: var(--ms-brand-twitch-dim);
+  --ms-accent-ink: #ffffff;
+  background-image: radial-gradient(960px 260px at 18% -80px, rgba(145, 71, 255, 0.14), transparent 72%),
+    radial-gradient(640px 220px at 88% -80px, rgba(43, 149, 255, 0.06), transparent 72%);
+}
+
+.ms-view[data-ms-tab='recent'] {
+  --ms-accent: var(--ms-brand-soop);
+  --ms-accent-dim: var(--ms-brand-soop-dim);
+  --ms-accent-ink: #ffffff;
+  background-image: radial-gradient(960px 260px at 18% -80px, rgba(43, 149, 255, 0.12), transparent 72%),
+    radial-gradient(640px 220px at 88% -80px, rgba(0, 255, 163, 0.06), transparent 72%);
+}
+
+.ms-view[data-ms-mode='watch'] {
+  background-color: #0a0c10;
+  background-image: radial-gradient(900px 220px at 50% -110px, rgba(0, 255, 163, 0.06), transparent 70%);
+}
+
+/* Subtle custom scrollbars inside Media Studio */
+.ms-view ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ms-view ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ms-view ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.ms-view ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* === Global Streaming Masthead === */
+.ms-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  row-gap: 6px;
+  flex-wrap: wrap;
+  padding: 2px 2px 10px;
+  border-bottom: 1px solid var(--ms-border-subtle);
+  flex-shrink: 0;
+  min-height: 40px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ms-nav-left,
+.ms-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ms-nav-right {
+  margin-left: auto;
+}
+
+.ms-nav-arrow-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--ms-bg-rail);
+  border: 1px solid var(--ms-border-subtle);
+}
+
+.ms-view button.ms-nav-arrow {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ms-text-secondary);
+}
+
+.ms-view button.ms-nav-arrow:not(.is-disabled):hover {
+  background: var(--ms-bg-surface-hover);
+  color: var(--ms-text-primary);
+}
+
+.ms-view button.ms-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px 3px 4px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ms-text-primary);
+  cursor: pointer;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.ms-view button.ms-brand-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ms-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.ms-brand-word {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ms-text-primary);
+}
+
+/* Segmented Platform Tab Strip (restrained commercial dark surface + 2px bottom accent) */
+.ms-tab-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--ms-bg-rail);
+  border: 1px solid var(--ms-border-subtle);
+}
+
+.ms-view button.ms-tab-btn {
+  position: relative;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ms-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  gap: 5px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ms-view button.ms-tab-btn:hover {
+  color: var(--ms-text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ms-view button.ms-tab-btn.is-active {
+  background: #242732;
+  color: #f4f6fa;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+.ms-view button.ms-tab-btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 999px;
+  background: #f1f4f9;
+}
+
+.ms-view button.ms-tab-btn.is-czk.is-active::after {
+  background: var(--ms-brand-live);
+}
+
+.ms-view button.ms-tab-btn.is-yt.is-active::after {
+  background: var(--ms-brand-yt);
+}
+
+.ms-view button.ms-tab-btn.is-pl.is-active::after {
+  background: var(--ms-brand-twitch);
+}
+
+.ms-view button.ms-tab-btn.is-rec.is-active::after {
+  background: var(--ms-brand-soop);
+}
+
+.ms-tab-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+/* YouTube / Video Pill Omnibar (physically segmented execute button — zero text collision) */
+.ms-nav-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  min-width: 185px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.ms-search-shell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 0 0 12px;
+  border-radius: 999px;
+  background: var(--ms-bg-input);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ms-search-shell:focus-within {
+  border-color: var(--ms-accent);
+  box-shadow: 0 0 0 2px var(--ms-accent-dim);
+}
+
+.ms-search-ico {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ms-text-muted);
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.ms-search-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ms-view input.ms-omni-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ms-text-primary);
+  font-size: 0.79rem;
+  padding: 0 8px 0 0;
+  text-overflow: ellipsis;
+}
+
+.ms-view input.ms-omni-input::placeholder {
+  color: var(--ms-text-muted);
+}
+
+.ms-view button.ms-search-go-btn {
+  width: 40px;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ms-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ms-view button.ms-search-go-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ms-view button.ms-search-go-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ms-text-primary);
+}
+
+.ms-view button.ms-live-check-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 36, 66, 0.42);
+  background: rgba(255, 36, 66, 0.14);
+  color: #ff6b81;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  gap: 6px;
+}
+
+.ms-view button.ms-live-check-btn:hover {
+  background: var(--ms-live-red);
+  border-color: var(--ms-live-red);
+  color: #ffffff;
+}
+
+.ms-live-beacon-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ms-live-red);
+  box-shadow: 0 0 0 3px rgba(255, 36, 66, 0.28);
+  flex-shrink: 0;
+}
+
+.ms-view button.ms-live-check-btn:hover .ms-live-beacon-dot {
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+/* === Restrained Cinema Mini-Dock === */
+.ms-mini-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #161820;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--ms-brand-live);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.ms-mini-resume.is-youtube {
+  border-left-color: var(--ms-brand-yt);
+}
+
+.ms-mini-resume-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ms-mini-resume-thumb {
+  width: 48px;
+  height: 27px;
+  border-radius: 5px;
+  object-fit: cover;
+  background: #090b0f;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ms-mini-avatar-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ms-view button.ms-mini-return-btn {
+  background: #f1f4f9;
+  color: #0b0d12;
+  border-color: #f1f4f9;
+  font-weight: 700;
+}
+
+.ms-view button.ms-mini-return-btn:hover {
+  background: #ffffff;
+  color: #0b0d12;
+}
+
+.ms-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.ms-eq-bars span {
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--ms-brand-live);
+  animation: msEqPulse 0.9s ease-in-out infinite alternate;
+}
+
+.ms-mini-resume.is-youtube .ms-eq-bars span {
+  background: var(--ms-brand-yt);
+}
+
+.ms-mini-resume.is-paused .ms-eq-bars span {
+  animation: none;
+  height: 4px !important;
+  opacity: 0.45;
+}
+
+.ms-eq-bars span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.ms-eq-bars span:nth-child(2) {
+  height: 12px;
+  animation-delay: 0.25s;
+}
+
+.ms-eq-bars span:nth-child(3) {
+  height: 8px;
+  animation-delay: 0.5s;
+}
+
+@keyframes msEqPulse {
+  0% {
+    height: 4px;
+  }
+  100% {
+    height: 13px;
+  }
+}
+
+.ms-mini-now-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 255, 163, 0.16);
+  color: var(--ms-brand-live);
+  flex-shrink: 0;
+}
+
+.ms-mini-resume.is-youtube .ms-mini-now-tag {
+  background: rgba(255, 43, 74, 0.2);
+  color: #ff6b81;
+}
+
+.ms-mini-resume-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ms-text-primary);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ms-mini-resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* === Hub Mode: Elevated Subscriptions Rail + Borderless Streaming Grid === */
+.ms-hub-layout {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.ms-sub-sidebar {
+  width: 244px;
+  min-width: 214px;
+  max-width: 272px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--ms-bg-rail);
+  border: 1px solid var(--ms-border-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ms-sub-sidebar.is-collapsed {
+  display: none;
+}
+
+.ms-side-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ms-side-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--ms-bg-input);
+  border: 1px solid var(--ms-border-subtle);
+}
+
+.ms-side-search-wrap:focus-within {
+  border-color: var(--ms-accent);
+}
+
+.ms-side-search-ico {
+  display: inline-flex;
+  color: var(--ms-text-muted);
+  flex-shrink: 0;
+}
+
+.ms-side-search-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ms-view input.ms-side-search {
+  width: 100%;
+  height: 100%;
+  font-size: 0.76rem;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ms-text-primary);
+  padding: 0;
+}
+
+.ms-view input.ms-side-search::placeholder {
+  color: var(--ms-text-muted);
+}
+
+.ms-channel-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.ms-view button.ms-new-pl-btn {
+  width: 100%;
+  justify-content: center;
+  height: 30px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+}
+
+/* Circular Channel Avatars (monochrome dark fallback + clean profile rings) */
+.ms-avatar {
+  position: relative;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  color: #d4d4d8;
+  font-weight: 700;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.ms-avatar.is-xs {
+  width: 20px;
+  height: 20px;
+  font-size: 0.62rem;
+}
+
+.ms-avatar.is-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 0.68rem;
+}
+
+.ms-avatar.is-md {
+  width: 34px;
+  height: 34px;
+  font-size: 0.82rem;
+}
+
+.ms-avatar.is-live-stream {
+  box-shadow: 0 0 0 1px rgba(0, 255, 163, 0.34);
+}
+
+.ms-avatar.is-youtube {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.ms-avatar.is-live {
+  box-shadow: 0 0 0 2px var(--ms-live-red), 0 0 10px rgba(255, 36, 66, 0.55);
+}
+
+.ms-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ms-avatar-initial {
+  line-height: 1;
+}
+
+.ms-side-footer {
+  padding-top: 6px;
+  border-top: 1px solid var(--ms-border-subtle);
+  flex-shrink: 0;
+}
+
+.ms-folder-count {
+  font-size: 0.68rem;
+  font-family: var(--font-monospace);
+  color: var(--ms-text-muted);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+/* Sidebar Group Headers */
+.ms-side-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-top: 8px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ms-text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ms-side-group-head:hover {
+  background: var(--ms-bg-surface);
+  color: var(--ms-text-primary);
+}
+
+.ms-side-group-head.is-selected {
+  background: var(--ms-accent-dim);
+  color: var(--ms-accent);
+}
+
+.ms-side-group-head.is-live-head {
+  color: #ff6b81;
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+}
+
+.ms-side-group-head.is-live-grp .ms-folder-caret {
+  color: var(--ms-brand-live);
+}
+
+.ms-side-group-head.is-yt-grp .ms-folder-caret {
+  color: var(--ms-brand-yt);
+}
+
+.ms-folder-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.ms-folder-caret svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ms-folder-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sidebar Channel Rows */
+.ms-ch-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  font-size: 0.79rem;
+  color: var(--ms-text-secondary);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ms-ch-row:hover {
+  background: var(--ms-bg-surface);
+  color: var(--ms-text-primary);
+}
+
+.ms-ch-row.is-selected {
+  background: var(--ms-accent-dim);
+  color: var(--ms-text-primary);
+  font-weight: 700;
+}
+
+.ms-ch-row.is-selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--ms-accent);
+}
+
+.ms-ch-row.is-live-stream.is-selected {
+  background: var(--ms-brand-live-dim);
+}
+
+.ms-ch-row.is-live-stream.is-selected::before {
+  background: var(--ms-brand-live);
+}
+
+.ms-ch-row.is-youtube.is-selected {
+  background: var(--ms-brand-yt-dim);
+}
+
+.ms-ch-row.is-youtube.is-selected::before {
+  background: var(--ms-brand-yt);
+}
+
+.ms-ch-row.is-selected .ms-ch-badge {
+  background: var(--ms-accent);
+  color: var(--ms-accent-ink);
+  font-weight: 700;
+}
+
+.ms-row-lead-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--ms-bg-surface);
+  color: var(--ms-accent);
+  flex-shrink: 0;
+}
+
+.ms-row-lead-ico.is-playlist {
+  color: var(--ms-brand-twitch);
+}
+
+.ms-row-lead-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ms-ch-live-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 1px;
+}
+
+.ms-ch-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.ms-ch-row.is-live .ms-ch-name {
+  color: var(--ms-text-primary);
+  font-weight: 600;
+}
+
+.ms-ch-live-sub {
+  font-size: 0.68rem;
+  color: var(--ms-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-ch-viewer-pill {
+  font-size: 0.68rem;
+  font-family: var(--font-monospace);
+  font-weight: 700;
+  color: #ff6b81;
+  flex-shrink: 0;
+}
+
+.ms-ch-row-actions {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ms-ch-row:hover .ms-ch-row-actions {
+  display: inline-flex;
+}
+
+.ms-view button.ms-row-icon-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ms-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-view button.ms-row-icon-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ms-view button.ms-row-icon-btn:hover {
+  color: var(--ms-text-primary);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ms-ch-badge {
+  font-size: 0.67rem;
+  font-family: var(--font-monospace);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ms-text-muted);
+  flex-shrink: 0;
+}
+
+.ms-ch-badge.is-hover-only {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.ms-ch-row:hover .ms-ch-badge.is-hover-only,
+.ms-ch-row.is-selected .ms-ch-badge.is-hover-only {
+  opacity: 1;
+}
+
+.ms-ch-badge.is-live {
+  background: var(--ms-live-red);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* === Right Feed Main Area & Filter Chips === */
+.ms-feed-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.ms-chip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 2px 2px 0;
+}
+
+.ms-chip-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ms-scope-label {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ms-text-primary);
+  margin-right: 6px;
+}
+
+.ms-view button.ms-chip {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ms-border-subtle);
+  background: var(--ms-bg-chip);
+  color: var(--ms-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ms-view button.ms-chip:hover {
+  background: var(--ms-bg-surface-hover);
+  color: var(--ms-text-primary);
+  border-color: var(--ms-border-strong);
+}
+
+.ms-view button.ms-chip.is-active {
+  background: #f1f4f9;
+  color: #0b0d12;
+  border-color: #f1f4f9;
+  font-weight: 700;
+}
+
+.ms-view button.ms-chip.is-live-chip.is-active {
+  background: var(--ms-live-red);
+  color: #ffffff;
+  border-color: var(--ms-live-red);
+}
+
+.ms-chip-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ms-view select.ms-sort-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 28px;
+  padding: 0 26px 0 10px !important;
+  min-width: 82px;
+  border-radius: 8px;
+  border: 1px solid var(--ms-border-subtle);
+  background-color: var(--ms-bg-chip) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a2acc0' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 12px 12px !important;
+  color: var(--ms-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.ms-view select.ms-sort-select:hover {
+  border-color: var(--ms-border-strong);
+  color: var(--ms-text-primary);
+}
+
+.ms-status-line {
+  font-size: 0.68rem;
+  font-family: var(--font-monospace);
+  color: var(--ms-text-muted);
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+
+/* === Borderless 4-Column Commercial Video Card Grid (YouTube × Twitch × RSS) === */
+.ms-grid-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 2px 6px 32px 2px;
+}
+
+.ms-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 22px 14px;
+}
+
+.ms-video-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+
+.ms-video-card:hover {
+  transform: translateY(-2px);
+}
+
+.ms-card-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 11px;
+  background: #141720;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.18s ease;
+}
+
+.ms-card-thumb.is-short-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0f14;
+}
+
+.ms-card-thumb.is-short-thumb img.ms-short-bg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  filter: blur(16px) brightness(0.42) saturate(1.15);
+  pointer-events: none;
+  transform: none !important;
+}
+
+.ms-card-thumb.is-short-thumb img.ms-short-fg {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.62);
+}
+
+.ms-card-thumb.is-short-thumb img.ms-short-fg.is-landscape-fallback {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.ms-video-card.is-live-stream:hover .ms-card-thumb {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 0 1.5px rgba(0, 255, 163, 0.58);
+}
+
+.ms-video-card.is-youtube:hover .ms-card-thumb {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 0 1.5px rgba(255, 43, 74, 0.62);
+}
+
+.ms-video-card.is-live .ms-card-thumb {
+  box-shadow: 0 6px 22px rgba(255, 36, 66, 0.24), 0 0 0 1.5px rgba(255, 36, 66, 0.75);
+}
+
+.ms-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.24s ease;
+}
+
+.ms-video-card:hover .ms-card-thumb img {
+  transform: scale(1.04);
+}
+
+.ms-thumb-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6, 8, 12, 0.72) 0%, rgba(6, 8, 12, 0.12) 34%, transparent 62%);
+  pointer-events: none;
+}
+
+/* Refined Platform / Live Pill (top-left) */
+.ms-thumb-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #f1f4f9;
+  background: rgba(10, 12, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ms-thumb-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ms-thumb-badge.is-live-stream .ms-thumb-badge-dot {
+  background: var(--ms-brand-live);
+  box-shadow: 0 0 6px var(--ms-brand-live);
+}
+
+.ms-thumb-badge.is-live-stream {
+  color: #d6fff1;
+  border-color: rgba(0, 255, 163, 0.28);
+}
+
+.ms-thumb-badge.is-youtube .ms-thumb-badge-dot {
+  background: var(--ms-brand-yt);
+  box-shadow: 0 0 6px var(--ms-brand-yt);
+}
+
+.ms-thumb-badge.is-youtube {
+  color: #ffd9df;
+  border-color: rgba(255, 43, 74, 0.3);
+}
+
+.ms-thumb-badge.is-short {
+  background: rgba(255, 43, 74, 0.9);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.ms-thumb-badge.is-short .ms-thumb-badge-dot {
+  background: #ffffff;
+}
+
+.ms-thumb-badge.is-live {
+  background: #e02020;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(224, 32, 32, 0.45);
+}
+
+.ms-thumb-badge.is-live .ms-thumb-badge-dot {
+  background: #ffffff;
+}
+
+.ms-thumb-badge.is-offline {
+  background: rgba(16, 18, 24, 0.86);
+  color: var(--ms-text-secondary);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.ms-thumb-badge.is-playing-badge {
+  background: rgba(0, 255, 163, 0.92);
+  color: #041d13;
+  border-color: transparent;
+}
+
+/* Hover Quick-Action Overlay Pills (Top-Right of Thumbnail) */
+.ms-thumb-hover-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.ms-video-card:hover .ms-thumb-hover-actions,
+.ms-video-card:focus-within .ms-thumb-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.ms-view button.ms-thumb-act-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 14, 20, 0.88);
+  color: #e6ebf5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+
+.ms-view button.ms-thumb-act-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ms-view button.ms-thumb-act-btn:hover {
+  background: var(--ms-accent);
+  color: var(--ms-accent-ink);
+  border-color: var(--ms-accent);
+  transform: scale(1.06);
+}
+
+.ms-view button.ms-thumb-act-btn.is-checked {
+  background: rgba(0, 255, 163, 0.22);
+  border-color: var(--ms-brand-live);
+  color: var(--ms-brand-live);
+}
+
+.ms-view button.ms-thumb-act-btn.is-danger:hover {
+  background: var(--ms-live-red);
+  border-color: var(--ms-live-red);
+  color: #ffffff;
+}
+
+.ms-thumb-dur {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  z-index: 2;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-family: var(--font-monospace);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(10, 12, 16, 0.86);
+  color: #f1f4f9;
+}
+
+.ms-thumb-prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ms-thumb-prog-fill {
+  height: 100%;
+  background: var(--ms-brand-live);
+}
+
+.ms-thumb-prog-fill.is-youtube {
+  background: #ff0033;
+}
+
+/* Commercial 3-Slot Card Footer: Avatar + Title/Meta + ⋮ Kebab Menu */
+.ms-card-body {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 0 2px;
+}
+
+.ms-card-avatar {
+  margin-top: 2px;
+  transition: transform 0.14s ease;
+}
+
+.ms-card-avatar:hover {
+  transform: scale(1.06);
+}
+
+.ms-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ms-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.36;
+  color: var(--ms-text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ms-video-card:hover .ms-card-title {
+  color: #ffffff;
+}
+
+.ms-card-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ms-card-channel-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--ms-text-secondary);
+  min-width: 0;
+}
+
+.ms-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--ms-text-muted);
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.ms-meta-plat-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.ms-card-channel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.ms-card-channel:hover {
+  color: var(--ms-text-primary);
+  text-decoration: underline;
+}
+
+.ms-meta-sep {
+  color: var(--ms-text-muted);
+  flex-shrink: 0;
+}
+
+.ms-card-date {
+  color: var(--ms-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ms-card-date.is-live {
+  color: #ff6b81;
+  font-weight: 700;
+}
+
+.ms-card-watched-muted {
+  color: var(--ms-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  opacity: 0.82;
+}
+
+.ms-view button.ms-card-more-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin-top: -1px;
+  margin-right: -4px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ms-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: none;
+  opacity: 0.65;
+  transition: background 0.13s ease, color 0.13s ease, opacity 0.13s ease;
+}
+
+.ms-view button.ms-card-more-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ms-video-card:hover button.ms-card-more-btn,
+.ms-view button.ms-card-more-btn:hover,
+.ms-view button.ms-card-more-btn:focus-visible {
+  opacity: 1;
+  color: var(--ms-text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Floating Dark Action Popover for Card & Up-Next ⋮ Kebab Menu */
+.ms-card-menu {
+  position: fixed;
+  z-index: 9999;
+  width: 196px;
+  padding: 6px;
+  border-radius: 11px;
+  background: #1a1d26;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.64);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+button.ms-card-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #e6eaf2;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  justify-content: flex-start;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+button.ms-card-menu-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+button.ms-card-menu-item.is-danger {
+  color: #ff7b8a;
+}
+
+button.ms-card-menu-item.is-danger:hover {
+  background: rgba(255, 36, 66, 0.18);
+  color: #ff99a5;
+}
+
+.ms-card-menu-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: #9da5b6;
+  flex-shrink: 0;
+}
+
+.ms-card-menu-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ms-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 8px;
+}
+
+.ms-grid-empty {
+  grid-column: 1 / -1;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--ms-text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* === Watch Mode: Cinema Theater Exact 16:9 Stage + Upgraded Up-Next Rail === */
+.ms-watch-layout {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.ms-watch-primary {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  container-type: size;
+}
+
+.ms-upnext-panel {
+  width: 304px;
+  min-width: 248px;
+  max-width: 336px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0 2px 12px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--ms-border-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ms-upnext-panel.is-collapsed {
+  display: none !important;
+}
+
+@media (max-width: 780px) {
+  .ms-watch-layout {
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .ms-watch-primary {
+    flex: 1 1 0;
+    min-height: 180px;
+  }
+  .ms-upnext-panel {
+    width: 100%;
+    max-width: none;
+    height: 34%;
+    max-height: 220px;
+    border-radius: 10px;
+  }
+}
+
+.ms-upnext-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ms-text-primary);
+  padding: 0 2px 6px;
+  border-bottom: 1px solid var(--ms-border-subtle);
+  flex-shrink: 0;
+}
+
+.ms-upnext-head-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.ms-upnext-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.ms-upnext-row {
+  display: flex;
+  gap: 9px;
+  padding: 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.ms-upnext-row:hover {
+  background: var(--ms-bg-surface);
+  border-color: var(--ms-border-subtle);
+}
+
+.ms-upnext-row.is-playing-now {
+  background: rgba(0, 255, 163, 0.1);
+  border-color: rgba(0, 255, 163, 0.34);
+}
+
+.ms-upnext-row.is-read {
+  opacity: 0.84;
+}
+
+.ms-upnext-row.is-playing-now.is-read,
+.ms-upnext-row.is-read:hover {
+  opacity: 1;
+}
+
+.ms-view button.ms-upnext-more-btn {
+  opacity: 0;
+  align-self: flex-start;
+  margin-right: -2px;
+}
+
+.ms-upnext-row:hover button.ms-upnext-more-btn,
+.ms-view button.ms-upnext-more-btn:focus-visible {
+  opacity: 1;
+}
+
+.ms-upnext-thumb {
+  position: relative;
+  width: 112px;
+  height: 63px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #090b0f;
+  flex-shrink: 0;
+}
+
+.ms-upnext-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ms-upnext-thumb .ms-thumb-dur {
+  bottom: 4px;
+  right: 4px;
+  font-size: 0.62rem;
+  padding: 1px 4px;
+}
+
+.ms-upnext-thumb .ms-thumb-badge {
+  top: 4px;
+  left: 4px;
+  font-size: 0.6rem;
+  padding: 1px 5px;
+}
+
+.ms-upnext-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ms-upnext-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ms-text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ms-upnext-meta {
+  font-size: 0.7rem;
+  color: var(--ms-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* === Flush Commercial 2-Row Watch Info & Action Panel + Zero-Letterbox 16:9 Stage === */
+.ms-topbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+  width: min(100cqw, calc((100cqh - 114px) * 16 / 9));
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ms-bg-rail);
+  border: 1px solid var(--ms-border-subtle);
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ms-watch-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ms-watch-row-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ms-watch-avatar-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ms-watch-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ms-watch-channel-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ms-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-watch-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ms-watch-channel-meta {
+  font-size: 0.72rem;
+  color: var(--ms-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ms-platform-badge {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ms-bg-surface);
+  color: var(--ms-text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ms-platform-badge.is-live-stream {
+  background: var(--ms-brand-live-dim);
+  color: var(--ms-brand-live);
+  border: 1px solid rgba(0, 255, 163, 0.34);
+}
+
+.ms-platform-badge.is-youtube {
+  background: var(--ms-brand-yt-dim);
+  color: #ff6b81;
+  border: 1px solid rgba(255, 43, 74, 0.36);
+}
+
+.ms-platform-badge.is-live {
+  background: var(--ms-live-red);
+  color: #ffffff;
+}
+
+.ms-platform-badge.is-offline {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ms-text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ms-view button.ms-live-sync-pill {
+  background: rgba(255, 36, 66, 0.16);
+  border-color: rgba(255, 36, 66, 0.56);
+  color: #ff6b81;
+  font-weight: 700;
+  font-size: 0.68rem;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+}
+
+.ms-view button.ms-live-sync-pill:hover {
+  background: var(--ms-live-red);
+  color: #ffffff;
+}
+
+.ms-title {
+  font-size: 1.03rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ms-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ms-top-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ms-shortcut-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  top: auto;
+  right: 0;
+  width: 416px;
+  max-width: 92vw;
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #171b24;
+  border: 1px solid var(--ms-border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  z-index: 20;
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ms-shortcut-popover-title {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--ms-text-primary);
+  margin-bottom: 2px;
+}
+
+.ms-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ms-text-secondary);
+}
+
+.ms-shortcut-row code {
+  font-family: var(--font-monospace);
+  font-size: 0.7rem;
+  color: var(--ms-brand-live);
+  background: var(--ms-bg-input);
+  padding: 1px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ms-shortcut-row span {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ms-stage {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.62);
+  transition: border-color 0.15s ease;
+}
+
+.ms-stage.is-dragover {
+  border-color: var(--ms-accent);
+  box-shadow: 0 0 0 2px var(--ms-accent);
+}
+
+.ms-stage.is-video {
+  flex: 0 0 auto;
+  width: min(100cqw, calc((100cqh - 114px) * 16 / 9));
+  height: min(calc(100cqh - 114px), calc(100cqw * 9 / 16));
+  min-height: 160px;
+  max-height: none;
+  aspect-ratio: auto;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  border-radius: 12px;
+}
+
+/* === Slim Auto-Hide In-Player Commercial Hover HUD (Seekbar + Timecode + Volume + Speed + Fullscreen) === */
+.ms-player-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 28px 14px 10px;
+  background: linear-gradient(to top, rgba(6, 8, 12, 0.92) 0%, rgba(6, 8, 12, 0.48) 58%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* HUD visibility is driven only by .is-hud-visible (JS idle timer ~2600ms).
+   Do not use :hover here: a still cursor over the stage would keep the bar up. */
+.ms-stage.is-hud-visible .ms-player-hud {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ms-stage.is-video:not(.is-hud-visible) {
+  cursor: none;
+}
+
+.ms-hud-scrub-hit {
+  width: 100%;
+  padding: 6px 0 4px;
+  cursor: pointer;
+}
+
+.ms-hud-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: height 0.12s ease;
+}
+
+.ms-hud-scrub-hit:hover .ms-hud-track {
+  height: 6px;
+}
+
+.ms-hud-buffered {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+}
+
+.ms-hud-filled {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ms-brand-live);
+  pointer-events: none;
+}
+
+.ms-hud-knob {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(0, 255, 163, 0.8);
+}
+
+.ms-hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ms-hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-view button.ms-hud-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #f4f6fa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.12s ease;
+}
+
+.ms-view button.ms-hud-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ms-view button.ms-hud-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ms-hud-vol {
+  width: 72px;
+  height: 4px;
+  accent-color: var(--ms-brand-live);
+  cursor: pointer;
+}
+
+.ms-hud-time {
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-family: var(--font-monospace);
+  color: #f1f4f9;
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
+.ms-hud-time.is-live {
+  color: #ff5b73;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ms-view button.ms-hud-pill-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 14, 20, 0.65);
+  color: #f4f6fa;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-monospace);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.ms-view button.ms-hud-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* === YouTube-Style Transient Stage OSD Pill (Solid Opaque GPU-Free) === */
+.ms-stage-osd {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  z-index: 8;
+  pointer-events: none;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56);
+  color: #f4f6fa;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-family: var(--font-monospace);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ms-stage-osd.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* === Branded Restricted / Broken Thumbnail Fallback (Grid + Up-Next + Recent) === */
+.ms-thumb-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #141720;
+  overflow: hidden;
+}
+
+.ms-thumb-fallback-bg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  filter: blur(14px) brightness(0.32) saturate(1.1);
+  pointer-events: none;
+}
+
+.ms-thumb-fallback-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ms-thumb-fallback.is-compact .ms-thumb-fallback-inner {
+  gap: 0;
+}
+
+.ms-thumb-fallback-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--ms-text-secondary);
+  white-space: nowrap;
+}
+
+.ms-thumb-fallback.is-compact .ms-thumb-fallback-label {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 0.56rem;
+  padding: 1px 5px;
+  background: rgba(10, 12, 18, 0.84);
+}
+
+.ms-stage.is-video > video,
+.ms-stage.is-video > iframe,
+.ms-stage.is-video > webview {
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  height: min(100cqh, calc(100cqw * 9 / 16));
+  max-width: 100%;
+  max-height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
+  overflow: hidden;
+}
+
+.ms-stage:fullscreen,
+.ms-stage video:fullscreen,
+.ms-stage iframe:fullscreen,
+.ms-stage webview:fullscreen,
+.ms-stage:fullscreen > video,
+.ms-stage:fullscreen > iframe,
+.ms-stage:fullscreen > webview {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+
+.ms-empty-stage {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ms-text-secondary);
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 12px;
+}
+
+.ms-error-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 18, 0.94);
+  color: var(--ms-text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+  z-index: 4;
+}
+
+.ms-error-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.ms-error-desc {
+  font-size: 0.8rem;
+  color: var(--ms-text-secondary);
+  max-width: 420px;
+}
+
+/* Stage Poster Loading Overlay (prevents empty black box before first frame decodes) */
+.ms-stage-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0c10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ms-stage-loading-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  filter: blur(8px) scale(1.04);
+}
+
+.ms-stage-loading-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-radius: 12px;
+  background: rgba(12, 14, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ms-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--ms-brand-live);
+  animation: msSpin 0.75s linear infinite;
+}
+
+@keyframes msSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ms-stage-loading-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ms-text-primary);
+}
+
+/* Rich Offline Broadcast Preview Card (with 1-click latest VOD thumbnail card) */
+.ms-offline-card {
+  gap: 16px;
+  background: radial-gradient(560px 260px at 50% 20%, rgba(255, 255, 255, 0.05), rgba(10, 12, 18, 0.96));
+}
+
+.ms-offline-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.ms-offline-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ms-offline-vod-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 460px;
+  width: 90%;
+  padding: 10px;
+  border-radius: 12px;
+  background: #171a22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.ms-offline-vod-preview:hover {
+  background: #1f232e;
+  border-color: rgba(0, 255, 163, 0.48);
+}
+
+.ms-offline-vod-thumb {
+  position: relative;
+  width: 144px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b0d12;
+  flex-shrink: 0;
+}
+
+.ms-offline-vod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ms-offline-play-pill {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(10, 12, 18, 0.8);
+  color: var(--ms-brand-live);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 255, 163, 0.45);
+}
+
+.ms-offline-play-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ms-offline-vod-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ms-offline-vod-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ms-brand-live);
+}
+
+.ms-offline-vod-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ms-text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* === Scoped Obsidian Button Reset & Pro Pill System (R-UI-01) === */
+.ms-view button.ms-btn,
+.ms-note-banner button.ms-btn,
+.ms-modal-form button.ms-btn {
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  height: 28px;
+  line-height: 1.2;
+  border-radius: 8px;
+  border: 1px solid var(--ms-border-subtle);
+  background: var(--ms-bg-surface);
+  color: var(--ms-text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+}
+
+.ms-btn-ico {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.ms-btn-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ms-view button.ms-pill-btn {
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.ms-view button.ms-ghost-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ms-text-secondary);
+}
+
+.ms-view button.ms-ghost-btn:hover {
+  background: var(--ms-bg-surface);
+  border-color: var(--ms-border-subtle);
+  color: var(--ms-text-primary);
+}
+
+.ms-view button.ms-cta-btn {
+  background: var(--ms-accent);
+  color: var(--ms-accent-ink);
+  border-color: var(--ms-accent);
+  font-weight: 700;
+}
+
+.ms-view button.ms-cta-btn:hover {
+  filter: brightness(1.08);
+  border-color: var(--ms-accent);
+}
+
+.ms-view button.ms-icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.ms-view button.ms-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ms-view button.ms-btn.is-disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.ms-view button.ms-btn:not(.is-disabled):hover,
+.ms-note-banner button.ms-btn:hover,
+.ms-modal-form button.ms-btn:hover {
+  border-color: var(--ms-border-strong);
+  background: var(--ms-bg-surface-hover);
+}
+
+.ms-view button.ms-btn.is-active,
+.ms-note-banner button.ms-btn.is-active {
+  background: #262a36;
+  color: var(--ms-text-primary);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.ms-view button.ms-upnext-toggle-btn.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ms-text-primary);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.ms-view button.ms-card-mini-btn {
+  font-size: 0.7rem;
+  height: 22px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Custom non-Obsidian-dropdown quality selector (ZERO ^v chevron collision on 1080p60!) */
+.ms-view select.ms-quality-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 28px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0 26px 0 10px !important;
+  min-width: 88px;
+  border-radius: 8px;
+  background-color: var(--ms-bg-surface) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a2acc0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 12px 12px !important;
+  color: var(--ms-text-primary);
+  border: 1px solid var(--ms-border-subtle);
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.ms-view select.ms-quality-select:hover {
+  border-color: var(--ms-border-strong);
+  background-color: var(--ms-bg-surface-hover) !important;
+}
+
+/* === Playlist Picker Modal === */
+.ms-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-modal-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-playlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.ms-pl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.ms-pl-row:hover {
+  border-color: #00ffa3;
+}
+
+.ms-pl-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ms-pl-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ms-pl-create-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.ms-pl-create-row input {
+  flex: 1;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.ms-pl-ext-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.ms-pl-ext-link {
+  font-size: 0.75rem;
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.ms-pl-ext-link:hover {
+  text-decoration: underline;
+}
+
+/* === Markdown Note Media Banner === */
+.ms-note-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #141720;
+  border: 1px solid rgba(0, 255, 163, 0.24);
+  font-size: 0.8rem;
+}
+
+.ms-banner-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.ms-empty-note {
+  padding: 16px 12px;
+  font-size: 0.78rem;
+  color: var(--ms-text-muted);
+  text-align: center;
+}
+
+/* === Spe-chan AI Dynamic Category Bar & Ghost Secret Algorithm Mode (Solid Opaque GPU-Free) === */
+.ms-ai-cat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--ms-bg-rail);
+  border: 1px solid var(--ms-border-subtle);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.ms-ai-cat-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ms-view button.ms-ai-pill {
+  height: 26px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid var(--ms-border-subtle);
+  background: var(--ms-bg-chip);
+  color: var(--ms-text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ms-view button.ms-ai-pill:hover {
+  background: var(--ms-bg-surface-hover);
+  color: var(--ms-text-primary);
+  border-color: var(--ms-border-strong);
+}
+
+.ms-view button.ms-ai-pill.is-active {
+  background: var(--ms-accent);
+  color: var(--ms-accent-ink);
+  border-color: var(--ms-accent);
+  font-weight: 700;
+}
+
+.ms-view button.ms-ai-pill.is-mode-pill {
+  background: #171b24;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.ms-view button.ms-ai-pill.is-mode-pill.is-active {
+  background: var(--ms-accent);
+  color: var(--ms-accent-ink);
+  border-color: var(--ms-accent);
+}
+
+.ms-view button.ms-ai-pill.is-emerging:not(.is-active) {
+  border-color: rgba(255, 138, 76, 0.42);
+  color: #ffd6be;
+  background: rgba(255, 118, 64, 0.12);
+}
+
+.ms-view button.ms-ai-pill.is-algo-toggle:not(.is-active) {
+  border-color: rgba(139, 92, 246, 0.34);
+  color: #d6c8ff;
+}
+
+.ms-ghost-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7ef9c8;
+  background: rgba(0, 255, 163, 0.1);
+  border: 1px solid rgba(0, 255, 163, 0.32);
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.ms-ghost-side-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  margin: 2px 4px 10px;
+  border-radius: 10px;
+  background: #141824;
+  border: 1px solid rgba(0, 255, 163, 0.24);
+}
+
+.ms-ghost-side-head {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7ef9c8;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ms-ghost-side-meta {
+  font-size: 0.71rem;
+  line-height: 1.45;
+  color: var(--ms-text-secondary);
+}
+
+.ms-ai-cat-emoji {
+  width: 20px;
+  text-align: center;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.ms-ai-em-dot {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 112, 67, 0.22);
+  color: #ffb191;
+  border: 1px solid rgba(255, 112, 67, 0.45);
+  flex-shrink: 0;
+}
+
+.ms-thumb-badge.is-ai-hot {
+  background: rgba(20, 12, 10, 0.9);
+  color: #ffb284;
+  border: 1px solid rgba(255, 122, 69, 0.55);
+}
+
+.ms-thumb-badge.is-ai-new {
+  background: rgba(15, 14, 28, 0.9);
+  color: #b8f3ff;
+  border: 1px solid rgba(139, 92, 246, 0.55);
+}
+
+.ms-card-ai-reason {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 0.69rem;
+  color: var(--ms-text-muted);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ms-card-ai-cat-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.34);
+  color: #d7c7ff;
+  font-weight: 600;
+  font-size: 0.65rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ms-card-ai-reason-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* === Floating in-app PiP mini player (same video/hls node, no restart) === */
+.ms-pip-player {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 360px;
+  z-index: 2147483000;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05070b;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62);
+  user-select: none;
+}
+
+.ms-pip-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 18px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
+  cursor: grab;
+}
+
+.ms-pip-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f4f6fa;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ms-pip-close {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 14px;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.ms-pip-close:hover {
+  background: rgba(255, 80, 80, 0.85);
+}
+
+.ms-pip-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  cursor: pointer;
+}
+
+.ms-pip-stage > video,
+.ms-pip-stage > iframe,
+.ms-pip-stage > webview {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  background: #000;
+  object-fit: contain;
+}
+
+.ms-new-items-banner {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(125, 185, 255, 0.35);
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+}
+.ms-new-items-banner:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+
+.ms-pip-expand {
+  flex-shrink: 0;
+  height: 22px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 22px;
+  cursor: pointer;
+}
+.ms-pip-expand:hover {
+  background: rgba(59, 130, 246, 0.85);
+}

@@ -1,0 +1,12 @@
+/* Native OS File Drag (Obsidian LLM-Wiki OS) */
+
+.nofd-status-badge {
+  cursor: pointer;
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+.nofd-status-badge:hover {
+  opacity: 1;
+  color: var(--interactive-accent);
+}

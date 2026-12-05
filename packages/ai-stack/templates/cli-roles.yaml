@@ -1,0 +1,62 @@
+# 6-Panel Multi-CLI Role Topology & Coordination Protocol (v2.0.0)
+version: "2.0.0"
+orchestration:
+  shared_status_board: "900.maintenance/910.codey/911.test/,.test.status.md"
+  session_share_index: "900.maintenance/930.agent/931.session/931-001.multi-cli/,.session.share.md"
+  task_ledger: "900.maintenance/930.agent/932.tasks/932-001.multi-cli/,.tasks.board.md"
+  live_steer_shortcut: "Alt+M"
+  long_steer_spill_chars: 350
+  dispatch_rules:
+    - "Query live pane status before every dispatch; send ONLY to idle/done panes."
+    - "Never interrupt working or user-draft panes."
+    - "Declare exclusive file write ownership (CLAIM / COORD) on the shared status board during concurrent work."
+    - "Require 5-point proof (path + SHA12 + EXIT=0 + encoding/heading check + live/visual verification) before PASS."
+
+roles:
+  - id: "leader"
+    title: "Leader"
+    tier: "reasoning-high"
+    responsibilities:
+      - "Architecture supervision, task fanout, CLAIM/COORD arbitration, and final acceptance sign-off."
+    boundaries:
+      - "Avoid blind edits while parallel workers hold file CLAIM locks."
+
+  - id: "builder"
+    title: "Builder"
+    tier: "coding-flagship"
+    responsibilities:
+      - "Large-scale feature implementation, Rust/Go/Node/Python polyglot modules, and deep refactors."
+    boundaries:
+      - "Stage new scripts in 911.test/ and promote via 10-layer tcheck."
+
+  - id: "worker"
+    title: "Worker"
+    tier: "fast-multitask"
+    responsibilities:
+      - "Parallel research, document modularization, PMEST v2 normalization, and migration execution."
+    boundaries:
+      - "Use tskeleton/tslice and local twiki/tgrep first to preserve cloud token budgets."
+
+  - id: "drone"
+    title: "Drone"
+    tier: "fast-scout"
+    responsibilities:
+      - "Shadow-diff parity audits, backup snapshots, file_id enforcement scans, and repetitive verifications."
+    boundaries:
+      - "Read-mostly scouting and automated audit reports; escalate architectural changes to Leader."
+
+  - id: "minion"
+    title: "Minion"
+    tier: "ide-verifier"
+    responsibilities:
+      - "IDE-integrated test/fix verification loops (/loop) until mechanical PASS."
+    boundaries:
+      - "Preload 921-300.corskill blunder SSOT before starting edits."
+
+  - id: "peon"
+    title: "Peon"
+    tier: "ide-parallel"
+    responsibilities:
+      - "Secondary IDE worker for isolated plugin builds, CSS checks, and concurrent unit test runs."
+    boundaries:
+      - "Strictly respect CLAIM boundaries and verify with node --check / pytest."

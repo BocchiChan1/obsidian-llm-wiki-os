@@ -1,0 +1,467 @@
+# Obsidian LLM-Wiki OS (`obsidian-llm-wiki-os`) · 로컬 AI OSK · 개인용 스페짱 RSI · 기존 볼트 무손실 리패치 · Rust/Go/Node/Python 폴리글롯 · WeatherNext 3 허브 (`v2.0.2`)
+
+[![Repository](https://img.shields.io/badge/repo-obsidian--llm--wiki--os-24201c?style=flat-square)](https://github.com/BocchiChan1/obsidian-llm-wiki-os)
+[![Architecture Version](https://img.shields.io/badge/version-2.0.2-e2b86b?style=flat-square)](VERSION)
+[![Release Date](https://img.shields.io/badge/updated-2026--12--05-1c1916?style=flat-square)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6bbf8a?style=flat-square)](LICENSE)
+![Platform: Windows 10/11 · macOS · Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078d6?style=flat-square)
+![Obsidian 1.7+](https://img.shields.io/badge/obsidian-1.7%2B-7c3aed?style=flat-square)
+
+> 🌐 **Language / 언어**: **[🇺🇸 English (`README.md`)](README.md)** · **🇰🇷 한국어 (`README.ko.md`, 현재 문서)**
+
+### ✨ Obsidian LLM-Wiki OS v2.0.2 핵심 특징
+
+- **기존 볼트 무손실 리패치 (`v2.0.2` 신규)**: 이미 운영 중인 내 옵시디언 볼트 위에 노트 삭제 `0건`으로 OS를 안전하게 덧씌우고, 플러그인·`.gitignore`를 무손실 병합하며, `vault-profile.json`·macOS/Linux `.sh`·원클릭 `--rollback`을 지원 ([`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md) · [`scripts/repatch_existing_vault.py`](scripts/repatch_existing_vault.py))
+- **내 볼트 전용 개인화 스페짱 RSI (`v2.0.2` 신규)**: 하드코딩된 남의 도메인 `0건` — 사용자 본인의 노트·질의 텔레메트리·블런더·스크립트 AST로부터 나만의 스페짱 AI를 유기적으로 자가강화하고 Before/After 골드셋·0-FP 음성대조군·SHA-256 원장·원클릭 롤백으로 안전성 보장 ([`docs/07`](docs/07-personal-spe-chan-rsi-guide.ko.md))
+- **로컬 AI 위키**: API 비용 없이 내 PC(`8GB VRAM~`)에서 옵시디언 노트를 자동 검색·정리·질의응답
+- **초고속 4언어 엔진**: Rust·Go·Python·Node 조합으로 만 개 넘는 노트도 렉 없이 관리·자동화
+- **포털형 홈 대시보드**: 옵시디언을 Bento 스타일 홈페이지처럼 쓰는 5종 허브(무료 AI 날씨 포함)
+- **제로-텔레메트리 플러그인 11종**: AI 채팅, 미디어/PDF 강화, 부팅 안정화 등 직접 만든 실용 플러그인 번들
+
+> **[🏛️ Repository Overview | 보편 오픈소스 아키텍처 설계도 — `obsidian-llm-wiki-os` v2.0.2]**
+> 누구나 신규 볼트뿐 아니라 **이미 운영 중인 자신의 옵시디언(Obsidian) 지식 볼트**에도 즉시 무손실 이식할 수 있도록 설계된 **'자율형 LLM-Wiki OS · 기존 볼트 무손실 리패치 · 개인용 스페짱(Spe-chan) RSI 자가강화 · 로컬 AI OSK 4-Step · 4언어 폴리글롯 커널(`Rust`/`Go`/`Node`/`Python`) · PMEST v2 명명 헌법 · 15편 분자 헌법 · 47-모듈 코드 하네스 · 6-패널 멀티 CLI · `500.hub/` Zero-Lag Bento 포털 · 11종 범용 옵시디언 플러그인'**의 공개 블루프린트입니다.
+> - **신규 볼트 클론**: `git clone https://github.com/BocchiChan1/obsidian-llm-wiki-os.git my-vault`
+> - **기존 볼트 무손실 리패치 (사전 드라이런)**: `python -B -X utf8 scripts/repatch_existing_vault.py --target "/path/to/your-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --dry-run`
+> - **비개발자·기획자**는 각 섹션의 **아키텍처 다이어그램, 기존 볼트 리패치·개인 RSI 안내서(`docs/06`~`07`), 하드웨어 사양표, 바로가기 패키지(`packages/`)**만으로 전체 작동 원리와 지식 분류 체계를 즉시 파악하고 도입할 수 있습니다.
+> - **엔지니어·시스템 아키텍트**는 기존 볼트에 무손실 리패치하거나 표준 폴더 골격(`000.inbox` ~ `500.hub` ~ `900.maintenance`), 지연 로딩 헌법(`AGENTS.md`), 상세 명세서(`docs/01`~`07`), 스타터 패키지(`packages/`)를 그대로 적용하여 **기존 로컬 환경·외부 서버와 포트·코드 충돌(`0%`) 없이 독립된 자율형 지식 볼트**를 구축할 수 있습니다.
+
+> **[📚 Deep-Dive Documentation Index | 심층 레퍼런스 & 스타터 패키지 바로가기]**
+> - **[`docs/06-existing-vault-migration-and-repatch-guide.ko.md`](docs/06-existing-vault-migration-and-repatch-guide.ko.md)** ([🇺🇸 EN](docs/06-existing-vault-migration-and-repatch-guide.md)) — **`v2.0.2` 기존 볼트 무손실 이식·리패치·버전 업그레이드(`v2.0.0→v2.0.2`)·macOS/Linux 이식성·원자적 롤백 완전 안내서**
+> - **[`docs/07-personal-spe-chan-rsi-guide.ko.md`](docs/07-personal-spe-chan-rsi-guide.ko.md)** ([🇺🇸 EN](docs/07-personal-spe-chan-rsi-guide.md)) — **`v2.0.2` 각자만의 개인화 스페짱(Spe-chan) RSI 자가강화 엔진 운영·평가·롤백 완전 안내서**
+> - **[`docs/01-baseline-system-configuration.md`](docs/01-baseline-system-configuration.md)** — **상시 운영 기본 시스템 구성 백과사전** (Windows Tier 1~3 권장사양 · `913.shell` 무창 데몬 · 루프백 포트 맵 `:17940` Go `vault-hub` 포함 · 스페짱 로컬 **3-Model CoT** & OSK 4-Step 벤치마크 · 6-패널 멀티 CLI · **`47`개 코드 하네스 모듈 카탈로그** · 11종 범용 & 3-Tier 하드포크 플러그인)
+> - **[`docs/02-directory-tree-and-domain-catalog.md`](docs/02-directory-tree-and-domain-catalog.md)** — **`000.inbox` ~ `500.hub` ~ `900.maintenance` 전 도메인 폴더·리프 카탈로그** (`110.science` 46개 학문 리프 · `221.workpaper` 9-Kind · `400.resource/480.outbox/{481.deliverables,482.github}` · `500.hub` 5종 플랫 포털 · **`912.vein` 12대 폴리글롯 혈관** · **15편 분자 헌법** · `942.wiki` 온톨로지 허브)
+> - **[`docs/03-python-automation-and-7layer-gate.md`](docs/03-python-automation-and-7layer-gate.md)** — **보편 폴리글롯·Python 26대 자동화 도메인 · `VaultCli` 17+4종 치트시트 · `911.test` 10-Layer `tcheck` · 13-Rail Blunder Guard · `tpoly` & 12-Test Shadow Diff Oracle**
+> - **[`docs/04-pmest-v2-naming-and-bootstrap-guide.md`](docs/04-pmest-v2-naming-and-bootstrap-guide.md)** — **PMEST v2 + UDC 단일 기호 명명법 · 노트 & 영구 폴더 `file_id` O(1) 해석(`folder-resolver.py`) · 안전 리네임 & 8대상 연쇄 최신화 · 4단계 부트스트랩 가이드**
+> - **[`docs/05-polyglot-kernel-and-obsidian-plugin-architecture.md`](docs/05-polyglot-kernel-and-obsidian-plugin-architecture.md)** — **4언어 폴리글롯 가속(`Rust` 4-크레이트 · `Go` `:17940` · `Node ESM` · `Python`) · OSK 커널 · Lean-Math 원자 `.canvas` 분해기 · Zero-Lag 하드포크 옵시디언 플러그인 생태계**
+> - **[`packages/homepage-hub/README.md`](packages/homepage-hub/README.md)** — **`500.hub/` Warm Obsidian Bento 홈페이지 구조 & 무료 Google DeepMind WeatherNext 3 (`WN3→WN2→OM`) 스타터 패키지**
+> - **[`packages/ai-stack/README.md`](packages/ai-stack/README.md)** — **스페짱 로컬 3-Model CoT · 개인용 스페짱 RSI · OSK 4-Step · `LanceDB` · `OpenDecider` · 10-Layer `tcheck` · 6-역할 멀티 CLI 원클릭 패키징**
+> - **[`packages/obsidian-plugins/README.md`](packages/obsidian-plugins/README.md)** & **[`packages/spe-chan-obsidian-plugin/README.md`](packages/spe-chan-obsidian-plugin/README.md)** — **범용 실용 옵시디언 플러그인 11종 카탈로그 & 스페짱 Read-Only 위키 챗 플러그인 패키지**
+> - **[`scripts/README.md`](scripts/README.md) · [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md) / [`GEMINI.md`](GEMINI.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`VERSION`](VERSION)** — **리패치 CLI · 5-Layer 공개 검수기 · 전역 헌법 + L1 지연 로딩 맵 & `v2.0.2` 변경 이력**
+
+---
+
+## 0. Windows 기준 시스템·하드웨어 권장사양 (3-Tier System & Hardware Requirements)
+
+도입 목적과 보유 하드웨어에 따라 **GPU 없는 경량 볼트(Tier 1)**부터 **스페짱 로컬 AI(Tier 2)**, **풀 프로덕션 3-Model CoT + 6-패널 멀티 CLI + Rust/Go 로컬 빌드(Tier 3)**까지 단계적으로 선택 도입할 수 있습니다.
+
+| 도입 티어 | 권장 대상 워크로드 | OS · CPU · RAM | GPU · 저장공간 | 필수 런타임 스택 |
+|:---|:---|:---|:---|:---|
+| **Tier 1 (경량 · GPU 불필요)** | 표준 볼트 골격 · `500.hub/` 홈페이지 · 11종 옵시디언 플러그인 · Python/Node 스크립트 (Rust/Go 빌드 불필요 — 프리빌드 바이너리는 미포함) | **Windows 10/11 64-bit**<br/>4코어 CPU · **8GB RAM** | GPU 불필요<br/>**2GB SSD** | Python 3.12+ · Node 20+ · Obsidian 1.7+ |
+| **Tier 2 (권장 표준)** | **스페짱(Spe-chan) 로컬 AI** · `Harrier-OSS-v1-0.6B` / `Jina-Reranker-v3.5` CUDA · `LanceDB` · `OpenDecider-small` · **8GB VRAM에서도 `airq` 프로파일로 3-Model CoT 구동 가능** (`ImaJev-2B`는 CPU `num_gpu=0`, `Qwen3.8-4B`·`Spark-X2.6-1.7B`는 `keep_alive=0`으로 GPU 교대 로드) | **Windows 11 64-bit**<br/>8코어 CPU (Ryzen 5 / i5 이상) · **16~32GB RAM** | **NVIDIA GPU 8GB VRAM** (RTX 3060 / 4060+ CUDA 12)<br/>**15GB NVMe SSD** | Tier 1 + Ollama + ONNX CUDA 12 |
+| **Tier 3 (풀 프로덕션)** | **스페짱 3-Model CoT** (`Qwen3.8-4B`→`ImaJev-2B`→`Spark-X2.6-1.7B`) **동시 상주**(교대 로드 불필요) · **6-패널 멀티 CLI** · Rust/Go **고속 로컬 컴파일**(`tpoly`) | **Windows 11 64-bit**<br/>12~16코어 CPU · **32~64GB RAM** | **NVIDIA GPU 12~16GB+ VRAM** (RTX 4070 Ti / 4080+)<br/>**30GB NVMe SSD** | Tier 2 + **Rust 1.88+** · **Go 1.24+ (Windows x64 전용)** · Ollama |
+
+> **빠른 시작 A — 신규 볼트 (`git clone`)**:
+> ```bash
+> git clone https://github.com/BocchiChan1/obsidian-llm-wiki-os.git my-vault
+> cd my-vault
+> python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only
+> ```
+>
+> **빠른 시작 B — 이미 쓰는 내 옵시디언 볼트에 무손실 리패치 (`v2.0.2`)**:
+> ```bash
+> git clone https://github.com/BocchiChan1/obsidian-llm-wiki-os.git os-source
+> # 1. 변경 예정 항목 사전 확인 (기본 dry-run · 디스크 쓰기 0건)
+> python -B -X utf8 os-source/scripts/repatch_existing_vault.py --target "/path/to/your-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --dry-run
+> # 2. 안전 적용 (적용 전 자동 스냅샷 생성 · 원클릭 --rollback 보장)
+> python -B -X utf8 os-source/scripts/repatch_existing_vault.py --target "/path/to/your-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --apply
+> # 3. 나만의 개인화 스페짱 RSI 오프라인 드라이런 사이클 실행 (하드코딩 도메인 0건)
+> python -B -X utf8 "/path/to/your-vault/900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py" --vault "/path/to/your-vault" --offline cycle
+> ```
+> *(macOS / Linux 사용자는 `./900.maintenance/910.codey/913.shell/913-005.sh/bootstrap-unix.sh --vault "/path/to/your-vault" --install-shims` 실행 가능. 전체 안내: [`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md) · [`docs/07`](docs/07-personal-spe-chan-rsi-guide.ko.md).)*
+
+---
+
+## 1. 시스템 전체 작동 구조 (한눈에 보는 v2.0.2 아키텍처)
+
+```mermaid
+flowchart TD
+    subgraph IN["1. 입력 계층 (수집 · Read-Only 원본 보존)"]
+        I1["000.inbox (웹 리서치·다이제스트·메모 임시 버퍼 · Flat 0개 상주)"]
+        I2["400.resource (원본 PDF·문서·오디오·이미지 Copy-Only 아카이브)"]
+    end
+
+    subgraph RAW_WIKI["2. 940.llm-wiki 2계층 지식 엔진 (무손실 격리 + 온톨로지 컴파일)"]
+        R1["941.raw (무손실 원본 마크다운 격리 보관소)<br/>PMEST v2 파일명 · 표준 YAML · 10자리 불변 file_id 자동 부여"]
+        R2["942.wiki (도메인별 아웃링크 위키 허브 & 6대 온톨로지 축)<br/>llm-wiki.engine.py 자동 컴파일 · 949.logs 상태 기록"]
+    end
+
+    subgraph AI_ENGINE["3. 무료 로컬 3-Model CoT + 벡터 DB 판단 계층 (클라우드 토큰 0원)"]
+        A1["Harrier-OSS-v1-0.6B (1024d ONNX) + LanceDB 하이브리드 + Jina-Reranker-v3.5"]
+        A2["3-Model CoT Wiki Manager: Qwen3.8-4B -> ImaJev-2B (ThinkBooster/CePO) -> Spark-X2.6-1.7B (Pi-Wiki)"]
+        A3["OpenDecider-small (:8000 · P>=0.85 코드직행) & Read-Only Wiki Jail (:18793 · sys.addaudithook)"]
+    end
+
+    subgraph OSK_KERNEL["4. 4-언어 폴리글롯 OSK 커널 & 47-모듈 하네스 (910.codey)"]
+        K1["Rust 912-002.rs (vault-rs 4-crate · Coarse-FFI 21.9x-38.6x · VAULT_NO_RUST=1 즉시 롤백)"]
+        K2["Go 912-003.go (vault-hub :17940 · ~4MB heap · <2ms 캐시 & 데몬 RAM 감시)"]
+        K3["Python 912-001.py + Node ESM 912-004.mjs + folder-resolver.py (영구 폴더 file_id 100% O(1))"]
+        K4["911.test 10-Layer tcheck + 13-Rail Blunder Guard (PreToolUse 훅) + sentinel.py"]
+    end
+
+    subgraph CLI_PROMPT["5. 6-패널 멀티 CLI 오케스트레이션 & 920.prompt 헌법 계층"]
+        C1["921-700.ruskill 15편 분자 헌법 (00-index..14 · 124개 구 규칙 O(1) 역호환)"]
+        C2["921-300.corskill 통합 블런더 SSOT (*-blunders.md · 768d NPZ 회상)"]
+        C3["6-역할 멀티 CLI (Leader · Builder · Worker · Drone · Minion · Peon) + Alt+M Live Steer"]
+    end
+
+    subgraph LIVE_SURFACE["6. 500.hub Bento UI · Zero-Lag 하드포크 플러그인 · 느슨한 외부 출고 경계"]
+        S1["500.hub/ 플랫 5포털 (vault-site-hub Warm Obsidian Bento + 무료 WeatherNext 3 WN3->WN2->OM)"]
+        S2["Zero-Lag 하드포크 플러그인 (vault-file-tree v2 + 모바일 34KB · safe-startup-mediator :27129 · llm-wiki-chat :18793)"]
+        S3["400.resource/480.outbox (481.deliverables 단일 정본 + 482.github 공개 스테이징)"]
+    end
+
+    IN --> R1
+    R1 --> R2
+    R2 <--> AI_ENGINE
+    OSK_KERNEL <--> R1
+    OSK_KERNEL <--> AI_ENGINE
+    CLI_PROMPT <--> OSK_KERNEL
+    AI_ENGINE <--> LIVE_SURFACE
+    OSK_KERNEL <--> LIVE_SURFACE
+    CLI_PROMPT --> S3
+```
+
+---
+
+## 2. 2026-11 ~ 2026-12 아키텍처 핵심 진화 및 경로 통합 이력 (Migration & Retirement History)
+
+`v1.0.0`에서 `v2.0.0`으로 진화하면서 파편화되어 있던 UI·실수 원장·출고 폴더·개별 규칙을 **4대 구조적 통합(Consolidation)**으로 깔끔하게 일원화했습니다. 아래 표의 **퇴역 경로는 물리적으로 영구 제거**되었으며, `blunder-guard.py` Rail 2가 퇴역 폴더의 무단 재생성을 런타임에 원천 차단합니다.
+
+| 진화 축 | 퇴역 경로 / 구 구조 (영구 제거) | v2.0.0 정본 경로 / 신 구조 (2026-12-04) | 통합 아키텍처 이유 및 효과 |
+|:---|:---|:---|:---|
+| **① 최상위 UI 허브 독립** | `900.maintenance/950.UI/` (`951.map`, `952.homepage`) | **`500.hub/`** (플랫 영단어 5종: `home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md` + `AGENTS.md`) | 시스템 커널(`900`) 내부에 묻혀 있던 대시보드를 최상위 포털 계층(`500.hub/`)으로 승격하고 `vault-site-hub` Warm Obsidian Bento + 무료 WeatherNext 3 위젯으로 전면 전환 (`941.raw` 이관 예외) |
+| **② AI 실수·블런더 SSOT 일원화** | `900.maintenance/940.llm-wiki/948.mistake/` | **`900.maintenance/920.prompt/921.skill/921-300.corskill/*-blunders.md`** | 실수 사건 원장과 재발 방지 규칙이 이중 분기되던 문제를 제거하고 CLI별 `921-300.corskill` 블런더 SSOT + 768d NPZ 회상 + 13-Rail `blunder-guard`로 단일 통합 |
+| **③ 최종 산출물 출고장 통합** | 최상위 `800.outbox/` & `200.plan/220.tasks/222.output/` | **`400.resource/480.outbox/`** (`481.deliverables/` + `482.github/`) | 분산되어 있던 최종 산출물 출고 경로를 `400.resource/480.outbox/` 단일 정본으로 통합하고, `220.tasks/`는 실시간 작업장 `221.workpaper/`(9-Kind 모듈라이저)만 유지 |
+| **④ 15편 분자 헌법 · 4언어 폴리글롯 · 영구 폴더 ID** | 124개 파편 규칙 · 순수 Python 단일 실행 · 10-vein `912.vein` · 7-Layer `tcheck` | **15편 분자 헌법(`00-index`~`14`)** · **12-vein 4언어 폴리글롯(`Rust`/`Go`/`Node`/`Python`)** · **`folder-resolver.py` (100% O(1))** · **10-Layer `tcheck` + 13-Rail Blunder Guard** | 감사 속도 **`21.9x–38.6x` 가속**, `<2ms` Go 제어 평면(`:17940`), 폴더 리네임 시 코드 파손 `0건`, 124개 구 규칙 `aliases` 100% O(1) 역호환 |
+| **⑤ 공개 저장소 명칭 단순화** | 구 `obsidian-llm-wiki-architecture` | **`obsidian-llm-wiki-os`** (`https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`) | 단순 설계도를 넘어 실행 가능한 로컬 AI OSK·홈페이지·11종 플러그인 패키지를 포괄하는 명칭으로 직관화 |
+
+---
+
+## 3. 전체 볼트(Vault) 표준 디렉토리 트리 & 도메인별 역할 백과사전 (`000` ~ `500` ~ `900`)
+
+> **[핵심 설계 철학 (Open-Source LLM-Wiki Standard v2.0.0)]**
+> 1. **3자리 숫자 프리픽스(`000`~`500`·`900`) 고정**: 모든 최상위·하위 폴더 앞에 3자리 번호를 부여해 정렬 순서를 영구 고정하고, 각 폴더에 **단 하나의 명확한 책임(Single Responsibility)**만 부여합니다.
+> 2. **표면(Surface) 뷰와 원본(Raw) 데이터의 물리적 분리**: 사용자가 탐색기에서 여는 `000`~`400` 표면 폴더에는 **폴더 노트(`{folder}.md`), 자동 맵(`,.map.*`), 데이터베이스 뷰(`,.base.*`), `AGENTS.md`만** 남기고, 실제 일반 마크다운(`.md`) 문서는 상시 데몬(`raw-guard.py`)이 **`900.maintenance/940.llm-wiki/941.raw/<원래경로>/`**로 100% 자동 이관·동기화합니다 (`221.workpaper/`, `500.hub/`, `482.github/` 예외).
+> 3. **폴더별 `AGENTS.md` 지연 로딩(Lazy Load Map) & 영구 폴더 `file_id`**: 루트 `AGENTS.md`에는 전역 안전 프로토콜만 두고, 세부 도메인 규칙은 L1 `AGENTS.md`로 쪼개어 지연 로딩하며, 코드에서는 하드코딩 경로 대신 `folder-resolver.py`의 불변 폴더 `file_id`를 통해 O(1)로 접근합니다.
+
+### 3.1. 전체 볼트 마스터 디렉토리 트리 (`v2.0.0`)
+
+```text
+my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki Architecture Blueprint v2.0.0)
+├─ VERSION / CHANGELOG.md / LICENSE / README.md / README.ko.md  ← [공개 블루프린트 메타·버전·변경이력]
+├─ AGENTS.md / CLAUDE.md / GEMINI.md             ← [전역 헌법] 멀티 CLI 공통 프로토콜 및 L1 Load Map 라우터 ("규칙 갱생")
+├─ .agents/                                      ← [CLI 플러그인·스킬·네이티브 훅 미러 허브]
+│  ├─ AGENTS.md                                  ← .agents 전용 CLI 스킬·훅 로딩 규칙
+│  ├─ hooks.json                                 ← 네이티브 PreToolUse/PostToolUse 훅 블루프린트 (13-Rail · 모델라우팅 · 제약게이트)
+│  ├─ agents/                                    ← 서브에이전트 정의 (leader, builder, worker, drone, search, grep, audit)
+│  ├─ plugins/decider-fork-harness/              ← 4-Stage OpenDecider Fork Layer (sharp P>=0.85 코드직행 vs split 세션분기)
+│  └─ skills/                                    ← 7종 보편 CLI 스킬 (agent-desktop, bases, browser-automation, canvas.json, loop, markdown, test-code-inspector)
+├─ .cursor/ & .obsidian/                         ← [IDE 규칙·훅 미러 & 3-Tier 하드포크 옵시디언 플러그인 생태계]
+├─ docs/                                         ← [심층 아키텍처·리패치·개인 RSI 명세서 7권: 01~07 (06~07 영/한 이중언어)]
+├─ scripts/                                      ← [기존 볼트 무손실 리패치 CLI (`repatch_existing_vault.py`) & 5-Layer 공개 검수기]
+├─ packages/                                     ← [원클릭 도입 스타터 & 플러그인 패키지 4종]
+│  ├─ homepage-hub/                              ← 500.hub Warm Obsidian Bento CSS + 레이아웃 스키마 + 무료 WeatherNext 3 클라이언트
+│  ├─ ai-stack/                                  ← 로컬 3-Model CoT · 개인용 스페짱 RSI 프로파일 · LanceDB · OpenDecider · 10-Layer tcheck · 6-역할 CLI
+│  ├─ spe-chan-obsidian-plugin/                  ← 스페짱 Read-Only 위키 챗 옵시디언 플러그인 (Harrier 1024d + Jina + 3-Model CoT)
+│  └─ obsidian-plugins/                          ← 범용 제로-텔레메트리 실용 옵시디언 플러그인 11종 카탈로그 (Tier 1 GPU 불필요)
+│
+├─ 000.inbox/                                    ← [임시 수집함] 리서치·메모 임시 유입 (상주 0개 · Flat 원칙 · 000.inbox/AGENTS.md)
+│
+├─ 100.vault/                                    ← [영구 지식 도서관 본관] 학문(110)·인문(120)·원형과학(130)·비학문(140)·직무(150) (100.vault/AGENTS.md)
+│  ├─ 110.science/                               ← PMEST v2 46개 정규 학문 리프(Leaf) 체계 (영문 약어 ASCII 알파벳순 고정)
+│  │  ├─ 111.natural-science/                    ← 자연과학 5개 리프 (111-001.astro ~ 111-005.phys)
+│  │  ├─ 112.formal-science/                     ← 형식과학 9개 리프 (112-001.cs ~ 112-009.syst)
+│  │  ├─ 113.applied-science/                    ← 응용과학 13개 리프 (113-001.actuar ~ 113-013.mil)
+│  │  └─ 114.social-science/                     ← 사회과학 19개 리프 (114-001.anthro ~ 114-019.socwk)
+│  ├─ 120.humanity/                              ← 인문학 (121.arts 예술·문화 / 122.thought 철학·사상)
+│  ├─ 130.protoscience/ & 140.nonacademic/       ← 원형과학 및 비학문 4분류 (141.병리·142.정크·143.유사·144.반과학)
+│  ├─ 150.occupation/                            ← 직무·전문기술·학습 (151.specialized, 152.work, 153.learning — bare 150 금지)
+│  └─ 160.calendar/                              ← 연간·분기 캘린더 마스터
+│
+├─ 200.plan/                                     ← [루틴·작업지·타임라인] (200.plan/AGENTS.md)
+│  ├─ 210.routine/                               ← 자동화 루틴 (211.daily, 212.weekly, 213.health)
+│  ├─ 220.tasks/221.workpaper/                   ← 유일한 표면 실시간 작업장 (9-Kind 모듈라이저 wp-hub~wp-archive · _VerNN)
+│  └─ 230.timeline/                              ← 일일 회고(daily-feedback) 및 시계열 타임라인 기록
+│
+├─ 300.areas/                                    ← [장기 프로젝트·일상 관심 영역] (300.areas/AGENTS.md)
+│  ├─ 310.projects/                              ← 장기 프로젝트 영역 (311.active, 312.writing)
+│  └─ 320.domains/                               ← 지속 관심·실천 영역 (321.media, 322.hobbies, 323.practice)
+│
+├─ 400.resource/                                 ← [비마크다운 원본 아카이브 & 통합 출고장] (400.resource/AGENTS.md)
+│  ├─ 410.documents/                             ← 확장자별 문서·미디어 원본 (_inbox Copy-Only, .extracted 추출 캐시, 410-001.pdf ~ 410-006.notebooks)
+│  ├─ 420.source/                                ← 외부 유입 원본 소스 5대 리프 (articles, books, media, digests, references)
+│  ├─ 430.assets/                                ← 이미지·다이어그램 리소스 (_inbox, _plugin/excalidraw)
+│  ├─ 480.outbox/                                ← [통합 최종 산출물 출고장] (400.resource/480.outbox/AGENTS.md)
+│  │  ├─ 481.deliverables/                       ← 대외 제출 단일 정본 (481-001.pdf ~ 481-005.notebooks, 481-999.log, _superseded)
+│  │  └─ 482.github/                             ← 공개 GitHub 아키텍처·블루프린트 배포 스테이징 (941.raw 예외)
+│  └─ 490.log/                                   ← 400번대 전 영역 파일 활동 통합 감사 로그
+│
+├─ 500.hub/                                      ← [최상위 UI Bento 멀티 홈페이지 허브] 플랫 영단어 5종 (하위폴더·숫자 금지 · 941.raw 예외)
+│  ├─ AGENTS.md                                  ← 500.hub 포털 규약 헌법
+│  └─ home.md / today.md / projects.md / spaces.md / knowledge.md
+│
+└─ 900.maintenance/                              ← [OSK 자율 운영체제 커널 심장부] (900.maintenance/AGENTS.md · 4절 상세 해부)
+   ├─ 910.codey/                                 ← 911.test (10-Layer tcheck) · 912.vein (12대 폴리글롯 혈관) · 913.shell · 914.data (+ mobile-plugins/) · 915.code-harness (47모듈) · 919.logs
+   ├─ 920.prompt/                                ← 921.skill (6종 SSOT: 921-700.ruskill 15편 헌법 · 921-300.corskill 블런더 SSOT) · 922.baking · 928.custom
+   ├─ 930.agent/                                 ← 931.session (6-역할 공유) · 932.tasks · 939.logs (불변 감사)
+   └─ 940.llm-wiki/                              ← 941.raw (무손실 원본) · 942.wiki (4대 온톨로지·리파이너리 허브) · 949.logs
+```
+
+---
+
+### 3.2. 최상위 도메인별(`000` ~ `500.hub`) 핵심 기능 및 전용 도구 매핑표
+
+| 도메인 / 하위 폴더 | 핵심 기능 및 운영 규칙 | 연결된 전용 도구 및 CLI 단축 명령 |
+|:---|:---|:---|
+| **`000.inbox/`**<br/>임시 수집함 | • 외부 크롤러·다이제스트·빠른 메모가 처음 떨어지는 Flat 임시 버퍼<br/>• 상주 파일 `0개` 원칙: 분류 즉시 `941.raw` 또는 `420-004.digests`로 자동 이관 | • `,.code-harness.raw-guard.py` (상시 감지·이관)<br/>• `hclassify "<제목>" --body "..."` (도메인·태그 자동 판별) |
+| **`100.vault/110.science/`**<br/>46개 정규 학문 리프 | • 자연과학(5)·형식과학(9)·응용과학(13)·사회과학(19) 총 **46개 표준 학문 리프**로 고정<br/>• PMEST v2 `,n_sci,,phys`, `,f_sci,,cs` 기호로 1:1 매핑 | • `915.code-harness/,.code-harness.yaml.py` (`gen_vault_note_from_title()`)<br/>• `912-005.yaml/,.yaml.stem-leaf.yaml`<br/>• `truskill` (Rust Coarse-FFI 15편 헌법 전수 감사) |
+| **`100.vault/150.occupation/`**<br/>전문기술·실무·학습 | • `151.specialized`(엔지니어링, CLI, 옵시디언, 리서치)<br/>• `152.work`(업무·아키텍처 정본), `153.learning`(자기주도 학습) | • `houtlink <파일> --apply` (아웃링크 자동 연결)<br/>• `tid <file_id>` / `vhub query "/id?q=..."` (`<2ms`) |
+| **`200.plan/`**<br/>루틴·작업지·타임라인 | • `210.routine`: 일간·주간·건강 루틴 관리<br/>• **`221.workpaper`**: 유일한 표면 실시간 작업장 (**9-Kind 모듈라이저 `wp-hub`~`wp-archive`**, `_VerNN` 표준화, Lean-Math 원자 `.canvas` 분해기 연계)<br/>• `230.timeline`: 일일 회고 및 시계열 타임라인 | • `,.py.workpaper.modularizer.py` (9-Kind·필기 보호)<br/>• `,.py.canvas.lean-math-decomposer.py` (4-엔진 수식 원자 분해)<br/>• `tskeleton` / `tslice` / `tsha` |
+| **`300.areas/`**<br/>장기 프로젝트·지속 영역 | • `310.projects`: 진행 중 프로젝트(`311.active`) 및 장문 집필(`312.writing`)<br/>• `320.domains`: 미디어(`321`), 취미(`322`), 실천 기록(`323`) | • `912-008.json/,.json.entity-canonical-dict.json`<br/>• `,.code-harness.raw-guard.py` (표면/본문 자동 분리) |
+| **`400.resource/`**<br/>원본 아카이브 & 통합 출고장 | • **`410.documents`**: 원본 PDF·슬라이드·문서·오디오·노트북 (`_inbox` **Copy-Only** 불변 원칙)<br/>• **`420.source`**: 아티클·도서·미디어·다이제스트·레퍼런스 5종 고정<br/>• **`480.outbox`**: 최종 검증 산출물 단일 출고장(`481.deliverables/` + `_superseded/` 구버전 격리) & 공개 배포 스테이징(`482.github/`, `941.raw` 예외) | • `,.code-harness.outcome-verifier.py` (무결성 계약 검증)<br/>• `,.py.outbox.map-sync.py` (출고 맵 동기화)<br/>• `,.py.log.folder-activity.py --profile all` (`490.log`)<br/>• `tsha <파일>` (SHA12·UTF-8·줄 수 1줄 증명) |
+| **`500.hub/`**<br/>최상위 Bento 멀티 홈페이지 | • **플랫 영단어 5종 포털**(`home`, `today`, `projects`, `spaces`, `knowledge` — 하위 폴더·숫자 금지, `941.raw` 예외)<br/>• `vault-site-hub` 플러그인이 Warm Obsidian Bento UI + 무료 **Google DeepMind WeatherNext 3**(`WN3→WN2→OM`) 슬림 날씨 스트립을 렌더링 | • `,.py.home.sync-dashboard.py` (KPI 동기화)<br/>• `,.py.graph.color-and-map.py` (그래프 색상·맵)<br/>• `packages/homepage-hub/` (즉시 재사용 스타터 키트) |
+| **`<EXTERNAL_PRIVATE_VAULT>/`**<br/>볼트 외부 분리 보안 금고 | • 민감 금융 증빙·SSH 키·복구 키·인증서는 메인 볼트 바깥 별도 경로로 완전 분리하여 Git·클라우드·AI 훅 노출 원천 차단 | • OS ACL 잠금 (`icacls` / `chmod 700`)<br/>• AES-256 헤더 암호화 스냅샷 (`Kopia` / `7-Zip -mhe=on`) |
+
+---
+
+### 3.3. 루트 숨김 시스템 폴더(`.agents` · `.cursor` · `.obsidian`) & 전역 헌법 지연 로딩(`Lazy Load Map`) — "규칙 갱생"
+
+> **[⚡ 왜 "규칙 갱생(Rule Rehabilitation)"이 핵심인가?]**
+> 하나의 거대한 프롬프트 파일에 수천 줄의 세부 규칙을 구겨 넣으면 시작부터 컨텍스트가 포화되는 **'프롬프트 부패(Context Rot)'**가 일어납니다.
+> 본 아키텍처는 **① 루트 헌법에는 전역 안전 프로토콜과 9개 도메인 `Load Map`만 두고**, **② 세부 규칙은 각 L1 `AGENTS.md`로 쪼개어 지연 로딩**하며, **③ `921.skill` 정본에서 모든 CLI 미러로 동기화하고 네이티브 `PreToolUse` 훅(`.agents/hooks.json`)으로 런타임에 물리 강제**합니다.
+
+| 계층 구분 | 파일 경로 | 핵심 내용 및 런타임 강제 메커니즘 | 검증·동기화 도구 |
+|:---|:---|:---|:---|
+| **루트 전역 헌법**<br/>(항상 자동 로드) | `AGENTS.md` (Codex/공통)<br/>`CLAUDE.md` (Claude Code)<br/>`GEMINI.md` (Gemini/CLI) | • GUARDIAN 무삭제, `UTF-8 no BOM + LF`, 4언어 폴리글롯 + `folder-resolver.py`, 15편 분자 헌법, 10-Layer `tcheck`, 13-Rail Blunder Guard & `921-300.corskill` 통합 블런더 SSOT, 9개 도메인 `Load Map`만 간결 수록 | • `,.py.sync.cli.py sync`<br/>• `,.py.vault.agents-map.py` (`tagents`, `exit 0`) |
+| **도메인별 L1 헌법**<br/>(해당 작업 시에만 열람) | `000.inbox/AGENTS.md` · `100.vault/AGENTS.md`<br/>`200.plan/AGENTS.md` · `300.areas/AGENTS.md`<br/>`400.resource/AGENTS.md` · `400.resource/480.outbox/AGENTS.md`<br/>**`500.hub/AGENTS.md`** · `900.maintenance/AGENTS.md` · `.agents/AGENTS.md` | • 작업 도메인의 L1 `AGENTS.md` **단 1개만** 지연 로딩하여 초기 컨텍스트 토큰 소모량을 **90% 이상 감축** | • `,.py.maintenance.autonomous-loop.py` |
+| **`.agents/` 훅 & 4-Stage Fork 하네스** | `.agents/hooks.json`<br/>`.agents/skills/` (7종: `agent-desktop` 포함)<br/>`.agents/plugins/decider-fork-harness/` | • **네이티브 `PreToolUse` / `PostToolUse`**: 13-Rail `blunder-guard.py`, 서브에이전트 모델 라우팅 강제(`enforce-hydrogen.py`), `intent.constraint-gate.py`<br/>• **4-Stage OpenDecider**: Stage 1(`:8000` 확률 $p$) → Stage 2(`sharp` $p \ge 0.85$ 코드 직행 vs `split` 세션 분기) → Stage 3(`search`/`grep`/`audit` 3병렬 스웜 + Git Worktree) → Stage 4(`Advisor · on call`) | • `blunder-guard.py --verify-chain` (SHA-256 감사 체인) |
+
+---
+
+### 3.4. 핵심 표준 분류 체계 레퍼런스 (`110.science` 46개 학문 · `140.nonacademic` · `410`↔`481` 대칭 구조)
+
+#### 3.4.1. `100.vault/110.science/` — PMEST v2 `46`개 정규 학문 리프 전수 코드표
+
+| 상위 학문 분과 (PMEST `P`) | 리프 수 | 정규 학문 리프 폴더 (`{부모}-{번호}.{약어}` : 한글 학문명) 전수 목록 |
+|:---|---:|:---|
+| **`111.natural-science/`**<br/>자연과학 (`,n_sci`) · `n_sci/<약어>` | **`5`개** | `111-001.astro`(천문학) · `111-002.biol`(생물학) · `111-003.chem`(화학) · `111-004.earth`(지구과학) · `111-005.phys`(물리학) |
+| **`112.formal-science/`**<br/>형식과학 (`,f_sci`) · `f_sci/<약어>` | **`9`개** | `112-001.cs`(컴퓨터과학) · `112-002.dec`(의사결정론) · `112-003.dsci`(데이터과학) · `112-004.gt`(게임이론) · `112-005.info`(정보이론) · `112-006.logic`(논리학) · `112-007.math`(수학) · `112-008.stat`(통계학) · `112-009.syst`(시스템과학) |
+| **`113.applied-science/`**<br/>응용과학 (`,a_sci`) · `a_sci/<약어>` | **`13`개** | `113-001.actuar`(보험수리학) · `113-002.agri`(농학) · `113-003.arch`(건축학) · `113-004.dent`(치의학) · `113-005.eng`(공학) · `113-006.envsci`(환경과학) · `113-007.ergon`(인간공학) · `113-008.foodsci`(식품과학) · `113-009.forens`(법과학) · `113-010.hsci`(보건학) · `113-011.lis`(문헌정보학) · `113-012.med`(의학) · `113-013.mil`(군사학) |
+| **`114.social-science/`**<br/>사회과학 (`,s_sci`) · `s_sci/<약어>` | **`19`개** | `114-001.anthro`(인류학) · `114-002.archaeo`(고고학) · `114-003.busadm`(행정학) · `114-004.comm`(커뮤니케이션학) · `114-005.crim`(범죄학) · `114-006.cultst`(문화연구) · `114-007.demo`(인구학) · `114-008.devst`(개발학) · `114-009.econ`(경제학) · `114-010.edsci`(교육학) · `114-011.geog`(인문지리학) · `114-012.hist`(역사학) · `114-013.juris`(법학) · `114-014.ling`(언어학) · `114-015.mgmt`(경영학) · `114-016.polisci`(정치학) · `114-017.psych`(심리학) · `114-018.soc`(사회학) · `114-019.socwk`(사회복지학) |
+
+#### 3.4.2. `140.nonacademic/` 4대 비학문 격리 구역 & `410.documents/` ↔ `480.outbox/` 대칭 구조
+
+| 구분 | 폴더 경로 및 세부 구조 | 데이터 무결성 및 운영 철칙 |
+|:---|:---|:---|
+| **비학문 검증·격리 구역**<br/>(`100.vault/140.nonacademic/`) | `141.pathological-science/`(병리과학) · `142.junk-science/`(정크 사이언스) · `143.pseudoscience/`(유사과학) · `144.antiscience/`(반과학) | 과학적 사실(`110.science`)과 섞여 AI 추론·RAG 검색이 오염되는 것을 성격별 물리 격리로 방지 |
+| **원본 바이너리 보존소**<br/>(`400.resource/410.documents/`) | `_inbox/`(외부 미러), `.extracted/`(OCR/STT 텍스트 캐시), `410-001.pdf/` ~ `410-006.notebooks/` | **Copy-Only 불변 원칙**: 외부 기기 동기화 `_inbox/`는 절대 Move/삭제 금지, 복사(Copy)로만 정본화. 원본 바이너리는 `941.raw`에 복제하지 않음 |
+| **통합 최종 산출물 출고장**<br/>(`400.resource/480.outbox/`) | • **`481.deliverables/`**: `481-001.pdf/`, `481-002.slides/`, `481-003.docs/`, `481-004.md/`, `481-005.notebooks/`, `481-999.log/`, `_superseded/`<br/>• **`482.github/`**: 공개 GitHub 아키텍처·블루프린트 배포 스테이징 (`941.raw` 예외) | 원본(`410`)은 무수정 보존하고 검증 완료된 **단일 정본 1개만** 배치; 재발행 시 구버전은 `_superseded/`로 자동 격리하여 오발송 `0%` 보장 |
+
+---
+
+## 4. `900.maintenance` 심장부 4대 서브시스템 (`910` ~ `940`) · Local AI OSK 커널 · Rust/Go 폴리글롯 · Multi-Agent CLI 명세
+
+> **[💡 `900.maintenance` = OSK (Obsidian Space Kernel)]**
+> UI 허브가 최상위 `500.hub/`로 독립함에 따라, `900.maintenance/`는 순수 운영체제 커널인 **4대 계층 — 폴리글롯 코드·하네스(`910.codey`), 15편 헌법·스킬·통합 블런더(`920.prompt`), 6-역할 멀티 CLI 협업(`930.agent`), 2계층 LLM-Wiki 지식 엔진(`940.llm-wiki`)**으로 정예화되었습니다.
+
+### 4.1. `910.codey/` — 4-언어 폴리글롯 12대 혈관 · 10-Layer `tcheck` · 47대 코드 하네스 · OSK
+
+| 하위 폴더 | 폴더 기능 및 아키텍처 역할 | 내부 핵심 파일 · 엔진 · 도구 |
+|:---|:---|:---|
+| **`911.test/`**<br/>10-Layer 코드 검수·스테이징 허브 | • 신규·수정 코드를 본진(`912.vein/`)에 승격하기 전 시험 가동하는 격리 검증소 (`R-VEIN-01`)<br/>• **10-Layer `tcheck`**: `ast`/`encoding`/`ruff`/`pyflakes`/`mypy`/`bandit`/`vulture`/`pytest`/`R-PY-01..24`/`radon`(CC·MI)/`hypothesis`(경로 퍼징) 통과 후 4언어 자동 승격 | • `tcheck <파일> [--autofix] [--promote]`<br/>• `912-001.py/,.py.test.protocol-gate.py`<br/>• `.ruff.toml` · `,.test.status.md` (`CLAIM`/`COORD` 공용 상태판) |
+| **`912.vein/` (`912-001` ~ `912-012`)**<br/>4-언어 폴리글롯 12대 코드·데이터 혈관 | • **`912-001.py/`**: Python 오케스트레이션, AI/ML/ONNX/LanceDB 글루, 12-Test Shadow Diff Oracle, `VAULT_NO_RUST=1` 즉시 폴백<br/>• **`912-002.rs/`**: **Rust 4-크레이트 워크스페이스** (`vault-core`/`vault-audit`/`vault-cli`/`vault-accel` PyO3 Coarse-FFI **`21.9x–38.6x` 가속**, 외부 `%TEMP%\vault-rs-target` 강제)<br/>• **`912-003.go/`**: **Go 무의존성 제어 평면** (`vault-hub.exe` `127.0.0.1:17940`, ~4MB 힙, `<2ms` 캐시 조회 & `/daemons` RAM 감시)<br/>• **`912-004.mjs/`**: Node.js ESM 플러그인 회귀 테스트 & 모바일 34KB 빌드<br/>• **`912-005.yaml/` ~ `912-012.csv/`**: YAML 프레임(`stem-leaf.yaml`), 프롬프트 조각, HTML, JSON(**영구 폴더 `file_id` 맵** · 고유명사 사전), Bases, RAG 번들, 768d NPZ, CSV | • `tpoly build-all --prune-debug` (Rust+Go 통합 빌드·정리)<br/>• `vhub query /health` · `vhub daemons`<br/>• `truskill` · `tfastgrep`<br/>• `,.py.workpaper.modularizer.py` (9-Kind)<br/>• `,.py.canvas.lean-math-decomposer.py` (4-엔진 수식 원자 분해)<br/>• `,.py.rename.guardian.py` (SHA-256 롤백 대량 리네임) |
+| **`913.shell/`**<br/>무창 런처 & 스케줄러 | • Windows `pythonw.exe` + `CREATE_NO_WINDOW (0x08000000)` + `.vbs` 무창 래퍼 및 POSIX `sh`로 콘솔 깜빡임 `0건` 보장 | • `913-001.bat/` ~ `913-006.icon/` |
+| **`914.data/`**<br/>로컬 모델 · LanceDB · 모바일 34KB 플러그인 | • `914-009.onnx/`: `Harrier-OSS-v1-0.6B` (1024d) · `Jina-Reranker-v3.5` ONNX 가중치<br/>• `914-010.lance/`: `llm_wiki.lance`, `skills_compact.lance`, `selective_docs.lance` 3대 하이브리드 DB<br/>• **`mobile-plugins/`**: Android WebView 전용 **34KB 모바일 네이티브 분할 플러그인** (`R-MOBILE-PLUGIN-OVERLAY-01` 보호) | • `,.py.embedding.auto-sync.py` (30분 증분 동기화 + `:18793/reload`)<br/>• `,.mjs.mobile-plugins.build-and-test.mjs` |
+| **`915.code-harness/`**<br/>**`47`대 자율 방어·제어 코드 하네스 센터** | • **`control-tower.py`** (47번째 모듈): 4언어 폴리글롯 5축 중앙 제어 평면<br/>• **`folder-resolver.py`**: 영구 폴더 `file_id` **`100%` O(1)** 해석 (`~1.6µs/call`, 코드 내 경로 하드코딩 0건)<br/>• **`sentinel.py` + `blunder-guard.py`**: **13-Rail** 실시간 방화벽 + `921-300.corskill` 이중 기록 미이행 시 `COMPLIANCE_BLOCKED` 처벌<br/>• `raw-guard.py`, `safety-governor.py` (+ `.shadow.py`), `yaml.py`(`gen_vault_note_from_title()`), `file-tracker.py`, `outlink-healer.py`, `preop-backup.py` 등 총 47개 모듈 (전체 카탈로그: [`docs/01`](docs/01-baseline-system-configuration.md)) | • `,.code-harness.control-tower.py`<br/>• `,.code-harness.folder-resolver.py`<br/>• `,.code-harness.sentinel.py`<br/>• `,.code-harness.safety-governor.py` |
+| **`919.logs/`**<br/>감사·처벌·실행 로그 | • 코드 데몬, `tcheck`, `autonomous-loop`, SHA-256 해시 체인 감사 로그 및 처벌 원장 보관 (`.gitignore` 제외) | • `,.json.cli-punishment-ledger.json` |
+
+---
+
+### 4.2. `920.prompt/` — 15편 분자 헌법 (`921-700.ruskill`) · 통합 블런더 SSOT (`921-300.corskill`) · 6종 스킬
+
+하나의 거대한 프롬프트 대신 **역할별 6종 스킬 폴더**로 분리하고, 특히 `921-700.ruskill`은 과거 **124개 개별 규칙을 15편 분자 헌법(`00-index` + `01..14`)으로 무손실 통합**해 컨텍스트 효율과 검색 정확도를 동시에 극대화했습니다.
+
+| 하위 폴더 | 파일 접두어 | 핵심 기능 및 v2.0.0 아키텍처 역할 |
+|:---|:---|:---|
+| **`921-000.cskill/`** | `,.cskill.*` | **도구 프로토콜 스킬**: `912.vein/` 스크립트와 `code_id`로 1:1 매핑되는 실행 매뉴얼 (`tcheck --promote` 시 AST 파싱 자동 생성) |
+| **`921-100.txskill/`** | `,.txskill.*` | **텍스트·플러그인 스킬**: 마크다운 작성 포맷, 폴더 노트 규격, 옵시디언 플러그인 제어 규칙 |
+| **`921-200.taskill/`** | `,.taskill.*` | **업무·도메인 스킬**: 브라우저 자동화, 문서 파이프라인, 플러그인 이력, 공개 저장소 정제(`git.public-repo-sanitize`) 등 실무 노하우 |
+| **`921-300.corskill/`** | `,.corskill.*` | **코어 & 통합 블런더 SSOT**: GUARDIAN 원칙, 엔지니어링 노하우 플레이북, 그리고 **CLI별 통합 실수·재발 방지 원장(`*-blunders.md`)** 단일 정본 |
+| **`921-700.ruskill/`** | `,.ruskill.constitution.00..14` | **15편 분자 헌법 (SSOT)**: 총람(`00-index`) + 제01~14편으로 124개 구 규칙 100% 무손실 통합 + `aliases` O(1) 위키링크 역호환 보장 |
+| **`921-800.wfskill/`** | `,.wfskill.*` | **표준 워크플로우 스킬**: 다단계 도구를 엮는 표준 절차서 (`audit.ruskill-and-py-tools`, `rename` 등) |
+| **`922.baking/` & `928.custom/`** | `,.baking.*` / `,.custom.*` | 세션 진입 복합 프롬프트(`hroute` 라우팅) 및 CLI별 커스텀 시스템 프롬프트 미러 |
+
+---
+
+### 4.3. `930.agent/` — 6-역할 멀티 CLI 실시간 협업 · `Alt+M` Live Steer · 불변 감사 로그
+
+| 하위 폴더 | 핵심 기능 및 작동 방식 | 주요 파일 및 프로토콜 |
+|:---|:---|:---|
+| **`931.session/931-001.multi-cli/`** | • **6-역할 패널(`Leader`, `Builder`, `Worker`, `Drone`, `Minion`, `Peon`)**의 최근 출력을 경량 스냅샷으로 공유<br/>• **`Alt+M` live steer**: 실행 중인 패널에 실시간 방향 교정 전달 (`>350자`/멀티라인 한글은 `dispatch/,.steer.*.md`로 스필 후 짧은 포인터 전송으로 ConPTY 탈락 0건)<br/>• 네이티브 `PreToolUse` 훅(`.agents/hooks.json`)으로 런타임 13-Rail 가드 및 모델 라우팅 강제 | • `,.session.share.md` (전체 패널 상태 요약 인덱스 — 1순위 열람)<br/>• `,.session.share.<role>.md`<br/>• `packages/ai-stack/templates/cli-roles.yaml` |
+| **`932.tasks/932-001.multi-cli/`** | • 멀티 에이전트 작업 배정표 및 기계 검증 완료 로그 (`## Auto log` 하네스 자동 append, `CLAIM`/`COORD` 쓰기 경계 분리) | • `,.tasks.board.md` |
+| **`939.logs/`** | • 모든 CLI 세션의 대화 이력과 감사 스냅샷을 영구 보존하는 Append-Only 불변 블랙박스 | • `,.log.<cli>.<timestamp>.md` |
+
+---
+
+### 4.4. `940.llm-wiki/` — 2계층 지식 엔진 (`941.raw` · `942.wiki`) & 로컬 3-Model CoT 위키 매니저
+
+| 하위 폴더 | 핵심 기능 및 자동화 메커니즘 | 전용 도구 및 로컬 AI 스택 |
+|:---|:---|:---|
+| **`941.raw/`**<br/>무손실 원본 마크다운 정본 창고 | • `000.inbox`~`400.resource`의 모든 일반 마크다운(`.md`) 노트가 실제 저장되는 무손실 격리 보존소 (`221.workpaper`, `500.hub`, `482.github` 예외)<br/>• 도메인별 인벤토리 매니페스트(`,.raw.folders-overview.md`, `,.raw.list.<domain>.md`)를 위키링크 오염 없이 자동 유지 | • `,.code-harness.raw-guard.py` (실시간 자동 이관 및 `,.map.*`/`,.base.*` 동기화)<br/>• `gen_vault_note_from_title()` (원클릭 표준 생성) |
+| **`942.wiki/`**<br/>아웃링크 위키 허브 & 6대 온톨로지 | • **`942-100.overview/`**: 전체 위키 총괄·그래프·린트·합성 허브<br/>• **`942-200.entities/`**: PMEST 6대 온톨로지 축별 자동 분류 위키 (`personality`, `space`, `target`, `matter`, `energy`, `concepts`, `code-ontology`)<br/>• **`942-300.sources/`**: `400.resource` 외부 출처 매핑 허브<br/>• **`942-400.refinery/`**: 최상위 도메인별 정제 아웃링크 허브 | • **로컬 3-Model CoT 위키 매니저 (토큰 0원)**:<br/>  1) **`Qwen3.8-4B`** (ThinkBooster DeepConf/MUR 심층 추론)<br/>  2) **`ImaJev-2B`** (ThinkBooster PRM + CePO 반성 비평)<br/>  3) **`Spark-X2.6-1.7B`** (Pi-Wiki 각주 규율 초고속 합성)<br/>• **`Harrier-OSS-v1-0.6B` (1024d) + `LanceDB` + `Jina-Reranker-v3.5` + `OpenDecider-small`**<br/>• `twiki "<질의>" --top 6` · `tgrep "<질의>" --top 6` |
+| **`949.logs/`** | • LLM-Wiki 컴파일러 및 로컬 추론 엔진의 빌드 상태·소요 시간·토큰 절감률 기록 | • `,.py.llm-wiki.engine.py status` |
+
+#### 스페짱(Spe-chan) AI OSK 4-Step 최신 최적화 실측 벤치마크 & 3대 1초 롤백 스위치
+
+로컬 하이브리드 검색과 규범 무결성 검증을 실전 대규모 볼트(Windows NTFS)에서 스트레스 테스트하여 검증한 **OSK 4-Step 최적화 실측치**입니다. 각 계층은 환경변수 1개로 **1초 내 즉시 롤백**할 수 있습니다.
+
+| OSK 단계 | 핵심 최적화 메커니즘 | 실측 벤치마크 결과 (Windows NTFS) | 1초 즉시 롤백 환경변수 |
+|:---:|:---|:---|:---|
+| **Step 1** | Windows NTFS SQLite WAL 동시성 잠금 최적화 | 동시 읽기 **`14,034`회 오류 `0`건** (`0.00%` lock contention) | 기본 SQLite WAL 활성 |
+| **Step 2** | 외부 `%LOCALAPPDATA%` SQLite BM25 사이드카 인덱스 | 콜드 쿼리 **`1.11~3.52 ms`** (**`25×` 가속**) · 1파일 증분 갱신 **`8.39 ms`** | `VAULT_NO_LEXICAL_SQLITE=1` |
+| **Step 3** | OSK Fusion + `Harrier-OSS-v1-0.6B` 실측 코사인 하한(`0.624`) | **`Hit@1` `20→22/30`** · **`MRR` `0.7242→0.7589`** (`+0.0347`) · 음성대조(Negative Control) 기권 **`10/10`** (`100%` 환각 차단) | `VAULT_NO_OSK_FUSION=1` |
+| **Step 4** | SHA-256 규범 노후화 추적기 (`recheck-tracker`) | 헌법·스킬·코드 변경 시 연관 문서 노후화 즉시 탐지 및 재검증 유도 (규범 연결 **`1,434`** 엣지 추적, **오탐 `0`건**) | `VAULT_NO_STALENESS_LINT=1` |
+
+#### 클라우드 CLI 하네스 vs 무료 로컬 3-Model CoT · 벡터 DB 하네스 이원화 비교표
+
+| 비교 항목 | ① 클라우드 CLI 하네스 (`Leader`~`Peon`) | ② 로컬 3-Model CoT · 벡터 DB · OSK 폴리글롯 하네스 |
+|:---|:---|:---|
+| **담당 역할** | 고난도 아키텍처 설계, 복합 폴리글롯 구현, 심층 팩트체크, 최종 보고서 집필 | **대규모 문서·스킬 밀리초 검색**, 노트 분류, 아웃링크 추천, 단순 명령 자동 실행, 읽기 전용 각주 질의응답 |
+| **토큰 비용** | API/구독 쿼터 소모 (`tskeleton`/`tslice`로 85~95% 절감) | **클라우드 토큰 소모 `0원` (100% 로컬 추론 & 네이티브 실행)** |
+| **핵심 구성 요소** | • `AGENTS.md` L1 지연 로딩 맵 & 15편 분자 헌법<br/>• 네이티브 `PreToolUse` **13-Rail `blunder-guard.py`** + 모델 라우팅 강제 + `intent.constraint-gate.py`<br/>• **`safety-governor.py`**: `file_id` 무단 삭제 커널 차단<br/>• **`sentinel.py`**: `921-300.corskill` + `921.skill` 이중 기록 누락 시 `COMPLIANCE_BLOCKED`<br/>• **`tcheck`**: `911.test` **10-Layer** 승격 게이트 | • **로컬 3-Model CoT**: `Qwen3.8-4B` → `ImaJev-2B` (ThinkBooster/CePO) → `Spark-X2.6-1.7B` (Pi-Wiki)<br/>• **하이브리드 RAG**: `Harrier-OSS-v1-0.6B` (1024d) + `LanceDB` (`914-010.lance`) + `Jina-Reranker-v3.5` + `OpenDecider-small` (`:8000`, $P \ge 0.85$ `sharp`)<br/>• **Read-Only Jail (`:18793`)**: `sys.addaudithook` 커널 감옥<br/>• **폴리글롯 가속**: Rust `vault-rs` (`21.9x–38.6x`) + Go `vault-hub` (`:17940`, `<2ms`) |
+
+---
+
+## 5. `500.hub/` WeatherNext 3 홈페이지 & Zero-Lag 하드포크 옵시디언 플러그인 생태계
+
+> **[⚡ 왜 하드포크 격리(`R-PLUGIN-FORK-01`)와 `500.hub/` 독립이 필수인가?]**
+> 대형 볼트에서 커뮤니티 플러그인을 직접 패치한 채 `Update All`을 누르면 수정 사항이 증발하고, 무거운 CSS(`backdrop-filter`)나 950KB 데스크톱 번들이 모바일 WebView로 흘러들면 극심한 렌더링 버벅임이 발생합니다. 상세 설계는 [`docs/05-polyglot-kernel-and-obsidian-plugin-architecture.md`](docs/05-polyglot-kernel-and-obsidian-plugin-architecture.md)를 참조하십시오.
+
+| 플러그인 / 시스템 | 계층 (`R-PLUGIN-FORK-01`) | 핵심 아키텍처 및 Zero-Lag 불변 규칙 |
+|:---|:---:|:---|
+| **`vault-site-hub`**<br/>(`500.hub/` Bento 포털) | Tier A (자체 제작) | • `500.hub/{home,today,projects,spaces,knowledge}.md`를 **Warm Obsidian Bento** 7-Section 대시보드로 렌더링<br/>• **무료 Google DeepMind WeatherNext 3 슬림 날씨 스트립 (~115px)**: API 키 `0개`, **`WN3 → WN2 → OM`** 자동 폴백 + PM2.5/PM10 4등급 AQI + 글로벌 도시(`Seoul`, `Tokyo`, `New York`, `London`, `Paris`, `Sydney` 등) 스왑/검색 + `utc_offset_seconds` 현지시각 슬라이싱 + 20분 SWR `0ms` 디스크 캐시<br/>• `R-UI-01`(버튼 명시 리셋), `R-UI-04`(`backdrop-filter` `0건`), `R-VSH-SCROLL-01`(스크롤 점프 방지), `R-VSH-STARTUP-01` 준수 ([`packages/homepage-hub/`](packages/homepage-hub/README.md)) |
+| **`vault-file-tree` v2**<br/>(+ 모바일 34KB 분리) | Tier B (독립 포크) | • $O(\text{Folders})$ 바텀업 집계(`<0.4ms`), PMEST v2 4계층 중복 패싯 생략, **`221.workpaper` 9-Kind 분류(`wp-hub`~`wp-archive`)**, 시맨틱폭 가드(`<=29.5` 폭, 오버플로우 `0.00%`), `941.raw` 스마트 미러 드래그<br/>• **모바일 34KB 네이티브 분할 (`R-MOBILE-PLUGIN-OVERLAY-01`)**: `914.data/mobile-plugins/vault-file-tree/main.js`를 Node/Electron 의존성 `0건`의 경량 34KB 빌드로 영구 분리 보호 |
+| **`safe-startup-mediator`**<br/>(4계층 컴포지터 + `:27129`) | Tier A (자체 제작) | • **4계층 무렉 방화벽**: 이벤트 스로틀링(`R-SSM-NO-DROP-01` 구조 이벤트 0드롭) · `4ms` 프레임 예산 거버너 · 컴포지터 CSS 방화벽 · **Ghost Bridge (`127.0.0.1:27129`)** 무간섭 리로드·`data.json` 안전 언로드(`R-DATA-RACE-01`)·DOM 감사 |
+| **`llm-wiki-chat`**<br/>(`:18793` Read-Only Jail) | Tier A (자체 제작) | • `sys.addaudithook` 커널 레벨 Read-Only 감옥 위에서 로컬 **3-Model CoT** + `Harrier 1024d` + `Jina Reranker`로 근거 각주(`[1]`, `[2]`)만 정밀 응답 |
+| **`vault-chronology`** & **`vault-freedraw-pdf`** | Tier B (독립 포크) | • 2축 볼트 캘린더·루틴 자동 검증·우측 사이드바 단일 통합 + 60fps PDF 잉크 필기(`±8` 페이지 버퍼 · 7-Layer `_merged.pdf` 락 · 3-Way 외부 디스크 병합) |
+| **`memory-palace-3d`** · **`media-studio`** · **`rpg-spaced-repetition`** | Tier A (자체 제작) | • `.glb` 3D 지식의 궁전 + RSS/HLS VOD 구간반복·타임스탬프 미디어 노트 스튜디오 + PMEST v2 FSRS/RPG 간격 반복(로컬 AI 자동 채점 & 3D 기억의 궁전 연동) |
+
+---
+
+## 6. 즉시 도입 가능한 v2.0.2 스타터 패키지 (`packages/`) & 범용 실용 옵시디언 플러그인 11종 카탈로그
+
+복잡한 설명을 처음부터 직접 구현할 필요 없이, 핵심 모듈 4종 패키지, **개인용 스페짱 RSI 프로파일 템플릿**, 그리고 **11종 범용 실용 옵시디언 플러그인**을 바로 꺼내 쓸 수 있습니다:
+
+### 6.1. 패키지 인덱스 (`packages/`)
+
+| 패키지 경로 | 포함 내용 | 빠른 검증 명령 |
+|:---|:---|:---|
+| **[`packages/homepage-hub/`](packages/homepage-hub/README.md)** | `home-layout-schema.json` (7-Section Bento 스키마) · `styles.warm-obsidian.css` (`R-UI-01`/`R-UI-04` 준수) · `weathernext3-client.mjs` (독립형 무료 `WN3→WN2→OM` + AQI + Geocoding + SWR 클라이언트) · `manifest.starter.json` | `node --check packages/homepage-hub/weathernext3-client.mjs` |
+| **[`packages/ai-stack/`](packages/ai-stack/README.md)** | `pyproject.toml` · `requirements-ai.txt` · `ollama-models.json` · **`spe_chan_rsi_profile.template.json`** (개인용 스페짱 RSI 설정) · `docker-compose.ai.yml` · `bootstrap-ai-stack.py` · `templates/{hooks.json,cli-roles.yaml}` | `python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only` |
+| **[`packages/spe-chan-obsidian-plugin/`](packages/spe-chan-obsidian-plugin/README.md)** | **스페짱(Spe-chan) Read-Only 위키 챗 옵시디언 플러그인** (`manifest.json`, `main.js`, `styles.css` — `Harrier 1024d` + `Jina Reranker v3.5` + 3-Model CoT + Read-Only Jail) | `node --check packages/spe-chan-obsidian-plugin/main.js` |
+| **[`packages/obsidian-plugins/`](packages/obsidian-plugins/README.md)** | **범용 실용 옵시디언 플러그인 11종 카탈로그** (Tier 1 GPU 불필요 설치 가이드 & Zero-Lag 규격) | `node --check <plugin-dir>/main.js` |
+
+### 6.2. 범용 실용 옵시디언 플러그인 11종 요약 표
+
+| 순번 | 플러그인 ID | 분류 | 핵심 기능 및 실전 활용 |
+|:---:|:---|:---|:---|
+| `01` | **`media-studio`** | 미디어 · 학습 | RSS 기반 비디오·HLS VOD 통합 플레이어, Live Preview 인라인 시크, `#t=시작,끝` 구간반복, 타임스탬프·스크린샷 삽입 |
+| `02` | **`llm-wiki-chat`** | 로컬 AI 위키 | **스페짱(Spe-chan)** Read-Only Jail(`:18793`) 사이드바 챗봇 — `Harrier 1024d` + `Jina Reranker v3.5` + 3-Model CoT 근거 각주 질의응답 |
+| `03` | **`vault-site-hub`** | 대시보드 · UI | `500.hub/` 5종 플랫 Warm Obsidian Bento 포털 + 무료 **Google DeepMind WeatherNext 3** (`WN3→WN2→OM`) 슬림 날씨 스트립 |
+| `04` | **`safe-startup-mediator`** | 성능 · 관제 | 4계층 Zero-Lag 컴포지터 방화벽, `4ms` 프레임 거버너, 구조 이벤트 0드롭(`R-SSM-NO-DROP-01`), Ghost Bridge (`:27129`) |
+| `05` | **`empty-save-guard`** | 데이터 보호 | 에디터 경쟁 상태(race condition)로 내용이 있는 마크다운 파일이 `0B` 빈 파일로 덮어쓰이는 사고 원천 차단 |
+| `06` | **`maintenance-filter`** | 탐색 · 필터 | `900.maintenance`·`941.raw` 시스템 영역을 검색·Quick Switcher·링크 제안·그래프·백링크별로 독립 토글해 숨김 |
+| `07` | **`native-os-file-drag`** | 파일 연동 | 옵시디언 탐색기·에디터의 파일을 OS 네이티브 파일 탐색기·외부 앱으로 드래그 앤 드롭 교환 |
+| `08` | **`pdf-power-enhancer`** | PDF · 리서치 | 대용량 PDF 고속 탐색·확대·텍스트 인용 추출 및 주석 워크플로우 강화 |
+| `09` | **`media-speed-controller`** | 미디어 제어 | 볼트 내 임베드된 오디오·비디오 재생 속도 단축키 정밀 제어 (`0.5x`~`5.0x`) |
+| `10` | **`plugin-usage-tracker`** | 진단 · 계측 | 설치된 플러그인의 실제 사용 빈도와 기동·메모리 비용을 로컬 계측해 미사용 플러그인 정리 지원 |
+| `11` | **`status-bar-collapse`** | 레이아웃 가드 | 상태표시줄 항목이 본문을 침범할 때 원클릭 토글로 깔끔하게 접었다 펼치는 UI 가드 |
+
+---
+
+## 7. 파일 이름만 봐도 내용이 다 보이는 `PMEST v2 + UDC` 네이밍 & 영구 `file_id` 안전 리네임
+
+### 7.1. PMEST v2 파일명 공식
+```text
+,{상위P},,{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][@{방법론_또는_정보성종류}].{역할type}.md
+```
+
+| 순서 | 기호 | 패싯 이름 (YAML 속성) | 뜻 (무엇을 적는가?) | 보편 예시 |
+|:---:|:---:|:---|:---|:---|
+| **1** | **`,`** / **`,,`** | **P (Personality)** · `personality: ["상위", "하위"]` | 최상위 학문/도메인 및 하위 세부 분과 | `,f_sci,,cs` · `,a_sci,,eng` · `,occ,,dev` |
+| **2** | **`{ }`** | **Target (고유 대상)** · `target: ["..."]` | 기술·프로젝트·오픈소스·인물·표준 (`entity-canonical-dict.json`) | `{transformer}` · `{linux}` · `{python+rust}` |
+| **3** | **`~`** | **S (Space)** · `space: ["..."]` | 국가·기관·플랫폼·출처 공간 | `~arxiv` · `~kernel` · `~github` |
+| **4** | **`;`** | **M (Matter)** · `matter: ["..."]` | 문서가 다루는 핵심 재료·단일 개념·피행위 대상 | `;attention-mechanism` · `;scheduler` · `;ci-pipeline` |
+| **5** | **`!`** | **E (Energy)** · `energy: ["..."]` | 행위·과정·문제 해결·기능 동작 | `!benchmark` · `!bug-fix` · `!deploy` |
+| **6** | **`@`** | **Method (방법론·정보 종류)** · `method: ["..."]` | `@comparative`, `@structural`, `@spec`, `@guide`, `@review` (일반 노트는 생략) | `@comparative` · `@spec` · `@guide` |
+| **7** | **`.note.md`** | **Role Type** · `type: ["note"]` | 단일 원소(`len(type) == 1`). 일반 문헌 노트는 `.note.md` | `.note.md` · `.cskill.md` · `.rule.md` |
+
+- **완성 예시**: `,f_sci,,cs{transformer}~arxiv;attention-mechanism!benchmark@comparative.note.md` · `,a_sci,,eng{linux}~kernel;scheduler!bug-fix@spec.note.md`
+- **결합 기호 3원칙**: `_`(단어 내부 띄어쓰기), `-`(전체-부분 중첩), `+`(동일 패싯 대등 병렬 알파벳순)
+- **자동 생성 도구**: `915.code-harness/,.code-harness.yaml.py`의 `gen_vault_note_from_title()`로 파일명·YAML·아웃링크·`file_id`를 원클릭 생성합니다.
+
+### 7.2. 노트 & 영구 폴더 `file_id` O(1) 안전 리네임 & 8대상 연쇄 최신화 매트릭스
+
+| 안전 장치 | 핵심 도구 / 메커니즘 | 무결성 보장 원리 |
+|:---|:---|:---|
+| **① 노트 10자리 불변 `file_id`** | `registry.register-path.py` · `file-tracker.py` · `tid` · `vhub` | 문서명을 전면 개편하거나 폴더를 옮겨도 O(1) 해시 테이블로 최신 경로 즉시 추적 |
+| **② 영구 폴더 `file_id` 해석 (`100%`)** | `folder-resolver.py` + `,.json.folder-file-id-map.json` + 4언어/플러그인 공용 API | 코드 내 폴더 경로 리터럴 하드코딩 `0건` — 어느 폴더 이름을 변경해도 단 하나의 스크립트도 깨지지 않음 (`~1.6µs/call`) |
+| **③ 트랜잭션 안전 리네임** | `,.py.rename.guardian.py` · `rename.folder.py` · `rename.vault.py` · `outlink-healer.py` | 볼트 외부 백업 후 단일패스 최장일치 치환 + 위상정렬 이동 + SHA-256 롤백 매니페스트 + `0-stale` 감사 |
+
+- **8대상 연쇄 최신화 체크리스트**: ① `921-300.corskill/*-blunders.md` (변경·결함 선기록) → ② `stem-leaf.yaml` & `folder-file-id-map.json` → ③ 디스크 및 `941.raw` 파일·폴더명 → ④ `{folder}.md` / `,.map.*` / `,.base.*` → ⑤ `912.vein/` 4언어 코드 & `915.code-harness` → ⑥ 루트/L1 `AGENTS.md` → ⑦ `921.skill` & `.agents/skills` 미러 → ⑧ `921-700.ruskill` 15편 분자 헌법.
+
+---
+
+## 8. 전용 `VaultCli` 단축 도구 치트시트 (`17 + 4`종) & 4대 실전 인터페이스
+
+> 수천 줄짜리 파일이나 대규모 문서 집합을 통째로 읽지 않고, **로컬 AI·파이썬 AST·Rust/Go 네이티브 엔진이 필요한 줄(Line)만 핀셋 추출하여 클라우드 토큰을 85~95% 절감**합니다. 상세 명령표는 [`docs/03-python-automation-and-7layer-gate.md`](docs/03-python-automation-and-7layer-gate.md)를 참조하십시오.
+
+| 카테고리 | 단축 명령어 | 핵심 동작 및 사용 예시 |
+|:---|:---|:---|
+| **로컬 3-Model CoT & 벡터 검색 (6종)** | `twiki` · `tgrep` · `hsearch` · `hsolve` · `hskill` · `hroute` | • `twiki "941.raw와 500.hub 분리 원리" --top 6` (로컬 3-Model CoT 0원 브리핑)<br/>• `tgrep "dir_by_id" --top 6` (AST + LanceDB 정밀 줄 번호 반환)<br/>• `hsolve "깨진 아웃링크 자동 복구" --execute` (`OpenDecider` $P \ge 0.85$ 직행) |
+| **마이크로 자동화 (4종)** | `houtlink` · `hspec` · `hclassify` · `hcode` | • `houtlink <파일> --apply --fast` (`ids_outlink`/`code_id` 자동 채움)<br/>• `hclassify "Lean Math Canvas Audit" --body "..."` (PMEST 패싯·목적지 자동 분류) |
+| **토큰 90% 절감 열람 & 10-Layer 검수 (7종)** | `tskeleton` · `tslice` · `tid` · `tlinks` · `tsha` · `tdiff` · **`tcheck`** | • `tskeleton <파일> --max-lines 80` → `tslice <파일> 100:180`<br/>• `tsha <파일>` (SHA12 + UTF-8 no BOM + LF 1줄 증명)<br/>• `tcheck <파일.py> --autofix --promote` (**10-Layer 정적·동적·복잡도·퍼징 승격 게이트**) |
+| **폴리글롯 & OSK 커널 심 (4종)** | **`tpoly`** · **`vhub`** · **`truskill`** · **`tfastgrep`** | • `tpoly build-all --prune-debug` (Rust `%TEMP%\vault-rs-target` + Go 통합 빌드·정리)<br/>• `vhub query /health` · `vhub daemons` (Go `:17940` `<2ms` 조회·RAM 감사)<br/>• `truskill --json` (`~470ms` 15편 헌법 Rust 전수 감사) · `tfastgrep "<패턴>"` |
+
+### 4대 실전 인터페이스 패턴
+1. **옵시디언 내장 Read-Only 위키 챗봇 (`llm-wiki-chat` · `:18793`)**: `sys.addaudithook` 커널 Read-Only 감옥 위에서 로컬 3-Model CoT + BM25F + `LanceDB` + `Jina Reranker`로 근거 각주(`[1]`, `[2]`)만 응답.
+2. **브라우저 북마크 ↔ 볼트 동기화 (`Search-First` 사이드패널)**: 북마크 벡터 검색 + 백그라운드 본문 수집 + 옵시디언 폴더 트리 1:1 양방향 동기화.
+3. **비동기 원격 작업 큐 브릿지 (`931.session/.../.remote/`)**: 외부 기기 작업 투입 → 6-패널 멀티 CLI 수행 → 검증된 최종 정본을 `400.resource/480.outbox/`로 배출.
+4. **에이전트 전용 격리 브라우저 (`:9210/mcp` · CDP `:9110`)**: 사용자 일상 브라우저와 프로필·프로세스 100% 물리 격리(`R-SAFE-14`, 포커스 스틸 0건).
+
+---
+
+## 9. 상시 운영 기본 시스템 구성 · 외부 인프라 느슨한 결합 · 4단계 구축 로드맵
+
+### 9.1. 상시 운영 베이스라인 요약표 (상세: [`docs/01-baseline-system-configuration.md`](docs/01-baseline-system-configuration.md))
+
+| 계층 구분 | 권장 구성 요소 (데몬 · 포트 · 도구) | 핵심 운영 원칙 |
+|:---|:---|:---|
+| **OS · 무창 데몬 · 스케줄러** | `VaultCli` 17+4종 · Windows `pythonw.exe` + `CREATE_NO_WINDOW (0x08000000)` + `.vbs` / POSIX `systemd`·`launchd` | 콘솔 깜빡임 `0건` · 커널 네임드 뮤텍스 싱글톤으로 중복 실행 및 Commit Charge 고갈 차단 |
+| **로컬 AI · 벡터 DB · Go 허브** | `Ollama :11434` (3-Model CoT · `opendecider-small` · `nomic`) · `OpenDecider :8000` · **Go `vault-hub :17940`** · Read-Only Jail `:18793` · ONNX (`Harrier 1024d` · `Jina Reranker`) · `LanceDB` | 클라우드 토큰 `0원` · 30분 주기 무창 증분 임베딩 후 `:18793/reload` 무중단 핫리로드 · Go `~4MB` 힙 `<2ms` 서빙 |
+| **멀티 CLI · 15편 헌법 · 훅** | 6-역할 패널(`Leader`~`Peon`) · `Alt+M` live steer · `.agents/hooks.json` 13-Rail `blunder-guard` · `sync.cli.py` | `921.skill` SSOT 단방향 동기화 · 실수 시 `921-300.corskill` + `921.skill` 이중 기록 `COMPLIANCE_BLOCKED` 강제 |
+| **옵시디언 · 3-Tier 하드포크** | `500.hub/` 5포털 (`vault-site-hub` + 무료 WeatherNext 3) · `vault-file-tree` v2 (+ 모바일 34KB) · `safe-startup-mediator` (`:27129`) | `R-PLUGIN-FORK-01` 업데이트 충돌 차단 · `R-UI-04` `backdrop-filter` 0건 · Electron `Partitions` 보존 |
+| **동기화 · 보안 금고** | Git 싱글톤 데몬 + P2P/클라우드 미러(`_inbox` Copy-Only) + 볼트 외부 `zstd` 사전 스냅샷 + `<EXTERNAL_PRIVATE_VAULT>` AES-256 | 민감 키·인증서 메인 볼트 외부 물리 분리(`0%` Git·AI 노출) |
+
+### 9.2. 외부 시스템·인프라와의 업무 경계 분리표 (Loose Coupling Matrix — 포트·코드 충돌 `0%`)
+
+> **[🤝 연동 핵심 원칙: "코드·서버는 섞지 않고, 오직 깨끗한 마크다운/JSON 폴더(`000.inbox` ↔ `400.resource/480.outbox`)로만 대화한다"]**
+
+| 경계 구분 항목 | [영역 A] 옵시디언 LLM-Wiki 자율 지식 볼트 | [영역 B] 기존 외부 인프라 · 프로덕션 시스템 | 충돌 방지 약속 |
+|:---|:---|:---|:---|
+| **설치 경로** | 독립 로컬 폴더 `<VAULT_ROOT>/` (`000.inbox` ~ `500.hub` ~ `900.maintenance`) | 기존 서버 디렉터리, Docker 컨테이너, NAS 볼륨 | **디렉터리 겹침 `0%`** |
+| **네트워크 포트** | 루프백(`127.0.0.1`) 전용 고번호 포트만 선택 사용 (`:8000`, `:9110`, `:9210`, `:11434`, `:17940`, `:18793`, `:27129` — 전부 환경변수 변경 가능) | 기존 웹 서버·DB·프록시 포트 그대로 유지 | **외부 포트 개방 없음 · 포트 충돌 `0%`** |
+| **데이터 교환 경계** | **수신**: `000.inbox/` → `941.raw` 지식 흡수 / **발신**: **`400.resource/480.outbox/`** (`481.deliverables` · `482.github`) 단일 정본 배출 | 지식화 대상만 `000.inbox/` 드롭 · 검증된 최종 정본만 `480.outbox/`에서 소비 | API 강결합 없이 **순수 파일 드롭 느슨한 결합** |
+| **장애 격리** | 옵시디언·로컬 AI·`vault-hub` 중단 시에도 외부 서버 영향 `0%` | 외부 서버 점검·재배포 중에도 로컬 지식 탐색·편집 100% 정상 | **상호 장애 전파 `0%`** |
+
+### 9.3. 실패 없는 4단계 단계별 구축 체크리스트 (Step-by-Step Roadmap — v2.0.2)
+
+- [ ] **Step 1 — 신규 볼트 클론 OR 기존 볼트 무손실 리패치 (소요: 즉시)**
+  - **신규 볼트**: `v2.0.2`을 `<VAULT_ROOT>`로 클론해 `000.inbox` ~ `500.hub` ~ `900.maintenance` 표준 폴더 트리, 루트 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`, `.agents/hooks.json`을 확보합니다.
+  - **기존 볼트**: `scripts/repatch_existing_vault.py --target <내_볼트> --mode repatch --raw-mode hybrid_inplace --dry-run` → `--apply`로 기존 노트 삭제 `0건`·원자적 스냅샷 롤백을 보장하며 이식합니다 ([`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md)).
+- [ ] **Step 2 — `500.hub/` Warm Obsidian Bento 홈페이지 & `vault-profile.json` 라우팅 활성화**
+  - [`packages/homepage-hub/`](packages/homepage-hub/README.md)로 `500.hub/` 5종 플랫 포털과 무료 WeatherNext 3 날씨 스트립을 가동하고, `912-008.json/vault-profile.json`(`hybrid_inplace` 또는 `strict_941_raw`), `921-700.ruskill` 15편 헌법, `gen_vault_note_from_title()`, `folder-resolver.py`를 연결합니다.
+- [ ] **Step 3 — 무료 로컬 3-Model CoT · 개인용 스페짱 RSI · `LanceDB` · 10-Layer `tcheck` 장착**
+  - [`packages/ai-stack/`](packages/ai-stack/README.md)의 `bootstrap-ai-stack.py --check-only`로 AI 스택을 점검하고, **개인용 스페짱 RSI**(`912-001.py/,.py.spe-chan.personal-rsi.py --offline cycle`, [`docs/07`](docs/07-personal-spe-chan-rsi-guide.ko.md))를 실행해 내 볼트로부터 음성대조군 0회귀로 자가강화를 시작합니다. macOS/Linux에서는 `913-005.sh/bootstrap-unix.sh --install-shims`를 사용합니다.
+- [ ] **Step 4 — 6-패널 멀티 CLI · Zero-Lag 하드포크 플러그인 · 외부 파일 교환 확장 (선택 확장)**
+  - [`packages/ai-stack/templates/cli-roles.yaml`](packages/ai-stack/templates/cli-roles.yaml) 기반 6-역할 멀티 CLI 워크스페이스, `llm-wiki-chat` (`:18793`), `safe-startup-mediator` (`:27129`), 격리 에이전트 브라우저(`:9210`), 그리고 `000.inbox/` ↔ `400.resource/480.outbox/` 외부 파일 교환 파이프라인을 연결합니다.

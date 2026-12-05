@@ -1,0 +1,19 @@
+[package]
+name = "vault-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "vault-rs"
+path = "src/,.rs.cli.main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+once_cell.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+vault-core = { path = "../vault-core" }
+vault-audit = { path = "../vault-audit" }

@@ -1,0 +1,980 @@
+/* LLM Wiki Read-Only Chat styles.css */
+
+.llm-wiki-chat-view-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  box-sizing: border-box;
+}
+
+/* Header bar */
+.llm-wiki-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  padding: 10px 12px !important;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  flex-shrink: 0;
+  gap: 8px !important;
+}
+
+.llm-wiki-title-group {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-weight: 600;
+  font-size: 13px;
+  width: 100% !important;
+  min-width: 0;
+}
+
+.llm-wiki-title-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.llm-wiki-badge-btn {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 2px 10px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  line-height: 1 !important;
+  cursor: pointer;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  transition: filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  user-select: none;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-shadow: none !important;
+}
+
+.llm-wiki-badge-btn:hover {
+  filter: brightness(1.1);
+}
+
+.llm-wiki-badge-btn.is-locked {
+  background: rgba(34, 197, 94, 0.14) !important;
+  border-color: #22c55e !important;
+  color: #22c55e !important;
+}
+
+.llm-wiki-header-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+.llm-wiki-action-btn {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center;
+  height: 28px !important;
+  min-height: 28px !important;
+  width: 100% !important;
+  padding: 2px 6px !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  border-radius: 5px !important;
+  cursor: pointer;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--interactive-normal);
+  color: var(--text-normal);
+  transition: background 0.15s ease;
+  user-select: none;
+  white-space: nowrap !important;
+}
+
+.llm-wiki-action-btn:hover {
+  background: var(--interactive-hover);
+}
+
+/* Control bar */
+.llm-wiki-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary-alt);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.llm-wiki-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.llm-wiki-model-select {
+  padding: 4px 6px;
+  font-size: 11px;
+  border-radius: 4px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  flex: 1 1 180px;
+  max-width: 100%;
+  min-width: 140px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.llm-wiki-note-toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.llm-wiki-note-indicator {
+  font-size: 11px;
+  color: var(--text-muted);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Message stream */
+.llm-wiki-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+  box-sizing: border-box;
+}
+
+/* Welcome Card */
+.llm-wiki-welcome-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.llm-wiki-welcome-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-normal);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.llm-wiki-welcome-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.llm-wiki-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.llm-wiki-starter-chip {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  text-align: left;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-accent);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.llm-wiki-starter-chip:hover {
+  background: var(--interactive-hover);
+  border-color: var(--interactive-accent);
+}
+
+/* Message Bubbles */
+.llm-wiki-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 95%;
+  word-break: break-word;
+}
+
+.llm-wiki-msg.user {
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.llm-wiki-msg.assistant {
+  align-self: flex-start;
+  width: 100%;
+}
+
+.llm-wiki-msg.system {
+  align-self: center;
+  width: 100%;
+}
+
+.llm-wiki-msg-bubble {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.llm-wiki-msg.user .llm-wiki-msg-bubble {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-bottom-right-radius: 2px;
+}
+
+.llm-wiki-msg.assistant .llm-wiki-msg-bubble {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  border-bottom-left-radius: 2px;
+}
+
+.llm-wiki-msg.system .llm-wiki-msg-bubble {
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: var(--text-normal);
+  font-size: 11.5px;
+}
+
+/* Markdown typography */
+.llm-wiki-p {
+  margin: 0 0 6px 0;
+}
+
+.llm-wiki-p:last-child {
+  margin-bottom: 0;
+}
+
+.llm-wiki-heading {
+  margin: 8px 0 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.llm-wiki-list {
+  margin: 4px 0 6px 16px;
+  padding: 0;
+}
+
+.llm-wiki-list li,
+.llm-wiki-msg-body li {
+  margin-bottom: 6px;
+  line-height: 1.58;
+}
+
+.llm-wiki-inline-code {
+  background: var(--background-primary);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  font-family: var(--font-monospace);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.llm-wiki-msg pre {
+  background: var(--background-primary);
+  padding: 8px 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 6px 0;
+  border: 1px solid var(--background-modifier-border);
+}
+
+.llm-wiki-msg pre code {
+  font-family: var(--font-monospace);
+  font-size: 11.5px;
+}
+
+.llm-wiki-link {
+  color: var(--text-accent);
+  text-decoration: none;
+  cursor: pointer;
+  border-bottom: 1px dashed var(--text-accent);
+  font-weight: 500;
+}
+
+.llm-wiki-link:hover {
+  color: var(--text-accent-hover);
+  border-bottom-style: solid;
+}
+
+.llm-wiki-cite-ref {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-accent);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  text-decoration: none;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+
+.llm-wiki-cite-ref:hover {
+  background: var(--interactive-hover);
+  border-color: var(--interactive-accent);
+  color: var(--text-accent-hover);
+}
+
+.llm-wiki-cite-ref + .llm-wiki-cite-ref {
+  margin-left: 3px;
+}
+
+.llm-wiki-sources:not(.llm-wiki-cot-trace) .llm-wiki-source-snippet,
+.llm-wiki-sources:not(.llm-wiki-cot-trace) .llm-wiki-fileid-badge,
+.llm-wiki-sources:not(.llm-wiki-cot-trace) .llm-wiki-score-badge {
+  display: none !important;
+}
+
+.llm-wiki-sources-list.is-links-only {
+  gap: 4px;
+}
+
+.llm-wiki-source-link-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.llm-wiki-source-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Sources section */
+.llm-wiki-sources {
+  margin-top: 8px;
+  border-top: 1px solid var(--background-modifier-border);
+  padding-top: 6px;
+  font-size: 11.5px;
+}
+
+.llm-wiki-sources-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-muted);
+  user-select: none;
+  outline: none;
+}
+
+.llm-wiki-sources-summary:hover {
+  color: var(--text-normal);
+}
+
+.llm-wiki-sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.llm-wiki-source-item {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.llm-wiki-source-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.llm-wiki-source-title {
+  font-weight: 500;
+  font-size: 11.5px;
+  color: var(--text-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.llm-wiki-score-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--background-secondary-alt);
+  color: var(--text-muted);
+}
+
+.llm-wiki-fileid-badge {
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--background-secondary-alt);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  border: 1px solid var(--background-modifier-border);
+  margin-left: 4px;
+}
+
+.llm-wiki-source-snippet {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+/* Probes in system card */
+.llm-wiki-probe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.llm-wiki-probe-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.llm-wiki-probe-ok {
+  color: #22c55e;
+  font-weight: 600;
+}
+
+/* Metadata footer */
+.llm-wiki-meta-footer {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  border-top: 1px dotted var(--background-modifier-border);
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Loading bubble */
+.llm-wiki-loading-dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 6px;
+}
+
+.llm-wiki-dot {
+  width: 5px;
+  height: 5px;
+  background-color: var(--text-muted);
+  border-radius: 50%;
+  animation: llm-wiki-bounce 1.2s infinite ease-in-out;
+}
+
+.llm-wiki-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.llm-wiki-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes llm-wiki-bounce {
+  0%, 80%, 100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Composer */
+.llm-wiki-composer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.llm-wiki-composer-inner {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.llm-wiki-input {
+  flex: 1;
+  resize: none;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: var(--font-interface);
+  line-height: 1.4;
+  outline: none;
+  min-height: 44px;
+  max-height: 120px;
+  box-sizing: border-box;
+}
+
+.llm-wiki-input:focus {
+  border-color: var(--interactive-accent);
+}
+
+.llm-wiki-send-btn {
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 12.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  transition: opacity 0.15s ease;
+  height: 44px;
+  user-select: none;
+}
+
+.llm-wiki-send-btn:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.llm-wiki-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Graph View AI Controller & Quickbar */
+.llm-wiki-graph-quickbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 6px !important;
+  margin-bottom: 4px !important;
+  background: var(--background-secondary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.llm-wiki-graph-quickbar-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.llm-wiki-graph-quickbar-chips {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.llm-wiki-graph-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 2px 7px !important;
+  margin: 0 !important;
+  font-size: 10.5px !important;
+  font-weight: 500;
+  border-radius: 4px !important;
+  background: var(--background-primary) !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  color: var(--text-normal) !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.llm-wiki-graph-chip:hover {
+  background: var(--interactive-hover) !important;
+  border-color: var(--interactive-accent) !important;
+  color: var(--text-accent) !important;
+}
+
+.llm-wiki-graph-chip.is-reset {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: var(--text-muted) !important;
+}
+
+.llm-wiki-graph-chip.is-reset:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #ef4444 !important;
+  border-color: #ef4444 !important;
+}
+
+/* Applied Graph Action Card inside Assistant Messages */
+.llm-wiki-graph-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--background-secondary-alt);
+  border: 1px solid var(--background-modifier-border);
+  box-sizing: border-box;
+}
+
+.llm-wiki-graph-card.is-applied {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.llm-wiki-graph-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.llm-wiki-graph-card-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--interactive-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.llm-wiki-graph-stats-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  white-space: nowrap;
+}
+
+.llm-wiki-graph-card-summary {
+  font-size: 11.5px;
+  color: var(--text-normal);
+  line-height: 1.45;
+}
+
+.llm-wiki-graph-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.llm-wiki-graph-tag-pill {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-accent);
+  font-family: var(--font-monospace);
+}
+
+.llm-wiki-graph-tag-pill.is-more {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.llm-wiki-graph-pipeline-line {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.llm-wiki-graph-card-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.llm-wiki-graph-action-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 2px 8px !important;
+  margin: 0 !important;
+  font-size: 10.5px !important;
+  font-weight: 500;
+  border-radius: 4px !important;
+  background: var(--interactive-normal) !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  color: var(--text-normal) !important;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.llm-wiki-graph-action-btn:hover {
+  background: var(--interactive-hover) !important;
+  border-color: var(--interactive-accent) !important;
+}
+
+.llm-wiki-graph-action-btn.is-reset {
+  color: var(--text-muted) !important;
+}
+
+.llm-wiki-graph-action-btn.is-reset:hover {
+  color: #ef4444 !important;
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+.llm-wiki-graph-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Passive Suggestion Button */
+.llm-wiki-graph-suggest-wrap {
+  margin-top: 6px;
+}
+
+.llm-wiki-graph-suggest-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  border-radius: 4px !important;
+  background: var(--background-secondary-alt) !important;
+  border: 1px dashed var(--interactive-accent) !important;
+  color: var(--text-accent) !important;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.llm-wiki-graph-suggest-btn:hover {
+  background: var(--interactive-hover) !important;
+  border-style: solid !important;
+}
+
+.llm-wiki-graph-suggest-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+/* ==========================================================================
+   Text Selection & Copy/Paste Enablement (Overrides Obsidian user-select:none)
+   ========================================================================== */
+.llm-wiki-messages,
+.llm-wiki-msg,
+.llm-wiki-msg-bubble,
+.llm-wiki-msg-body,
+.llm-wiki-p,
+.llm-wiki-heading,
+.llm-wiki-list,
+.llm-wiki-list li,
+.llm-wiki-inline-code,
+.llm-wiki-msg pre,
+.llm-wiki-msg pre code,
+.llm-wiki-welcome-title,
+.llm-wiki-welcome-desc,
+.llm-wiki-system-header,
+.llm-wiki-probe-item,
+.llm-wiki-source-item,
+.llm-wiki-source-title,
+.llm-wiki-source-snippet,
+.llm-wiki-graph-card-summary,
+.llm-wiki-graph-tag-pill,
+.llm-wiki-graph-pipeline-line,
+.llm-wiki-meta-footer-text,
+.llm-wiki-note-indicator {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+.llm-wiki-msg-body,
+.llm-wiki-p,
+.llm-wiki-list li,
+.llm-wiki-msg pre code,
+.llm-wiki-source-snippet,
+.llm-wiki-input {
+  cursor: text;
+}
+
+.llm-wiki-input {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+.llm-wiki-messages:focus {
+  outline: none;
+}
+
+.llm-wiki-messages ::selection,
+.llm-wiki-msg-bubble ::selection {
+  background: rgba(99, 102, 241, 0.32);
+  color: inherit;
+}
+
+.llm-wiki-msg.user .llm-wiki-msg-bubble ::selection {
+  background: rgba(255, 255, 255, 0.36);
+  color: var(--text-on-accent);
+}
+
+/* Copy Buttons (excluded from text selection so Ctrl+A / drag only copies prose) */
+.llm-wiki-copy-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 1px 7px !important;
+  margin: 0 !important;
+  font-size: 10px !important;
+  font-weight: 500;
+  border-radius: 4px !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  background: var(--background-primary) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.llm-wiki-copy-btn:hover {
+  background: var(--interactive-hover) !important;
+  color: var(--text-normal) !important;
+  border-color: var(--interactive-accent) !important;
+}
+
+.llm-wiki-copy-btn.is-copied {
+  border-color: #22c55e !important;
+  color: #22c55e !important;
+  background: rgba(34, 197, 94, 0.12) !important;
+}
+
+.llm-wiki-meta-footer {
+  justify-content: space-between;
+}
+
+.llm-wiki-meta-copy-btn {
+  margin-left: auto !important;
+  flex-shrink: 0;
+}
+
+.llm-wiki-user-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+  opacity: 0.78;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.llm-wiki-msg.user:hover .llm-wiki-user-actions {
+  opacity: 1;
+}
+
+.llm-wiki-code-wrap {
+  position: relative;
+  margin: 6px 0;
+}
+
+.llm-wiki-code-wrap pre {
+  margin: 0 !important;
+  padding-top: 24px !important;
+}
+
+.llm-wiki-code-copy-btn {
+  position: absolute !important;
+  top: 4px;
+  right: 6px;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+.llm-wiki-code-wrap:hover .llm-wiki-code-copy-btn {
+  opacity: 1;
+}

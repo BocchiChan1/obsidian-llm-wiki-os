@@ -1,0 +1,9 @@
+{
+  "id": "vault-site-hub",
+  "name": "Vault Site Hub & Bento Multi-Portal",
+  "version": "2.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Renders 500.hub and per-folder homepages as interactive Warm Obsidian Bento portals with live KPIs, FREE Google DeepMind WeatherNext 3 (WN3->WN2->OM) global weather strip, D-Day countdowns, SVG charts, subfolder cards, and unified filter/sort engine.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

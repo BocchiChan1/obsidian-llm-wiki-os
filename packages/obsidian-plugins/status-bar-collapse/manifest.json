@@ -1,0 +1,9 @@
+{
+  "id": "status-bar-collapse",
+  "name": "Status Bar Collapse",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Prevents status bar overflow with horizontal scrolling and a sticky < / > collapse toggle. (상태표시줄 넘침 방지 및 좌측 끝 < / > 접기/펴기 토글)",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

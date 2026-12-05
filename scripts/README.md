@@ -1,0 +1,97 @@
+### Public Release Verification, Existing-Vault Repatch & Cross-Platform Scripts (`scripts/`)
+
+This directory contains the zero-tolerance public release gate and non-destructive existing-vault repatch engine for **`obsidian-llm-wiki-os` (v2.0.2)**. Run these tools before any commit, pull request, vault migration, or public tag release on Windows (PowerShell 5.1+ / Windows Terminal), macOS, or Linux.
+
+---
+
+### 1. Included Tools
+
+| File | Purpose | Exit Contract |
+|:---|:---|:---|
+| [`repatch_existing_vault.py`](repatch_existing_vault.py) | **Non-Destructive Existing-Vault Repatch, Fresh Setup, Upgrade & Atomic Rollback Engine** (`--mode fresh\|repatch\|upgrade`, `--raw-mode hybrid_inplace\|strict_941_raw`, `--dry-run` default, `--apply`, `--rollback <id>`, pure Python 3.10+ stdlib, Windows/macOS/Linux) | `0` = PASS, `1` = FAIL |
+| [`audit_public_release.py`](audit_public_release.py) | **5-Layer Nuclear Public Release Gate** (Zero-Leak PII hash scan, Layer 1B Plugin/Media Privacy, Secrets, Polyglot Syntax/Encoding/Link check, Retired paths/Artifacts, Windows `CREATE_NO_WINDOW` guard) | `0` = PASS (`0` blocking findings), `1` = FAIL |
+| [`../tests/test_public_smoke.py`](../tests/test_public_smoke.py) | **Clean Mock-Vault E2E Smoke Suite** (Mock vault skeleton, WeatherNext 3 Node ESM client, AI Stack bootstrap, Core Harness import, Auditor 5-Layer & Layer 1B self-tests, Existing-Vault Repatch/Upgrade/Rollback E2E, Personal Spe-chan RSI closed-loop E2E) | `0` = 8/8 PASS, `1` = FAIL |
+| [`../900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py`](../900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py) | **Personal Spe-chan RSI Engine** (`init` · `observe` · `mine-gaps` · `propose` · `evaluate` · `promote` · `rollback` · `dashboard` · `cycle` — zero hardcoded domains, atomic snapshot + SHA-256 ledger) | `0` = PASS, `1` = FAIL |
+| [`../900.maintenance/910.codey/913.shell/913-005.sh/bootstrap-unix.sh`](../900.maintenance/910.codey/913.shell/913-005.sh/bootstrap-unix.sh) | **macOS / Linux Bootstrap & Unix VaultCli Shim Installer** (pairs with [`vaultcli.sh`](../900.maintenance/910.codey/913.shell/913-005.sh/vaultcli.sh)) | `0` = PASS |
+| [`../packages/ai-stack/bootstrap-ai-stack.py`](../packages/ai-stack/bootstrap-ai-stack.py) | Local AI stack, runtime, and skeleton verifier (`--check --json`) | `0` = Healthy |
+
+---
+
+### 2. Cross-Platform One-Click Commands (Windows PowerShell 5.1+ · macOS/Linux)
+
+Run from the repository root (`C:\Users\<USER>\obsidian-llm-wiki-os` or `~/obsidian-llm-wiki-os`):
+
+```powershell
+# 0A) Preview non-destructive repatch onto YOUR existing Obsidian vault (zero disk mutations)
+python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --dry-run
+
+# 0B) Apply non-destructive repatch (creates automatic rollback snapshot first)
+python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --apply
+
+# 0C) Upgrade an existing obsidian-llm-wiki-os vault (e.g. v2.0.0 -> v2.0.2) while preserving user data
+python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --mode upgrade --apply
+
+# 0D) Roll back a repatch snapshot byte-for-byte if needed
+python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --list-snapshots
+python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --rollback <SNAPSHOT_ID>
+
+# 0E) Run YOUR Personal Spe-chan RSI offline dry-run cycle
+python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py --vault "C:\Users\<USER>\my-obsidian-vault" --offline cycle
+
+# 1) 5-Layer Public Release Gate (human-readable table)
+python -B -X utf8 scripts/audit_public_release.py
+
+# 2) Machine-readable JSON output (or write UTF-8 LF JSON file directly via --json-out)
+python -B -X utf8 scripts/audit_public_release.py --json
+python -B -X utf8 scripts/audit_public_release.py --json-out audit-report.json
+
+# 3) Strict mode (also treat Layer 5 missing CREATE_NO_WINDOW warnings as blocking FAIL)
+python -B -X utf8 scripts/audit_public_release.py --strict-layer5
+
+# 4) Clean Mock-Vault E2E Smoke Suite (standalone Python — zero pytest cache pollution)
+python -B -X utf8 tests/test_public_smoke.py
+
+# 5) Clean Mock-Vault E2E Smoke Suite (via pytest without writing cache into repo)
+python -B -X utf8 -m pytest -p no:cacheprovider tests/test_public_smoke.py -v
+
+# 6) Dump all unique https?:// URLs across the repo (for Loop 07 entropy sweep)
+python -B -X utf8 scripts/audit_public_release.py --dump-urls
+python -B -X utf8 scripts/audit_public_release.py --dump-urls --json-out urls.json
+
+# 7) AI Stack & Runtime Health Check
+python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check
+```
+
+> **Why `-B` and `-p no:cacheprovider`?**
+> Using `python -B` (`PYTHONDONTWRITEBYTECODE=1`) and `-p no:cacheprovider` guarantees that neither `__pycache__/` nor `.pytest_cache/` is written into the repository tree, keeping **Layer 4** (`0` build/cache artifacts) clean at all times.
+
+---
+
+### 3. Five Verification Layers
+
+1. **Layer 1 — Zero-Leak PII & Personal Path Scan (`L1_PII`)**
+   - Uses a salted SHA-256 75-signature bank (zero plaintext personal strings stored in the public repository) plus a structural Windows user-path detector (`C:\Users\<real_user>` fails while explicit placeholders such as `C:\Users\<USER>` pass).
+   - Optional local private blocklist: pass `--extra-blocklist C:\Users\<USER>\private-denylist.txt` (kept outside the repo).
+1B. **Layer 1B — Plugin & Media Privacy Gate (`L1B_PLUGIN_MEDIA_PRIVACY`)**
+   - Blocks personal `data.json` inside `packages/obsidian-plugins/`, `packages/spe-chan-obsidian-plugin/`, and `.obsidian/plugins/` (allowing `manifest.json` and `data.example.json`).
+   - Blocks leaked personal binary images (`.webp`/`.png`/`.jpg`/`.jpeg` outside `docs/assets/`), hardcoded YouTube channel/playlist IDs (`UC...` / `PL...`), 32-hex streaming channel hashes, and personal custom launch URIs.
+2. **Layer 2 — Secret & Credential Scan (`L2_SECRET`)**
+   - Blocks GitHub tokens, API keys, AWS keys, PEM private keys, Bearer tokens, and personal email domains.
+3. **Layer 3 — Polyglot Syntax, Encoding, Lint & Relative Link Gate (`L3_SYNTAX`)**
+   - `.py`: UTF-8 (no BOM) + LF + temp-dir `py_compile` + `ruff check --select E9,F821 --no-cache`
+   - `.js` / `.mjs`: UTF-8 (no BOM) + `node --check` + zero `backdrop-filter`
+   - `.css`: UTF-8 (no BOM) + zero `backdrop-filter` (`R-UI-04`)
+   - `.json` / `.yaml` / `.yml` / `.toml`: UTF-8 (no BOM) + strict parser validation
+   - `.bat`: 100% 7-bit ASCII + CRLF
+   - `.md`: UTF-8 (no BOM) + every relative link `[text](rel/path)` verified against real files on disk
+4. **Layer 4 — Retired Paths, Nested `.git` & Build Artifacts (`L4_STRUCTURE`)**
+   - Blocks retired directories (`800.outbox`, `900.maintenance/950.UI`, `900.maintenance/940.llm-wiki/948.mistake`, `200.plan/220.tasks/222.output`), nested `.git`, `target/`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `node_modules/`, `*.pyc`, `desktop.ini`, and `.env`.
+5. **Layer 5 — Windows `No-Console-Flash` Guard (`L5_NO_CONSOLE_FLASH`)**
+   - Inspects Python `subprocess` calls in `915.code-harness/`, `912-001.py/`, `scripts/`, and `packages/` via AST to verify `creationflags=CREATE_NO_WINDOW` (`0x08000000`) protection. Reports warnings by default and enforces blocking exit `1` under `--strict-layer5`.
+
+---
+
+### 4. Repository Reference
+
+- Main overview: [`../README.md`](../README.md)
+- Public repository URL: `https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`
