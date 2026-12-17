@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""4-element AGENTS.md contract. exit 0 = map + wiring + no forbidden OSS.
+"""4-element VAULT.md / L1 AGENTS.md contract. exit 0 = map + wiring + no forbidden OSS.
 file_id: "pyd67490c1"
 
   python -X utf8 ,.py.vault.agents-map.py
@@ -22,25 +22,37 @@ try:
 except ImportError:  # pragma: no cover
     yaml = None
 
-def _resolve_vault_root() -> Path:
+
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())
+    )
+
+
+def _resolve_vault_root(explicit_vault: str | None = None) -> Path:
+    if explicit_vault and explicit_vault.strip():
+        return Path(explicit_vault.strip())
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
-            ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):
-                return ep
+            return Path(env_root)
     for p in Path(__file__).resolve().parents:
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():
+        if _is_vault_root(p):
             return p
     for p in Path(__file__).resolve().parents:
         if (p / "900.maintenance").is_dir():
             return p
-    return Path(__file__).resolve().parents[4]
+    parents = Path(__file__).resolve().parents
+    return parents[4] if len(parents) > 4 else Path(__file__).resolve().parent
 
 
 VAULT = _resolve_vault_root()
 # [[910.codey]] - 코드 인프라
-CFG = VAULT / "900.maintenance/910.codey/912.vein/912-005.yaml/,.yaml.vault.agents-map.yaml"
+CFG_REL = "900.maintenance/910.codey/912.vein/912-005.yaml/,.yaml.vault.agents-map.yaml"
+CFG = VAULT / CFG_REL
 
 
 def _load_vault_accel() -> Any | None:
@@ -59,8 +71,19 @@ def _load_vault_accel() -> Any | None:
         return None
 
 
-def load_cfg() -> dict:
+def _is_mock_enabled(argv: list[str] | None = None) -> bool:
+    args = argv if argv is not None else sys.argv[1:]
+    if "--mock" in args:
+        return True
+    return os.environ.get("VAULT_AGENTS_MAP_MOCK", "").strip() == "1"
+
+
+def load_cfg(*, allow_mock: bool = False) -> dict:
     if not CFG.is_file():
+        if not allow_mock:
+            raise ValueError(
+                f"missing required config {CFG_REL} (pass --mock or set VAULT_AGENTS_MAP_MOCK=1 for synthetic fallback)"
+            )
         canonical_l1 = (
             "000.Inbox",
             "100.Atlas",
@@ -68,9 +91,7 @@ def load_cfg() -> dict:
             "300.Field",
             "400.Archive",
             "400.Archive/480.Publish",
-            "500.Hub",
             "900.maintenance",
-            ".agents",
         )
         legacy_aliases: dict[str, tuple[str, ...]] = {
             "000.Inbox": ("000.inbox",),
@@ -79,7 +100,6 @@ def load_cfg() -> dict:
             "300.Field": ("300.areas",),
             "400.Archive": ("400.resource",),
             "400.Archive/480.Publish": ("400.resource/480.outbox",),
-            "500.Hub": ("500.hub",),
         }
         default_l1: list[str] = []
         seen_low: set[str] = set()
@@ -93,21 +113,25 @@ def load_cfg() -> dict:
                     default_l1.append(alt)
                     seen_low.add(alt.lower())
                     break
+        if not default_l1:
+            raise ValueError("empty l1 in synthetic mock fallback (no L1 AGENTS.md found)")
         return {
             "max_lines": 80,
+            "root_file": "VAULT.md",
             "root_needles": [],
             "l1_headings": [],
             "l1": [{"name": d} for d in default_l1],
             "wiring": {},
             "needles": {},
             "forbidden_oss": ["letitloop", "loopd", "loop-guard", "agentsge"],
-            "vendor_roots": ["900.maintenance/910.codey/917.vendor"],
+            "vendor_roots": ["900.maintenance/910.codey/914.data"],
+            "_mock_fallback": True,
         }
     if yaml is None:
-        raise SystemExit("[agents-map] FAIL\n- PyYAML missing")
+        raise ValueError("PyYAML missing")
     data = yaml.safe_load(CFG.read_text(encoding="utf-8")) or {}
-    if not data.get("l1"):
-        raise SystemExit("[agents-map] FAIL\n- empty l1 in yaml")
+    if not isinstance(data, dict) or not data.get("l1"):
+        raise ValueError("empty l1 in yaml")
     return data
 
 
@@ -118,23 +142,28 @@ def _read(path: Path) -> str:
 def check(cfg: dict) -> list[str]:
     errors: list[str] = []
     max_lines = int(cfg.get("max_lines") or 80)
-    root = VAULT / "AGENTS.md"
+    root_name = str(cfg.get("root_file") or "VAULT.md")
+    root = VAULT / root_name
+    if not root.is_file() and root_name != "space.md" and (VAULT / "space.md").is_file():
+        root_name = "space.md"
+        root = VAULT / root_name
+    if not root.is_file() and cfg.get("_mock_fallback") and (VAULT / "AGENTS.md").is_file():
+        root_name = "AGENTS.md"
+        root = VAULT / root_name
     if not root.is_file():
-        errors.append("missing root AGENTS.md")
+        errors.append(f"missing root {root_name}")
     else:
         text = _read(root)
         for needle in cfg.get("root_needles") or []:
             if needle not in text:
-                errors.append(f"root AGENTS.md missing {needle!r}")
+                errors.append(f"root {root_name} missing {needle!r}")
     headings = list(cfg.get("l1_headings") or [])
-    for row in cfg.get("l1") or []:
+    l1_rows = list(cfg.get("l1") or [])
+    if not l1_rows:
+        errors.append("empty l1 domain list")
+    for row in l1_rows:
         name = str(row.get("name") or "")
         path = VAULT / name / "AGENTS.md"
-        if not path.is_file() and name.lower() == "500.hub":
-            alt_name = "500.hub" if name == "500.Hub" else "500.Hub"
-            alt_path = VAULT / alt_name / "AGENTS.md"
-            if alt_path.is_file():
-                path = alt_path
         if not path.is_file():
             errors.append(f"missing {name}/AGENTS.md")
             continue
@@ -154,7 +183,6 @@ def check(cfg: dict) -> list[str]:
     pairs = (
         # [[910.codey]] - 코드 인프라
         ("constraint_gate", "900.maintenance/910.codey/912.vein/912-001.py/,.py.intent.constraint-gate.py"),
-        ("loop_skill", ".agents/skills/loop/SKILL.md"),
         ("hooks", ".cursor/hooks.json"),
         # [[910.codey]] - 코드 인프라
         ("cursor_loop", "900.maintenance/910.codey/912.vein/912-001.py/,.py.herdr.cursor-loop.py"),
@@ -180,16 +208,35 @@ def check(cfg: dict) -> list[str]:
 
 
 def main() -> int:
+    global VAULT, CFG
+    args = sys.argv[1:]
+    want_json = "json" in args or "--json" in args
+    allow_mock = _is_mock_enabled(args)
+    if "--vault" in args:
+        idx = args.index("--vault")
+        if idx + 1 < len(args):
+            VAULT = _resolve_vault_root(args[idx + 1])
+            CFG = VAULT / CFG_REL
+    errors: list[str] = []
+    l1: list[str] = []
     accel = _load_vault_accel()
-    if accel is not None and hasattr(accel, "check_agents_map"):
+    if not allow_mock and CFG.is_file() and accel is not None and hasattr(accel, "check_agents_map"):
         rep = accel.check_agents_map(str(VAULT))
         l1 = list(rep.get("l1") or [])
         errors = list(rep.get("errors") or [])
+        if not l1:
+            errors.append("empty l1 domain list")
     else:
-        cfg = load_cfg()
-        errors = check(cfg)
-        l1 = [str(r.get("name") or "") for r in (cfg.get("l1") or [])]
-    if len(sys.argv) > 1 and sys.argv[1] == "json":
+        try:
+            cfg = load_cfg(allow_mock=allow_mock)
+        except ValueError as exc:
+            errors = [str(exc)]
+        else:
+            errors = check(cfg)
+            l1 = [str(r.get("name") or "") for r in (cfg.get("l1") or [])]
+            if not l1 and "empty l1 domain list" not in errors:
+                errors.append("empty l1 domain list")
+    if want_json:
         print(json.dumps({"ok": not errors, "l1": l1, "errors": errors}, ensure_ascii=False))
         return 1 if errors else 0
     if errors:

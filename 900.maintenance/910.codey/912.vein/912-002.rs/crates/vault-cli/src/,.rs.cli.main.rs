@@ -289,13 +289,13 @@ mod tests {
 
     #[test]
     fn verify_bare_aliases_parse() {
-        assert!(Cli::try_parse_from(["vault-rs", "sha", "AGENTS.md"]).is_ok());
+        assert!(Cli::try_parse_from(["vault-rs", "sha", "VAULT.md"]).is_ok());
         assert!(Cli::try_parse_from(["vault-rs", "id", "gh2tj6tq7o"]).is_ok());
-        assert!(Cli::try_parse_from(["vault-rs", "links", "AGENTS.md"]).is_ok());
+        assert!(Cli::try_parse_from(["vault-rs", "links", "VAULT.md"]).is_ok());
         assert!(
-            Cli::try_parse_from(["vault-rs", "skeleton", "AGENTS.md", "--max-lines", "50"]).is_ok()
+            Cli::try_parse_from(["vault-rs", "skeleton", "VAULT.md", "--max-lines", "50"]).is_ok()
         );
-        assert!(Cli::try_parse_from(["vault-rs", "slice", "AGENTS.md", "1:10"]).is_ok());
+        assert!(Cli::try_parse_from(["vault-rs", "slice", "VAULT.md", "1:10"]).is_ok());
         assert!(Cli::try_parse_from(["vault-rs", "diff", "--stat"]).is_ok());
         assert!(Cli::try_parse_from(["vault-rs", "scan-ids", "--json"]).is_ok());
         assert!(Cli::try_parse_from(["vault-rs", "graph-scan", "--parse-links", "--json"]).is_ok());

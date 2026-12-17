@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "3.0.0",
+  "schemaVersion": "3.1.0",
   "architecture": "Local 3-Model CoT Wiki Manager (Spe-chan OSK + Turbo Hybrid BM25s+PPR+3-Way RRF + airq 8GB VRAM Swap) + Hybrid RAG + Calibrated System-1 Router",
   "cloudTokenCost": 0,
   "airqProfile": {

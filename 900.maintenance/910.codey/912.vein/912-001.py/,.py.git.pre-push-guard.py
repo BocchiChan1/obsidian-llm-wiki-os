@@ -131,8 +131,11 @@ def find_vault_root() -> Path | None:
                 return cand
     cur = Path(__file__).resolve()
     for parent in cur.parents:
-        if (parent / ".obsidian").is_dir() and (
-            (parent / "AGENTS.md").is_file() or (parent / "space.md").is_file()
+        if (
+            (parent / "VAULT.md").is_file()
+            or (parent / "space.md").is_file()
+            or ((parent / "900.maintenance").is_dir() and (parent / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((parent / "AGENTS.md").is_file() and (parent / "900.maintenance").is_dir())  # file-id-bootstrap
         ):
             return parent
     return None

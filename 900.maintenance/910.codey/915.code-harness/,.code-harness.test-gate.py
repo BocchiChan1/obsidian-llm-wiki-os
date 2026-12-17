@@ -33,7 +33,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[3],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -61,15 +68,25 @@ CREATE_NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if o
 IDLE_PRIORITY_CLASS: int = 0x00000040 if os.name == "nt" else 0
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _resolve_vault_root() -> Path:
-    env_root = os.environ.get("VAULT_ROOT", "").strip()
-    if env_root:
-        ep = Path(env_root)
-        if ep.is_dir() and (ep / "AGENTS.md").is_file():
-            return ep
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_root = os.environ.get(env_key, "").strip()
+        if env_root:
+            ep = Path(env_root)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
     cur = Path(__file__).resolve()
     for p in (cur.parent, *cur.parents):
-        if (p / "AGENTS.md").is_file() and (p / _fid_rel("q0xak1fez2", fallback="900.maintenance")).is_dir():
+        if _is_vault_root(p) and (p / _fid_rel("q0xak1fez2", fallback="900.maintenance")).is_dir():  # file-id-bootstrap
             return p
     return Path(__file__).resolve().parents[3]
 
@@ -83,8 +100,8 @@ PY_TOOLS_DIR = VAULT / _fid_rel("jykjezukut", fallback="900.maintenance/910.code
 RULE_DIR = VAULT / _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill")
 # [[920.prompt]] - 프롬프트
 SKILL_DIR = VAULT / _fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill")
-# [[948.mistake]] - 에이전트 실수·반성 기록
-MEMORY_DIR = VAULT / _fid_rel("mempal933", fallback="900.maintenance/940.llm-wiki/948.mistake")
+# [[921-300.corskill]] - 에이전트 블런더·교훈 SSOT
+MEMORY_DIR = VAULT / _fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill")
 # [[911.test]] - 메인 샌드박스
 TEST_DIR = VAULT / _fid_rel("wgw68p7akm", fallback="900.maintenance/910.codey/911.test")
 # [[930.agent]] - AI 작업공간
@@ -120,7 +137,7 @@ WALK_SKIP_DIRS = {
     "913-007.npz",
     "914-009.onnx",
     "914-010.lance",
-    "917.vendor",
+    "914.data",
     "audit-wt",
     ".syncthing",
     ".trash",

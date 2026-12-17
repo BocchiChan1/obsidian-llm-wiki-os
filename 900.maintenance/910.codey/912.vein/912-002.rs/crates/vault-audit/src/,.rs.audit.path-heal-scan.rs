@@ -59,6 +59,8 @@ pub const DEFAULT_PROTECTED_FILENAMES: &[&str] = &[
     ",.ps1.cli.herdr-tabs.ps1",
     "herdr-tabs.ps1",
     ",.py.herdr.activate-session-cli.py",
+    "VAULT.md",
+    "space.md",
     "AGENTS.md",
     "CLAUDE.md",
     "GROK.md",
@@ -682,7 +684,7 @@ mod tests {
             vault_core::folder_id::rel_by_id(v, "fncb0becba", "900.maintenance/910.codey/919.logs");
         let py_rel = vault_core::folder_id::rel_by_id(v, "jykjezukut", "");
 
-        tv.write("AGENTS.md", "# root\n");
+        tv.write("VAULT.md", "# root\n");
         tv.write(".stignore", "*.tmp\n");
         tv.write(
             &format!("{v100}/MyNote.MD"),
@@ -709,20 +711,20 @@ mod tests {
 
         // Exact + lowercase + stem + stem-lowercase for .md files
         assert_eq!(
-            res.entries.get("AGENTS.md"),
-            Some(&vec!["AGENTS.md".to_string()])
+            res.entries.get("VAULT.md"),
+            Some(&vec!["VAULT.md".to_string()])
         );
         assert_eq!(
-            res.entries.get("agents.md"),
-            Some(&vec!["AGENTS.md".to_string()])
+            res.entries.get("vault.md"),
+            Some(&vec!["VAULT.md".to_string()])
         );
         assert_eq!(
-            res.entries.get("AGENTS"),
-            Some(&vec!["AGENTS.md".to_string()])
+            res.entries.get("VAULT"),
+            Some(&vec!["VAULT.md".to_string()])
         );
         assert_eq!(
-            res.entries.get("agents"),
-            Some(&vec!["AGENTS.md".to_string()])
+            res.entries.get("vault"),
+            Some(&vec!["VAULT.md".to_string()])
         );
 
         // Case collision across dirs merges cleanly in deterministic sorted order

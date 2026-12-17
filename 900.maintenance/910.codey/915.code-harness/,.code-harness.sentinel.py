@@ -20,7 +20,7 @@ Solves 4 systemic Obsidian Vault maintenance issues by default:
        `INCOMPLETE_CLASSIFICATION` vs `CODE_DEFECT` (scraper/selector/metadata failure), and proposes the exact rule fix.
   3. Default Code-Harness Judgment Alarm (`raise_alarm` / `diagnose_with_decider`):
      - Persists calibrated alarms to `912-008.json/,.json.code-harness.alarms.json` and
-       `931-001.herdr/,.herdr.alarms.md`, and surfaces them on the Herdr CLI live board.
+       `931-001.multi-cli/,.multi-cli.alarms.md`, and surfaces them on the Multi-CLI live board.
   4. Anti-CLI Blunder Prevention Gate (bound into `,.py.herdr.harness.py`):
      - Evaluates live CLI agent turns (`Leader`, `Builder`, `Worker`, `Drone`, `Minion`, `Peon`) with
        `OpenDecider-small` so fake PASS claims, path escapes, ignored rule gaps, and code errors are caught immediately.
@@ -73,9 +73,11 @@ if hasattr(sys.stdout, "reconfigure"):
 
 def _is_valid_vault_root_cand(cand: Path) -> bool:
     return cand.is_dir() and (
-        (cand / "900.maintenance").is_dir()
-        or (cand / "AGENTS.md").is_file()
+        (cand / "VAULT.md").is_file()
+        or (cand / "space.md").is_file()
+        or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
         or (cand / ".obsidian").is_dir()
+        or ((cand / "AGENTS.md").is_file() and (cand / "900.maintenance").is_dir())  # file-id-bootstrap
     )
 
 
@@ -87,7 +89,12 @@ def _detect_canonical_vault_root() -> Path:
             if _is_valid_vault_root_cand(cand):
                 return cand.resolve()
     for p in Path(__file__).resolve().parents:
-        if (p / "900.maintenance").is_dir():
+        if (
+            (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or (p / "900.maintenance").is_dir()  # file-id-bootstrap
+        ):
             return p
     return Path(__file__).resolve().parents[3]
 
@@ -176,11 +183,11 @@ YAML_DIR = VAULT / "900.maintenance" / "910.codey" / "912.vein" / "912-005.yaml"
 BAT_DIR = VAULT / "900.maintenance" / "910.codey" / "913.shell" / "913-001.bat"
 TEST_DIR = VAULT / "900.maintenance" / "910.codey" / "911.test"
 LOG_DIR = VAULT / "900.maintenance" / "910.codey" / "919.logs"
-HERDR_SHARE_DIR = VAULT / "900.maintenance" / "930.agent" / "931.session" / "931-001.herdr"
+HERDR_SHARE_DIR = VAULT / "900.maintenance" / "930.agent" / "931.session" / "931-001.multi-cli"
 # Bulkhead rule: runtime alarm state lives in 919.logs (with read-fallback to legacy 912-008.json)
 ALARMS_JSON = LOG_DIR / ",.json.code-harness.alarms.json"
 LEGACY_ALARMS_JSON = JSON_DIR / ",.json.code-harness.alarms.json"
-ALARMS_MD = HERDR_SHARE_DIR / ",.herdr.alarms.md"
+ALARMS_MD = HERDR_SHARE_DIR / ",.multi-cli.alarms.md"
 
 # Regex matching accidental path escape to <VAULT_OUTER_DIR>/<top_folder> or <OBSIDIAN_OUTER_DIR>/<top_folder>
 _OUTER_ESC_PREFIXES = "|".join(
@@ -578,7 +585,7 @@ def _write_alarms_markdown(store: dict[str, Any]) -> None:
 
     lines = [
         "---",
-        'title: ",.herdr.alarms"',
+        'title: ",.multi-cli.alarms"',
         'file_id: "hrdalrm001"',
         "type: session",
         f"modified_date: {now_str[:16].replace(' ', 'T')}",
@@ -766,7 +773,7 @@ def get_board_alarm_lines() -> list[str]:
     ]
     if not active:
         lines.append(
-            "- 🟢 **정상 (활성 알람 0건)**: 상위 폴더 탈출(`obsidian`/`vault`) 0건 · 분류 미완료/규칙 공백 0건 · 코드 결함 0건 ([[,.herdr.alarms]])"
+            "- 🟢 **정상 (활성 알람 0건)**: 상위 폴더 탈출(`obsidian`/`vault`) 0건 · 분류 미완료/규칙 공백 0건 · 코드 결함 0건 ([[,.multi-cli.alarms]])"
         )
     else:
         for a in active[:6]:
@@ -925,7 +932,7 @@ def _load_vault_accel() -> Any | None:
 def scan_and_fix_parent_depth_bugs(auto_fix: bool = True) -> dict[str, Any]:
     """
     Scan `911.test/*.py` for `parents[N]` indices that escape above `VAULT_ROOT`
-    instead of anchoring on `AGENTS.md`, and scan `.bat` files for unclamped `VAULT=` definitions.
+    instead of anchoring on `VAULT.md`/`space.md`, and scan `.bat` files for unclamped `VAULT=` definitions.
     """
     bad_py: list[str] = []
     fixed_py: list[str] = []
@@ -2266,9 +2273,7 @@ def audit_carbon_systematic_compliance() -> dict[str, Any]:
     wk_txt = wk_path.read_text(encoding="utf-8", errors="replace") if wk_path.is_file() else ""
     wiki_pack_ok = (not wk_path.is_file()) or ("def build_context_pack(" in wk_txt)
 
-    ag_wf = CANONICAL_SPACE_ROOT / "900.maintenance" / "920.prompt" / "921.skill" / "921-400.wfskill" / ",.wfskill.skill.authoring-gate.md"
-    if not ag_wf.is_file():
-        ag_wf = CANONICAL_SPACE_ROOT / "900.maintenance" / "920.prompt" / "921.skill" / "921-800.wfskill" / ",.wfskill.skill.authoring-gate.md"
+    ag_wf = CANONICAL_SPACE_ROOT / "900.maintenance" / "920.prompt" / "921.skill" / "921-400.wfskill" / ",.wfskill.skill.authoring-gate.md"  # R-FID-EXEMPT: sentinel-invariant-check
     ag_txt = ag_wf.read_text(encoding="utf-8", errors="replace") if ag_wf.is_file() else ""
     wfskill_clean_ok = (",.py.foo.py" not in ag_txt) and (".py.foo.py" not in ag_txt)
 
@@ -2279,8 +2284,8 @@ def audit_carbon_systematic_compliance() -> dict[str, Any]:
         for ag_md in agents_dir.glob("*/agent.md"):
             ag_body = ag_md.read_text(encoding="utf-8", errors="replace")
             if (
-                "gemini-3.8-flash" in ag_body
-                or "gemini-4-hydrogen-preview" in ag_body
+                "legacy-flash" in ag_body
+                or "preview-fast-model" in ag_body
                 or ("model:" in ag_body and "model: inherit" not in ag_body)
             ):
                 subagent_inherit_ok = False
@@ -2357,13 +2362,13 @@ def audit_carbon_systematic_compliance() -> dict[str, Any]:
         (
             not h2_hook_py.is_file()
             or (
-                "[SYSTEM HARD-BLOCK: NO-FLASH / HYDROGEN-ONLY]" in h2_hook_txt
-                and "gemini-4-hydrogen-high" in h2_hook_txt
+                "[SYSTEM HARD-BLOCK: NO-FLASH" in h2_hook_txt
+                and "FAST_SUBAGENT_MODEL" in h2_hook_txt
             )
         )
         and (not h2_ws_hooks.is_file() or _hook_file_active(h2_ws_hooks, require_herdr=False))
         and (not h2_global_hooks.is_file() or _hook_file_active(h2_global_hooks, require_herdr=True))
-        and (not h2_bat.is_file() or 'findstr /I "flash gemini-4-hydrogen-preview"' in h2_bat_txt)
+        and (not h2_bat.is_file() or 'findstr /I "flash' in h2_bat_txt)
     )
     ctf_ok = carbon_tool_first_harness_ok()
 

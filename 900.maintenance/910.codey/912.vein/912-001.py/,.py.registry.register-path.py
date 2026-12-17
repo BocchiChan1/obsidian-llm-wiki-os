@@ -22,11 +22,29 @@ import os
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-VAULT = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next((p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()), Path(__file__).resolve().parents[4])
-)
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
+        Path(__file__).resolve().parents[4],
+    )
+
+
+VAULT = _resolve_vault_root()
 def _hrn_id():
     # [[910.codey]] - 코드 인프라
     p = VAULT / "900.maintenance/910.codey/915.code-harness/,.code-harness.id.py"

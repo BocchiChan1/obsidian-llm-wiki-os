@@ -9,11 +9,19 @@ __pycache__/
 !*.lance/.gitkeep
 900.maintenance/910.codey/914.data/914-009.onnx/*
 !900.maintenance/910.codey/914.data/914-009.onnx/.gitkeep
+900.maintenance/910.codey/914.data/914-010.lance/*
+!900.maintenance/910.codey/914.data/914-010.lance/.gitkeep
+900.maintenance/910.codey/914.data/onnx/*
+!900.maintenance/910.codey/914.data/onnx/.gitkeep
+900.maintenance/910.codey/914.data/lance/*
+!900.maintenance/910.codey/914.data/lance/.gitkeep
+900.maintenance/910.codey/916.tools/mobile-plugins/node_modules/
 900.maintenance/910.codey/912.vein/912-002.rs/target/
 **/target/
 900.maintenance/910.codey/912.vein/912-011.npz/*
 !900.maintenance/910.codey/912.vein/912-011.npz/.gitkeep
 .env
+.env.local
 desktop.ini
 **/desktop.ini
 Thumbs.db
@@ -22,4 +30,4 @@ Thumbs.db
 900.maintenance/910.codey/919.logs/*
 !900.maintenance/910.codey/919.logs/.gitkeep
 900.maintenance/910.codey/919.logs/,.json.code-harness.alarms.json
-900.maintenance/930.agent/931.session/931-001.herdr/,.herdr.alarms.md
+900.maintenance/930.agent/931.session/931-001.multi-cli/,.session.alarms.md

@@ -1,29 +1,36 @@
-# 02. 전체 디렉토리 트리 & 도메인별 세부 리프 전수 카탈로그 (`000.Inbox` ~ `500.Hub` ~ `900.maintenance` — v3.0.0)
+# 02. 전체 디렉토리 트리 & 도메인별 세부 리프 전수 카탈로그 (`000.Inbox` ~ `500.Hub` ~ `900.maintenance` — v3.1.0)
 
-> 본 문서는 옵시디언 LLM-Wiki 볼트 **`v3.0.0`**의 **`000.Inbox` ~ `500.Hub` ~ `900.maintenance` 전 도메인·서브폴더·정규 리프 코드표**, **`100.Atlas` Pure Academic Worthiness Gate**, **`200.Docket/220.Work` 3-Stage 작업 파이프라인(`221.Mats → 222.Drafts → 223.Deliverables`)**, **`400.Archive/480.Publish/` 통합 출고 체계**, **`500.Hub/` 최상위 5종 플랫 포털**, **`912.vein` 12대 폴리글롯 코드·데이터 혈관 + `916.tools`**, **`921-500.utrskill` 최상위 우산 컨트롤 플레인 & `921-800.ruskill` 15편 분자 헌법**, **`921-300.corskill` 통합 블런더 SSOT**, 그리고 **`942.wiki` 온톨로지 허브 구조**를 빠짐없이 수록한 레퍼런스입니다. (`v2.0.x → v3.0.0` 매핑 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
+> 본 문서는 옵시디언 LLM-Wiki 볼트 **`v3.1.0`**의 **`000.Inbox` ~ `500.Hub` ~ `900.maintenance` 전 도메인·서브폴더·정규 리프 코드표**, **2계층 루트 헌법(`VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md`)**, **`100.Atlas` 가치·순수학문·정제 게이트(`ATLAS-WORTHINESS-GATE-01` · `ATLAS-ACADEMIC-110-120-GATE-01` · `PURE-KNOWLEDGE-DISTILL-01` · `KOREAN-DISTILL-GATE-01`)**, **`200.Docket/220.Work` 3-Stage 작업 파이프라인(`221.Mats → 222.Drafts → 223.Deliverables`) → `470.Finals` → `480.Publish` 3단계 출고 경계**, **`500.Hub/` 최상위 5종 플랫 포털**, **`912.vein` 12대 폴리글롯 코드·데이터 혈관 + `916.tools/mobile-plugins`**, **`921.skill` 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`: `921-500.utrskill` & `921-800.ruskill`)**, 그리고 **`942.wiki`(`942-100`~`942-500.deep-atlas`) 온톨로지 허브 구조**를 빠짐없이 수록한 레퍼런스입니다. (`v2.0.x → v3.1.0` 매핑 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
 
 ---
 
-## 1. 최상위 도메인 아키텍처 개요 (`Single Responsibility` · `Surface vs Raw` · `R-FOLDER-PARENT-NUM-03`)
+## 1. 최상위 도메인 아키텍처 개요 (`Single Responsibility` · `Surface vs Raw` · `R-FOLDER-PARENT-NUM-01/02/03` v2)
 
-- **대소문자 및 자동 넘버링 규율 (`R-FOLDER-PARENT-NUM-03`)**: 상위 카테고리 폴더(`000.Inbox`, `100.Atlas`, `110.Science`, `200.Docket`, `220.Work`, `300.Field`, `400.Archive`, `500.Hub`)는 **PascalCase**를 사용하고, 번호 리프(`111-001.astro`, `151-001.engineering`)·`logs`·커널 하위(`900.maintenance/910.codey`..`940.llm-wiki`)는 **소문자(lowercase)**를 고정하여 크로스 플랫폼 업그레이드 호환성을 유지합니다.
+- **대소문자 및 부모 주도 자동 넘버링 규율 (`R-FOLDER-PARENT-NUM-01/02/03` v2)**:
+  - **Capital-First (첫 영문자 1자만 대문자 — PascalCase 아님)**: 3자리 대분류(`NNN.Slug`) 및 100단위 하이픈(`NNN-X00.Slug`) 폴더는 첫 영문자 1자만 대문자로 표기합니다 (`000.Inbox`, `100.Atlas`, `111.Natural-science`, `220.Work`, `422.Ui-assets`, `500.Hub`).
+  - **소문자 고정 (`Lowercase-Fixed`)**: `001`/`002`/`003` 단위 번호 리프(`111-001.astro`, `151-001.engineering`, `912-001.py`)와 모든 `log`/`logs` 폴더(`490.logs`, `919.logs`, `921-900.logs`, `939.logs`, `949.logs`)는 소문자로 고정합니다.
+  - **POSIX 크로스플랫폼 소문자 예외**: `900.maintenance/910.codey`..`940.llm-wiki` 커널 기본 축은 Windows/macOS/대소문자 구분 Linux 간 `--mode upgrade` 호환성을 위해 디스크 소문자 예외를 유지합니다.
+  - **YAML `child_numbering`**: 부모 폴더 노트 YAML의 `child_numbering`(`"001"`, `"000+100"`, `"100+100"`, `"<START>+<STEP>"`, `"decade"`, `"century"`, `"none"`, `child_numbering_exclude`)이 하위 폴더 넘버링의 단일 진실 공급원(SSOT)입니다.
 
-| 번호 대역 | 최상위 폴더 (`v3.0.0`) | 아키텍처 계층 | 표면 폴더 허용 파일 | 실제 마크다운(`.md`) 저장 위치 |
+| 번호 대역 | 최상위 폴더 (`v3.1.0`) | 아키텍처 계층 | 표면 폴더 허용 파일 | 실제 마크다운(`.md`) 저장 위치 |
 |:---:|:---|:---|:---|:---|
-| **Root** | `.agents/`, `.cursor/`, `.obsidian/` | CLI 하네스·훅 미러 & 3-Tier 플러그인 | `AGENTS.md`, `hooks.json`, `SKILL.md`, `.mdc`, `manifest.json` | `920.prompt/921.skill/` (8계층 단일 SSOT 원본) |
+| **Root** | `VAULT.md` + 6 CLI 오버레이 · `.agents/` · `.cursor/` · `.obsidian/` | 2계층 CLI 헌법 · 네이티브 훅 · 3-Tier 플러그인 | `VAULT.md`, `CLAUDE/GEMINI/CURSOR/CODEX/OPENCODE/GROK.md`, `hooks.json`, `agents/`, `plugins/`, `.mdc`, `manifest.json` | **`920.prompt/921.skill/` 단일 스킬 루트 (`VAULT-SKILL-921-ONLY-01`; `.agents/skills/`·루트 `AGENTS.md`·`.agents/AGENTS.md` 퇴역)** |
 | **`000`** | **`000.Inbox/`** | 임시 유입 버퍼 (상주 `0개` · Flat 원칙) | `AGENTS.md` (폴더노트 `000.Inbox.md`는 사용자 볼트에서 생성) | 분류 즉시 `941.raw/` 또는 `400.Archive/410.Library/411.Crawls/` 직통 이관 |
-| **`100`** | **`100.Atlas/`** | 영구 지식 도서관 (`110`·`120` 순수 학문 게이트 · `140.Unproven` · `150.Practice`) | `{folder}.md`, `,.map.*`, `,.base.*`, `AGENTS.md` | `900.maintenance/940.llm-wiki/941.raw/100.Atlas/...` |
-| **`200`** | **`200.Docket/`** | 루틴(`210.Routine`)·3단계 작업 파이프라인(`220.Work`)·타임라인(`230.Timeline`) | `{folder}.md`, `,.map.*`, `,.base.*`, `AGENTS.md` (`222.Drafts` 표면 허용) | `900.maintenance/940.llm-wiki/941.raw/200.Docket/...` (`222.Drafts` 예외) |
+| **`100`** | **`100.Atlas/`** | 영구 지식 도서관 (`ATLAS-WORTHINESS-GATE-01` · `110`/`120` 순수 학문 게이트 · `140.Unproven` · `150.Practice`) | `{folder}.md`, `,.map.*`, `,.base.*`, `AGENTS.md` | `900.maintenance/940.llm-wiki/941.raw/100.Atlas/...` |
+| **`200`** | **`200.Docket/`** | 루틴(`210.Routine`)·3단계 작업 파이프라인(`220.Work`)·타임라인(`230.Timeline`) | `{folder}.md`, `,.map.*`, `,.base.*`, `AGENTS.md` (**`220.Work/{221.Mats,222.Drafts,223.Deliverables}` 표면 예외**) | `900.maintenance/940.llm-wiki/941.raw/200.Docket/...` (`220.Work/*` 3종 `RAW_EXEMPT`) |
 | **`300`** | **`300.Field/`** | 장기 집중(`310.Focus`) & 큐레이션 라운지(`320.Lounge`) | `{folder}.md`, `,.map.*`, `,.base.*`, `AGENTS.md` | `900.maintenance/940.llm-wiki/941.raw/300.Field/...` |
-| **`400`** | **`400.Archive/`** | 불변 원본 라이브러리(`410`)·시각자산(`420`)·확정(`470`)·배포(`480.Publish`)·로그(`490.logs`) | 원본 바이너리 + `411.Crawls/` + `481.Deliverables/` + `482.Github/` | 추출 텍스트만 `941.raw/400.Archive/...` 수록 (`411.Crawls`·`482.Github` 예외) |
-| **`500`** | **`500.Hub/`** | **최상위 UI Bento 멀티 홈페이지 허브 (5종 플랫 포털)** | `home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md`, `AGENTS.md` | **`941.raw` 이관 예외** (하위 폴더·숫자 접두어 영구 금지) |
-| **`900`** | **`900.maintenance/`** | 자율 운영체제 커널 OSK (4언어 코드·`916.tools`·`921-500.utrskill`·15편 헌법·위키) | 시스템 코드·스킬·헌법·위키·로그 직접 보존 | 자체가 엔진 본진 (`941.raw` 이중 복제 안 함) |
+| **`400`** | **`400.Archive/`** | 불변 원본 라이브러리(`410`)·시각자산(`420`)·제출 확정(`470`)·외부 배포(`480.Publish`)·로그(`490.logs`) | 원본 바이너리 + `411.Crawls/` + `471.Submissions/` + `481.Deliverables/` + `482.Github/` + `AGENTS.md` | 추출 텍스트만 `941.raw/400.Archive/...` 수록 (`411.Crawls`·`482.Github` `RAW_EXEMPT`) |
+| **`500`** | **`500.Hub/`** | **최상위 UI Bento 멀티 홈페이지 허브 (5종 플랫 포털 전용)** | `home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md` (**`500.Hub/AGENTS.md` 영구 퇴역**) | **`RAW_EXEMPT` (`941.raw` 이관 예외 · 하위 폴더·숫자 접두어 영구 금지)** |
+| **`900`** | **`900.maintenance/`** | 자율 운영체제 커널 OSK (4언어 코드·`916.tools/mobile-plugins`·`921-500.utrskill`·15편 헌법·위키) | 시스템 코드·스킬·헌법·위키·로그·`AGENTS.md` 직접 보존 | 자체가 엔진 본진 (`941.raw` 이중 복제 안 함) |
 
 ---
 
 ## 2. `100.Atlas` 영구 지식 도서관 세부 리프 전수 코드표
 
-> **Pure Academic Worthiness Gate (`110`·`120` 순수 학문 전용)**: `110.Science/`와 `120.Humanities/`에는 이론·학술·검증 가능한 객관 지식만 배치하며, 실무·전문기술·커리어·생활·동료 지식은 `150.Practice/`로 라우팅합니다.
+> **Atlas 가치·순수학문·정제 4대 게이트 (`v3.1.0`)**:
+> 1. **`ATLAS-WORTHINESS-GATE-01`**: `REJECT_NON_INFORMATIVE`(단순 잡담·AI 거절·일회성 가격/출시 확인·일회성 디버깅 로그)는 `150.Practice/`를 포함한 `100.Atlas/` 전역 승격 전면 금지. 단, 수동 작성 노트와 `@catalog` 노트는 `origin_chat:` 전용 자동 집행으로 항상 보호합니다.
+> 2. **`ATLAS-ACADEMIC-110-120-GATE-01`**: `110.Science/`와 `120.Humanities/`에는 검증 가능한 `ACADEMIC_SCHOLARLY` 이론·수식·알고리즘·학술 비평만 배치하며, `PRACTICAL_NON_ACADEMIC`(시험 제도·OS/CLI 팁·생활·취미)은 `150.Practice/` 또는 `300.Field/320.Lounge/`로 자동 라우팅합니다.
+> 3. **`PURE-KNOWLEDGE-DISTILL-01` & `KOREAN-DISTILL-GATE-01`**: 대화 턴·말풍선 논쟁·AI 메타 비평 및 미번역 영어 덤프를 `$0` Groq S0 ZDR로 백과사전형 H3/H4 순수 지식으로 정제합니다.
 
 ### 2.1. `110.Science/` — PMEST v2 `46`개 정규 학문 리프 전수 표 (영문 약어 ASCII 오름차순 번호 고정)
 
@@ -93,11 +100,11 @@
 
 ### 3.1. `200.Docket/` — 루틴 · 3-Stage 작업 파이프라인(`220.Work`) · 타임라인
 - **`210.Routine/`**: `211.Rest/` (휴식·회복), `212.Upkeep/` (일간/주간 유지·정리), `213.Health/` (건강·운동 루틴).
-- **`220.Work/` (3-Stage Work Pipeline)**:
+- **`220.Work/` (3-Stage Work Pipeline — 3종 모두 `RAW_EXEMPT` 표면 작업장)**:
   - **`221.Mats/`**: 작업 원재료·소스·참고 자료 (원본 무손실 보존).
-  - **`222.Drafts/`**: 진행 중인 작업물·초안·실시간 작업지 (**`941.raw` 표면 이관 예외**; `workpaper.modularizer.py` 및 `vault-file-tree`가 9대 역할 버킷 `wp-hub`~`wp-archive`, `_VerNN` 2자리 버전, `.pdf.annot.json` 필기 사이드카를 원자적으로 보호).
-  - **`223.Deliverables/`**: 작업 완료 확정본 (최종 대외 제출·공개 배포 정본은 `400.Archive/480.Publish/`로 연결).
-- **`230.Timeline/`**: 일일 회고(`daily-feedback`), 연·분기·월 캘린더 마스터 및 시계열 기록.
+  - **`222.Drafts/`**: 진행 중인 작업물·초안·실시간 작업지 (`workpaper.modularizer.py` *(설계 참조)* 및 `vault-file-tree` *(설계 참조)* 규격에 따라 9대 역할 버킷 `wp-hub`~`wp-archive`, `_VerNN` 2자리 버전, `.pdf.annot.json` 필기 사이드카를 원자적으로 보호).
+  - **`223.Deliverables/`**: **3단계 출고 경계 1단계** — 완료된 활성 작업 확정본 (제출 완료 읽기 전용 아카이브는 `400.Archive/470.Finals/471.Submissions/`, 외부·공개 배포는 `400.Archive/480.Publish/`로 분리).
+- **`230.Timeline/`**: 일일 회고(`daily-feedback`), 일정 및 시계열 타임라인 기록.
 
 ### 3.2. `300.Field/` — 장기 집중(`310.Focus`) & 큐레이션 라운지(`320.Lounge`)
 - **`310.Focus/`**: `311.Projects/` (진행 중인 장기 프로젝트), `312.Writing/` (장문 집필·에세이), `313.Creative/` (창작·디자인 워크스페이스).
@@ -107,32 +114,31 @@
 ### 3.3. `400.Archive/` — 불변 라이브러리 · 시각자산 · 확정 · 대외 출고(`480.Publish`)
 - **`410.Library/`**: `411.Crawls/` (외부 수집 코퍼스·웹 다이제스트, `raw-guard` 표면 예외), `412.Records/` (원본 문서·레퍼런스 기록, Copy-Only 불변), `413.Certificates/` (증빙·자격 원본).
 - **`420.Visuals/`**: `421.Captures/` (스크린샷·캡처), `422.Ui-assets/` (아이콘·UI 다이어그램 에셋), `423.Gallery/` (시각 갤러리).
-- **`470.Finals/`**: `471.Submissions/` (최종 제출 완료 스냅샷 아카이브).
-- **`480.Publish/`** (구 `480.outbox` 단일 출고장 계승):
-  - **`481.Deliverables/`**: 검증 완료된 최종 대외 제출 단일 정본 (재발행 시 구버전 분리 보관).
-  - **`482.Github/`**: 공개 GitHub 아키텍처·오픈소스 블루프린트 배포 스테이징 (`941.raw` 이관 예외; 푸시 전 `gscan` + `scripts/audit_public_release.py --strict-layer5` 필수 통과).
+- **`470.Finals/`**: **3단계 출고 경계 2단계** — `471.Submissions/` (읽기 전용 제출 완료 최종 아카이브).
+- **`480.Publish/`**: **3단계 출고 경계 3단계** (외부·공개 배포 단일 출고장):
+  - **`481.Deliverables/`**: 외부 배포용 검증 완료 단일 정본 (내부 활성 완료본 `223.Deliverables/` 및 읽기 전용 제출 기록 `471.Submissions/`와 명확히 구분; 재발행 시 구버전 분리 보관).
+  - **`482.Github/`**: 공개 GitHub 아키텍처·오픈소스 블루프린트 배포 스테이징 (`RAW_EXEMPT`; 푸시 전 `gscan` + `scripts/audit_public_release.py --strict-layer5` 필수 통과).
 - **`490.logs/`**: `400.Archive` 전 영역 파일 활동 통합 감사 로그.
 
 ### 3.4. `500.Hub/` — 최상위 5종 플랫 UI Bento 멀티 홈페이지 허브
-- **절대 구조 규칙**: 하위 폴더 생성 금지 · 숫자 접두어 금지 · `941.raw` 이관 예외 · 영단어 **5종 플랫 포털**만 배치 (`R-VSH-BLANK-GUARD-01` 빈 화면 방지 가드 적용):
+- **절대 구조 규칙**: 하위 폴더 생성 금지 · 숫자 접두어 금지 · `500.Hub/AGENTS.md` 영구 퇴역 · `RAW_EXEMPT`(`941.raw` 이관 예외) · 영단어 **5종 플랫 포털**만 배치 (`R-VSH-BLANK-GUARD-01` 빈 화면 방지 가드 적용):
   - `500.Hub/home.md` (`portal: home`): 통합 관제 홈 (Navbar · Hero · 6-KPI · WeatherNext 3 115px Strip · Command Bento · 6-Domain Cards · Recent Stream)
   - `500.Hub/today.md` (`portal: today`): 일간 실행 · 마감 레일 · 루틴 트래커
   - `500.Hub/projects.md` (`portal: projects`): 장기 프로젝트 · `200.Docket/220.Work` 현황판
   - `500.Hub/spaces.md` (`portal: spaces`): `300.Field` 집중 영역 및 라운지 포털
   - `500.Hub/knowledge.md` (`portal: knowledge`): `100.Atlas` 46개 학문 리프 & `942.wiki` 온톨로지 탐색 허브
-  - `500.Hub/AGENTS.md`: L1 포털 규약 헌법
 
 ---
 
 ## 4. `900.maintenance` 핵심 혈관 (`912.vein` 12종 + `916.tools`) · 8계층 `921.skill` (`utrskill` · 15편 헌법) · `942.wiki` 허브
 
-### 4.1. `910.codey/912.vein/` 12대 폴리글롯 코드 & 정형 데이터 혈관 (`912-001` ~ `912-012`) & `916.tools/`
+### 4.1. `910.codey/912.vein/` 12대 폴리글롯 코드 & 정형 데이터 혈관 (`912-001` ~ `912-012`) & `916.tools/mobile-plugins/`
 
-코드 실행 중요도 순으로 4대 언어 정본 소스(`001`~`004`)와 8대 구조화 데이터 프레임(`005`~`012`)을 영구 분리하며, 플러그인·관제 UI 소스는 `910.codey/916.tools/` 워크스페이스에서 관리합니다.
+코드 실행 중요도 순으로 4대 언어 정본 소스(`001`~`004`)와 8대 구조화 데이터 프레임(`005`~`012`)을 영구 분리합니다. 본 저장소는 `912-001.py/`에 **23종 Python 스크립트**, `915.code-harness/`에 **18종 코어 하네스 모듈**(`docs/01` 47모듈 풀 블루프린트 기준)을 기본 탑재하며, `914.data/`는 번호형 `914-009.onnx`·`914-010.lance`와 비번호형 `onnx`·`lance` 레이아웃을 **모두 자동 감지**합니다. 모바일 34KB 분할 플러그인(`916.tools/mobile-plugins/`, 구 `914.data/mobile-plugins/`에서 이전) 및 관제 UI 소스는 `910.codey/916.tools/` 워크스페이스에서 관리합니다.
 
 | 폴더명 | 파일 접두어 / 포맷 | 전담 코드 · 데이터 · 시스템 역할 |
 |:---|:---|:---|
-| **`912-001.py/`** | `,.py.<domain>.<action>.py` | Python 오케스트레이션, 로컬 AI/ML/ONNX/LanceDB 글루, 10-Layer `tcheck`, **`gscan` (`git.pre-push-guard.py`)**, Shadow Diff Oracle |
+| **`912-001.py/`** | `,.py.<domain>.<action>.py` (**23종 기본 탑재**) | Python 오케스트레이션, 로컬 AI/ML/ONNX/LanceDB 글루, 10-Layer `tcheck`, **`gscan` (`git.pre-push-guard.py`)**, 개인용 RSI, `agents-map`, Shadow Diff Oracle |
 | **`912-002.rs/`** | `,.rs.<crate>.<module>.rs` | **Rust 4-크레이트 워크스페이스** (`vault-core`, `vault-audit`, `vault-cli`, `vault-accel` PyO3 Coarse-FFI) |
 | **`912-003.go/`** | `go.vault-hub.<module>.go` | **Go 무의존성 제어 평면·캐시 허브** (`vault-hub.exe`, `127.0.0.1:17940`, `<2ms` 조회 · 데몬 RAM 감시) |
 | **`912-004.mjs/`** | `,.mjs.*` | Node.js ESM 스크립트, 옵시디언 플러그인 회귀 테스트 및 모바일 34KB 빌드 파이프라인 |
@@ -145,11 +151,11 @@
 | `912-011.npz/` | `,.npz.*` | 768차원 NumPy 압축 블런더 임베딩 행렬 (`nomic-embed-text-v1.5`) |
 | `912-012.csv/` | `,.csv.*` | 정량 데이터셋 및 매핑 테이블 |
 
-### 4.2. `921.skill/` 8계층 단일 스킬 트리 · `921-500.utrskill` 우산 컨트롤 플레인 · `921-800.ruskill` 15편 분자 헌법
+### 4.2. `921.skill/` 8계층 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`) · `921-500.utrskill` 우산 컨트롤 플레인 · `921-800.ruskill` 15편 분자 헌법
 
-`v3.0.0`에서는 스킬 계층을 8단계로 정렬하고, **`921-500.utrskill/`(최상위 우산 컨트롤 플레인)**을 신설했으며, 15편 분자 헌법은 **`921-800.ruskill/`**, 워크플로우 스킬은 **`921-400.wfskill/`**로 배치했습니다:
-- `921-000.cskill/` (도구 실행 계약) · `921-100.txskill/` (텍스트·플러그인) · `921-200.taskill/` (작업·운영 플레이북) · `921-300.corskill/` (코어·통합 블런더 SSOT) · **`921-400.wfskill/`** (멀티스텝 워크플로우) · **`921-500.utrskill/`** (우산 컨트롤 플레인 — 도메인별 상위 게이트 및 하위 스킬 조율) · **`921-800.ruskill/`** (15편 분자 헌법 SSOT) · `921-900.logs/` (스킬 감사 로그).
-- 권위 위계: **`921-800.ruskill` > `921-500.utrskill` > 루트/CLI 헌법 > 하위 스킬(`921-000`~`921-400`) · `922.baking`**.
+`v3.1.0`에서는 `.agents/skills/` 미러를 영구 폐지하고 `921.skill/` 8계층을 단일 스킬 루트로 확정했습니다 (`R-SKILL-LANG-01`: Protocol English 기본 `lang: "en"` + 이중언어 `aliases:` + `translate_policy: "keep-ko"`):
+- `921-000.cskill/` (도구 실행 계약) · `921-100.txskill/` (텍스트·플러그인) · `921-200.taskill/` (작업·운영 플레이북) · `921-300.corskill/` (코어·통합 블런더 SSOT) · **`921-400.wfskill/`** (멀티스텝 워크플로우) · **`921-500.utrskill/`** (우산 컨트롤 플레인 — `14-Theme ↔ 18-Utrskill` 바인딩) · **`921-800.ruskill/`** (15편 분자 헌법 SSOT) · `921-900.logs/` (스킬 감사 로그).
+- 권위 위계: **`921-800.ruskill` > `921-500.utrskill` > `VAULT.md` & 6종 CLI 오버레이 > 7개 L1 `*/AGENTS.md` · 하위 스킬(`921-000`~`921-400`) · `922.baking`**.
 
 과거 파편화되어 있던 **124개 개별 규칙 문서**를 단 1건의 규칙·테이블·예시 누락 없이 **1개 총람 인덱스 + 14편 분자 헌법(`00-index` ~ `14`)**으로 무손실 통합했으며, 구 규칙 스템과 구 `file_id`를 `aliases:`에 전수 보존해 O(1) 위키링크 역호환을 보장합니다.
 
@@ -158,7 +164,7 @@
 | **`00`** | `,.ruskill.constitution.00-index.md` | 전체 헌법 총람 인덱스 · 구 규칙 124종 → 신 조항 100% 무손실 매핑표 |
 | `01` | `,.ruskill.constitution.01-folder-000-300.md` | `000.Inbox`, `100.Atlas`(46개 과학 리프·인문·실천), `200.Docket`(`220.Work` 3-Stage), `300.Field` 폴더 구조 규칙 |
 | `02` | `,.ruskill.constitution.02-folder-400-500-900.md` | `400.Archive`(`410.Library`~`480.Publish`), `500.Hub`(플랫 5포털), `900.maintenance`, `942.wiki` 폴더 규칙 |
-| `03` | `,.ruskill.constitution.03-naming-pmest-symbol.md` | PMEST v2 + UDC 단일 기호 패싯 파일명 문법, `R-FOLDER-PARENT-NUM-03` 넘버링·케이싱, 금지 패턴 18종 |
+| `03` | `,.ruskill.constitution.03-naming-pmest-symbol.md` | `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` 단일 기호 패싯 파일명 문법, `R-FOLDER-PARENT-NUM-01/02/03 v2` 넘버링·케이싱, 금지 패턴 18종 |
 | `04` | `,.ruskill.constitution.04-yaml-core-props.md` | 코어 YAML 프론트매터, 큰따옴표 규격, `file_id`, `calender`, `created_date`, `child_numbering` |
 | `05` | `,.ruskill.constitution.05-yaml-pmest-facets.md` | PMEST v2 8대 패싯 속성, 단일 `type` 일치, 계층 태그 표준 |
 | `06` | `,.ruskill.constitution.06-markdown-format.md` | H3+ 헤딩 계층, O(1) `file_id` 위키링크, 코드블록·표·LaTeX·시각 증거·GUARDIAN 무손실 원칙 |
@@ -181,3 +187,4 @@
 | `02` | `942.wiki/942-200.entities/` | PMEST 6대 온톨로지 루트 인덱스 (`personality`, `space`, `target`, `matter`, `energy`, `concepts`, `code-ontology`) |
 | `03` | `942.wiki/942-300.sources/` | `400.Archive` 외부 문서·아티클·도서 출처 매핑 허브 |
 | `04` | `942.wiki/942-400.refinery/` | `000.Inbox`~`900.maintenance` 최상위 도메인별 정제 아웃링크 허브 (위키 엔진 첫 실행 시 생성되며 본 레포에는 `.gitkeep`만 포함) |
+| `05` | `942.wiki/942-500.deep-atlas/` | `100.Atlas` 심층 교차 도메인 합성 위키 허브 (`v3.1.0` 신설) |

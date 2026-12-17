@@ -162,7 +162,10 @@ fn scan_live_folder_notes(vault: &Path) -> HashMap<String, String> {
                 let mut checked = 0usize;
                 for (fname, fpath) in &md_files {
                     if fname.starts_with(',')
-                        || matches!(fname.as_str(), "AGENTS.md" | "README.md" | "SKILL.md")
+                        || matches!(
+                            fname.as_str(),
+                            "VAULT.md" | "space.md" | "AGENTS.md" | "README.md" | "SKILL.md"
+                        )
                     {
                         continue;
                     }
@@ -255,7 +258,7 @@ fn default_rel_for_id(fid: &str) -> &'static str {
         "vxfigvmar0" => "900.maintenance/920.prompt/921.skill",
         "jyu0e5spbk" => "900.maintenance/920.prompt/921.skill/921-000.cskill",
         "rusk1llfd7" => "900.maintenance/920.prompt/921.skill/921-800.ruskill",
-        "v3rbn6790m" => "900.maintenance/920.prompt/921.skill/921-900.log",
+        "v3rbn6790m" => "900.maintenance/920.prompt/921.skill/921-900.logs",
         "0ttyzm09eu" => "900.maintenance/920.prompt/928.custom",
         "5tewnjdbnu" => "900.maintenance/930.agent/939.logs",
         "sg9mc0ekak" => "900.maintenance/940.llm-wiki",

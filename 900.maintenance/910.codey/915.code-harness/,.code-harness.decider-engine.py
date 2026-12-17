@@ -70,7 +70,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[3],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -97,12 +104,27 @@ _LAST_SPAWN_ATTEMPT_TS: float = 0.0
 _SPAWN_COOLDOWN_SEC: float = 30.0
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def resolve_vault_space_root(start: Path | str | None = None) -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
     anchor = Path(start or __file__).resolve()
     if anchor.is_file():
         anchor = anchor.parent
     for p in (anchor, *anchor.parents):
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir() and (p / _fid_rel("q0xak1fez2", fallback="900.maintenance")).is_dir():
+        if _is_vault_root(p) and (p / _fid_rel("q0xak1fez2", fallback="900.maintenance")).is_dir():  # file-id-bootstrap
             return p
     return Path(__file__).resolve().parents[3]
 
@@ -112,7 +134,7 @@ HARNESS_DIR = VAULT / _fid_rel("febnhxds", fallback="900.maintenance/910.codey/9
 PY_DIR = VAULT / _fid_rel("jykjezukut", fallback="900.maintenance/910.codey/912.vein/912-001.py")
 JSON_DIR = VAULT / _fid_rel("poqfus22ai", fallback="900.maintenance/910.codey/912.vein/912-008.json")
 TEST_DIR = VAULT / _fid_rel("wgw68p7akm", fallback="900.maintenance/910.codey/911.test")
-HERDR_SHARE_DIR = VAULT / _fid_rel("h9e3r4d1v7", fallback="900.maintenance/930.agent/931.session/931-001.herdr")
+HERDR_SHARE_DIR = VAULT / _fid_rel("h9e3r4d1v7", fallback="900.maintenance/930.agent/931.session/931-001.multi-cli")
 DECIDER_STATE_FILE = JSON_DIR / ",.json.herdr.decider-state.json"
 DECIDER_BOARD_MD = HERDR_SHARE_DIR / ",.herdr.decider.md"
 AUDIT_WORKTREE_DIR = TEST_DIR / "audit-wt"
@@ -185,7 +207,7 @@ def _default_state() -> dict[str, Any]:
             },
         },
         "advisor": {
-            "model": "Leader (gemini-4-neon-xhigh / Opus-role)",
+            "model": "Leader (default-model / Advisor-role)",
             "mode": "on call",
             "status": "silent on every routine turn",
             "calls": 0,
@@ -197,7 +219,7 @@ def _default_state() -> dict[str, Any]:
                 "before_done": {"fired": 0, "last_ts": "", "active": False},
             },
             "last_advice": [
-                "plan checks 948.mistake pre-log",
+                "plan checks 921-300.corskill pre-log",
                 "stage & test in 911.test worktree first",
                 "sync 4 targets (rule/memory/skill/baking)",
             ],
@@ -521,13 +543,28 @@ def call_systemone(
 _LANCE_CACHE: list[dict[str, str]] | None = None
 
 
+def _resolve_lance_root(data_dir: Path, subdir: str = "") -> Path:
+    unnumbered = data_dir / "lance"
+    numbered = data_dir / "914-010.lance"
+    if subdir:
+        if (unnumbered / subdir).is_dir():
+            return unnumbered / subdir
+        if (numbered / subdir).is_dir():
+            return numbered / subdir
+        return (unnumbered if unnumbered.is_dir() else numbered) / subdir
+    return unnumbered if unnumbered.is_dir() else numbered
+
+
 def _load_lancedb_metadata_rows() -> list[dict[str, str]]:
     """Fast in-process Arrow reader for LanceDB (`harrier_skills_compact` + `harrier_selective_docs`, <15ms)."""
     global _LANCE_CACHE
     if _LANCE_CACHE is not None:
         return _LANCE_CACHE
     rows: list[dict[str, str]] = []
-    lance_dir = VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") / "914-010.lance" / "db"
+    lance_dir = _resolve_lance_root(
+        VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data"),
+        "db",
+    )
     if not lance_dir.is_dir():
         _LANCE_CACHE = rows
         return rows
@@ -1015,7 +1052,7 @@ def advisor_on_call(
         q = {
             "missing_pre_memory": {
                 "type": "noul",
-                "instructions": "Does the plan omit recording the pre-fix defect in `948.mistake` before editing code?",
+                "instructions": "Does the plan omit recording the pre-fix defect in `921-300.corskill` before editing code?",
             },
             "needs_worktree_sandbox": {
                 "type": "noul",
@@ -1030,7 +1067,7 @@ def advisor_on_call(
         r = call_systemone({"plan": context_text[:800]}, q)
         ans = r.get("answers") or {}
         if float((ans.get("missing_pre_memory") or {}).get("noul", 0.9)) >= 0.5:
-            advice_lines.append("plan must log pre-fix state in 948.mistake first")
+            advice_lines.append("plan must log pre-fix state in 921-300.corskill first")
         if float((ans.get("needs_worktree_sandbox") or {}).get("noul", 0.9)) >= 0.5:
             advice_lines.append("stage & test in 911.test worktree before promoting")
         if float((ans.get("needs_4target_sync") or {}).get("noul", 0.9)) >= 0.5:
@@ -1169,7 +1206,7 @@ def render_decider_architecture_panel() -> str:
     b_plan = "◆" if (trigs.get("before_plan") or {}).get("active") else "◇"
     s_err2 = "◆" if (trigs.get("same_error_x2") or {}).get("active") else "◇"
     b_done = "◆" if (trigs.get("before_done") or {}).get("active") else "◇"
-    adv_list = adv.get("last_advice") or ["plan checks 948.mistake", "stage in 911.test", "sync 4 targets"]
+    adv_list = adv.get("last_advice") or ["plan checks 921-300.corskill", "stage in 911.test", "sync 4 targets"]
 
     daemon_badge = f"🟢 UP (`{DECIDER_BASE_URL}/v1/systemone`)" if health.get("ok") else f"🟡 STANDBY (`{DECIDER_BASE_URL}`)"
     forks_cnt = int(decider.get("forks") or 0)

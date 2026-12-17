@@ -26,12 +26,19 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     import os as _fid_os
-    _env_r = _fid_os.environ.get("VAULT_ROOT", "").strip()
+    _env_r = _fid_os.environ.get("OBSIDIAN_VAULT_ROOT", "").strip() or _fid_os.environ.get("VAULT_ROOT", "").strip()
+    def _is_vr(_p):
+        return _p.is_dir() and (
+            (_p / "VAULT.md").is_file()
+            or (_p / "space.md").is_file()
+            or ((_p / "900.maintenance").is_dir() and (_p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((_p / "AGENTS.md").is_file() and (_p / "900.maintenance").is_dir())  # file-id-bootstrap
+        )
     _v = (
         _fid_Path(_env_r)
-        if _env_r and (_fid_Path(_env_r) / "AGENTS.md").is_file()
+        if _env_r and (_is_vr(_fid_Path(_env_r)) or (_fid_Path(_env_r) / "900.maintenance").is_dir())  # file-id-bootstrap
         else next(
-            (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+            (p for p in _fid_Path(__file__).resolve().parents if _is_vr(p)),
             _fid_Path(__file__).resolve().parents[4],
         )
     )
@@ -53,16 +60,31 @@ def _fid_name(fid: str, fallback: str, vault=None) -> str:
     return _load_fid_resolver_mod().folder_name_by_id(fid, fallback=fallback, vault=vault)
 
 
-VAULT = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next(
-        (p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _detect_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        raw = os.environ.get(env_key, "").strip()
+        if raw:
+            ep = Path(raw)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
         Path(__file__).resolve().parents[4],
     )
-)
+
+
+VAULT = _detect_vault_root()
 # [[930.agent]] - AI 작업공간
-HERDR_DIR = VAULT / _fid_rel("h9e3r4d1v7", fallback="900.maintenance/930.agent/931.session/931-001.herdr")
+HERDR_DIR = VAULT / _fid_rel("h9e3r4d1v7", fallback="900.maintenance/930.agent/931.session/931-001.multi-cli")
 STATE = HERDR_DIR / ",.herdr.intent-constraints.json"
 SHARE = {
     "cursor": HERDR_DIR / ",.herdr.share.cursor.md",
@@ -119,10 +141,14 @@ HARD_DENY_SKIP_PATH = (
     "skills/loop",
     "skill.code-freshness",
     "grok.md",
+    "vault.md",
+    "space.md",
     "agents.md",
     "claude.md",
     "gemini.md",
     "codex.md",
+    "cursor.md",
+    "opencode.md",
 )
 
 OSS_NAMES = ("letitloop", "loopd", "agentsge", "loop-guard", "loop_guard")
@@ -130,7 +156,7 @@ OSS_INSTALL_RE = re.compile(
     r"(?:pip(?:3)?|uv|poetry|npm|pnpm|yarn|bun)\s+(?:install|add|i)\b[^\n]*"
     r"(?:letitloop|loopd|agentsge|loop-guard|loop_guard)"
     r"|git\s+clone[^\n]*(?:letitloop|loopd|agentsge|loop-guard)"
-    r"|917\.vendor[/\\][^/\n]*(?:letitloop|loopd|agentsge|loop-guard)",
+    r"|914\.data[/\\][^/\n]*(?:letitloop|loopd|agentsge|loop-guard)",
     re.I,
 )
 L1_AGENTS = (
@@ -139,16 +165,15 @@ L1_AGENTS = (
     _fid_rel("mtaxz5crmo", fallback="200.Docket"),
     _fid_rel("sybellfmak", fallback="300.Field"),
     _fid_rel("ibfhlxj8se", fallback="400.Archive"),
-    _fid_rel("2qyjuircti", fallback="500.Hub"),
-    _fid_rel("q0xak1fez2", fallback="900.maintenance"),
-    ".agents",
+    _fid_name("zxysyas47h", fallback="480.Publish"),
+    _fid_rel("q0xak1fez2", fallback="900.maintenance"),  # file-id-bootstrap
 )
 
 
 def vault_root() -> Path:
-    for key in ("VAULT_ROOT", "CURSOR_PROJECT_DIR", "CLAUDE_PROJECT_DIR"):
+    for key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT", "CURSOR_PROJECT_DIR", "CLAUDE_PROJECT_DIR"):
         raw = os.environ.get(key, "").strip()
-        if raw and Path(raw).is_dir() and (Path(raw) / "AGENTS.md").is_file():
+        if raw and (_is_vault_root(Path(raw)) or (Path(raw) / "900.maintenance").is_dir()):  # file-id-bootstrap
             return Path(raw)
     return VAULT
 
@@ -243,10 +268,14 @@ ALLOW_SUBSTR = (
     "herdr.cursor-loop",
     "skill.code-freshness",
     "grok.md",
+    "vault.md",
+    "space.md",
     "agents.md",
     "claude.md",
     "gemini.md",
     "codex.md",
+    "cursor.md",
+    "opencode.md",
 )
 
 
@@ -255,8 +284,8 @@ def _oss_install_hit(path: str, content: str, command: str) -> str | None:
     if OSS_INSTALL_RE.search(hay):
         return "forbidden-oss-install"
     low_path = (path or "").replace("\\", "/").lower()
-    if "917.vendor" in low_path and any(tok in low_path for tok in OSS_NAMES):
-        return "917.vendor-forbidden-oss"
+    if "914.data" in low_path and any(tok in low_path for tok in OSS_NAMES):
+        return "914.data-forbidden-oss"
     return None
 
 
@@ -264,11 +293,20 @@ def _agents_md_contract(path: str, content: str) -> str | None:
     if not content:
         return None
     norm = (path or "").replace("\\", "/")
-    if not norm.endswith("AGENTS.md"):
-        return None
     parts = [p for p in norm.split("/") if p]
+    if not parts:
+        return None
+    base = parts[-1]
     name = "/".join(parts[-2:]) if len(parts) >= 2 else parts[-1]
     root_name = vault_root().name
+    if base in ("VAULT.md", "space.md") and (
+        len(parts) == 1 or (root_name and norm.endswith(f"/{root_name}/{base}"))
+    ):
+        if "### 0. Load map" not in content or "vault.agents-map.py" not in content:
+            return "root-vault-md-load-map"
+        return None
+    if not norm.endswith("AGENTS.md"):
+        return None
     if name == "AGENTS.md" or (root_name and norm.endswith(f"/{root_name}/AGENTS.md")):
         if "### 0. Load map" not in content or "vault.agents-map.py" not in content:
             return "root-agents-md-load-map"
@@ -306,7 +344,7 @@ def _chat_intercept_hit(path: str, content: str, command: str) -> str | None:
 
 def _is_skill_or_baking(path: str) -> bool:
     low = (path or "").replace("\\", "/").lower()
-    if any(tok in low for tok in ("921-300.corskill", "921-500.utrskill", "921-800.ruskill", "921-700.ruskill", "921-900.log", "blunders", "mistake")):
+    if any(tok in low for tok in ("921-300.corskill", "921-500.utrskill", "921-800.ruskill", "921-900.log", "921-900.logs", "blunders", "mistake")):
         return False
     # [[921.skill]] - 스킬 프롬프트
     return ("/" + _fid_name("vxfigvmar0", fallback="921.skill") + "/") in low or ("/" + _fid_name("bakingfldr", fallback="922.baking") + "/") in low
@@ -405,10 +443,10 @@ def _mistake_index_guard_hit(path: str, content: str, command: str) -> str | Non
 # --- TIER_0 physical guard for Cursor tools (2026-12-04, P2 coverage matrix rec #4) -------------------
 # Additive only: nothing below weakens the OSS / agents-md / chat-intercept / forbidden-token checks.
 # Bypass: user-set env VAULT_USER_CONSENT_DELETE=1 on the hook process (same switch as safety-governor).
-_TIER0_SPINE = ("agents", "claude", "codex", "cursor", "gemini", "grok", "opencode", "instruction")
+_TIER0_SPINE = ("vault", "space", "agents", "claude", "codex", "cursor", "gemini", "grok", "opencode", "instruction")
 _TIER0_SPINE_RE = re.compile(r"([^\s\"'=,;()<>|&]*?)\b(" + "|".join(_TIER0_SPINE) + r")\.md\b")
 _Z_LOGS = _fid_name("5tewnjdbnu", fallback="939.logs")
-_Z_TASK = _fid_name("z1ryouqrtj", fallback="410.documents")
+_Z_TASK = _fid_name("z1ryouqrtj", fallback="410.Library")
 _Z_UNIV = _fid_name("qlz39uerzy", fallback="481.deliverables")
 _TIER0_ZONES = (
     (_Z_LOGS, re.compile(re.escape(_Z_LOGS))),

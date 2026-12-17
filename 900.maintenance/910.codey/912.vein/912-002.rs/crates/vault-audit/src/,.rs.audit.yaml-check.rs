@@ -154,22 +154,20 @@ fn canonical_vault_categories() -> &'static HashSet<String> {
     CANONICAL_VAULT_CATEGORIES.get_or_init(|| {
         let v = find_vault_root();
         [
-            name_by_id(&v, "ykivdqdm4d", "111.natural-science"),
-            name_by_id(&v, "gdhgxpyawg", "112.formal-science"),
-            name_by_id(&v, "rycvsls5mn", "113.applied-science"),
-            name_by_id(&v, "lihzrgb0sl", "114.social-science"),
-            name_by_id(&v, "zxg7kqaljn", "121.arts"),
-            name_by_id(&v, "btl9jiwjoc", "122.thought"),
-            name_by_id(&v, "jkrnprxqqr", "130.protoscience"),
-            name_by_id(&v, "5cq9suim8r", "141.pathological-science"),
-            name_by_id(&v, "tly6kksjho", "142.junk-science"),
-            name_by_id(&v, "5uzfokgign", "143.pseudoscience"),
-            name_by_id(&v, "m4eme8lyeg", "144.antiscience"),
-            name_by_id(&v, "hx0dyz5su3", "151.specialized"),
-            name_by_id(&v, "152work", "152.work"),
-            name_by_id(&v, "153hobby", "153.hobby"),
-            name_by_id(&v, "154friends", "154.friends"),
-            name_by_id(&v, "3j8i3c9p", "151-001.finance"),
+            name_by_id(&v, "ykivdqdm4d", "111.Natural-science"),
+            name_by_id(&v, "gdhgxpyawg", "112.Formal-science"),
+            name_by_id(&v, "rycvsls5mn", "113.Applied-science"),
+            name_by_id(&v, "lihzrgb0sl", "114.Social-science"),
+            name_by_id(&v, "zxg7kqaljn", "121.Arts"),
+            name_by_id(&v, "btl9jiwjoc", "122.Thought"),
+            name_by_id(&v, "jkrnprxqqr", "130.Protoscience"),
+            name_by_id(&v, "5uzfokgign", "141.Pseudo"),
+            name_by_id(&v, "tly6kksjho", "142.Myths"),
+            name_by_id(&v, "hx0dyz5su3", "151.Expertise"),
+            name_by_id(&v, "152work", "152.Career"),
+            name_by_id(&v, "153hobby", "153.Living"),
+            name_by_id(&v, "154friends", "154.Peers"),
+            name_by_id(&v, "3j8i3c9p", "151-001.engineering"),
         ]
         .into_iter()
         .collect()
@@ -268,7 +266,37 @@ fn clean_category_token(raw: &str) -> String {
 
 fn is_valid_category_value(val: &str) -> bool {
     let tok = clean_category_token(val);
-    !tok.is_empty() && canonical_vault_categories().contains(tok.as_str())
+    !tok.is_empty()
+        && canonical_vault_categories()
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(tok.as_str()))
+}
+
+/// Extract the optional `PMEST-KEBAB-AMP-DOLLAR-01` non-tag `$alias` slot from a vault note filename/stem.
+///
+/// The `$alias` slot is strictly descriptive (never injected into `matter:`, `energy:`, `type:`, or `tags:`).
+pub fn extract_pmest_dollar_alias(stem_or_name: &str) -> Option<String> {
+    let s = stem_or_name
+        .trim()
+        .strip_suffix(".md")
+        .unwrap_or(stem_or_name.trim());
+    let (_, after_dollar) = s.split_once('$')?;
+    let before_type = after_dollar
+        .rsplit_once('.')
+        .map_or(after_dollar, |(head, _)| head);
+    let raw = before_type
+        .split(['~', ';', '!', '=', '@', '$'])
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_lowercase()
+        .replace('_', "-");
+    let trimmed = raw.trim_matches('-').to_string();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed)
+    }
 }
 
 fn is_temporal_or_timezone_token(tok: &str) -> bool {
@@ -609,5 +637,58 @@ mod tests {
             .expect("folder note issue");
         assert_eq!(folder_issue.status, "miss");
         assert_eq!(folder_issue.missing, vec!["aliases"]);
+    }
+
+    #[test]
+    fn test_v3_canonical_categories_and_pmest_dollar_alias() {
+        // Active v3 categories (case-insensitive)
+        for cat in [
+            "141.Pseudo",
+            "141.pseudo",
+            "142.Myths",
+            "151.Expertise",
+            "152.Career",
+            "153.Living",
+            "154.Peers",
+            "[[141.Pseudo]]",
+        ] {
+            assert!(is_valid_category_value(cat), "expected valid v3 category: {cat}");
+        }
+        // Retired v2 category names must not be accepted as canonical
+        for stale in [
+            "141.pathological-science",
+            "142.junk-science",
+            "143.pseudoscience",
+            "144.antiscience",
+            "151.specialized",
+            "154.friends",
+        ] {
+            assert!(!is_valid_category_value(stale), "stale v2 category should not match: {stale}");
+        }
+
+        // PMEST-KEBAB-AMP-DOLLAR-01 `$alias` extraction & non-tag isolation
+        assert_eq!(
+            extract_pmest_dollar_alias(
+                ",n_sci,,astro;dyson-swarm&game-model$mercury-disassembly.note.md"
+            ),
+            Some("mercury-disassembly".to_string())
+        );
+        assert_eq!(extract_pmest_dollar_alias(",n_sci,,phys;quantum.note.md"), None);
+        assert!(!is_valid_type_value("$mercury-disassembly"));
+
+        // Vault note using `$alias` + `&` passes `audit_yaml_required` with ZERO issues
+        let tv = TempVault::new("dollar_alias");
+        let dir =
+            vault_core::folder_id::dir_by_id(tv.path(), "j3q7hmbg0h", "100.Atlas/110.Science");
+        fs::create_dir_all(&dir).unwrap();
+        let alias_note =
+            dir.join(",n_sci,,astro;dyson-swarm&game-model$mercury-disassembly.note.md");
+        fs::write(
+            &alias_note,
+            "---\ntitle: \"Dyson Swarm\"\nfile_id: \"dys1234567\"\ncalender: 2026-12-18\ncreated_date: 2026-12-18T00:00\nmodified_date: 2026-12-18T00:00\ntype:\n  - \"note\"\nmatter:\n  - \"dyson-swarm\"\n  - \"game-model\"\ntags:\n  - \"natural-science/astronomy\"\n---\n### 1. Body\n",
+        )
+        .unwrap();
+        let issues = audit_yaml_required(tv.path(), &[alias_note], false);
+        assert!(issues.is_empty(), "expected zero issues for $alias note, got: {issues:?}");
     }
 }

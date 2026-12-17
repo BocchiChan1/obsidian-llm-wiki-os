@@ -76,20 +76,29 @@ def _tok(*parts: str) -> str:
     return ".".join(parts)
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def find_vault_root() -> Path:
-    """Locate vault root dynamically via OBSIDIAN_VAULT_ROOT / VAULT_ROOT env or 900.maintenance anchor."""
+    """Locate vault root dynamically via OBSIDIAN_VAULT_ROOT / VAULT_ROOT env or VAULT.md/space.md/900.maintenance anchor."""
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     cur = Path(__file__).resolve()
     for p in (cur.parent, *cur.parents):
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():
+        if _is_vault_root(p):
             return p
     for p in (cur.parent, *cur.parents):
-        if (p / "900.maintenance").is_dir():
+        if (p / "900.maintenance").is_dir():  # file-id-bootstrap
             return p
     return Path(__file__).resolve().parents[4]
 
@@ -117,8 +126,10 @@ CARBON_TOOL_FIRST_DENY_MSG: str = (
 
 _CARBON_SCRIPT_EXTS: frozenset[str] = frozenset({".py", ".ps1", ".mjs", ".js", ".bat", ".sh"})
 _MONOLITH_CODE_EXTS: frozenset[str] = frozenset({".py", ".js", ".mjs", ".ts", ".rs", ".go"})
-_SKILL_DISCOVERY_PATH_SEGS: tuple[str, ...] = ("/921.skill/", "/.agents/skills/", "/922.baking/")
-_GLOBAL_SKILL_PATH_SEGS: tuple[str, ...] = ("/921.skill/", "/.agents/skills/")
+# VAULT-SKILL-921-ONLY-01: active vault skills reside solely in 921.skill/ (and 922.baking/);
+# retired `.agents/skills/` is NOT an active vault skill root.
+_SKILL_DISCOVERY_PATH_SEGS: tuple[str, ...] = ("/921.skill/", "/922.baking/")
+_GLOBAL_SKILL_PATH_SEGS: tuple[str, ...] = ("/921.skill/",)
 
 _TOOL_DISCOVERY_CMD_RE = re.compile(
     r"(?:token-tools\.py|test\.protocol-gate\.py|llm-wiki\.engine\.py"
@@ -163,10 +174,14 @@ MOJIBAKE_MARKERS: tuple[str, ...] = (
 # Root-level markdown files exempt from H1/H2 check (external CLI conventions)
 _H1_H2_EXEMPT_NAMES: frozenset[str] = frozenset(
     {
+        "vault.md",
+        "space.md",
         "agents.md",
         "readme.md",
         "claude.md",
         "codex.md",
+        "cursor.md",
+        "opencode.md",
         "grok.md",
         "gemini.md",
         "changelog.md",
@@ -177,13 +192,19 @@ _H1_H2_EXEMPT_NAMES: frozenset[str] = frozenset(
 
 # High-risk SSOT paths requiring Read-Before-Edit on overwrite
 _HIGH_RISK_SSOT_PATTERNS: tuple[str, ...] = (
+    "/vault.md",
+    "/space.md",
     "/gemini.md",
+    "/claude.md",
+    "/codex.md",
+    "/cursor.md",
+    "/opencode.md",
+    "/grok.md",
     "/agents.md",
     "/915.code-harness/",
     "/.obsidian/plugins/",
     "/921-800.ruskill/",
     "/921-500.utrskill/",
-    "/921-700.ruskill/",
 )
 
 # Sanctioned files allowed to contain win32 mouse/window primitives
@@ -918,7 +939,7 @@ def _check_surface_md_create(np: str, tool_name: str) -> tuple[str, str] | None:
     if not rel_low.startswith(_SURFACE_MD_ROOTS):
         return None
     rel_slash = "/" + rel_low
-    if any(seg in rel_slash for seg in ("/222.drafts/", "/221.workpaper/", "/941.raw/", "/482.github/")):
+    if any(seg in rel_slash for seg in ("/221.mats/", "/222.drafts/", "/223.deliverables/", "/221.workpaper/", "/411.crawls/", "/941.raw/", "/482.github/")):
         return None
     disk_path = Path(np) if Path(np).is_absolute() else (VAULT / np)
     if disk_path.exists():
@@ -926,7 +947,7 @@ def _check_surface_md_create(np: str, tool_name: str) -> tuple[str, str] | None:
     parts = rel_low.split("/")
     base = parts[-1]
     parent_name = parts[-2] if len(parts) >= 2 else ""
-    if base in ("agents.md", "readme.md", "readme.ko.md") or base == f"{parent_name}.md" or base.startswith((",.map.", ",.base.", ",.ui.")):
+    if base in ("vault.md", "space.md", "agents.md", "readme.md", "readme.ko.md") or base == f"{parent_name}.md" or base.startswith((",.map.", ",.base.", ",.ui.")):
         return None
     return (
         "SURFACE_MD_CREATE_BLOCK",
@@ -951,10 +972,10 @@ def rail_folder_boundary(file_path: str, *, tool_name: str = "") -> tuple[str, s
             "ZOMBIE_FOLDER_BLOCK",
             f"[BLUNDER-GUARD:R-PY-07] 퇴역 경로(`{_ZOMBIE_933}` / `{_ZOMBIE_918}`) 생성/쓰기 차단. 정본은 `911.test` / `915.code-harness`입니다.",
         )
-    if "/948.mistake/" in low or "/939.logs/" in low:
+    if "/948.mistake/" in low or "/939.logs/" in low:  # R-FID-EXEMPT: retired-bulkhead-guard
         return (
             "IMMUTABLE_LOG_BLOCK",
-            "[BLUNDER-GUARD:GUARDIAN] 불변 폴더(`948.mistake`/`939.logs`) 직접 쓰기 금지. `,.py.memory.harness.py auto-capture`를 사용하세요.",
+            "[BLUNDER-GUARD:GUARDIAN] 퇴역/불변 폴더(`948.mistake`/`939.logs`) 직접 쓰기 금지. 실수·교훈 기록은 `900.maintenance/920.prompt/921.skill/921-300.corskill`을 사용하세요.",  # R-FID-EXEMPT: msg
         )
     if _RETIRED_GDRIVE_FILE_RE.search(low):
         return (
@@ -965,7 +986,7 @@ def rail_folder_boundary(file_path: str, *, tool_name: str = "") -> tuple[str, s
     if "/000.inbox/" in low and base.startswith(",.digest."):
         return (
             "DIGEST_PATH_BLOCK",
-            "[BLUNDER-GUARD:DIGEST] `,.digest.*` 파일은 `000.Inbox/`가 아닌 `400.Archive/410.Library/`(또는 `400.Archive/420.source/420-004.digests/`)에 저장하세요.",
+            "[BLUNDER-GUARD:DIGEST] `,.digest.*` 파일은 `000.Inbox/`가 아닌 `400.Archive/410.Library/411.Crawls/`에 저장하세요.",
         )
     if "/911.test/" in low:
         if low.endswith((".rs", ".go")) and not base.startswith("test_"):

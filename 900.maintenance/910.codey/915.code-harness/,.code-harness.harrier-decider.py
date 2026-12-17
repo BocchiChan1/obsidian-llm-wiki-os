@@ -49,7 +49,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[3],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -76,15 +83,25 @@ if hasattr(sys.stdout, "reconfigure"):
 CREATE_NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _resolve_vault() -> Path:
-    env_root = os.environ.get("VAULT_ROOT", "").strip()
-    if env_root:
-        ep = Path(env_root)
-        if ep.is_dir() and (ep / "AGENTS.md").is_file():
-            return ep
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_root = os.environ.get(env_key, "").strip()
+        if env_root:
+            ep = Path(env_root)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
     cur = Path(__file__).resolve()
     for p in (cur.parent, *cur.parents):
-        if (p / _fid_rel("q0xak1fez2", fallback="900.maintenance")).is_dir() and (p / "AGENTS.md").is_file():
+        if _is_vault_root(p) and (p / _fid_rel("q0xak1fez2", fallback="900.maintenance")).is_dir():  # file-id-bootstrap
             return p
     return Path(__file__).resolve().parents[3]
 
@@ -92,8 +109,23 @@ def _resolve_vault() -> Path:
 VAULT = _resolve_vault()
 # [[940.llm-wiki]] - LLM 위키
 RAW_ROOT = VAULT / _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw")
+def _resolve_lance_root(data_dir: Path, subdir: str = "") -> Path:
+    unnumbered = data_dir / "lance"
+    numbered = data_dir / "914-010.lance"
+    if subdir:
+        if (unnumbered / subdir).is_dir():
+            return unnumbered / subdir
+        if (numbered / subdir).is_dir():
+            return numbered / subdir
+        return (unnumbered if unnumbered.is_dir() else numbered) / subdir
+    return unnumbered if unnumbered.is_dir() else numbered
+
+
 # [[910.codey]] - 코드 인프라
-LANCE_DIR = VAULT / (_fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") + "/914-010.lance/db")
+LANCE_DIR = _resolve_lance_root(
+    VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data"),
+    "db",
+)
 
 
 def _heavy_infer_lock(timeout_sec: float = 180.0):
@@ -132,7 +164,7 @@ WALK_SKIP_DIRS = {
     "914-010.lance",
     _fid_name("epnk3p2mt8", fallback="912-011.npz"),
     "913-007.npz",
-    "917.vendor",
+    "914.data",
     "audit-wt",
 }
 
@@ -430,7 +462,7 @@ def _classify_row_group(rel_path: str) -> str:
     p = rel_path.replace("\\", "/")
     name = p.split("/")[-1]
     # [[921-800.ruskill]] - 규칙 스킬
-    if "/921-800.ruskill/" in p.lower() or "/921-700.ruskill/" in p.lower() or name.startswith(",.ruskill."):
+    if "/921-800.ruskill/" in p.lower() or name.startswith(",.ruskill."):
         return "rule"
     # [[921.skill]] - 스킬 프롬프트
     if ("/" + _fid_name("vxfigvmar0", fallback="921.skill") + "/") in p or name.startswith((",.cskill.", ",.taskill.", ",.txskill.", ",.corskill.", ",.wfskill.")):
@@ -441,8 +473,8 @@ def _classify_row_group(rel_path: str) -> str:
     # [[922.baking]] - Baking 프롬프트
     if ("/" + _fid_name("bakingfldr", fallback="922.baking") + "/") in p or name.startswith(",.baking."):
         return "baking"
-    # [[948.mistake]] - AI 실수 기록 (mistake)
-    if "/948.mistake/" in p or name.startswith((",.memory.", ",.mistake.")):
+    # [[921-300.corskill]] - AI 블런더/실수 교훈 SSOT
+    if name.startswith((",.memory.", ",.mistake.")):
         return "memory"
     return "doc"
 
@@ -452,10 +484,10 @@ _KO_PARTICLE_RE = re.compile(
 )
 
 _HARNESS_KO_EN_MAP: dict[str, tuple[str, ...]] = {
-    "실수": ("mistake", "blunders", "punishment", "sentinel", "948.mistake"),
+    "실수": ("mistake", "blunders", "punishment", "sentinel", "921-300.corskill"),
     "처벌": ("mistake", "punishment", "sentinel", "blunders"),
     "블런더": ("blunders", "mistake", "corskill"),
-    "반성": ("mistake", "948.mistake"),
+    "반성": ("mistake", "blunders", "921-300.corskill"),
     "노트": ("note", "yaml", "vault", "gen_vault_note_from_title"),
     "생성": ("yaml", "gen_vault_note_from_title", "create", "authoring"),
     "작성": ("authoring", "yaml", "note"),
@@ -481,7 +513,7 @@ _HARNESS_KO_EN_MAP: dict[str, tuple[str, ...]] = {
     "웹챗": ("webchat", "crawl", "digest", "refine"),
     "브라우저": ("browser", "browser-automation"),
     "도메인": ("domains", "320.domains", "areas"),
-    "취미": ("hobby", "153.hobby"),
+    "취미": ("hobby", "153.living"),
     "카테고리": ("category", "prop.category", "tags"),
     "태그": ("tags", "prop.tags", "category"),
     "파일명": ("symbol", "filename", "pmest", "name.file"),
@@ -844,7 +876,6 @@ def infer_spec_for_file(target_path: Path, text: str | None = None, use_decider:
     name = target_path.name
     is_rule = (
         "921-800.ruskill" in target_path.parts
-        or "921-700.ruskill" in target_path.parts
         or name.startswith(",.ruskill.")
     )
 

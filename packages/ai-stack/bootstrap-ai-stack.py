@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-bootstrap-ai-stack.py — Windows-First Local AI Stack & Vault Blueprint Verifier (v3.0.0)
+bootstrap-ai-stack.py — Windows-First Local AI Stack & Vault Blueprint Verifier (v3.1.0)
 
 Checks (read-only):
   1. Python runtime version (>= 3.12) & UTF-8 environment
   2. Installed AI & 10-Layer tcheck Python packages (including Turbo Hybrid BM25s+PPR+3-Way RRF)
-  3. Canonical v3.0.0 vault directory layout (100.Atlas, 200.Docket, 300.Field, 400.Archive, 500.Hub,
-     912.vein, 914-010.lance, 921-500.utrskill, 921-800.ruskill, 941.raw, 480.Publish)
+  3. Canonical v3.1.0 vault directory layout (100.Atlas, 200.Docket, 300.Field, 400.Archive, 500.Hub,
+     912.vein, 914.data, 921-500.utrskill, 921-800.ruskill, 941.raw, 480.Publish)
   4. Optional local loopback services (Ollama :11434, OpenDecider :8000, Windows Go vault-hub :17940, Wiki Chat :18793)
   5. Optional Ollama model manifest parity, airq 8GB VRAM profile, & `gscan` pre-push release guard
 """
@@ -42,15 +42,25 @@ CANONICAL_DIRS = (
     "900.maintenance/910.codey/911.test",
     "900.maintenance/910.codey/912.vein/912-001.py",
     "900.maintenance/910.codey/912.vein/912-002.rs",
-    "900.maintenance/910.codey/912.vein/912-003.go",
-    "900.maintenance/910.codey/914.data/914-010.lance",
-    "900.maintenance/910.codey/914.data/mobile-plugins",
-    "900.maintenance/920.prompt/921.skill/921-300.corskill",
-    "900.maintenance/920.prompt/921.skill/921-500.utrskill",
-    "900.maintenance/920.prompt/921.skill/921-800.ruskill",
-    "900.maintenance/940.llm-wiki/941.raw",
-    "900.maintenance/940.llm-wiki/942.wiki",
+    "900.maintenance/910.codey/912.vein/912-003.go",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/910.codey/914.data",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/910.codey/914.data/914-009.onnx",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/910.codey/914.data/914-010.lance",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/920.prompt/921.skill/921-300.corskill",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/920.prompt/921.skill/921-500.utrskill",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/920.prompt/921.skill/921-800.ruskill",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/940.llm-wiki/941.raw",  # R-FID-EXEMPT: canonical-blueprint-spec
+    "900.maintenance/940.llm-wiki/942.wiki",  # R-FID-EXEMPT: canonical-blueprint-spec
 )
+
+CANONICAL_DIR_ALIASES: dict[str, tuple[str, ...]] = {
+    "900.maintenance/910.codey/914.data/914-009.onnx": (  # R-FID-EXEMPT: canonical-blueprint-spec
+        "900.maintenance/910.codey/914.data/onnx",  # R-FID-EXEMPT: canonical-blueprint-spec
+    ),
+    "900.maintenance/910.codey/914.data/914-010.lance": (  # R-FID-EXEMPT: canonical-blueprint-spec
+        "900.maintenance/910.codey/914.data/lance",  # R-FID-EXEMPT: canonical-blueprint-spec
+    ),
+}
 
 LOOPBACK_PROBES = (
     ("ollama", "http://127.0.0.1:11434/api/tags"),
@@ -61,7 +71,15 @@ LOOPBACK_PROBES = (
 
 
 def _is_vault_root_candidate(path: Path) -> bool:
-    return path.is_dir() and ((path / "900.maintenance").is_dir() or (path / "AGENTS.md").is_file())
+    if not path.is_dir():
+        return False
+    return (
+        (path / "VAULT.md").is_file()
+        or (path / "space.md").is_file()
+        or (path / ".obsidian").is_dir()
+        or (path / "900.maintenance").is_dir()  # R-FID-EXEMPT: root-anchor-check
+        or ((path / "AGENTS.md").is_file() and (path / "900.maintenance").is_dir())  # R-FID-EXEMPT: root-anchor-check
+    )
 
 
 def find_vault_root(start: Path) -> Path:
@@ -72,10 +90,17 @@ def find_vault_root(start: Path) -> Path:
             if _is_vault_root_candidate(ep):
                 return ep.resolve()
     for candidate in (start, *start.parents):
-        if (candidate / "900.maintenance").is_dir():
+        if (candidate / "900.maintenance").is_dir():  # R-FID-EXEMPT: root-anchor-check
             return candidate.resolve()
     for candidate in (start, *start.parents):
-        if (candidate / "AGENTS.md").is_file():
+        if (
+            (candidate / "VAULT.md").is_file()
+            or (candidate / "space.md").is_file()
+            or (candidate / ".obsidian").is_dir()
+        ):
+            return candidate.resolve()
+    for candidate in (start, *start.parents):
+        if (candidate / "AGENTS.md").is_file() and (candidate / "900.maintenance").is_dir():  # R-FID-EXEMPT: root-anchor-check
             return candidate.resolve()
     return start.resolve()
 
@@ -124,11 +149,17 @@ def run_no_window_version(cmd: list[str]) -> str | None:
         return None
 
 
+def _dir_present(vault_root: Path, rel: str) -> bool:
+    if (vault_root / rel).is_dir():
+        return True
+    return any((vault_root / alt).is_dir() for alt in CANONICAL_DIR_ALIASES.get(rel, ()))
+
+
 def collect_report(vault_root: Path, manifest_path: Path) -> dict[str, Any]:
     py_ok = sys.version_info >= (3, 12)
     core_pkgs = check_packages(CORE_PACKAGES)
     gate_pkgs = check_packages(GATE_PACKAGES)
-    dir_checks = {rel: (vault_root / rel).is_dir() for rel in CANONICAL_DIRS}
+    dir_checks = {rel: _dir_present(vault_root, rel) for rel in CANONICAL_DIRS}
     services = {name: probe_http(url) for name, url in LOOPBACK_PROBES}
 
     installed_ollama: list[str] = []
@@ -190,7 +221,7 @@ def collect_report(vault_root: Path, manifest_path: Path) -> dict[str, Any]:
     audit_script_present = (vault_root / "scripts" / "audit_public_release.py").is_file()
     return {
         "ok": bool(py_ok and not missing_dirs),
-        "version": "3.0.0",
+        "version": "3.1.0",
         "vault_root": str(vault_root),
         "platform": platform.platform(),
         "python_ok": py_ok,
@@ -224,7 +255,7 @@ def collect_report(vault_root: Path, manifest_path: Path) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Obsidian LLM-Wiki AI Stack & Blueprint Bootstrap Verifier (v3.0.0)")
+    parser = argparse.ArgumentParser(description="Obsidian LLM-Wiki AI Stack & Blueprint Bootstrap Verifier (v3.1.0)")
     parser.add_argument("--vault-root", type=Path, default=None, help="Explicit vault root directory")
     parser.add_argument(
         "--check",

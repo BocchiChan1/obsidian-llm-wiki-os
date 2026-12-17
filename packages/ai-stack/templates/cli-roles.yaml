@@ -1,5 +1,5 @@
-# 6-Panel Multi-CLI Role Topology & Coordination Protocol (v3.0.0)
-version: "3.0.0"
+# 6-Panel Multi-CLI Role Topology & Coordination Protocol (v3.1.0)
+version: "3.1.0"
 orchestration:
   shared_status_board: "900.maintenance/910.codey/911.test/,.test.status.md"
   session_share_index: "900.maintenance/930.agent/931.session/931-001.multi-cli/,.session.share.md"

@@ -1464,7 +1464,7 @@ pub fn scan_llm_wiki_vault_batch(
         }
     }
 
-    // Phase D: Extra roots `-ㅤㅤ` and `.agents`
+    // Phase D: Legacy/retired extra roots (`-ㅤㅤ` and `.agents`; retired/excluded as active skill root per VAULT-SKILL-921-ONLY-01)
     for extra_root in ["-ㅤㅤ", ".agents"] {
         let ep = vault_stripped.join(extra_root);
         if ep.exists() {
@@ -1828,7 +1828,18 @@ pub fn scan_rsi_raw_notes(
             name.ends_with(".md")
                 && name.as_ref() != raw_folder_note.as_str()
                 && name.as_ref() != raw_leaf_note.as_str()
-                && name != "AGENTS.md"
+                && !matches!(
+                    name.as_ref(),
+                    "VAULT.md"
+                        | "space.md"
+                        | "AGENTS.md"
+                        | "CLAUDE.md"
+                        | "GEMINI.md"
+                        | "CURSOR.md"
+                        | "CODEX.md"
+                        | "OPENCODE.md"
+                        | "GROK.md"
+                )
         })
         .map(|e| e.into_path())
         .collect();
@@ -2250,15 +2261,17 @@ mod tests {
         // Phase C: Vault root .md
         write_text(
             v,
-            "AGENTS.md",
-            "---\ntitle: \"AGENTS\"\nfile_id: \"agts00001\"\n---\n",
+            "VAULT.md",
+            "---\ntitle: \"VAULT\"\nfile_id: \"vlt000001\"\n---\n",
         );
 
-        // Phase D: .agents/skills/demo
+        // Phase D: Legacy/retired `.agents/skills/demo` fixture (retired/excluded from active
+        // skill root — active skills live exclusively under `900.maintenance/920.prompt/921.skill/`
+        // per VAULT-SKILL-921-ONLY-01; Phase D only inventories retired `.agents` roots if present).
         write_text(
             v,
             ".agents/skills/demo/SKILL.md",
-            "---\ntitle: \"Demo Skill\"\nfile_id: \"skdemo001\"\n---\n",
+            "---\ntitle: \"Retired Demo Fixture\"\nfile_id: \"skdemo001\"\n---\n",
         );
 
         let batch = scan_llm_wiki_vault_batch(
@@ -2331,21 +2344,25 @@ mod tests {
             vec!["### 1. Overview", "### 2. Sources", "### 3. Tail"]
         );
 
-        let root_agents = batch
+        let root_vault = batch
             .md_files
             .iter()
-            .find(|m| m.rel_path == "AGENTS.md")
-            .expect("root AGENTS.md");
-        assert_eq!(root_agents.parent_rel, ".");
-        assert_eq!(root_agents.top_domain, r900);
+            .find(|m| m.rel_path == "VAULT.md")
+            .expect("root VAULT.md");
+        assert_eq!(root_vault.parent_rel, ".");
+        assert_eq!(root_vault.top_domain, r900);
 
-        let skill_folder = batch
+        // Phase D legacy/retired `.agents` inventory check (retired/excluded as active skill root)
+        let retired_extra_folder = batch
             .folders
             .iter()
             .find(|f| f.rel_dir == ".agents/skills/demo")
-            .expect("Phase D folder");
-        assert_eq!(skill_folder.folder_note_rel, ".agents/skills/demo/SKILL.md");
-        assert_eq!(skill_folder.folder_note_id, "skdemo001");
+            .expect("Phase D retired extra-root folder");
+        assert_eq!(
+            retired_extra_folder.folder_note_rel,
+            ".agents/skills/demo/SKILL.md"
+        );
+        assert_eq!(retired_extra_folder.folder_note_id, "skdemo001");
     }
 
     #[test]
@@ -2481,6 +2498,7 @@ mod tests {
             &format!("{r_raw_name}.md"),
             "---\ntitle: SkipMe\n---\n",
         );
+        write_text(raw, "VAULT.md", "---\ntitle: SkipVault\n---\n");
         write_text(raw, "AGENTS.md", "---\ntitle: SkipAgents\n---\n");
         write_text(raw, "skip_dir/ignored.md", "---\ntitle: Ignored\n---\n");
 

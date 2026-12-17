@@ -2,12 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 file_id: "pyagyhkh2g"
-,.py.agy.hook.enforce-hydrogen.py — Native Antigravity (agy.exe) PreToolUse NO-FLASH / HYDROGEN-ONLY Guard
+,.py.agy.hook.enforce-hydrogen.py — Native CLI PreToolUse Subagent Model Routing Guard
 
-Physically blocks legacy Flash model usage (`Model="flash"|"flash_lite"`, `gemini-3.8-flash*`,
-`gemini-4-hydrogen-preview`) at runtime inside `agy.exe` before any tool executes, and rewrites
-shell `agy`/`antigravity` `--model *flash*` or `sub-flash` commands to Gemini 4 Hydrogen
-(`gemini-4-hydrogen-high` / `sub-hydrogen`).
+Physically blocks deprecated `Model="flash"|"flash_lite"` / legacy fast-model usage at runtime
+before any tool executes, and rewrites shell `--model *flash*` or `sub-flash` commands to the
+configured fast subagent model (`VAULT_FAST_SUBAGENT_MODEL`, default `fast-subagent-model`).
 
 Hook registration (both workspace `.agents/hooks.json` and global `~/.gemini/config/hooks.json`):
   PreToolUse matcher: "invoke_subagent|run_command|swarm"
@@ -41,12 +40,19 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     import os as _fid_os
-    _env_r = _fid_os.environ.get("VAULT_ROOT", "").strip()
+    _env_r = _fid_os.environ.get("OBSIDIAN_VAULT_ROOT", "").strip() or _fid_os.environ.get("VAULT_ROOT", "").strip()
+    def _is_vr(_p):
+        return _p.is_dir() and (
+            (_p / "VAULT.md").is_file()
+            or (_p / "space.md").is_file()
+            or ((_p / "900.maintenance").is_dir() and (_p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((_p / "AGENTS.md").is_file() and (_p / "900.maintenance").is_dir())  # file-id-bootstrap
+        )
     _v = (
         _fid_Path(_env_r)
-        if _env_r and (_fid_Path(_env_r) / "AGENTS.md").is_file()
+        if _env_r and (_is_vr(_fid_Path(_env_r)) or (_fid_Path(_env_r) / "900.maintenance").is_dir())  # file-id-bootstrap
         else next(
-            (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+            (p for p in _fid_Path(__file__).resolve().parents if _is_vr(p)),
             _fid_Path(__file__).resolve().parents[4],
         )
     )
@@ -65,14 +71,24 @@ def _fid_rel(fid: str, fallback: str, vault=None) -> str:
 
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _resolve_vault() -> Path:
-    env_root = os.environ.get("VAULT_ROOT", "").strip()
-    if env_root:
-        ep = Path(env_root)
-        if ep.is_dir() and (ep / "AGENTS.md").is_file():
-            return ep
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_root = os.environ.get(env_key, "").strip()
+        if env_root:
+            ep = Path(env_root)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
     return next(
-        (p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
         Path(__file__).resolve().parents[4],
     )
 
@@ -80,32 +96,32 @@ def _resolve_vault() -> Path:
 VAULT = _resolve_vault()
 GUARD_LOG = VAULT / (_fid_rel("fncb0becba", fallback="900.maintenance/910.codey/919.logs") + "/agy-no-flash-guard.log")
 
+FAST_SUBAGENT_MODEL = os.environ.get("VAULT_FAST_SUBAGENT_MODEL", "fast-subagent-model")
+FAST_SUBAGENT_PROFILE = os.environ.get("VAULT_FAST_SUBAGENT_PROFILE", "sub-fast")
+
 DENY_REASON_SUBAGENT = (
-    "[SYSTEM HARD-BLOCK: NO-FLASH / HYDROGEN-ONLY] Model='flash'/'flash_lite' is permanently banned "
-    "because agy.exe hardcodes it to legacy gemini-3.8-flash-high. Use Gemini 4 Hydrogen "
-    "(gemini-4-hydrogen-high) via shell: "
-    'cmd /c call "900.maintenance\\910.codey\\913.shell\\913-001.bat\\,.bat.run.cli.antigravity.bat" '
-    'sub-hydrogen "<task>" (or `tsub run --role scout_fast "<task>"`), '
-    "OR use invoke_subagent(..., Model='inherit') ONLY when inheriting current Gemini 4 session."
+    "[SYSTEM HARD-BLOCK: NO-FLASH / CONFIGURED-FAST-ONLY] Model='flash'/'flash_lite' is banned "
+    f"by vault model-routing policy. Use `{FAST_SUBAGENT_MODEL}` via configured fast subagent profile "
+    f"(`{FAST_SUBAGENT_PROFILE}`) or `invoke_subagent(..., Model='inherit')`."
 )
 
 DENY_REASON_SWARM = (
-    "[SYSTEM HARD-BLOCK: NO-FLASH / HYDROGEN-ONLY] Legacy Flash / hydrogen-preview models are permanently "
-    "banned for swarm workers. Use `gemini-4-hydrogen-high` (or omit model to inherit current Gemini 4 session)."
+    "[SYSTEM HARD-BLOCK: NO-FLASH / CONFIGURED-FAST-ONLY] Legacy Flash / preview-fast models are "
+    f"banned for swarm workers. Use `{FAST_SUBAGENT_MODEL}` (or omit model to inherit active session)."
 )
 
 DENY_REASON_SHELL = (
-    "[SYSTEM HARD-BLOCK: NO-FLASH / HYDROGEN-ONLY] Running agy/antigravity with a legacy Flash model is "
-    "permanently banned. Use `--model gemini-4-hydrogen-high` or `sub-hydrogen` instead."
+    "[SYSTEM HARD-BLOCK: NO-FLASH / CONFIGURED-FAST-ONLY] Running CLI with a deprecated Flash model is "
+    f"banned. Use `--model {FAST_SUBAGENT_MODEL}` or `{FAST_SUBAGENT_PROFILE}` instead."
 )
 
-_BANNED_MODEL_RE = re.compile(r"(?:^flash(?:_lite)?$|flash|3\.8-flash|hydrogen-preview)", re.I)
+_BANNED_MODEL_RE = re.compile(r"(?:^flash(?:_lite)?$|flash|legacy-flash|preview-fast-model)", re.I)
 _AGY_CMD_RE = re.compile(r"\b(?:agy(?:\.exe)?|antigravity(?:\.bat)?)\b", re.I)
 _MODEL_OR_SUBFLASH_RE = re.compile(r"(?:--model\b|\bsub-flash\b)", re.I)
-_FLASH_TOKEN_RE = re.compile(r"(?:flash|hydrogen-preview)", re.I)
+_FLASH_TOKEN_RE = re.compile(r"(?:flash|preview-fast-model)", re.I)
 
 _REWRITE_KNOWN_FLASH_MODEL_RE = re.compile(
-    r"(?:gemini-[23]\.[0-9]+-flash[a-z0-9-]*|gemini-4-hydrogen-preview[a-z0-9-]*)",
+    r"(?:legacy-flash[a-z0-9-]*|preview-fast-model[a-z0-9-]*)",
     re.I,
 )
 _REWRITE_BARE_FLASH_MODEL_RE = re.compile(
@@ -113,7 +129,7 @@ _REWRITE_BARE_FLASH_MODEL_RE = re.compile(
     re.I,
 )
 _REWRITE_SUBFLASH_RE = re.compile(r"\bsub-flash\b", re.I)
-_REMAINING_FLASH_MODEL_RE = re.compile(r"--model(?:\s+|=)\S*(?:flash|hydrogen-preview)\S*", re.I)
+_REMAINING_FLASH_MODEL_RE = re.compile(r"--model(?:\s+|=)\S*(?:flash|preview-fast-model)\S*", re.I)
 
 
 def _is_banned_model_value(raw_val: Any) -> bool:
@@ -153,9 +169,9 @@ def _append_guard_log(
 
 
 def _rewrite_agy_command(cmd_line: str) -> str:
-    rewritten = _REWRITE_KNOWN_FLASH_MODEL_RE.sub("gemini-4-hydrogen-high", cmd_line)
-    rewritten = _REWRITE_BARE_FLASH_MODEL_RE.sub(r"\1gemini-4-hydrogen-high\2", rewritten)
-    rewritten = _REWRITE_SUBFLASH_RE.sub("sub-hydrogen", rewritten)
+    rewritten = _REWRITE_KNOWN_FLASH_MODEL_RE.sub(FAST_SUBAGENT_MODEL, cmd_line)
+    rewritten = _REWRITE_BARE_FLASH_MODEL_RE.sub(rf"\1{FAST_SUBAGENT_MODEL}\2", rewritten)
+    rewritten = _REWRITE_SUBFLASH_RE.sub(FAST_SUBAGENT_PROFILE, rewritten)
     return rewritten
 
 

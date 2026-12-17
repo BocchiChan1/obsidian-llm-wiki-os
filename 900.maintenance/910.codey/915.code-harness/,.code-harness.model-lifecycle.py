@@ -46,12 +46,19 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     import os as _fid_os
-    _env_r = _fid_os.environ.get("VAULT_ROOT", "").strip()
+    _env_r = _fid_os.environ.get("OBSIDIAN_VAULT_ROOT", "").strip() or _fid_os.environ.get("VAULT_ROOT", "").strip()
+    def _is_vr(_p):
+        return _p.is_dir() and (
+            (_p / "VAULT.md").is_file()
+            or (_p / "space.md").is_file()
+            or ((_p / "900.maintenance").is_dir() and (_p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((_p / "AGENTS.md").is_file() and (_p / "900.maintenance").is_dir())  # file-id-bootstrap
+        )
     _v = (
         _fid_Path(_env_r)
-        if _env_r and (_fid_Path(_env_r) / "AGENTS.md").is_file()
+        if _env_r and (_is_vr(_fid_Path(_env_r)) or (_fid_Path(_env_r) / "900.maintenance").is_dir())  # file-id-bootstrap
         else next(
-            (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+            (p for p in _fid_Path(__file__).resolve().parents if _is_vr(p)),
             _fid_Path(__file__).resolve().parents[3],
         )
     )
@@ -97,14 +104,29 @@ os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 
 CREATE_NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
 
-VAULT: Path = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next(
-        (p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
         Path(__file__).resolve().parents[3],
     )
-)
+
+
+VAULT: Path = _resolve_vault_root()
 
 STACK_NAME = "스페짱"
 STACK_ID = "spe_chan"
@@ -808,7 +830,11 @@ def get_stack_audit() -> dict[str, Any]:
             },
             "lancedb": {
                 # [[910.codey]] - 코드 인프라
-                "path": (_fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") + "/914-010.lance"),
+                "path": (
+                    (_fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") + "/lance")
+                    if (VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") / "lance").is_dir()
+                    else (_fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") + "/914-010.lance")
+                ),
                 "role": "BM25 + Cosine hybrid vector store",
             },
         },

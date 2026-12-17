@@ -1576,9 +1576,9 @@ const VSH_CODE_MACRO_DOMAINS = [
   },
   {
     id: 'agent-harness',
-    label: '에이전트 · Herdr 하네스',
+    label: '에이전트 · 멀티-CLI 하네스',
     color: '#a78bfa',
-    stems: ['herdr', 'agent', 'agy', 'antigravity', 'cursor', 'gemini', 'grok', 'grok-abbrev-verify', 'copilot', 'claw', 'openclaw', 'hook', 'intent', 'harness', 'code-harness', 'claude', 'codex', 'swarm', 'subagent', 'decider', 'opendecider'],
+    stems: ['multi-cli', 'cli-harness', 'agent-router', 'agent', 'agy', 'antigravity', 'cursor', 'gemini', 'grok', 'copilot', 'hook', 'intent', 'harness', 'code-harness', 'claude', 'codex', 'swarm', 'subagent', 'decider', 'opendecider'],
   },
   {
     id: 'web-crawl-comms',
@@ -3350,7 +3350,8 @@ function isIgnoredChurnPath(p) {
     low.startsWith('900.maintenance/930.agent/931.session/') ||
     low.startsWith('900.maintenance/910.codey/912.vein/912-008.json/') ||
     low.startsWith('900.maintenance/910.codey/911.test/') ||
-    low.startsWith('900.maintenance/920.prompt/921.skill/921-900.log/')
+    low.startsWith('900.maintenance/920.prompt/921.skill/921-900.log/') ||
+    low.startsWith('900.maintenance/920.prompt/921.skill/921-900.logs/')
   ) {
     return true;
   }
@@ -3384,7 +3385,17 @@ function isIgnoredChurnPath(p) {
 
 function isStructuralFile(file) {
   const n = file.name;
-  if (n === 'AGENTS.md' || n === 'CLAUDE.md' || n === 'GEMINI.md' || n === 'GROK.md') return true;
+  if (
+    n === 'VAULT.md' ||
+    n === 'space.md' ||
+    n === 'AGENTS.md' ||
+    n === 'CLAUDE.md' ||
+    n === 'GEMINI.md' ||
+    n === 'CURSOR.md' ||
+    n === 'CODEX.md' ||
+    n === 'OPENCODE.md' ||
+    n === 'GROK.md'
+  ) return true;
   if (n.startsWith(',.map.') || n.startsWith(',.base.') || n.startsWith(',.raw.list.')) return true;
   const parentName = file.parent ? file.parent.name : '';
   if (parentName && n === `${parentName}.md`) return true;

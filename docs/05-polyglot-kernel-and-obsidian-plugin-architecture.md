@@ -1,16 +1,16 @@
-# 05. 4-언어 폴리글롯 가속 · OSK 커널 · Turbo Hybrid · Zero-Lag 하드포크 옵시디언 플러그인 아키텍처 (v3.0.0)
+# 05. 4-언어 폴리글롯 가속 · OSK 커널 · Turbo Hybrid · Zero-Lag 하드포크 옵시디언 플러그인 아키텍처 (v3.1.0)
 
-> 본 문서는 대규모 옵시디언 LLM-Wiki 볼트 **`v3.0.0`**에서 **수천~수만 개 문서의 스캔·감사·검색을 밀리초 단위로 가속하는 4언어 폴리글롯 엔진(`Rust` · `Go` · `Node.js ESM` · `Python`)**, **영구 폴더 `file_id` 해석과 OSK(Obsidian Space Kernel) · Turbo Hybrid (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**, **`200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저 & Lean-Math 원자 `.canvas` 분해기**, 그리고 **Zero-Lag 하드포크 옵시디언 플러그인 생태계(`vault-site-hub` + 무료 WeatherNext 3 + `R-VSH-BLANK-GUARD-01` · `vault-file-tree` v2 + 모바일 34KB 분리 · `safe-startup-mediator` 4계층 컴포지터 · `vault-control-center` / Mission Control `:17945`)**의 심층 설계 명세서입니다. (`v3.0.0` 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
+> 본 문서는 대규모 옵시디언 LLM-Wiki 볼트 **`v3.1.0`**에서 **수천~수만 개 문서의 스캔·감사·검색을 밀리초 단위로 가속하는 4언어 폴리글롯 엔진(`Rust` · `Go` · `Node.js ESM` · `Python`)**, **영구 폴더 `file_id` 해석과 OSK(Obsidian Space Kernel) · Turbo Hybrid (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**, **`200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저 & Lean-Math 원자 `.canvas` 분해기**, 그리고 **Zero-Lag 하드포크 옵시디언 플러그인 생태계(`vault-site-hub` + 무료 WeatherNext 3 + `R-VSH-BLANK-GUARD-01` · `vault-file-tree` v2 + `916.tools/mobile-plugins` 34KB 분리 · `safe-startup-mediator` 4계층 컴포지터 · `vault-control-center` / Vault Mission Control v6.0 블루프린트 `:17945`)**의 심층 설계 명세서입니다. (`v3.1.0` 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
 
 ---
 
 ## 1. 4-언어 폴리글롯 가속 아키텍처 (`Rust` · `Go` · `Node.js` · `Python`)
 
-단일 스크립트 언어(Python)만으로 수만 개 마크다운 파일의 정규식·YAML·아웃링크·위키 전수 스캔과 상주 캐시 서버, UI 렌더링까지 모두 처리하면 GIL 경합과 프로세스 기동 지연, 메모리 누적이 발생합니다. 본 아키텍처는 **`915.code-harness/,.code-harness.control-tower.py`**의 5축 결정론적 라우터 아래 **각 언어가 가장 압도적인 영역만 전담**하도록 역할을 분리합니다.
+단일 스크립트 언어(Python)만으로 수만 개 마크다운 파일의 정규식·YAML·아웃링크·위키 전수 스캔과 상주 캐시 서버, UI 렌더링까지 모두 처리하면 GIL 경합과 프로세스 기동 지연, 메모리 누적이 발생합니다. 본 아키텍처는 **`915.code-harness/,.code-harness.control-tower.py` *(설계 참조)*** 의 5축 결정론적 라우팅 모델 아래 **각 언어가 가장 압도적인 영역만 전담**하도록 역할을 분리합니다.
 
 ```mermaid
 flowchart LR
-    CT["915.code-harness / control-tower.py<br/>5-Axis Polyglot Dispatch & Health Plane"]
+    CT["915.code-harness / control-tower.py (Blueprint)<br/>5-Axis Polyglot Dispatch & Health Plane"]
 
     subgraph RS["912-002.rs — Rust 4-Crate Workspace"]
         R1["vault-core (file_id · SHA256 · YAML split)"]
@@ -49,8 +49,8 @@ flowchart LR
 |:---|:---|:---|:---|:---|
 | **Rust** | `912-002.rs/` (`vault-rs` 4-크레이트) | `vault-rs.exe` + `vault_accel.pyd` (PyO3) | `100+` 파일 병렬 스캔, Rayon YAML/아웃링크/헌법 전수 감사, 대량 원자 치환, 고속 텍스트 검색(`tfastgrep`) | • **Coarse-FFI 원칙**: Python↔Rust 간 1만 건 이상 dict 직렬화 병목을 제거하고 Rust 내부에서 완결 집계(`~470ms`, **`21.9x–38.6x` 가속**)<br/>• 외부 빌드 디렉터리(`%TEMP%\vault-rs-target`) 강제로 볼트 내부 `target/` 오염 `0B` |
 | **Go** | `912-003.go/` (`vault-hub`) | `vault-hub.exe` (100% Go stdlib, `CGO_ENABLED=0`) | `127.0.0.1:17940` 루프백 상주 인메모리 캐시 & 백그라운드 데몬 RAM 감시(`/daemons`) | • **~4MB 힙** · **`<2ms`** `/id`·`/agents-map`·`/home-stats` 응답<br/>• 동시성 상한(`grep cap=4`, `ruskill cap=2`) 및 Windows `HideWindow` + `CREATE_NO_WINDOW` |
-| **Node.js ESM** | `912-004.mjs/` + `.obsidian/plugins/` | `,.mjs.*` + 플러그인 번들 | 옵시디언 데스크톱·모바일 플러그인 UI, `914.data/mobile-plugins/` 34KB 모바일 분할 빌드 및 자동 회귀 테스트 | • `node --check` 0 오류 · 외부 웹 호출은 CORS 안전 `obsidian.requestUrl` 어댑터 사용 |
-| **Python** | `912-001.py/` + `915.code-harness/` | `,.py.<domain>.<action>.py` + 47대 하네스 | 로컬 AI/ML (`3-Model CoT`·`Harrier`·`LanceDB`·`Jina Reranker`·`OpenDecider`), PDF/수식/문서 변환, 10-Layer `tcheck`, Shadow Diff Oracle | • **즉시 롤백(`VAULT_NO_RUST=1`)**: 환경변수 1개로 Rust 경로를 즉시 우회해 순수 Python 정본으로 100% 폴백 |
+| **Node.js ESM** | `912-004.mjs/` + `.obsidian/plugins/` | `,.mjs.*` + 플러그인 번들 | 옵시디언 데스크톱·모바일 플러그인 UI, `916.tools/mobile-plugins/` 34KB 모바일 분할 빌드 및 자동 회귀 테스트 | • `node --check` 0 오류 · 외부 웹 호출은 CORS 안전 `obsidian.requestUrl` 어댑터 사용 |
+| **Python** | `912-001.py/` (23종 기본 탑재) + `915.code-harness/` (18종 코어 / 47 블루프린트) | `,.py.<domain>.<action>.py` + 18 코어 하네스 | 로컬 AI/ML (`3-Model CoT`·`Harrier`·`LanceDB`·`Jina Reranker`·`OpenDecider`), PDF/수식/문서 변환, 10-Layer `tcheck`, Shadow Diff Oracle | • **즉시 롤백(`VAULT_NO_RUST=1`)**: 환경변수 1개로 Rust 경로를 즉시 우회해 순수 Python 정본으로 100% 폴백 |
 
 ### 1.2. Rust 4-크레이트 워크스페이스(`912-002.rs/`) 구조
 1. **`crates/vault-core`**: `VAULT_ROOT` 앵커 탐색, `file_id`·영구 폴더 `file_id`(`folder_id::{dir_by_id, rel_by_id, name_by_id}`) 해석, SHA-256/BOM/EOL 검사, YAML 프론트매터 분리기.
@@ -86,7 +86,7 @@ flowchart LR
 
 ### 2.2. OSK (Obsidian Space Kernel) 통합 계층
 OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합입니다:
-1. **Control Plane (`control-tower.py` + `vault-hub :17940`)**: 4언어 폴리글롯 디스패치, 프로세스 헬스·RAM 감시, `file_id` 인메모리 서빙.
+1. **Control Plane (`control-tower.py` *(설계 참조)* + `vault-hub :17940`)**: 4언어 폴리글롯 디스패치, 프로세스 헬스·RAM 감시, `file_id` 인메모리 서빙.
 2. **Runtime Protection Plane (`blunder-guard.py` 13-Rail + `safety-governor.py` + `sentinel.py` + `virtual-fs.py`)**: 네이티브 `PreToolUse`/`PostToolUse` 훅, 무단 삭제 물리 차단, 실수/스킬 이중 기록 감시, 경로 이탈 자동 리다이렉트.
 3. **Storage & Surface Plane (`raw-guard.py` + `folder-resolver.py` + `registry-lock.py`)**: 표면 뷰 ↔ `941.raw` 본문 분리, 공유 락 기반 원자적 쓰기(`tmp -> os.replace`).
 4. **Verification Plane (`tcheck` 10-Layer + `Shadow Diff Oracle` + `outcome-verifier.py`)**: 승격 전 10중 정적·동적·퍼징 게이트와 5-Point 완료 증명(`path + SHA12 + EXIT=0 + encoding/heading + live check`).
@@ -102,8 +102,8 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 | **Step 4** | SHA-256 규범 노후화 추적기 (`recheck-tracker`) | 규범 연결 `1,434`개 엣지 추적, 오탐 `0`건 | `VAULT_NO_STALENESS_LINT=1` |
 | **v3 Turbo** | **Turbo Hybrid (`bm25s` mmap + SciPy CSR Hub-Damped PPR + 3-Way RRF `k=30`)** | 어휘·시맨틱·그래프 3중 융합 + mtime 캐시 (허브 편향 감쇠) | `VAULT_NO_TURBO_HYBRID=1` |
 
-### 2.3. `200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저 (`workpaper.modularizer.py`)
-`200.Docket/220.Work/` 3단계 파이프라인(`221.Mats → 222.Drafts → 223.Deliverables`) 중 **`222.Drafts/`**는 실시간 표면 작업을 허용하는 작업장(`941.raw` 이관 예외)입니다. 파일이 급증해도 혼란이 생기지 않도록 다음 **9대 역할 버킷(`workpaper-kind`)**과 버전 규격을 자동 표준화합니다:
+### 2.3. `200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저 (`workpaper.modularizer.py` *(설계 참조)*)
+`200.Docket/220.Work/` 3단계 파이프라인(`221.Mats → 222.Drafts → 223.Deliverables` — **3종 모두 `RAW_EXEMPT`**) 중 **`222.Drafts/`**는 실시간 표면 작업을 허용하는 작업장입니다. 파일이 급증해도 혼란이 생기지 않도록 다음 **9대 역할 버킷(`workpaper-kind`)**과 버전 규격을 자동 표준화합니다:
 
 | 버킷 코드 | 역할 분류 | 자동 규칙 및 보호 장치 |
 |:---|:---|:---|
@@ -117,7 +117,7 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 | `wp-asset` | 첨부 PDF·주석 사이드카·다이어그램 | `.pdf` + `.pdf.annot.json` + `_merged.pdf` 원자적 무손실 보호 |
 | `wp-archive` | 구버전 격리 보관소 (`99.archive/`) | 무삭제 격리 보관 + 홈 KPI 및 최근 수정 스트림 노이즈 자동 제외 |
 
-### 2.4. Lean-Math 원자 `.canvas` 분해기 (`canvas.lean-math-decomposer.py`)
+### 2.4. Lean-Math 원자 `.canvas` 분해기 (`canvas.lean-math-decomposer.py` *(설계 참조)*)
 복잡한 수학·공학 수식을 통째로 암기·설명하는 대신, **Lean 4 / Mathlib4 타입 심볼 환경**에서 영감을 받아 수식을 더 이상 쪼갤 수 없는 원자 기호·연산자 노드로 자동 분해하고 옵시디언 `.canvas` 연결 완결성을 기계 감사하는 4-엔진 파이프라인입니다:
 1. **Engine 1 (`pylatexenc` `LatexWalker`)**: 무오류 LaTeX SLT(Symbol Layout Tree) 추출.
 2. **Engine 2 (`latex2mathml` + `defusedxml`)**: W3C Presentation MathML XML AST(`<mi>`, `<mo>`, `<msub>`, `<mfrac>`, `<msqrt>` 등) 구조화.
@@ -140,7 +140,7 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 ### 3.2. 핵심 플러그인별 아키텍처 명세
 
 #### ① `vault-site-hub` — `500.Hub/` Warm Obsidian Bento & 무료 Google DeepMind WeatherNext 3 위젯
-- **5종 플랫 포털 렌더링**: `500.Hub/{home,today,projects,spaces,knowledge}.md`의 `site-hub` 코드 블록을 7-Section Bento 대시보드(`Navbar → Hero → 6-KPI → WeatherNext 3 115px Strip → Command Bento → 6-Domain Cards → Recent Stream`)로 렌더링합니다 (`500.Hub`/`500.hub` 대소문자 무관 인식 및 `v3.0.0` 도메인 경로 호환).
+- **5종 플랫 포털 렌더링**: `500.Hub/{home,today,projects,spaces,knowledge}.md`의 `site-hub` 코드 블록을 7-Section Bento 대시보드(`Navbar → Hero → 6-KPI → WeatherNext 3 115px Strip → Command Bento → 6-Domain Cards → Recent Stream`)로 렌더링합니다 (`500.Hub`/`500.hub` 대소문자 무관 인식 및 `v3.1.0` 도메인 경로 호환).
 - **무료 WeatherNext 3 슬림 날씨 스트립 (API 키 `0개` · CORS 안전 `obsidian.requestUrl`)**:
   - **3단계 자동 폴백 체인**: `ensemble-api.open-meteo.com` **`google_weathernext3_ensemble_mean` (`WN3`)** → **`google_weathernext2_ensemble_mean` (`WN2`)** → **`api.open-meteo.com/v1/forecast` (`OM`)**.
   - **대기질 & 도시 스왑**: `air-quality-api.open-meteo.com`(`PM2.5`/`PM10` 4등급 AQI 배지) + `geocoding-api.open-meteo.com`(다국어 도시 검색) + 국제 도시 가로 스왑 덱(`Seoul`, `Tokyo`, `New York`, `London`, `Paris`, `Sydney` 등 최대 6개 핀 고정) + `utc_offset_seconds` 기반 정확한 현지 시각 슬라이싱.
@@ -151,13 +151,13 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
   - `R-UI-04`: 데스크톱·모바일 전역 `backdrop-filter` `0건` 및 `transition: all` `0건` (유니코드 이모지 대신 Lucide SVG 전용).
   - `R-VSH-SCROLL-01`: Obsidian 프리뷰 형제 요소에 `display: none !important` 금지(음수 `offsetTop` → `scrollTop=0` 스냅 유발) — 플로우 보존 `0px` collapse + `ResizeObserver` 사용.
   - `R-VSH-STARTUP-01`: 이미 마운트된 `.vsh-root`에 불필요한 강제 `rerender(true)` 금지.
-  - `R-VSH-BLANK-GUARD-01` (`v3.0.0` NEW): 포털 CSS 가시성 규칙을 `:has(.vsh-portal-block .vsh-root)`로 범위 한정하고 렌더링을 `try/catch` 폴백으로 감싸 일반 노트나 오류 시에도 빈 화면이 발생하지 않도록 물리 차단.
+  - `R-VSH-BLANK-GUARD-01` (`v3.0+` / `v3.1.0`): 포털 CSS 가시성 규칙을 `:has(.vsh-portal-block .vsh-root)`로 범위 한정하고 렌더링을 `try/catch` 폴백으로 감싸 일반 노트나 오류 시에도 빈 화면이 발생하지 않도록 물리 차단.
 
 #### ② `vault-file-tree` v2 & 모바일 34KB 전용 분리 아키텍처 (`R-MOBILE-PLUGIN-OVERLAY-01`)
 - **데스크톱 엔진 (`vault-file-tree`)**: $O(\text{Folders})$ 바텀업 집계(`<0.4ms`), rAF vsync 병합, PMEST v2 4계층 중복 패싯 표시 생략, `220.Work/222.Drafts` 9-Kind 버킷 분류(`wp-hub`~`wp-archive`), 시맨틱 보존 시각폭 가드(`<=29.5` ASCII 등가폭, 오버플로우 `0.00%`), 자연 숫자 정렬(`00→01→ALL`), `941.raw` 스마트 미러 드래그 통합.
-- **Android WebView 모바일 네이티브 34KB 분리 (`914.data/mobile-plugins/`)**:
+- **Android WebView 모바일 네이티브 34KB 분리 (`916.tools/mobile-plugins/`)**:
   - 데스크톱 풀 번들(`~950KB`)을 모바일 WebView에 그대로 동기화하면 기동 지연과 메모리 스파이크가 발생합니다.
-  - **`R-MOBILE-PLUGIN-OVERLAY-01`** 규정에 따라 `914.data/mobile-plugins/vault-file-tree/main.js`는 **Node/Electron/Buffer 의존성 `0건`의 순수 경량 `~34KB` 모바일 네이티브 빌드**로 영구 분리 보존하며, 자동 회귀 테스트 게이트(`mobile-plugins.build-and-test.mjs`)가 데스크톱 번들의 오덮어쓰기를 원천 차단합니다.
+  - **`R-MOBILE-PLUGIN-OVERLAY-01`** 규정에 따라 `916.tools/mobile-plugins/vault-file-tree/main.js`는 **Node/Electron/Buffer 의존성 `0건`의 순수 경량 `~34KB` 모바일 네이티브 빌드**로 영구 분리 보존하며, 자동 회귀 테스트 게이트(`mobile-plugins.build-and-test.mjs`)가 데스크톱 번들의 오덮어쓰기를 원천 차단합니다.
 
 #### ③ `safe-startup-mediator` — 4계층 Zero-Lag 컴포지터 방화벽 & Ghost Bridge (`:27129`)
 - **4계층 무렉(Zero-Lag) 격리 구조**:
@@ -175,4 +175,4 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 | **`memory-palace-3d`** | Tier A | `.glb` 3D 건축 공간 안에 기억술 오브젝트와 표면 텍스트 각인을 배치하는 네이티브 3D 지식의 궁전 |
 | **`media-studio`** | Tier A | RSS 기반 비디오·HLS VOD 통합 플레이어, Live Preview 인라인 시크, `#t=시작,끝` 구간반복, 타임스탬프·스크린샷 노트 삽입 |
 | **`rpg-spaced-repetition`** | Tier A | PMEST v2 노트 타입 연동 FSRS 간격 반복, 로컬 AI 답변/난이도 자동 채점, 3D 기억의 궁전 연동 |
-| **`vault-control-center`** *(v3.0.0 Blueprint)* | Tier A | Native Desktop Mission Control(`127.0.0.1:17945`, `X-VMC-Token` CSRF 보호) · Unified Domain Supervisor Fleet · 1.0x 네이티브 2D Flowboard 옵시디언 내장 관제 표면 |
+| **`vault-control-center`** *(v3.1.0 Architecture Blueprint / Local App)* | Tier A | **Vault Mission Control v6.0**(`127.0.0.1:17945` · `X-VMC-Token` CSRF · `POST /api/action/cancel` · 제로-렉 CSS 호버 스포트라이트) · 14-Theme 1.0x Obsidian Native 2D Flowboard · `14-Theme ↔ 18-Utrskill` 바인딩 옵시디언 내장 관제 표면 |

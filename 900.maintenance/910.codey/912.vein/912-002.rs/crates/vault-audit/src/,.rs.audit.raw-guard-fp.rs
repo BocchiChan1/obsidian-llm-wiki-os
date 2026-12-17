@@ -25,8 +25,14 @@ pub const MAP_AND_BASE_DOMAINS: &[&str] = &[
 pub const OUTBOX_REL_ROOT: &str = "400.Archive/480.Publish";
 
 pub const RAW_EXEMPT_PREFIXES: &[&str] = &[
+    "200.Docket/220.Work/221.Mats",
     "200.Docket/220.Work/222.Drafts",
+    "200.Docket/220.Work/223.Deliverables",
+    "200.plan/220.tasks/221.workpaper",
+    "400.Archive/410.Library/411.Crawls",
     "400.Archive/480.Publish/482.Github",
+    "400.resource/480.outbox/482.github",
+    "500.Hub",
 ];
 
 pub const SKIP_DIRS: &[&str] = &[
@@ -422,12 +428,23 @@ mod tests {
         ));
         assert!(!is_surface_allowed_file("110.Science", "random.md"));
 
+        assert!(is_exempt_rel_dir("200.Docket/220.Work/221.Mats"));
+        assert!(is_exempt_rel_dir("200.Docket/220.Work/221.Mats/sub"));
+        assert!(is_exempt_rel_dir("200.docket/220.work/221.mats/sub"));
         assert!(is_exempt_rel_dir("200.Docket/220.Work/222.Drafts"));
         assert!(is_exempt_rel_dir("200.Docket/220.Work/222.Drafts/sub"));
         assert!(is_exempt_rel_dir("200.docket/220.work/222.drafts/sub"));
-        assert!(!is_exempt_rel_dir("200.Docket/220.Work/223.Deliverables"));
+        assert!(is_exempt_rel_dir("200.Docket/220.Work/223.Deliverables"));
+        assert!(is_exempt_rel_dir("200.docket/220.work/223.deliverables/final"));
+        assert!(is_exempt_rel_dir("400.Archive/410.Library/411.Crawls"));
+        assert!(is_exempt_rel_dir("400.archive/410.library/411.crawls/web"));
+        assert!(is_exempt_rel_dir("400.Archive/480.Publish/482.Github"));
+        assert!(is_exempt_rel_dir("400.archive/480.publish/482.github/repo"));
+        assert!(is_exempt_rel_dir("500.Hub"));
         assert!(is_exempt_rel_dir("400.Archive/410.legacy-archive/foo"));
         assert!(is_exempt_rel_dir("400.Archive/470.private/keys"));
+        assert!(!is_exempt_rel_dir("200.Docket/210.Routine"));
+        assert!(!is_exempt_rel_dir("400.Archive/410.Library/412.Records"));
         assert!(!is_exempt_rel_dir("100.Atlas/110.Science"));
         assert!(is_outbox_rel("400.Archive/480.Publish"));
         assert!(is_outbox_rel("400.Archive/480.Publish/481.Deliverables"));
@@ -506,5 +523,41 @@ mod tests {
 
         // Parent publish dir was also visited (0 files).
         assert_eq!(fp.folder_fp.get("400.Archive/480.Publish"), Some(&(0, 0)));
+    }
+
+    #[test]
+    fn test_all_canonical_raw_exempt_prefixes_never_flagged_as_strays() {
+        let tv = TempVault::new("all_exempt");
+        let v = tv.path();
+
+        let exempt_dirs = [
+            "200.Docket/220.Work/221.Mats",
+            "200.Docket/220.Work/221.Mats/nested",
+            "200.Docket/220.Work/222.Drafts",
+            "200.Docket/220.Work/222.Drafts/nested",
+            "200.Docket/220.Work/223.Deliverables",
+            "200.Docket/220.Work/223.Deliverables/nested",
+            "400.Archive/410.Library/411.Crawls",
+            "400.Archive/410.Library/411.Crawls/nested",
+            "400.Archive/480.Publish/482.Github",
+            "400.Archive/480.Publish/482.Github/nested",
+        ];
+        for rel in exempt_dirs {
+            let dir = v.join(rel);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("regular-note.md"), "# Exempt note\n").unwrap();
+        }
+
+        // Control: a non-exempt surface directory MUST still be flagged as a stray.
+        let non_exempt = v.join("400.Archive/410.Library/412.Records");
+        fs::create_dir_all(&non_exempt).unwrap();
+        fs::write(non_exempt.join("stray-record.md"), "# Stray\n").unwrap();
+
+        let fp = compute_raw_guard_fingerprint(v);
+        assert_eq!(
+            fp.stray_dirs,
+            vec!["400.Archive/410.Library/412.Records".to_string()],
+            "none of the 5 canonical RAW_EXEMPT_PREFIXES may be flagged as stray_dirs"
+        );
     }
 }

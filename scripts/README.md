@@ -1,6 +1,6 @@
 ### Public Release Verification, Existing-Vault Repatch & Cross-Platform Scripts (`scripts/`)
 
-This directory contains the zero-tolerance public release gate, global Git pre-push security integration (`gscan`), and non-destructive existing-vault repatch engine for **`obsidian-llm-wiki-os` (v3.0.0)**. Run these tools before any commit, pull request, vault migration, or public tag release on Windows (PowerShell 5.1+ / Windows Terminal), macOS, or Linux.
+This directory contains the zero-tolerance public release gate, global Git pre-push security integration (`gscan`), and non-destructive existing-vault repatch engine for **`obsidian-llm-wiki-os` (v3.1.0)**. Run these tools before any commit, pull request, vault migration, or public tag release on Windows (PowerShell 5.1+ / Windows Terminal), macOS, or Linux.
 
 ---
 
@@ -8,10 +8,10 @@ This directory contains the zero-tolerance public release gate, global Git pre-p
 
 | File | Purpose | Exit Contract |
 |:---|:---|:---|
-| [`repatch_existing_vault.py`](repatch_existing_vault.py) | **Non-Destructive Existing-Vault Repatch, Fresh Setup, Upgrade (`v2.0.x -> v3.0.0`) & Atomic Rollback Engine** (`--mode fresh\|repatch\|upgrade`, `--raw-mode hybrid_inplace\|strict_941_raw`, `--dry-run` default, `--apply`, `--rollback <id>`, pure Python 3.10+ stdlib, Windows/macOS/Linux) | `0` = PASS, `1` = FAIL |
-| [`audit_public_release.py`](audit_public_release.py) | **5-Layer Nuclear Public Release Gate (`v3.0.0`)** (Zero-Leak PII hash scan, Layer 1B Plugin/Media Privacy, Layer 1C Git Noreply Identity, Secrets, Polyglot Syntax/Encoding/Link check, Retired v1/v2 paths/Artifacts, Windows `CREATE_NO_WINDOW` guard) | `0` = PASS (`0` blocking findings), `1` = FAIL |
+| [`repatch_existing_vault.py`](repatch_existing_vault.py) | **Non-Destructive Existing-Vault Repatch, Fresh Setup, Upgrade (`v2.0.x / v3.0.0 -> v3.1.0`) & Atomic Rollback Engine** (`--mode fresh\|repatch\|upgrade`, `--raw-mode hybrid_inplace\|strict_941_raw`, `--dry-run` default, `--apply`, `--rollback <id>`, pure Python 3.10+ stdlib, Windows/macOS/Linux; installs missing `VAULT.md` + 6 CLI overlays + 7 L1 `*/AGENTS.md`, updates `,.yaml.vault.agents-map.yaml`, protects dual `914.data/{onnx,lance}`, warns on retired v2/v3.0 artifacts without auto-deleting, never creates `.agents/skills/`) | `0` = PASS, `1` = FAIL |
+| [`audit_public_release.py`](audit_public_release.py) | **5-Layer Nuclear Public Release Gate (`v3.1.0`)** (Zero-Leak PII hash scan, Layer 1B Plugin/Media Privacy, Layer 1C Git Noreply Identity, Secrets, Polyglot Syntax/Encoding/Link check, Retired v1/v2/v3.0 paths + Required 2-Tier Constitutions + Stale Code Regression scan, Windows `CREATE_NO_WINDOW` guard) | `0` = PASS (`0` blocking findings), `1` = FAIL |
 | [`../900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py`](../900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py) (`gscan`) | **5-Layer Global Git Pre-Push / Pre-Commit Security Gate** (Private Vault Kill-Switch · `noreply` Author/Committer lock · **Gitleaks v8** · **TruffleHog v3** · auto-chained `audit_public_release.py --strict-layer5` + Rail 9 anti-bypass) | `0` = PASS, `1` = BLOCKED |
-| [`../tests/test_public_smoke.py`](../tests/test_public_smoke.py) | **Clean Mock-Vault E2E Smoke Suite (`v3.0.0`)** (Mock v3 vault skeleton, WeatherNext 3 Node ESM client, AI Stack bootstrap, Core Harness import, Auditor 5-Layer & Layer 1B self-tests, Existing-Vault Repatch/v2→v3 Upgrade/Rollback E2E, Personal Spe-chan RSI closed-loop E2E, `gscan` CLI & `noreply` identity gate) | `0` = 9/9 PASS, `1` = FAIL |
+| [`../tests/test_public_smoke.py`](../tests/test_public_smoke.py) | **Clean Mock-Vault E2E Smoke Suite (`v3.1.0`)** (Mock v3.1.0 2-Tier vault skeleton, WeatherNext 3 Node ESM client, AI Stack bootstrap, Core Harness import, Auditor 5-Layer & Layer 1B/Layer 4 regression self-tests, Existing-Vault Repatch/v2→v3.1 Upgrade/Rollback E2E, Personal Spe-chan RSI closed-loop E2E, `gscan` CLI & `noreply` identity gate) | `0` = 9/9 PASS, `1` = FAIL |
 | [`../900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py`](../900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py) | **Personal Spe-chan RSI Engine** (`init` · `observe` · `mine-gaps` · `propose` · `evaluate` · `promote` · `rollback` · `dashboard` · `cycle` — zero hardcoded domains, atomic snapshot + SHA-256 ledger) | `0` = PASS, `1` = FAIL |
 | [`../900.maintenance/910.codey/913.shell/913-005.sh/bootstrap-unix.sh`](../900.maintenance/910.codey/913.shell/913-005.sh/bootstrap-unix.sh) | **macOS / Linux Bootstrap & Unix VaultCli Shim Installer** (pairs with [`vaultcli.sh`](../900.maintenance/910.codey/913.shell/913-005.sh/vaultcli.sh)) | `0` = PASS |
 | [`../packages/ai-stack/bootstrap-ai-stack.py`](../packages/ai-stack/bootstrap-ai-stack.py) | Local AI stack, runtime, and skeleton verifier (`--check --json`) | `0` = Healthy |
@@ -29,7 +29,7 @@ python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my
 # 0B) Apply non-destructive repatch (creates automatic rollback snapshot first)
 python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --apply
 
-# 0C) Upgrade an existing obsidian-llm-wiki-os vault (e.g. v2.0.x -> v3.0.0) while preserving user data
+# 0C) Upgrade an existing obsidian-llm-wiki-os vault (e.g. v2.0.x / v3.0.0 -> v3.1.0) while preserving user data
 python -B -X utf8 scripts/repatch_existing_vault.py --target "C:\Users\<USER>\my-obsidian-vault" --mode upgrade --apply
 
 # 0D) Roll back a repatch snapshot byte-for-byte if needed
@@ -91,8 +91,9 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
    - `.json` / `.yaml` / `.yml` / `.toml`: UTF-8 (no BOM) + strict parser validation
    - `.bat`: 100% 7-bit ASCII + CRLF
    - `.md`: UTF-8 (no BOM) + every relative link `[text](rel/path)` verified against real files on disk
-4. **Layer 4 — Retired Paths, Nested `.git` & Build Artifacts (`L4_STRUCTURE`)**
-   - Blocks retired v1/v2 directories (`800.outbox`, `900.maintenance/950.UI`, `900.maintenance/940.llm-wiki/948.mistake`, `200.plan/220.tasks/222.output`, `100.vault`, `200.plan`, `300.areas`, `400.resource`, `900.maintenance/920.prompt/921.skill/921-700.ruskill`), nested `.git`, `target/`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `node_modules/`, `*.pyc`, `desktop.ini`, and `.env`.
+4. **Layer 4 — Retired Paths, 2-Tier Constitution Gate, Stale Code Regressions, Nested `.git` & Build Artifacts (`L4_STRUCTURE`)**
+   - Blocks retired directories & files (`AGENTS.md`, `.agents/AGENTS.md`, `500.Hub/AGENTS.md`, `.agents/skills`, `100.Atlas/160.Calendar`, `100.vault/160.calendar`, `921-800.wfskill`, `931-001.herdr`, `914.data/mobile-plugins`, plus legacy v1/v2 `800.outbox`, `950.UI`, `948.mistake`, `200.plan/220.tasks/222.output`, `100.vault`, `200.plan`, `300.areas`, `400.resource`, `921-700.ruskill`), nested `.git`, `target/`, `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `node_modules/`, `*.pyc`, `desktop.ini`, and `.env`.
+   - Verifies all required `v3.1.0` root constitutions (`VAULT.md` + `CLAUDE.md`/`GEMINI.md`/`CURSOR.md`/`CODEX.md`/`OPENCODE.md`/`GROK.md`) and 7 L1 `*/AGENTS.md` files exist, and scans active `.py`/`.rs`/`.go` sources for stale `160-calendar`, `100.Atlas/160.Calendar`, `wikisub160`, root `AGENTS.md` assertion, `931-001.herdr`, `.agents/skills/loop/SKILL.md`, hardcoded pane ID (`w\d+:p...`), or private token regressions.
 5. **Layer 5 — Windows `No-Console-Flash` Guard (`L5_NO_CONSOLE_FLASH`)**
    - Inspects Python `subprocess` calls in `915.code-harness/`, `912-001.py/`, `scripts/`, and `packages/` via AST to verify `creationflags=CREATE_NO_WINDOW` (`0x08000000`) protection. Reports warnings by default and enforces blocking exit `1` under `--strict-layer5`.
 
@@ -101,5 +102,5 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
 ### 4. Repository Reference
 
 - Main overview: [`../README.md`](../README.md)
-- `v3.0.0` architecture & `gscan` security gate guide: [`../docs/08-v3-architecture-and-security-gate-guide.md`](../docs/08-v3-architecture-and-security-gate-guide.md)
+- `v3.1.0` architecture & `gscan` security gate guide: [`../docs/08-v3-architecture-and-security-gate-guide.md`](../docs/08-v3-architecture-and-security-gate-guide.md)
 - Public repository URL: `https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`

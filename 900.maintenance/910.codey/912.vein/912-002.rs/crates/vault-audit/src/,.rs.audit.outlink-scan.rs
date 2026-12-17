@@ -70,6 +70,8 @@ pub const IMMUTABLE_OR_SKIP_DIRS: &[&str] = &[
 /// Root-level instruction/contract markdown files never scanned/modified at vault root
 /// (exact parity with `,.code-harness.outlink-healer.py::IMMUTABLE_ROOT_FILES`).
 pub const IMMUTABLE_ROOT_FILES: &[&str] = &[
+    "VAULT.md",
+    "space.md",
     "AGENTS.md",
     "CLAUDE.md",
     "CODEX.md",
@@ -106,7 +108,6 @@ pub const FORBIDDEN_CANDIDATE_PREFIXES: &[&str] = &[
 pub const INTENTIONAL_HUB_TARGETS: &[&str] = &[
     "claude",
     "gemini",
-    "openclaw",
     "grok",
     "codex",
     "cursor",
@@ -2278,7 +2279,9 @@ mod tests {
         let llm_wiki_rel = rel_by_id(v, "sg9mc0ekak", "900.maintenance/940.llm-wiki");
         let mistake_rel = format!("{llm_wiki_rel}/948.mistake/m1.md"); // R-FID-EXEMPT: retired-folder-guard
 
-        // Root immutable AGENTS.md MUST be skipped; nested 100.Atlas/AGENTS.md MUST be scanned!
+        // Root immutable VAULT.md / space.md / AGENTS.md MUST be skipped; nested 100.Atlas/AGENTS.md MUST be scanned!
+        write_file(v, "VAULT.md", "Root [[ghost_root_vault_ignored]]\n");
+        write_file(v, "space.md", "Root [[ghost_root_space_ignored]]\n");
         write_file(v, "AGENTS.md", "Root [[ghost_root_ignored]]\n");
         write_file(
             v,

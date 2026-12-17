@@ -49,7 +49,7 @@ _SKIP = {
     "_runtime",
     "914-009.onnx",
     "914-010.lance",
-    "420.source",
+    "411.Crawls",
     "480.source",
     "490.source",
     "911.test",
@@ -57,9 +57,8 @@ _SKIP = {
     "914.data",
     "919.logs",
     "939.logs",
-    "948.mistake",
+    "948.mistake",  # R-FID-EXEMPT: retired-bulkhead-guard
     "949.logs",
-    "917.vendor",
     "921-900" + ".maskill",
     "999.modularize",
     "930" + ".llm-wiki",
@@ -72,7 +71,7 @@ _SKIP = {
     "952" + ".homepage",
 }
 
-_TRAVERSE_DESPITE_SKIP = {"420.source", "911.test", "912.vein", "914.data", "919.logs", "939.logs", "948.mistake", "949.logs"}
+_TRAVERSE_DESPITE_SKIP = {"411.Crawls", "911.test", "912.vein", "914.data", "919.logs", "939.logs", "949.logs"}
 
 _cache: dict[Path, dict[str, Path]] = {}
 
@@ -371,7 +370,7 @@ def build_index(vault: Path, force: bool = False) -> dict[str, Path]:
             "942.wiki",
             "919.logs",
             "939.logs",
-            "948.mistake",
+            "948.mistake",  # R-FID-EXEMPT: retired-bulkhead-guard
             "949.logs",
         ):
             dirs[:] = []
@@ -609,15 +608,23 @@ def _default_vault_root() -> Path:
         if env_root:
             ep = Path(env_root).expanduser()
             if ep.is_dir() and (
-                (ep / "900.maintenance").is_dir()
+                (ep / "VAULT.md").is_file()
+                or (ep / "space.md").is_file()
+                or (ep / "900.maintenance").is_dir()  # file-id-bootstrap
                 or (ep / ".obsidian").is_dir()
-                or (ep / "AGENTS.md").is_file()
+                or ((ep / "AGENTS.md").is_file() and (ep / "900.maintenance").is_dir())  # file-id-bootstrap
             ):
                 resolved = ep.resolve()
                 _DEFAULT_VAULT_CACHED = (env_obs, env_vr, resolved)
                 return resolved
     for parent in Path(__file__).resolve().parents:
-        if (parent / "900.maintenance").is_dir() or (parent / "AGENTS.md").is_file():
+        if (
+            (parent / "VAULT.md").is_file()
+            or (parent / "space.md").is_file()
+            or ((parent / "900.maintenance").is_dir() and (parent / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((parent / "AGENTS.md").is_file() and (parent / "900.maintenance").is_dir())  # file-id-bootstrap
+            or (parent / "900.maintenance").is_dir()  # file-id-bootstrap
+        ):
             _DEFAULT_VAULT_CACHED = (env_obs, env_vr, parent)
             return parent
     fallback_root = Path(__file__).resolve().parents[3]

@@ -70,6 +70,7 @@ pub use spe_chan_scan::{
     LlmWikiVaultScanBatch, RsiPyOpportunitiesScan, RsiRawNoteRecord, SpeChanCatalogScanResult,
     WikiAuditFileEntry, WikiAuditFilesBatch, WikiFolderRecord, WikiMdRecord,
 };
+pub use yaml_check::extract_pmest_dollar_alias;
 pub use yaml_drift::{
     scan_yaml_rule_drift, YamlDriftFieldRule, YamlDriftFrameDetail, YamlDriftHeadingFileRow,
     YamlDriftHeadingMismatchItem, YamlDriftIssue, YamlDriftRelationFileRow,
@@ -224,7 +225,7 @@ mod tests {
     fn test_live_vault_readonly_smoke() {
         let vault_buf = std::env::var("VAULT_ROOT").map(std::path::PathBuf::from).unwrap_or_default();
         let vault = vault_buf.as_path();
-        if !vault.join("AGENTS.md").is_file() {
+        if !vault_core::has_vault_marker(vault) {
             return;
         }
         let notes = scan_vault_graph(vault, true);

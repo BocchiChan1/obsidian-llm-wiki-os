@@ -15,7 +15,7 @@ Architecture & Rules (900.maintenance/940.llm-wiki):
                     - 942-300.sources/     (942-300.sources.md,.wiki.sources.index,.wiki.sources.<domain> 7 pages)
                     - 942-400.refinery/    (942-400.refinery.md,.wiki.refinery.queries-index,.wiki.refinery.query.*,
                                             942-001.inbox ~ 942-900.maintenance 7 domain folders & 21 sub-wiki hubs)
-  3. 948.mistake/ : AI mistake records. NEVER synced to CLI auto-loaded memories (LLM_WIKI_SYNC_FORBIDDEN = True).
+  3. 921-300.corskill/ : AI blunder/rule SSOT (retired 948.mistake absorbed). NEVER synced to CLI auto-loaded memories (LLM_WIKI_SYNC_FORBIDDEN = True).
   4. 949.logs/    : Execution logs and trigger state (,.state.llm-wiki.trigger.json).
 """
 # @spec-list:start
@@ -63,7 +63,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -92,15 +99,26 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SCRIPT = Path(__file__).resolve()
+
+
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _resolve_vault_root() -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):  # file-id-bootstrap
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     for p in SCRIPT.parents:
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():  # file-id-bootstrap
+        if _is_vault_root(p):
             return p
     for p in SCRIPT.parents:
         if (p / "900.maintenance").is_dir():  # file-id-bootstrap
@@ -137,7 +155,7 @@ OVERVIEW_WIKI_DIR = COMPILED_WIKI_DIR / "942-100.overview"
 ENTITIES_WIKI_DIR = COMPILED_WIKI_DIR / "942-200.entities"
 SOURCES_WIKI_DIR = COMPILED_WIKI_DIR / "942-300.sources"
 REFINERY_WIKI_DIR = COMPILED_WIKI_DIR / "942-400.refinery"
-MISTAKE_DIR = WIKI_ROOT / "948.mistake"
+MISTAKE_DIR = VAULT / _fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill")
 LOGS_DIR = WIKI_ROOT / _fid_name("llmwikilog", fallback="949.logs")
 
 MOVE_TO_RAW_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"))
@@ -148,7 +166,19 @@ COPY_TO_RAW_DOMAINS = (_fid_rel("ibfhlxj8se", fallback="400.Archive"), )
 DATA_DIR = VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data")
 JSON_DIR = VAULT / _fid_rel("poqfus22ai", fallback="900.maintenance/910.codey/912.vein/912-008.json")
 NPZ_DIR = VAULT / _fid_rel("epnk3p2mt8", fallback="900.maintenance/910.codey/912.vein/912-011.npz")
-LANCE_DIR = DATA_DIR / "914-010.lance" / "llm_wiki.lance"
+def _resolve_lance_root(data_dir: Path, subdir: str = "") -> Path:
+    unnumbered = data_dir / "lance"
+    numbered = data_dir / "914-010.lance"
+    if subdir:
+        if (unnumbered / subdir).is_dir():
+            return unnumbered / subdir
+        if (numbered / subdir).is_dir():
+            return numbered / subdir
+        return (unnumbered if unnumbered.is_dir() else numbered) / subdir
+    return unnumbered if unnumbered.is_dir() else numbered
+
+
+LANCE_DIR = _resolve_lance_root(DATA_DIR, "llm_wiki.lance")
 
 STATE_FILE = LOGS_DIR / ",.state.llm-wiki.trigger.json"
 TAXONOMY_FEEDBACK_JSON = LOGS_DIR / ",.json.wiki-taxonomy-feedback.json"
@@ -193,24 +223,23 @@ TOP_DOMAINS = (
 # (sub_slug, file_id, wiki_subfolder, domain_slug, path_prefixes, title_ko, description)
 SUB_WIKI_SPECS: tuple[tuple[str, str, str, str, tuple[str, ...], str, str], ...] = (
     ("000-inbox", "wikisub001", "942-001.inbox", "000-inbox", (_fid_rel("7axvmt6wzn", fallback="000.Inbox"),), "000.Inbox 인박스 및 다이제스트", "인박스 임시 노트 및 다이제스트 수집 구조체"),
-    ("110-science", "wikisub110", "942-100.atlas", "100-atlas", (_fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science"), "100.vault/110.science"), "110.Science 과학 (자연·형식·응용·사회과학)", "물리·생물(111), CS·수학·통계(112), 건축·공학(113), 경영·경제·법·정치·심리·사회(114) 세부 폴더 아웃링크 위키"),
-    ("120-humanity", "wikisub120", "942-100.atlas", "100-atlas", (_fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities"), "100.vault/120.humanity"), "120.Humanities 인문학 (예술·사상)", "예술(121.Arts), 사상/철학(122.Thought) 세부 폴더 아웃링크 위키"),
-    ("130-protoscience", "wikisub130", "942-100.atlas", "100-atlas", (_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience"), "100.vault/130.protoscience"), "130.Protoscience 원시과학", "패러다임 확립 이전 원시과학 개념 및 구조체 위키"),
-    ("140-nonacademic", "wikisub140", "942-100.atlas", "100-atlas", (_fid_rel("pta3ehintn", fallback="100.Atlas/140.Unproven"), "100.vault/140.nonacademic"), "140.Unproven 비학문 (유사·신화)", "유사과학(141.Pseudo), 신화(142.Myths) 세부 폴더 아웃링크 위키"),
-    ("150-occupation", "wikisub150", "942-100.atlas", "100-atlas", (_fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice"), "100.vault/150.occupation"), "150.Practice 실천·전문·경력·생활·교우", "전문특화(151.Expertise), 경력(152.Career), 생활(153.Living), 교우(154.Peers) 세부 폴더 아웃링크 위키"),
-    ("160-calendar", "wikisub160", "942-100.atlas", "100-atlas", (_fid_rel("t8m3q2z9la", fallback="100.Atlas/160.Calendar"), _fid_rel("dttqnjmvhe", fallback="100.Atlas"), "100.vault"), "160.Calendar 및 100.Atlas 루트", "연간/일정 캘린더 지식 및 100.Atlas 루트 허브 위키"),
+    ("110-science", "wikisub110", "942-100.atlas", "100-atlas", (_fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science"), _fid_rel("dttqnjmvhe", fallback="100.Atlas")), "110.Science 과학 (자연·형식·응용·사회과학)", "물리·생물(111), CS·수학·통계(112), 건축·공학(113), 경영·경제·법·정치·심리·사회(114) 세부 폴더 아웃링크 위키"),
+    ("120-humanities", "wikisub120", "942-100.atlas", "100-atlas", (_fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities"),), "120.Humanities 인문학 (예술·사상)", "예술(121.Arts), 사상/철학(122.Thought) 세부 폴더 아웃링크 위키"),
+    ("130-protoscience", "wikisub130", "942-100.atlas", "100-atlas", (_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience"),), "130.Protoscience 원시과학", "패러다임 확립 이전 원시과학 개념 및 구조체 위키"),
+    ("140-unproven", "wikisub140", "942-100.atlas", "100-atlas", (_fid_rel("pta3ehintn", fallback="100.Atlas/140.Unproven"),), "140.Unproven 비학문 (유사·신화)", "유사과학(141.Pseudo), 신화(142.Myths) 세부 폴더 아웃링크 위키"),
+    ("150-practice", "wikisub150", "942-100.atlas", "100-atlas", (_fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice"),), "150.Practice 실천·전문·경력·생활·교우", "전문특화(151.Expertise), 경력(152.Career), 생활(153.Living), 교우(154.Peers) 세부 폴더 아웃링크 위키"),
     # [[210.Routine]] - 루틴 시스템
     ("210-routine", "wikisub210", "942-200.docket", "200-docket", (_fid_rel("ejncel2gzg", fallback="200.Docket/210.Routine"), "200.plan/210.routine"), "210.Routine 루틴 시스템 (휴식·정비·건강)", "휴식(211.Rest), 정비(212.Upkeep), 건강(213.Health) 세부 폴더 아웃링크 위키"),
-    ("220-tasks", "wikisub220", "942-200.docket", "200-docket", (_fid_rel("cknpytvscg", fallback="200.Docket/220.Work"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), "200.plan/220.tasks", "200.plan"), "220.Work 프로젝트 작업지 (222.Drafts)", "작업지(222.Drafts) 세부 폴더 아웃링크 위키 (제출 정본은 400.Archive/480.Publish 단일 SSOT)"),
+    ("220-tasks", "wikisub220", "942-200.docket", "200-docket", (_fid_rel("cknpytvscg", fallback="200.Docket/220.Work"), _fid_rel("z1ryouqrtj", fallback="200.Docket/220.Work/221.Mats"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), "200.plan/220.tasks", "200.plan"), "220.Work 프로젝트 작업지 (221.Mats·222.Drafts·223.Deliverables)", "작업 자료(221.Mats)·작업지(222.Drafts)·임시 산출물(223.Deliverables) 세부 폴더 아웃링크 위키 (제출 정본은 400.Archive/480.Publish 단일 SSOT)"),
     ("230-timeline", "wikisub230", "942-200.docket", "200-docket", (_fid_rel("0zt7zez7qr", fallback="200.Docket/230.Timeline"), "200.plan/230.timeline"), "230.Timeline 일간·주간 타임라인", "타임라인 기록 및 일간 피드백 노트 아웃링크 위키"),
-    ("310-projects", "wikisub310", "942-300.field", "300-field", (_fid_rel("e46smcdqwr", fallback="300.Field/310.Focus"), _fid_rel("sybellfmak", fallback="300.Field"), "300.areas/310.projects", "300.areas"), "310.Focus 핵심 프로젝트 영역 (311.Projects·312.Writing)", "활성 프로젝트(311.Projects) 및 장문 집필(312.Writing) 세부 폴더 아웃링크 위키"),
-    ("320-domains", "wikisub320", "942-300.field", "300-field", (_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge"), "300.areas/320.domains"), "320.Lounge 관심·취미 실천 도메인 (321~324)", "미디어(321.Media), 문화(322.Culture), 취미(323.Hobbies), 실천(324.Practice) 세부 폴더 아웃링크 위키"),
-    # [[410.Library]] - 작업·문서 원본 파일 (library/documents)
-    ("410-documents", "wikisub410", "942-400.archive", "400-archive", (_fid_rel("z1ryouqrtj", fallback="400.Archive/410.Library"), "400.resource/410.documents"), "410.Library 프로젝트 원본 자료", "크롤링(411.Crawls)·기록(412.Records)·자격(413.Certificates) 세부 폴더 아웃링크 위키"),
-    # [[420.Visuals]] - 미디어 에셋 아카이브 (visuals/assets)
-    ("430-assets", "wikisub430", "942-400.archive", "400-archive", (_fid_rel("bism7egfyn", fallback="400.Archive/420.Visuals"), "400.resource/430.assets"), "420.Visuals 미디어 에셋 갤러리", "캡처·UI 에셋·갤러리 미디어 세부 폴더 아웃링크 위키"),
-    # [[400.Archive]] - 원본 소스 아카이브 (archive/source)
-    ("420-source-log", "wikisub421", "942-400.archive", "400-archive", (_fid_rel("l9ks6rw5ak", fallback="400.Archive/410.Library"), _fid_rel("nynoyei5as", fallback="400.Archive/490.logs"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), "400.resource/420.source", "400.resource"), "400.Archive 외부 수집 소스 및 490.logs", "외부 수집 라이브러리(410.Library) 및 리소스 변경 로그(490.logs) 아웃링크 위키"),
+    ("310-focus", "wikisub310", "942-300.field", "300-field", (_fid_rel("e46smcdqwr", fallback="300.Field/310.Focus"), _fid_rel("sybellfmak", fallback="300.Field"), "300.areas/310.projects", "300.areas"), "310.Focus 핵심 프로젝트 영역 (311.Projects·312.Writing)", "활성 프로젝트(311.Projects) 및 장문 집필(312.Writing) 세부 폴더 아웃링크 위키"),
+    ("320-lounge", "wikisub320", "942-300.field", "300-field", (_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge"), "300.areas/320.domains"), "320.Lounge 관심·취미 실천 도메인 (321~324)", "미디어(321.Media), 문화(322.Culture), 취미(323.Hobbies), 실천(324.Practice) 세부 폴더 아웃링크 위키"),
+    # [[410.Library]] - 작업·문서 원본 파일 (library)
+    ("410-library", "wikisub410", "942-400.archive", "400-archive", (_fid_rel("l9ks6rw5ak", fallback="400.Archive/410.Library"), "400.resource/410.documents"), "410.Library 프로젝트 원본 자료", "크롤링(411.Crawls)·기록(412.Records)·자격(413.Certificates) 세부 폴더 아웃링크 위키"),
+    # [[420.Visuals]] - 미디어 에셋 아카이브 (visuals)
+    ("420-visuals", "wikisub430", "942-400.archive", "400-archive", (_fid_rel("bism7egfyn", fallback="400.Archive/420.Visuals"), "400.resource/430.assets"), "420.Visuals 미디어 에셋 갤러리", "캡처·UI 에셋·갤러리 미디어 세부 폴더 아웃링크 위키"),
+    # [[400.Archive]] - 외부 수집 라이브러리·로그 아카이브
+    ("411-crawls-log", "wikisub421", "942-400.archive", "400-archive", (_fid_rel("kwy2cto442", fallback="400.Archive/410.Library/411.Crawls"), _fid_rel("nynoyei5as", fallback="400.Archive/490.logs"), _fid_rel("ibfhlxj8se", fallback="400.Archive")), "400.Archive 외부 수집 크롤링(411.Crawls) 및 490.logs", "외부 수집 크롤링(411.Crawls) 및 아카이브 로그(490.logs) 아웃링크 위키"),
     ("481-deliverables", "wikisub801", "942-400.archive", "400-archive", (_fid_rel("qlz39uerzy", fallback="400.Archive/480.Publish/481.Deliverables"), _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish"), "400.resource/480.outbox/481.deliverables", "400.resource/480.outbox"), "480.Publish · 481.Deliverables 최종 제출 정본", "확장자별 프로젝트 최종 산출물(PDF, PPTX, DOCX, PY, MD, IPYNB) 세부 폴더 아웃링크 위키"),
     # [[910.codey]] - 코드 인프라
     ("910-code", "wikisub910", "942-900.maintenance", "900-maintenance", (_fid_rel("qonfiizlgk", fallback="900.maintenance/910.codey"), _fid_rel("q0xak1fez2", fallback="900.maintenance")), "910.codey 자동화 코드 엔진 (912.vein·913.shell·914.data·915.code-harness·919.logs)", "Python/데이터 프레임/테스트(912.vein: 912-001.py~912-010.txt), 배치/PS1(913.shell), 벡터DB/임베딩/모델(914.data), 코드 하네스(915.code-harness), 실행/테스트 로그(919.logs) 세부 폴더 아웃링크 위키"),
@@ -219,7 +248,7 @@ SUB_WIKI_SPECS: tuple[tuple[str, str, str, str, tuple[str, ...], str, str], ...]
     # [[930.agent]] - 에이전트 세션 및 작업 공간
     ("930-agent", "wikisub930", "942-900.maintenance", "900-maintenance", (_fid_rel("sg9mc0ekaj", fallback="900.maintenance/930.agent"),), "930.agent 에이전트 세션·작업 계획·감사 로그 (931·932·939)", "Herdr 멀티 CLI 세션(931.session), 작업 계획서(932.tasks), 세션 감사 로그(939.logs) 세부 폴더 아웃링크 위키"),
     # [[940.llm-wiki]] - LLM 위키
-    ("940-llm-wiki", "wikisub940", "942-900.maintenance", "900-maintenance", (_fid_rel("sg9mc0ekak", fallback="900.maintenance/940.llm-wiki"),), "940.llm-wiki 비경유 매니페스트·위키·실수 기록 (941·942·948·949)", "비경유 Raw 매니페스트(941), 정제 위키(942: MiniCPM5-2B twiki/tgrep), AI 실수 기록 및 반성문(948.mistake), 위키 로그(949) 세부 폴더 아웃링크 위키"),
+    ("940-llm-wiki", "wikisub940", "942-900.maintenance", "900-maintenance", (_fid_rel("sg9mc0ekak", fallback="900.maintenance/940.llm-wiki"),), "940.llm-wiki 비경유 매니페스트·위키·로그 (941·942·949)", "비경유 Raw 매니페스트(941), 정제 위키(942: MiniCPM5-2B twiki/tgrep), 위키 로그(949) 세부 폴더 아웃링크 위키"),
 )
 
 SKIP_DIRS = {
@@ -245,7 +274,7 @@ SKIP_DIRS = {
     "__pycache__",
     "node_modules",
     ".node_modules",
-    "917.vendor",
+    "914.data",
     "vendor",
     "audit-wt",
     "Library",
@@ -306,15 +335,15 @@ DOMAIN_ARCHETYPES = {
     "skill_workflow": "AI Agent Skill, workflow procedure, custom prompt, or baking entry prompt (921.skill / 922.baking)",
     # [[910.codey]] - 코드 인프라
     "python_automation": "Python automation script, CLI tool protocol (cskill.py/bat), code-harness, or data frame in 910.codey / 151-002.cli",
-    "academic_project": "Active project note, document source, or deliverable material (310.projects / 410.documents / 481.deliverables)",
+    "academic_project": "Active project note, document source, or deliverable material (310.Focus / 410.Library / 481.Deliverables)",
     "science_humanity_knowledge": "Core academic concept, terminology, or domain analysis note in 100.Atlas (110~154)",
-    "hobby_domains_practice": "Practical hobby, media, game strategy, or practice note in 320.domains / 312.writing",
+    "hobby_domains_practice": "Practical hobby, media, game strategy, or practice note in 320.Lounge / 312.Writing",
     "plan_routine_timeline": "Daily/weekly timeline, routine (daily/weekly/health), or task workpaper in 200.Docket",
-    # [[420.source]] - 원본 소스 아카이브 (source)
-    "resource_archive_digest": "External documents (410.documents), web/article digest (420.source), or inbox note",
+    # [[410.Library]] - 외부 수집 라이브러리 (411.Crawls)
+    "resource_archive_digest": "External documents (410.Library), web/article crawl digest (410.Library/411.Crawls), or inbox note",
     "agent_orchestration": "Multi-CLI Herdr session, task plan (932.tasks), test status board (911.test), or UI portal (500.Hub)",
-    # [[948.mistake]] - AI 실수 기록 (mistake)
-    "mistake_reflection": "AI failure/mistake post-mortem record stored in 948.mistake",
+    # [[921-300.corskill]] - AI 블런더/교훈 SSOT
+    "mistake_reflection": "AI failure/blunder post-mortem record stored in 921-300.corskill",
     "folder_hub": "Folder-note structural hub anchoring a directory and its outlinks",
 }
 
@@ -532,7 +561,7 @@ def ensure_dirs() -> None:
         WIKI_ROOT / "943.entities",
         WIKI_ROOT / "944.synthesis",
         WIKI_ROOT / "945.schema",
-        WIKI_ROOT / "948.mistake",
+        WIKI_ROOT / "948.mistake",  # R-FID-EXEMPT: retired-bulkhead-guard
     ):
         if old_d.exists():
             shutil.rmtree(old_d, ignore_errors=True)
@@ -665,8 +694,8 @@ def process_inbox_direct_to_raw() -> dict[str, int]:
 
         # Routing: non-MD materials stay ONLY on surface (400.Archive / 400.Archive/480.Publish / 000.Inbox); ONLY .md goes to 941.raw
         if is_doc_asset and not is_outbox:
-            dest_struct = VAULT / _fid_rel("z1ryouqrtj", fallback="400.Archive/410.Library")
-            dest_raw = RAW_DIR / _fid_rel("z1ryouqrtj", fallback="400.Archive/410.Library") / target_name
+            dest_struct = VAULT / _fid_rel("l9ks6rw5ak", fallback="400.Archive/410.Library")
+            dest_raw = RAW_DIR / _fid_rel("l9ks6rw5ak", fallback="400.Archive/410.Library") / target_name
 
             dest_struct.mkdir(parents=True, exist_ok=True)
             if target_name.lower().endswith(".md"):
@@ -1424,15 +1453,12 @@ CANONICAL_L2_CATEGORIES: frozenset[str] = frozenset({
     "121.arts",
     "122.thought",
     _fid_name("jkrnprxqqr", fallback="130.protoscience"),
-    "141.pathological-science",
-    "142.junk-science",
-    "143.pseudoscience",
-    "144.antiscience",
-    "151.specialized",
-    "152.work",
-    "153.hobby",
-    "154.friends",
-    "160.calendar",
+    "141.pseudo",
+    "142.myths",
+    "151.expertise",
+    "152.career",
+    "153.living",
+    "154.peers",
 })
 
 FILENAME_PREFIX_CATEGORY_MAP: dict[str, str] = {
@@ -1448,12 +1474,15 @@ FILENAME_PREFIX_CATEGORY_MAP: dict[str, str] = {
     "thought": "122.thought",
     "history": "114.social-science",
     "language": "114.social-science",
-    "occ": "151.specialized",
-    "specialized": "151.specialized",
-    "work": "152.work",
-    "hobby": "153.hobby",
-    "friends": "154.friends",
-    "calendar": "160.calendar",
+    "occ": "151.expertise",
+    "expertise": "151.expertise",
+    "specialized": "151.expertise",
+    "career": "152.career",
+    "work": "152.career",
+    "living": "153.living",
+    "hobby": "153.living",
+    "peers": "154.peers",
+    "friends": "154.peers",
 }
 
 NON_ONTOLOGY_FILENAME_PREFIXES: tuple[str, ...] = (
@@ -1522,8 +1551,9 @@ def _normalize_category_token(raw_cat: str) -> str:
     if clean in FILENAME_PREFIX_CATEGORY_MAP:
         clean = FILENAME_PREFIX_CATEGORY_MAP[clean]
 
-    # Map leaf subfolders (e.g. 151-001.stock -> 151.specialized, 111-001.astro -> 111.natural-science)
-    leaf_m = re.match(r"^(\d{3})-\d{3}\.([a-z0-9_-]+)", clean)
+    # Map leaf subfolders (e.g. 151-001.engineering -> 151.expertise, 111-001.astro -> 111.natural-science)
+    clean_low = clean.lower()
+    leaf_m = re.match(r"^(\d{3})-\d{3}\.([a-z0-9_-]+)", clean_low)
     if leaf_m:
         major = leaf_m.group(1)
         parent_map = {
@@ -1534,34 +1564,31 @@ def _normalize_category_token(raw_cat: str) -> str:
             "121": "121.arts",
             "122": "122.thought",
             "130": _fid_name("jkrnprxqqr", fallback="130.protoscience"),
-            "141": "141.pathological-science",
-            "142": "142.junk-science",
-            "143": "143.pseudoscience",
-            "144": "144.antiscience",
-            "151": "151.specialized",
-            "152": "152.work",
-            "153": "153.hobby",
-            "154": "154.friends",
-            "160": "160.calendar",
+            "141": "141.pseudo",
+            "142": "142.myths",
+            "151": "151.expertise",
+            "152": "152.career",
+            "153": "153.living",
+            "154": "154.peers",
         }
         if major in parent_map:
             return parent_map[major]
 
-    # Legacy 123.history and 124.language were merged into 114.social-science
-    if clean in ("123.history", "124.language", "history", "language"):
+    # Legacy history/language merged into 114.social-science
+    if clean_low in ("history", "language"):
         return "114.social-science"
 
     # Strictly BAN non-canonical or non-JD categories
     banned = {
-        _fid_name("p1ofuioaii", fallback="150.occupation"), _fid_name("j3q7hmbg0h", fallback="110.science"), "120.culture", _fid_name("7g9xxo9itw", fallback="120.humanity"), "140",
-        _fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), _fid_rel("q0xak1fez2", fallback="900.maintenance"),
-        _fid_name("ejncel2gzg", fallback="210.routine"), "refinery", "university", "occupation",
+        _fid_name("p1ofuioaii", fallback="150.Practice").lower(), _fid_name("j3q7hmbg0h", fallback="110.Science").lower(), "120.culture", _fid_name("7g9xxo9itw", fallback="120.Humanities").lower(), "140",
+        _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(), _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(), _fid_rel("sybellfmak", fallback="300.Field").lower(), _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(), _fid_rel("q0xak1fez2", fallback="900.maintenance").lower(),  # file-id-bootstrap
+        _fid_name("ejncel2gzg", fallback="210.Routine").lower(), "refinery", "university", "practice", "occupation",
     }
-    if clean in banned:
+    if clean_low in banned:
         return ""
 
-    if clean in CANONICAL_L2_CATEGORIES:
-        return clean
+    if clean_low in CANONICAL_L2_CATEGORIES:
+        return clean_low
     return ""
 
 
@@ -1703,7 +1730,7 @@ def _is_valid_energy_token(tok: str) -> bool:
 
 
 _NON_SPACE_MODELS = frozenset({
-    "gemini-4-argon", "gemini-4-carbon", "gemini-live", "gemini-flash", "gemini-pro",
+    "gemini-2.5", "gemini-2.0", "gemini-live", "gemini-flash", "gemini-pro",
     "gpt-4", "gpt-4o", "gpt-3.5", "gpt-5", "claude-3", "claude-3.5", "claude-sonnet",
     "claude-opus", "claude-haiku", "qwen", "minicpm", "exaone", "deepseek-coder",
     "deepseek-chat", "llama", "mistral", "grok-2", "grok-3",
@@ -1929,9 +1956,11 @@ def parse_md_metadata(path: Path) -> dict[str, Any]:
     ]
     doc_type = types_list[0] if types_list else ("folder" if path.stem == path.parent.name else ("note" if path.name.endswith(".note.md") else ""))
 
+    logical_rel_low = logical_rel.lower()
     is_uni_doc = (
-        "410.documents/university" in logical_rel
-        or "481.deliverables/university" in logical_rel
+        "410.library/university" in logical_rel_low
+        or "410.documents/university" in logical_rel_low
+        or "481.deliverables/university" in logical_rel_low
         or path.stem.startswith(",university;")
         or path.stem.startswith(",university,")
     )
@@ -1960,20 +1989,20 @@ def parse_md_metadata(path: Path) -> dict[str, Any]:
             elif logical_rel.startswith(_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience")):
                 categories.append(_fid_name("jkrnprxqqr", fallback="130.protoscience"))
             elif logical_rel.startswith(_fid_rel("hx0dyz5su3", fallback="100.Atlas/150.Practice/151.Expertise")):
-                categories.append("151.specialized")
+                categories.append("151.expertise")
             elif logical_rel.startswith(_fid_rel("152work", fallback="100.Atlas/150.Practice/152.Career")):
-                categories.append("152.work")
+                categories.append("152.career")
             elif logical_rel.startswith(_fid_rel("153hobby", fallback="100.Atlas/150.Practice/153.Living")):
-                categories.append("153.hobby")
+                categories.append("153.living")
             elif logical_rel.startswith(_fid_rel("154friends", fallback="100.Atlas/150.Practice/154.Peers")):
-                categories.append("154.friends")
+                categories.append("154.peers")
             elif logical_rel.startswith(_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge")):
                 if any(k in path.stem for k in ("vocal", "fashion")):
-                    categories.append("153.hobby")
+                    categories.append("153.living")
                 elif "game" in path.stem or "/323.game/" in f"/{logical_rel}/":
                     categories.append("121.arts")
                 else:
-                    categories.append("151.specialized")
+                    categories.append("151.expertise")
     category = categories[0] if categories else ""
 
     raw_all_tags = _extract_yaml_values(fm_text, "tags")
@@ -2414,24 +2443,25 @@ class LightweightWikiAI:
         if stem == Path(rel).parent.name or meta.get("type") == "folder":
             return "folder_hub"
         # [[921-800.ruskill]] - 규칙 스킬
-        if "/921-800.ruskill/" in rel.lower() or "/921-700.ruskill/" in rel.lower() or meta.get("type") == "rule":
+        if "/921-800.ruskill/" in rel.lower() or meta.get("type") == "rule":
             return "rule_governance"
         # [[910.codey]] - 코드 인프라
         if ("/" + _fid_name("qonfiizlgk", fallback="910.codey") + "/") in rel or "/921-000.cskill/" in rel or "/151-002.cli/" in rel or stem.startswith((",.cskill.py.", ",.cskill.bat.", ",.py.")):
             return "python_automation"
+        # [[921-300.corskill]] - 블런더/실수 교훈 SSOT
+        if "/921-300.corskill/" in rel.lower() or meta.get("type") == "mistake":
+            return "mistake_reflection"
         # [[920.prompt]] - 프롬프트
         if ("/" + _fid_name("kcrbjvfrab", fallback="920.prompt") + "/") in rel:
             return "skill_workflow"
-        # [[948.mistake]] - AI 실수 기록 (mistake)
-        if "/948.mistake/" in rel or meta.get("type") == "mistake":
-            return "mistake_reflection"
         # [[930.agent]] - 에이전트 세션 및 작업 공간
         if ("/" + _fid_name("sg9mc0ekaj", fallback="930.agent") + "/") in rel or rel.startswith((_fid_rel("2qyjuircti", fallback="500.Hub") + "/")) or ("/" + _fid_name("sg9mc0ekak", fallback="940.llm-wiki") + "/") in rel:
             return "agent_orchestration"
-        # [[410.documents]] - 작업·문서 원본 파일
-        if "/310.projects/" in rel or "/481.deliverables/" in rel or "/410.documents/" in rel:
+        # [[410.Library]] - 작업·문서 원본 파일
+        rel_low = rel.lower()
+        if any(seg in rel_low for seg in ("/310.focus/", "/310.projects/", "/481.deliverables/", "/410.library/", "/410.documents/")):
             return "academic_project"
-        if ("/" + _fid_name("uvy16edfn5", fallback="320.domains") + "/") in rel or "/312.writing/" in rel:
+        if ("/" + _fid_name("uvy16edfn5", fallback="320.Lounge").lower() + "/") in rel_low or "/320.domains/" in rel_low or "/312.writing/" in rel_low:
             return "hobby_domains_practice"
         if rel.startswith((_fid_rel("mtaxz5crmo", fallback="200.Docket") + "/")):
             return "plan_routine_timeline"
@@ -2481,9 +2511,11 @@ def _build_md_meta_from_rust_raw(raw_rec: dict[str, Any], yssot: Any) -> dict[st
         else ("folder" if stem == parent_name else ("note" if fname.endswith(".note.md") else ""))
     )
 
+    logical_rel_low = logical_rel.lower()
     is_uni_doc = (
-        "410.documents/university" in logical_rel
-        or "481.deliverables/university" in logical_rel
+        "410.library/university" in logical_rel_low
+        or "410.documents/university" in logical_rel_low
+        or "481.deliverables/university" in logical_rel_low
         or stem.startswith(",university;")
         or stem.startswith(",university,")
     )
@@ -2511,20 +2543,20 @@ def _build_md_meta_from_rust_raw(raw_rec: dict[str, Any], yssot: Any) -> dict[st
             elif logical_rel.startswith(_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience")):
                 categories.append(_fid_name("jkrnprxqqr", fallback="130.protoscience"))
             elif logical_rel.startswith(_fid_rel("hx0dyz5su3", fallback="100.Atlas/150.Practice/151.Expertise")):
-                categories.append("151.specialized")
+                categories.append("151.expertise")
             elif logical_rel.startswith(_fid_rel("152work", fallback="100.Atlas/150.Practice/152.Career")):
-                categories.append("152.work")
+                categories.append("152.career")
             elif logical_rel.startswith(_fid_rel("153hobby", fallback="100.Atlas/150.Practice/153.Living")):
-                categories.append("153.hobby")
+                categories.append("153.living")
             elif logical_rel.startswith(_fid_rel("154friends", fallback="100.Atlas/150.Practice/154.Peers")):
-                categories.append("154.friends")
+                categories.append("154.peers")
             elif logical_rel.startswith(_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge")):
                 if any(k in stem for k in ("vocal", "fashion")):
-                    categories.append("153.hobby")
+                    categories.append("153.living")
                 elif "game" in stem or "/323.game/" in f"/{logical_rel}/":
                     categories.append("121.arts")
                 else:
-                    categories.append("151.specialized")
+                    categories.append("151.expertise")
     category = categories[0] if categories else ""
 
     raw_all_tags = list(raw_rec["raw_tags"])
@@ -3166,7 +3198,7 @@ def write_raw_manifests(
         "### 1. 개요 (941.raw 비경유 통합 폴더 매니페스트)",
         "",
         f"- **최종 트리거 스캔**: `{ts} KST`",
-        f"- **감지된 옵시디언 폴더 수**: `{len(folders_map)}`개 (`917.vendor`, `.checkpoints`, 로그 폴더 제외)",
+        f"- **감지된 옵시디언 폴더 수**: `{len(folders_map)}`개 (`914.data`, `.checkpoints`, 로그 폴더 제외)",
         f"- **감지된 마크다운 문서 수**: `{len(md_files_map)}`개",
         # [[940.llm-wiki]] - LLM 위키
         "- **비경유(Non-Transit) 정본 원칙**: 일반 마크다운 노트는 `900.maintenance/940.llm-wiki/941.raw` 도메인 트리에 보존되며, 본 매니페스트는 그래프·백링크 의미 연결을 오염시키지 않도록 위키링크 없이 코드스팬으로만 인벤토리를 기록합니다.",
@@ -3364,8 +3396,8 @@ def compile_lint_report(
         and m.get("out_degree", 0) == 0
         and m.get("type") not in ("folder", "mistake", "log", "raw")
         and m["top_domain"] in (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("q0xak1fez2", fallback="900.maintenance"))
-        # [[948.mistake]] - AI 실수 기록 (mistake)
-        and "/948.mistake/" not in m["rel_path"]
+        # [[921-300.corskill]] - AI 블런더/교훈 SSOT
+        and "/921-300.corskill/" not in m["rel_path"]
         # [[932.tasks]] - 작업 계획서 (tasks)
         and ("/" + _fid_name("laa62tqohp", fallback="932.tasks") + "/") not in m["rel_path"]
     ]
@@ -3494,8 +3526,8 @@ def compile_synthesis_report(
     Synthesizes:
       1. Cross-Domain Bridge Hubs (connecting >= 3 top domains)
       2. Python Code (`912-001.py`) <-> Skill/Rule/Baking (`920.prompt`) Binding Matrix
-      3. Project Deliverable Pipeline (`310.projects` <-> `410.documents` <-> `481.deliverables`)
-      4. AI Mistake (`948.mistake`) Model & Recurring Failure Cluster Synthesis
+      3. Project Deliverable Pipeline (`310.Focus` <-> `410.Library` <-> `481.Deliverables`)
+      4. AI Blunder (`921-300.corskill`) Model & Recurring Failure Cluster Synthesis
     """
     syn_path = OVERVIEW_WIKI_DIR / ",.wiki.synthesis.cross-domain.md"
 
@@ -3516,18 +3548,18 @@ def compile_synthesis_report(
             py_to_docs[py_name].append(m)
     top_py_bindings = sorted(py_to_docs.items(), key=lambda x: (-len(x[1]), x[0]))[:35]
 
-    # 3. Project deliverable synthesis across 310.projects, 410.documents, 481.deliverables
+    # 3. Project deliverable synthesis across 310.Focus, 410.Library, 481.Deliverables
     uni_notes = [
         m for m in md_files_map.values()
         if m.get("wiki_role") in ("academic_project", "academic_university") and m.get("type") != "folder"
     ]
     uni_notes.sort(key=lambda m: -(m.get("in_degree", 0) + m.get("out_degree", 0)))
 
-    # 4. Mistake records analysis in 948.mistake
+    # 4. Mistake/blunder records analysis in 921-300.corskill
     mistake_notes = [
         m for m in md_files_map.values()
-        # [[948.mistake]] - AI 실수 기록 (mistake)
-        if "/948.mistake/" in m["rel_path"] and m.get("type") != "folder"
+        # [[921-300.corskill]] - AI 블런더/교훈 SSOT
+        if ("/921-300.corskill/" in m["rel_path"] or m.get("type") == "mistake") and m.get("type") != "folder"
     ]
     model_counts: Counter[str] = Counter()
     for mm in mistake_notes:
@@ -3542,7 +3574,7 @@ def compile_synthesis_report(
         ("wikiidx001", ",.wiki.index"),
         ("wikigrp001", ",.wiki.graph.outlinks"),
         ("wikilnt001", ",.wiki.lint.health-report"),
-        ("mempal933", "948.mistake"),
+        ("3u2ab9yc7q", "921-300.corskill"),
     ]
     for _dcnt, _ncnt, bm, _doms in bridge_docs[:20]:
         if bm["file_id"]:
@@ -3571,7 +3603,7 @@ def compile_synthesis_report(
         # [[912-001.py]] - Windows 배치 스크립트
         f"- **마크다운 스킬/규칙과 연결된 Python 스크립트(`912-001.py`)**: `{len(py_to_docs)}`개",
         f"- **프로젝트(`310`·`410`·`481`) 산출물 파이프라인 노트**: `{len(uni_notes)}`개",
-        f"- **AI 실수 기록(`948.mistake`) 총 누적 건수**: `{len(mistake_notes)}`건",
+        f"- **AI 블런더/실수 SSOT(`921-300.corskill`) 총 누적 건수**: `{len(mistake_notes)}`건",
         "",
         "### 2. 다중 도메인 브릿지 허브 (Cross-Domain Bridge Hubs, 상위 25개)",
         "",
@@ -3602,7 +3634,7 @@ def compile_synthesis_report(
 
     lines.extend([
         "",
-        "### 4. 프로젝트 산출물 파이프라인 (`310.projects` ↔ `410.documents` ↔ `481.deliverables`) 핵심 허브",
+        "### 4. 프로젝트 산출물 파이프라인 (`310.Focus` ↔ `410.Library` ↔ `481.Deliverables`) 핵심 허브",
         "",
         "| 프로젝트 문서 아웃링크 | file_id | 위치 | In | Out | 주요 연결 아웃링크 |",
         "|:---|:---|:---|---:|---:|:---|",
@@ -3617,7 +3649,7 @@ def compile_synthesis_report(
 
     lines.extend([
         "",
-        "### 5. AI 실수 기록 (`948.mistake`) 모델별 분포 및 최근 실수 아웃링크",
+        "### 5. AI 블런더/실수 기록 (`921-300.corskill`) 모델별 분포 및 최근 아웃링크",
         "",
         "#### 5.1. AI 모델별 누적 실수 건수",
         "",
@@ -3732,10 +3764,10 @@ def compile_disagreements_report(
         "| 충돌 영역 | 승리 계층 (우선순위 1위 ➔ 하위) | 근거 규칙 / 스킬 아웃링크 |",
         "|:---|:---|:---|",
         "| **프로젝트·일정·산출물 요구사항** | **최신 회의록·전사(STT) > 최신 공지 > 최신 스펙 문서 > 초기 계획서** | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.400.Archive\\|,.ruskill.name.folder.400.Archive]] |",
-        "| **볼트 규칙 및 메타데이터** | **`921-800.ruskill` (SSOT) > 루트 `AGENTS.md` / `GEMINI.md` > 개별 스킬(`921`) > 구 아카이브(`410`)** | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.900.maintenance\\|,.ruskill.name.folder.900.maintenance]] |",
+        "| **볼트 규칙 및 메타데이터** | **`921-800.ruskill` (SSOT) > 루트 `VAULT.md` / `GEMINI.md` > 개별 스킬(`921`) > 구 아카이브(`410`)** | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.900.maintenance\\|,.ruskill.name.folder.900.maintenance]] |",
         "| **LLM-Wiki Raw 수집 방식** | **비경유 가상 MD화 매니페스트(`941.raw`) > 원본 물리 복사/이동 (전면 금지)** | [[900.maintenance/940.llm-wiki/941.raw/941.raw\\|941.raw]] |",
         "| **코드/볼트 검색 도구** | **`twiki` / `tgrep` / `hsearch` / `tskeleton` / `tslice` (1순위) > 무분별한 전 트리 `grep` / 통째 `Read`** | [[900.maintenance/940.llm-wiki/942.wiki/942-100.overview/,.wiki.schema.conventions\\|,.wiki.schema.conventions]] |",
-        "| **웹 브라우저 자동화** | **BrowserOS neo MCP (`127.0.0.1:9210`) > 헤드리스 Playwright 단독 기동 (금지)** | [[900.maintenance/940.llm-wiki/948.mistake/,.memory.rule.browser.browseros-neo-default\\|,.memory.rule.browser.browseros-neo-default]] |",
+        "| **웹 브라우저 자동화** | **BrowserOS neo MCP (`127.0.0.1:9210`) > 헤드리스 Playwright 단독 기동 (금지)** | [[900.maintenance/920.prompt/921.skill/921-200.taskill/,.taskill.app.browseros-neo\\|,.taskill.app.browseros-neo]] |",
         "",
         "### 3. 신구 아키텍처·경로 대체 원장 (Superseded Claims vs Active SSOT)",
         "",
@@ -3743,7 +3775,7 @@ def compile_disagreements_report(
         "|:---|:---|:---|",
         "| `raw/` 폴더에 원본 PDF·이미지·노트 물리 복붙 | 원본은 제자리 보존 + [[900.maintenance/940.llm-wiki/941.raw/941.raw\\|941.raw]]에 가상 MD 매니페스트 기록 | `SUPERSEDED` |",
         "| `921-800.ruskill` 폴더 내 규칙 분산 저장 | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/921-800.ruskill\\|921-800.ruskill]] 단일 평탄 SSOT | `SUPERSEDED` |",
-        "| `948.mistake` / `922.memory` 로컬 CLI 자동 싱크 | [[900.maintenance/940.llm-wiki/948.mistake/948.mistake\\|948.mistake]] + `LLM_WIKI_SYNC_FORBIDDEN = True` | `SUPERSEDED` |",
+        "| 구 `922.memory` 로컬 CLI 자동 싱크 | [[900.maintenance/920.prompt/921.skill/921-300.corskill/921-300.corskill\\|921-300.corskill]] + `LLM_WIKI_SYNC_FORBIDDEN = True` | `SUPERSEDED` |",
         "| `915.code-harness` 레거시 코드 폴더 | [[900.maintenance/910.codey/915.code-harness/915.code-harness\\|915.code-harness]] + `912.vein/912-001.py` | `SUPERSEDED` |",
         "| `/scout-on` 데몬 및 Herdr `grok` CLI 탭 | `/loop` ([[900.maintenance/910.codey/911.test/911.test\\|911.test]] 7-Layer Gate) 및 Grok Bot 앱 | `SUPERSEDED` |",
         "| 레거시 `category:` 단일 분류 혼용 | PMEST v2 `personality:` + 도메인 태그 단일 표준 | `SUPERSEDED` |",
@@ -3800,7 +3832,7 @@ def compile_decisions_report(
         ("sg9mc0ekak", _fid_name("sg9mc0ekak", fallback="940.llm-wiki")),
         ("llmwikiraw", _fid_name("llmwikiraw", fallback="941.raw")),
         ("llmwikikb1", _fid_name("llmwikikb1", fallback="942.wiki")),
-        ("mempal933", "948.mistake"),
+        ("3u2ab9yc7q", "921-300.corskill"),
         ("yyqj9ix16l", ",.ruskill.name.folder.900.maintenance"),
     ]
 
@@ -3831,8 +3863,8 @@ def compile_decisions_report(
         "| `ADR-03` | `2026-11-09` | **72% 판단·탐색 토큰의 로컬 오프로딩**: 로컬 `MiniCPM5-2B`(Q4_K_M, ~132 tok/s) + `Harrier-OSS-v1-0.6B` + `OpenDecider-small` 1순위 실행 | 모든 탐색·분류·요약을 클라우드 대형 LLM과 전 트리 `grep`/`Read`로 처리 | `twiki` · `tgrep` · `hsearch` · `hsolve` |",
         "| `ADR-04` | `2026-11-09` | **결정론적 코드 린트 및 3단계 승격 게이트**: `911.test`(FAIL➔PASS, 7-Layer 정적분석) ➔ `912-001.py` ➔ `921-000.cskill` | LLM의 추측에 의존한 링크/코드 검수 또는 `912-001.py` 무검증 직접 수정 | `tcheck` · [[900.maintenance/910.codey/911.test/911.test\\|911.test]] |",
         "| `ADR-05` | `2026-10-26` | **코드 하네스 기반 노트 생성 강제**: `gen_vault_note_from_title()` 사용 및 `.note` 접미사 금지, `file_id` 레지스트리 즉시 등록 | 에이전트의 수동 YAML 문자열 조립 및 임의 파일명 생성 | `,.code-harness.yaml.py` · `,.py.audit.ruskill-and-py-tools.py` |",
-        "| `ADR-06` | `2026-10-19` | **작업 원본(`410.documents`) 보존 및 최종 제출 정본(`481.deliverables`) 분리** | 원본 작업 자료 직접 덮어쓰기 또는 버전 혼재 | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.400.Archive\\|,.ruskill.name.folder.400.Archive]] |",
-        "| `ADR-07` | `2026-11-07` | **Herdr 멀티 CLI 단일 종류 배정 원칙**: 핵심 판단/코딩=Leader·Builder(Argon 4), 조사/병렬=Worker·Drone(Flash 3.8), 단순 기계=Minion·Peon(Cursor) | 일하는(`working`) 패널에 프롬프트 주입(`alt+m steer` 가로채기) 또는 이종 패널 혼합 쪼개기 | `,.py.herdr.harness.py status` |",
+        "| `ADR-06` | `2026-10-19` | **작업 원본(`410.Library`) 보존 및 최종 제출 정본(`481.Deliverables`) 분리** | 원본 작업 자료 직접 덮어쓰기 또는 버전 혼재 | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.400.Archive\\|,.ruskill.name.folder.400.Archive]] |",
+        "| `ADR-07` | `2026-11-07` | **Multi-CLI 단일 종류 배정 원칙**: 핵심 판단/코딩=Leader·Builder(Tier-1 Local Model), 조사/병렬=Worker·Drone(Fast Subagent Model), 단순 기계=Minion·Peon(Editor CLI) | 일하는(`working`) 패널에 프롬프트 주입(`alt+m steer` 가로채기) 또는 이종 패널 혼합 쪼개기 | `931-001.multi-cli` status |",
         "| `ADR-08` | `2026-10-12` | **PowerShell 파일 쓰기 전면 금지 & Python UTF-8 강제**: 모든 파일 쓰기는 Python `encoding='utf-8', newline='\\n'` 또는 전용 도구만 허용 | `Set-Content`, `Out-File`, `WriteAllText` 사용 (한글 인코딩 파괴 위험) | `,.py.gemini.hook.shell-guard.py` · `,.py.gemini.hook.write-guard.py` |",
         "",
         "### 3. 도구 호출 시점 강제 게이트 현황 (Link 5.0 스타일 Tool-Call Enforced Rules)",
@@ -3840,12 +3872,12 @@ def compile_decisions_report(
         "| 강제 게이트 스크립트 | 차단/검증 대상 | 동작 시점 |",
         "|:---|:---|:---|",
         # [[939.logs]] - 실행 로그 (logs)
-        "| `,.py.gemini.hook.shell-guard.py` | PowerShell 파일 쓰기, 인코딩 누락 Python 쓰기, `948.mistake`/`939.logs` 직접 조작 차단 | `BeforeTool` (Shell 실행 직전) |",
+        "| `,.py.gemini.hook.shell-guard.py` | PowerShell 파일 쓰기, 인코딩 누락 Python 쓰기, `939.logs` 불변 영역 직접 조작 차단 | `BeforeTool` (Shell 실행 직전) |",
         "| `,.py.gemini.hook.write-guard.py` | GUARDIAN 보존 색인 훼손, 대량 본문 유실, 모지바케(Mojibake) 쓰기 차단 | `BeforeTool` (Write/Edit 직전) |",
         "| `,.py.intent.constraint-gate.py` | 사용자 제약(`아니라 X`) 위반 대체물 설치 차단 | Write/Check 게이트 |",
         # [[911.test]] - 로직
         "| `,.py.test.protocol-gate.py` (`tcheck`) | 7-Layer 정적분석(`ruff`/`pyflakes`/`mypy`/`bandit`/`vulture`/`pytest`) 및 역대 실패 규칙(`R-PY-01`..`10`) | `911.test` ➔ `912-001.py` 승격 시점 |",
-        "| `,.py.vault.agents-map.py` | L1 도메인 구조 및 `AGENTS.md` 스파인 무결성 검증 | `/loop` 및 구조 점검 시점 |",
+        "| `,.py.vault.agents-map.py` | L1 도메인 구조 및 `VAULT.md`/L1 `AGENTS.md` 스파인 무결성 검증 | `/loop` 및 구조 점검 시점 |",
     ]
 
     dec_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -4565,7 +4597,9 @@ def _compile_axis_204_matter(
             cluster_groups["science"].append(m)
         elif any(k in cat_str for k in ("121.", "122.", "123.", "124.")) or rel_str.startswith(_fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities")):
             cluster_groups["humanity-arts"].append(m)
-        elif "projects" in " ".join(m.get("domain_tags") or []) or "310.projects" in rel_str or "481.deliverables" in rel_str:
+        elif "projects" in " ".join(m.get("domain_tags") or []) or any(
+            seg in rel_str.lower() for seg in ("310.focus", "310.projects", "481.deliverables", "410.library")
+        ):
             cluster_groups["projects"].append(m)
         elif any(k in cat_str for k in ("151", "152", "153", "154")) or rel_str.startswith(((_fid_rel("dttqnjmvhe", fallback="100.Atlas") + "/150."), (_fid_rel("sybellfmak", fallback="300.Field") + "/320."))):
             cluster_groups["occupation-hobby"].append(m)
@@ -4579,9 +4613,9 @@ def _compile_axis_204_matter(
 
     cluster_specs = (
         ("science", "wikimatc01", "110.science 과학 (자연·형식·응용·사회과학) Matter 주제 사전"),
-        ("humanity-arts", "wikimatc02", "120.humanity 인문·예술·서사·세계관 Matter 주제 사전"),
-        ("occupation-hobby", "wikimatc03", "150.occupation & 320.domains 전문·취미·실천 Matter 주제 사전"),
-        ("projects", "wikimatc04", "310.projects & 410.documents 프로젝트·산출물 Matter 주제 사전"),
+        ("humanity-arts", "wikimatc02", "120.Humanities 인문·예술·서사·세계관 Matter 주제 사전"),
+        ("occupation-hobby", "wikimatc03", "150.Practice & 320.Lounge 전문·취미·실천 Matter 주제 사전"),
+        ("projects", "wikimatc04", "310.Focus & 410.Library 프로젝트·산출물 Matter 주제 사전"),
         ("plan-routine", "wikimatc05", "200.Docket 루틴·작업지·타임라인 Matter 주제 사전"),
         ("maintenance-cli", "wikimatc06", "900.maintenance & 기타 도메인 Matter 주제 사전"),
     )
@@ -5250,7 +5284,7 @@ def compile_entities_and_concepts(
             # [[940.llm-wiki]] - LLM 위키
             (_fid_rel("llmwikikb1", fallback="900.maintenance/940.llm-wiki/942.wiki") + "/"),
             # [[940.llm-wiki]] - LLM 위키
-            (_fid_rel("sg9mc0ekak", fallback="900.maintenance/940.llm-wiki") + "/948.mistake" + "/"),
+            (_fid_rel("sg9mc0ekak", fallback="900.maintenance/940.llm-wiki") + "/948.mistake" + "/"),  # R-FID-EXEMPT: retired-bulkhead-guard
             # [[940.llm-wiki]] - LLM 위키
             (_fid_rel("llmwikilog", fallback="900.maintenance/940.llm-wiki/949.logs") + "/"),
             # [[930.agent]] - 에이전트 세션 및 작업 공간
@@ -7494,7 +7528,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
         strong_fast = [
             h for h in fast_hits
             if (h.get("exact_match") or float(h.get("bm25") or 0.0) >= STRONG_LEX_MIN)
-            and not ("948.mistake" in str(h.get("rel_path", "")).lower() and not is_mistake_q)
+            and not ("948.mistake" in str(h.get("rel_path", "")).lower() and not is_mistake_q)  # R-FID-EXEMPT: retired-bulkhead-guard
             and not ((".recommend.md" in str(h.get("rel_path", "")).lower() or "211-001.youtube" in str(h.get("rel_path", "")).lower()) and not is_yt_q)
         ]
         if len(strong_fast) >= 3:
@@ -7677,7 +7711,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
         # Instant 1-second rollback path (VAULT_NO_OSK_FUSION=1): exact legacy scoring formula
         for i_p, p_rel in enumerate(paths):
             p_low = p_rel.lower()
-            if "948.mistake" in p_low and not is_mistake_q:
+            if "948.mistake" in p_low and not is_mistake_q:  # R-FID-EXEMPT: retired-bulkhead-guard
                 scores[i_p] -= 0.35
                 continue
             if (".recommend.md" in p_low or "211-001.youtube" in p_low) and not is_yt_q:
@@ -7699,7 +7733,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                         scores[i_p] += 0.16 * ah_hits
                 if w_role == "hub" and not is_maint_q and (q_ascii_toks or len(q_ko_toks) >= 2):
                     scores[i_p] -= 0.08
-            if is_maint_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low):
+            if is_maint_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low):
                 scores[i_p] += 0.35
 
         if LANCE_DIR.exists() and q_vec is not None:
@@ -7744,7 +7778,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
         def _is_penalized_domain(p_rel: str) -> bool:
             pl = p_rel.lower()
             pl_s = "/" + pl
-            if "948.mistake" in pl and not is_mistake_q:
+            if "948.mistake" in pl and not is_mistake_q:  # R-FID-EXEMPT: retired-bulkhead-guard
                 return True
             if (".recommend.md" in pl or "211-001.youtube" in pl) and not is_yt_q:
                 return True
@@ -7909,7 +7943,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                 ko_th = sum(1 for kt in q_ko_toks if kt in t_low or kt in h_low or kt in p_low)
                 if ko_th > 0:
                     base_s += 14.0 * ko_th + (12.0 if ko_th >= 2 else 0.0)
-            if is_rule_q and ("921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-300.corskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "942-900.maintenance" in p_low):
+            if is_rule_q and ("921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-300.corskill" in p_low or "921-400.wfskill" in p_low or "942-900.maintenance" in p_low):
                 base_s *= 1.40
             rp_path = Path(rp)
             is_folder_note = bool(rp_path.parent.name and rp_path.stem == rp_path.parent.name)
@@ -7932,7 +7966,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                 p_rel = paths[i_int]
                 p_low = p_rel.lower()
                 adj = float(raw_dense_scores[i_int])
-                if "948.mistake" in p_low and not is_mistake_q:
+                if "948.mistake" in p_low and not is_mistake_q:  # R-FID-EXEMPT: retired-bulkhead-guard
                     adj -= 0.35
                 elif (".recommend.md" in p_low or "211-001.youtube" in p_low) and not is_yt_q:
                     adj -= 0.28
@@ -7957,7 +7991,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                             adj += 0.16 * a_th
                     if (w_role == "hub" or is_fn_d) and not is_maint_q and (q_ascii_toks or len(q_ko_toks) >= 2):
                         adj -= 0.08
-                if is_rule_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "921-300.corskill" in p_low):
+                if is_rule_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-300.corskill" in p_low):
                     adj += 0.35
                 dense_cands.append((adj, p_rel))
         elif LANCE_DIR.exists() and q_vec is not None:
@@ -7995,7 +8029,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                 r_val *= 0.25
             if ((meta_row and meta_row[2] == "hub") or is_fn_r) and not is_maint_q and (q_ascii_toks or len(q_ko_toks) >= 2):
                 r_val *= 0.78
-            if is_rule_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "921-300.corskill" in p_low):
+            if is_rule_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-300.corskill" in p_low):
                 r_val *= 1.25
             rrf_scores[rp] = r_val
 
@@ -8211,7 +8245,7 @@ def sanitize_and_ground_wiki_briefing(
         if target_low in known_stems or target_low in known_fids:
             return match.group(0)
 
-        if target_low in ("agents", "agents.md", "gemini", "gemini.md", "claude", "claude.md", "codex", "codex.md"):
+        if target_low in ("vault", "vault.md", "space", "space.md", "agents", "agents.md", "gemini", "gemini.md", "claude", "claude.md", "codex", "codex.md", "cursor", "cursor.md", "opencode", "opencode.md", "grok", "grok.md"):
             return match.group(0)
 
         p_direct = VAULT / target
@@ -9553,7 +9587,7 @@ def _is_retired_pre_epoch9_taxonomy_penalty(entry: dict[str, Any]) -> bool:
         or "/323.game" in cur_rel
         or exp_fld.startswith(_fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/321.Media"))
     )
-    if is_game_ctx and "153.hobby" in exp_cats:
+    if is_game_ctx and any(c in exp_cats for c in ("153.living", "153.hobby")):
         return True
     # Valid Epoch-9 ,arts,,game note already placed in 121.arts or 321.media
     if stem.startswith(",arts,,game") and ("/121.arts" in cur_rel or "/323.game" in cur_rel or "/321.media" in cur_rel) and exp_cats in (["121.arts"], []):
@@ -9772,7 +9806,7 @@ def audit_wiki_rules() -> dict[str, Any]:
             # [[940.llm-wiki]] - LLM 위키
             (_fid_rel("llmwikikb1", fallback="900.maintenance/940.llm-wiki/942.wiki") + "/"),
             # [[940.llm-wiki]] - LLM 위키
-            (_fid_rel("sg9mc0ekak", fallback="900.maintenance/940.llm-wiki") + "/948.mistake" + "/"),
+            (_fid_rel("sg9mc0ekak", fallback="900.maintenance/940.llm-wiki") + "/948.mistake" + "/"),  # R-FID-EXEMPT: retired-bulkhead-guard
             # [[940.llm-wiki]] - LLM 위키
             (_fid_rel("llmwikilog", fallback="900.maintenance/940.llm-wiki/949.logs") + "/"),
             # [[930.agent]] - 에이전트 세션 및 작업 공간
@@ -10109,7 +10143,7 @@ def get_status() -> dict[str, Any]:
             and len(raw_manifests) >= 8
             and len(wiki_top_folders) >= 4
             and len(refinery_subfolders) >= 7
-            and len(sub_wiki_pages) >= 21
+            and len(sub_wiki_pages) >= 20
             and len(entity_pages) >= 3
             and len(source_pages) >= 8
             and len(query_pages) >= 1
@@ -10158,7 +10192,7 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
       - `matched_rules`: top `921-800.ruskill` SSOT rules
       - `matched_skills`: top `921.skill` (`wfskill`/`cskill`/`taskill`/`corskill`)
       - `matched_wiki_nodes`: top `942.wiki` / vault nodes + 1-hop outlinks
-      - `recent_mistakes`: matching `948.mistake` anti-blunder warnings
+      - `recent_mistakes`: matching `921-300.corskill` anti-blunder warnings
       - `mandatory_gates`: deterministic preflight/staging/postflight commands
     """
     t0 = time.perf_counter()
@@ -10232,7 +10266,7 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
                     "headings": (hd or "")[:180],
                 }
                 # [[921-800.ruskill]] - 규칙 스킬
-                if "/921-800.ruskill/" in rel_p.lower() or "/921-700.ruskill/" in rel_p.lower():
+                if "/921-800.ruskill/" in rel_p.lower():
                     if len(matched_rules) < min(top, 6):
                         matched_rules.append(item)
                 # [[921.skill]] - 스킬 프롬프트
@@ -10293,18 +10327,17 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
 
     recent_mistakes: list[str] = []
     if MISTAKE_DIR.is_dir():
+        _mistake_rel_dir = _fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill")  # R-FID-EXEMPT: corskill-blunder-ssot
         m_files = sorted(MISTAKE_DIR.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)
         for mp in m_files:
             low_name = mp.name.lower()
             if tokens and any(tk in low_name for tk in tokens):
-                # [[940.llm-wiki]] - LLM 위키
-                recent_mistakes.append(f"{_fid_rel('sg9mc0ekak', fallback='900.maintenance/940.llm-wiki')}/948.mistake/{mp.name}")
+                recent_mistakes.append(f"{_mistake_rel_dir}/{mp.name}")
                 if len(recent_mistakes) >= 4:
                     break
         if not recent_mistakes:
             for mp in m_files[:3]:
-                # [[940.llm-wiki]] - LLM 위키
-                recent_mistakes.append(f"{_fid_rel('sg9mc0ekak', fallback='900.maintenance/940.llm-wiki')}/948.mistake/{mp.name}")
+                recent_mistakes.append(f"{_mistake_rel_dir}/{mp.name}")
 
     return {
         "ok": True,
@@ -10629,7 +10662,7 @@ def _call_spe_chan_rename_llm(
         "(2) `;matter`에 `manual`/`doc`/`misc`/`info`/`summary`/`analysis`/`theme` 불투명 범용어와 `_` 금지, `-` 결합 5단어 이내; "
         "(3) `222.Drafts`는 `out_dir` 명시로 `941.raw` 빈 스텁과 중복 `file_id` 차단; "
         "(4) Epoch-9 분류 불변: `game` 노트는 공략·가이드·데이터 불문 전수 `personality: [\"arts\", \"game\"]` (`tags: arts/game`)로 정당하며 구 `hobby/game`·`153.hobby`·구 outbox 권고 절대 금지(`400.Archive/480.Publish` 정본); "
-        "(5) 리네임은 `,.py.rename.vault.py --from ... --to ...`로 `948.mistake` 불변 보호 및 YAML(`title`/`matter`/`tags`)·`registry`·맵 동시 동기화."
+        "(5) 리네임은 `,.py.rename.vault.py --from ... --to ...`로 `939.logs` 불변 보호 및 YAML(`title`/`matter`/`tags`)·`registry`·맵 동시 동기화."
     )
     user_msg = (
         "아래 폴더의 형제 노트 현황, 검출된 이슈, 제안 파일명을 검토해 "
@@ -10698,7 +10731,7 @@ def spe_chan_rename_audit(
     sibling_files: list[Path] = []
     for f in sorted(target_dir.glob("*.md")):
         n = f.name
-        if n in ("AGENTS.md", "README.md", folder_note_name) or n.startswith((",.map.", ",.base.", ",.ui.", ",.md.")):
+        if n in ("VAULT.md", "space.md", "AGENTS.md", "README.md", folder_note_name) or n.startswith((",.map.", ",.base.", ",.ui.", ",.md.")):
             continue
         sibling_files.append(f)
 
@@ -11185,8 +11218,8 @@ def test_llm_wiki_full_coverage_gate() -> None:
     assert callable(globals().get("compile_taxonomy_feedback_wiki"))
     assert callable(globals().get("build_context_pack"))
     assert callable(globals().get("spe_chan_rename_audit"))
-    assert _match_sub_wiki_spec("AGENTS.md", "900-maintenance") == "920-prompt"
-    assert _match_sub_wiki_spec(".agents/AGENTS.md", "900-maintenance") == "920-prompt"
+    assert _match_sub_wiki_spec("VAULT.md", "900-maintenance") == "920-prompt"
+    assert _match_sub_wiki_spec("space.md", "900-maintenance") == "920-prompt"
     assert _match_sub_wiki_spec(_fid_rel("ykivdqdm4d", fallback="100.Atlas/110.Science/111.Natural-science"), "100-atlas") == "110-science"
     # [[940.llm-wiki]] - LLM 위키
     assert _match_sub_wiki_spec((_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science") + "/a.md")), "100-atlas") == "110-science"
@@ -11196,9 +11229,9 @@ def test_llm_wiki_full_coverage_gate() -> None:
     assert _is_bad_test_fixture("900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-204.matter/,.wiki.matter.bad.md", ",.wiki.matter.bad.md") is False
     assert _is_retired_pre_epoch9_taxonomy_penalty({
         "stem": ",arts,,game;tit-tat-strategy-match@comparative.note",
-        "expected_category": ["153.hobby"],
+        "expected_category": ["153.Living"],
         "expected_folder": _fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/321.Media"),
-        "reason": "Practical gameplay/guide notes in game spaces should use category 153.hobby (hobby/game)",
+        "reason": "Practical gameplay/guide notes in game spaces should use category 153.Living (hobby/game)",
     }) is True
     assert _is_retired_pre_epoch9_taxonomy_penalty({
         "stem": ",projects,,research~notebooklm;w8-report-qa@data.note",

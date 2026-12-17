@@ -43,7 +43,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -73,16 +80,25 @@ VAULT_ACCEL_SRC = "vault_accel.dll" if _IS_WIN else ("libvault_accel.dylib" if _
 VAULT_ACCEL_DST = "vault_accel.pyd" if _IS_WIN else "vault_accel.so"
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def find_vault_root() -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):  # file-id-bootstrap
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     cur = Path(__file__).resolve()
     for p in (cur.parent, *cur.parents):
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():  # file-id-bootstrap
+        if _is_vault_root(p):
             return p
     for p in (cur.parent, *cur.parents):
         if (p / "900.maintenance").is_dir():  # file-id-bootstrap
@@ -115,7 +131,7 @@ def _dir_size_bytes(path: Path) -> int:
         return 0
     total = 0
     for root, dirs, files in os.walk(path):
-        dirs[:] = [d for d in dirs if d != "917.vendor"]
+        dirs[:] = [d for d in dirs if d != "914.data"]
         for fn in files:
             try:
                 total += os.path.getsize(os.path.join(root, fn))

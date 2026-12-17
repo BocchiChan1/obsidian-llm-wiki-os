@@ -27,22 +27,80 @@ func TestFindVaultRootAndVaultRs(t *testing.T) {
 	t.Setenv("VAULT_RS_BIN", "")
 
 	tmp := t.TempDir()
-	spaceDir := filepath.Join(tmp, "obsidian", "vault", "space")
-	nestedDir := DirByID(spaceDir, "fld912003g", "900.maintenance/910.codey/912.vein/912-003.go")
+	// 1. Primary v3 anchor: VAULT.md in any vault directory name (ignoring nested L1 AGENTS.md).
+	vaultDir := filepath.Join(tmp, "my-wiki-vault")
+	nestedDir := DirByID(vaultDir, "fld912003g", "900.maintenance/910.codey/912.vein/912-003.go")
 	if err := os.MkdirAll(nestedDir, 0o755); err != nil {
 		t.Fatalf("mkdir nested: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(spaceDir, "AGENTS.md"), []byte("# AGENTS\n"), 0o644); err != nil {
-		t.Fatalf("write AGENTS.md: %v", err)
+	if err := os.WriteFile(filepath.Join(vaultDir, "VAULT.md"), []byte("# VAULT\n"), 0o644); err != nil {
+		t.Fatalf("write VAULT.md: %v", err)
+	}
+	maintDir := DirByID(vaultDir, "q0xak1fez2", "900.maintenance")
+	if err := os.WriteFile(filepath.Join(maintDir, "AGENTS.md"), []byte("# L1 maint\n"), 0o644); err != nil {
+		t.Fatalf("write nested L1 AGENTS.md: %v", err)
 	}
 
 	gotRoot, err := findVaultRoot(nestedDir)
 	if err != nil {
-		t.Fatalf("findVaultRoot failed: %v", err)
+		t.Fatalf("findVaultRoot (VAULT.md) failed: %v", err)
 	}
-	if filepath.Clean(gotRoot) != filepath.Clean(spaceDir) {
-		t.Fatalf("findVaultRoot = %q, want %q", gotRoot, spaceDir)
+	if filepath.Clean(gotRoot) != filepath.Clean(vaultDir) {
+		t.Fatalf("findVaultRoot (VAULT.md) = %q, want %q", gotRoot, vaultDir)
 	}
+
+	// 2. Live vault anchor: space.md
+	spaceDir := filepath.Join(tmp, "obsidian", "vault", "space")
+	spaceNested := DirByID(spaceDir, "fld912003g", "900.maintenance/910.codey/912.vein/912-003.go")
+	if err := os.MkdirAll(spaceNested, 0o755); err != nil {
+		t.Fatalf("mkdir space nested: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(spaceDir, "space.md"), []byte("# space\n"), 0o644); err != nil {
+		t.Fatalf("write space.md: %v", err)
+	}
+	gotSpace, err := findVaultRoot(spaceNested)
+	if err != nil {
+		t.Fatalf("findVaultRoot (space.md) failed: %v", err)
+	}
+	if filepath.Clean(gotSpace) != filepath.Clean(spaceDir) {
+		t.Fatalf("findVaultRoot (space.md) = %q, want %q", gotSpace, spaceDir)
+	}
+
+	// 3. Obsidian directory anchor: .obsidian/
+	obsDir := filepath.Join(tmp, "obsidian-only")
+	obsSub := filepath.Join(obsDir, "notes", "sub")
+	if err := os.MkdirAll(filepath.Join(obsDir, ".obsidian"), 0o755); err != nil {
+		t.Fatalf("mkdir .obsidian: %v", err)
+	}
+	if err := os.MkdirAll(obsSub, 0o755); err != nil {
+		t.Fatalf("mkdir obsSub: %v", err)
+	}
+	gotObs, err := findVaultRoot(obsSub)
+	if err != nil || filepath.Clean(gotObs) != filepath.Clean(obsDir) {
+		t.Fatalf("findVaultRoot (.obsidian) = (%q, %v), want %q", gotObs, err, obsDir)
+	}
+
+	// 4. Legacy AGENTS.md fallback (both space/AGENTS.md and custom dir with AGENTS.md + maintenance dir).
+	legacySpace := filepath.Join(tmp, "legacy", "space")
+	legacyNested := DirByID(legacySpace, "fld912003g", "900.maintenance/910.codey/912.vein/912-003.go")
+	if err := os.MkdirAll(legacyNested, 0o755); err != nil {
+		t.Fatalf("mkdir legacy nested: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(legacySpace, "AGENTS.md"), []byte("# AGENTS\n"), 0o644); err != nil {
+		t.Fatalf("write legacy AGENTS.md: %v", err)
+	}
+	gotLegacy, err := findVaultRoot(legacyNested)
+	if err != nil || filepath.Clean(gotLegacy) != filepath.Clean(legacySpace) {
+		t.Fatalf("findVaultRoot (legacy AGENTS.md) = (%q, %v), want %q", gotLegacy, err, legacySpace)
+	}
+
+	// 5. VAULT_ROOT env override accepts VAULT.md / space.md / legacy AGENTS.md roots.
+	t.Setenv("VAULT_ROOT", vaultDir)
+	gotEnv, err := findVaultRoot(tmp)
+	if err != nil || filepath.Clean(gotEnv) != filepath.Clean(vaultDir) {
+		t.Fatalf("findVaultRoot (VAULT_ROOT env) = (%q, %v), want %q", gotEnv, err, vaultDir)
+	}
+	t.Setenv("VAULT_ROOT", "")
 
 	rsBin := filepath.Join(DirByID(spaceDir, "8rhnifpzxq", "900.maintenance/910.codey/914.data"), "_runtime", "vault-rs", "vault-rs.exe")
 	if err := os.MkdirAll(filepath.Dir(rsBin), 0o755); err != nil {
@@ -75,17 +133,17 @@ func TestFindVaultRootAndVaultRs(t *testing.T) {
 func TestLookupID(t *testing.T) {
 	cache := NewHubCache(nil)
 	cache.SetIDs(map[string]string{
-		"gh2tj6tq7o": "AGENTS.md",
+		"gh2tj6tq7o": "VAULT.md",
 		"abc1234567": "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.file.vault.symbol.md",
 		"xyz9876543": "900.maintenance/940.llm-wiki/941.raw/300.Field/320.Lounge/,f_sci,,cs{graph_theory};spanning-tree-notes.note.md",
 	}, time.Now())
 
 	// 1. Exact file_id lookup.
 	res := cache.LookupID("gh2tj6tq7o")
-	if !res.OK || res.FileID != "gh2tj6tq7o" || res.Stem != "AGENTS" || res.RelPath != "AGENTS.md" {
+	if !res.OK || res.FileID != "gh2tj6tq7o" || res.Stem != "VAULT" || res.RelPath != "VAULT.md" {
 		t.Fatalf("exact id mismatch: %+v", res)
 	}
-	if res.Outlink != `- "gh2tj6tq7o"  # AGENTS` {
+	if res.Outlink != `- "gh2tj6tq7o"  # VAULT` {
 		t.Fatalf("outlink = %q", res.Outlink)
 	}
 	if res.Source != "go-mem-cache" {
@@ -93,7 +151,7 @@ func TestLookupID(t *testing.T) {
 	}
 
 	// 2. Exact stem lookup (case-insensitive).
-	res = cache.LookupID("agents")
+	res = cache.LookupID("vault")
 	if !res.OK || res.FileID != "gh2tj6tq7o" || res.Match != "exact_stem" {
 		t.Fatalf("exact stem mismatch: %+v", res)
 	}
@@ -130,7 +188,7 @@ func TestCacheRefreshAllPreservesSnapshotOnError(t *testing.T) {
 		}
 		switch args[0] {
 		case "scan-ids":
-			return []byte(`{"id1":"AGENTS.md"}`), nil
+			return []byte(`{"id1":"VAULT.md"}`), nil
 		case "agents-map":
 			return []byte(fmt.Sprintf(`{"ok":true,"l1":[%q],"errors":[]}`, vault100)), nil
 		case "home-stats":
@@ -178,7 +236,7 @@ func TestHTTPHandlers(t *testing.T) {
 	runner := func(ctx context.Context, args ...string) ([]byte, error) {
 		switch args[0] {
 		case "scan-ids":
-			return []byte(`{"gh2tj6tq7o":"AGENTS.md","sk001":"900.maintenance/920.prompt/921.skill/,.cskill.demo.md"}`), nil
+			return []byte(`{"gh2tj6tq7o":"VAULT.md","sk001":"900.maintenance/920.prompt/921.skill/,.cskill.demo.md"}`), nil
 		case "agents-map":
 			n := agentsCalls.Add(1)
 			return json.Marshal(map[string]any{"ok": true, "l1": []string{vault100}, "call": n})
@@ -187,7 +245,7 @@ func TestHTTPHandlers(t *testing.T) {
 			return json.Marshal(map[string]any{"vault_100": 2300 + int(n)})
 		case "search-text":
 			lastGrep = append([]string(nil), args...)
-			return []byte(`[{"rel_path":"AGENTS.md","line_no":5,"line_text":"file_id: \"gh2tj6tq7o\""}]`), nil
+			return []byte(`[{"rel_path":"VAULT.md","line_no":5,"line_text":"file_id: \"gh2tj6tq7o\""}]`), nil
 		case "audit-ruskill":
 			lastRuskill = append([]string(nil), args...)
 			return []byte(`{"scanned_files":100,"total_issues":2}`), nil
@@ -259,7 +317,7 @@ func TestHTTPHandlers(t *testing.T) {
 	if err := json.NewDecoder(respID.Body).Decode(&idRes); err != nil {
 		t.Fatalf("decode /id: %v", err)
 	}
-	if !idRes.OK || idRes.Stem != "AGENTS" || idRes.Source != "go-mem-cache" {
+	if !idRes.OK || idRes.Stem != "VAULT" || idRes.Source != "go-mem-cache" {
 		t.Fatalf("unexpected /id payload: %+v", idRes)
 	}
 
@@ -1216,7 +1274,7 @@ func TestWatchersHTTPEndpointsAndHealthBackwardsCompat(t *testing.T) {
 	runner := func(ctx context.Context, args ...string) ([]byte, error) {
 		switch args[0] {
 		case "scan-ids":
-			return []byte(`{"id001":"AGENTS.md"}`), nil
+			return []byte(`{"id001":"VAULT.md"}`), nil
 		case "agents-map":
 			return []byte(`{"ok":true}`), nil
 		case "home-stats":
@@ -1485,7 +1543,7 @@ func TestFolderIDResolutionAndRenameSelfHeal(t *testing.T) {
 	resetFolderIDCache()
 
 	// 1. Live vault smoke check: every core folder ID resolves from ,.json.folder-file-id-map.json without fallback.
-	if liveRoot, err := findVaultRoot(""); err == nil {
+	if liveRoot, err := findVaultRoot(""); err == nil && isRegularFile(folderMapPath(liveRoot)) {
 		liveFIDs := []string{
 			"jykjezukut",
 			"fld912002r",

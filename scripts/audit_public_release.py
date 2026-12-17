@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-5-Layer Nuclear Public Release Gate v3.0 for `obsidian-llm-wiki-os` (v3.0.0).
+5-Layer Nuclear Public Release Gate v3.1 for `obsidian-llm-wiki-os` (v3.1.0).
 
 Layers:
   Layer 1  — PII & Personal Data Scan (Zero-Leak Salted SHA-256 84-Signature Bank + Real User Path Regex)
@@ -9,7 +9,8 @@ Layers:
              32-hex Stream Channel Hashes, Personal Custom Launch URIs)
   Layer 2  — Secret & Credential Scan (Tokens, Keys, Private Keys, Personal Email Domains)
   Layer 3  — Polyglot Syntax, Encoding, Lint & Markdown Relative-Link Verification
-  Layer 4  — Retired Paths, Nested `.git`, `*.pyc` Bytecode Binaries & Build/Cache Artifact Scan
+  Layer 4  — Retired Paths, Required v3.1.0 2-Tier Constitutions, Stale Code Regressions,
+             Nested `.git`, `*.pyc` Bytecode Binaries & Build/Cache Artifact Scan
   Layer 5  — Windows `No-Console-Flash` (`CREATE_NO_WINDOW`) Guard Report
 
 Extra Modes:
@@ -274,6 +275,15 @@ MD_INLINE_CODE_RE = re.compile(r"`[^`]*`")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\r\n]+)\)")
 
 RETIRED_REL_PATHS: tuple[str, ...] = (
+    "AGENTS.md",
+    ".agents/AGENTS.md",
+    "500.Hub/AGENTS.md",
+    ".agents/skills",
+    "100.Atlas/160.Calendar",
+    "100.vault/160.calendar",
+    "900.maintenance/920.prompt/921.skill/921-800.wfskill",
+    "900.maintenance/930.agent/931.session/931-001.herdr",
+    "900.maintenance/910.codey/914.data/mobile-plugins",
     "800.outbox",
     "900.maintenance/950.UI",
     "900.maintenance/940.llm-wiki/948.mistake",
@@ -283,6 +293,40 @@ RETIRED_REL_PATHS: tuple[str, ...] = (
     "300.areas",
     "400.resource",
     "900.maintenance/920.prompt/921.skill/921-700.ruskill",
+)
+REQUIRED_ROOT_CONSTITUTION_FILES: tuple[str, ...] = (
+    "VAULT.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "CURSOR.md",
+    "CODEX.md",
+    "OPENCODE.md",
+    "GROK.md",
+)
+REQUIRED_L1_AGENTS_FILES: tuple[str, ...] = (
+    "000.Inbox/AGENTS.md",
+    "100.Atlas/AGENTS.md",
+    "200.Docket/AGENTS.md",
+    "300.Field/AGENTS.md",
+    "400.Archive/AGENTS.md",
+    "400.Archive/480.Publish/AGENTS.md",
+    "900.maintenance/AGENTS.md",
+)
+L4_CODE_REGRESSION_EXTS: frozenset[str] = frozenset({".py", ".rs", ".go"})
+L4_CODE_REGRESSION_EXCLUDED_RELS: frozenset[str] = frozenset({
+    "scripts/audit_public_release.py",
+    "scripts/repatch_existing_vault.py",
+})
+L4_CODE_REGRESSION_PATTERNS: tuple[tuple[str, str | re.Pattern[str]], ...] = (
+    ("L4_STALE_160_CALENDAR_PATH", "100.atlas/" + "160.calendar"),
+    ("L4_STALE_160_CALENDAR_SLUG", "160-" + "calendar"),
+    ("L4_STALE_WIKISUB160", "wikisub" + "160"),
+    ("L4_STALE_ROOT_AGENTS_ASSERT", 'assert (vault / "' + 'agents.md")'),
+    ("L4_STALE_ROOT_AGENTS_ASSERT", "assert (vault / '" + "agents.md')"),
+    ("L4_STALE_HERDR_SESSION_PATH", "931-001." + "herdr"),
+    ("L4_STALE_AGENTS_SKILLS_LOOP", ".agents/skills/" + "loop/skill.md"),
+    ("L4_HARDCODED_PANE_ID", re.compile(r"\bw\d+:p[A-Za-z0-9]+\b")),
+    ("L4_PRIVATE_OPENCLAW_TOKEN", re.compile(r"(?i)\b" + "open" + r"claw\b")),
 )
 FORBIDDEN_DIR_NAMES: frozenset[str] = frozenset({
     "target",
@@ -474,6 +518,14 @@ def _scan_layer4_structure(root: Path) -> tuple[list[Finding], list[Path]]:
         p = root / rel
         if p.exists():
             findings.append(Finding("L4_STRUCTURE", "FAIL", "RETIRED_PATH_EXISTS", rel, 0, rel))
+
+    if (root / "900.maintenance").is_dir() or (root / "VERSION").is_file():
+        for rel in REQUIRED_ROOT_CONSTITUTION_FILES:
+            if not (root / rel).is_file():
+                findings.append(Finding("L4_STRUCTURE", "FAIL", "MISSING_REQUIRED_ROOT_FILE", rel, 0, rel))
+        for rel in REQUIRED_L1_AGENTS_FILES:
+            if not (root / rel).is_file():
+                findings.append(Finding("L4_STRUCTURE", "FAIL", "MISSING_REQUIRED_L1_AGENTS", rel, 0, rel))
 
     for dirpath, dirnames, filenames in os.walk(root):
         cur = Path(dirpath)
@@ -701,6 +753,25 @@ def _run_batch_ruff(py_files: list[Path], root: Path) -> list[Finding]:
     return findings
 
 
+def _check_layer4_code_regressions(rel: str, fpath: Path, text: str) -> list[Finding]:
+    """Fail if active .py/.rs/.go code reintroduces retired paths, pane IDs, or private tokens."""
+    if fpath.suffix.lower() not in L4_CODE_REGRESSION_EXTS:
+        return []
+    if rel in L4_CODE_REGRESSION_EXCLUDED_RELS or rel.startswith("tests/"):
+        return []
+    findings: list[Finding] = []
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        low = line.lower()
+        for rule_id, matcher in L4_CODE_REGRESSION_PATTERNS:
+            if isinstance(matcher, re.Pattern):
+                m = matcher.search(line)
+                if m:
+                    findings.append(Finding("L4_STRUCTURE", "FAIL", rule_id, rel, lineno, m.group(0)))
+            elif matcher in low:
+                findings.append(Finding("L4_STRUCTURE", "FAIL", rule_id, rel, lineno, matcher))
+    return findings
+
+
 def _check_layer5_no_console_flash(py_path: Path, text: str, root: Path, *, strict: bool) -> list[Finding]:
     rel = py_path.relative_to(root).as_posix()
     in_scope = (
@@ -889,6 +960,9 @@ def audit_repository(
                         snippet = sm.group(0)
                         redacted = snippet[:8] + "..." + snippet[-4:] if len(snippet) > 14 else "<redacted-secret>"
                         findings.append(Finding("L2_SECRET", "FAIL", sec_rule, rel, lineno, redacted))
+
+            if fpath.suffix.lower() in L4_CODE_REGRESSION_EXTS:
+                findings.extend(_check_layer4_code_regressions(rel, fpath, text))
 
             if fpath.suffix.lower() == ".py":
                 findings.extend(_check_layer5_no_console_flash(fpath, text, root, strict=strict_layer5))

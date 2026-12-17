@@ -46,17 +46,21 @@ def find_vault_root() -> Path:
         if env_root:
             ep = Path(env_root).expanduser()
             if ep.is_dir() and (
-                (ep / "900.maintenance").is_dir()
+                (ep / "VAULT.md").is_file()
+                or (ep / "space.md").is_file()
+                or (ep / "900.maintenance").is_dir()  # file-id-bootstrap
                 or (ep / ".obsidian").is_dir()
-                or (ep / "AGENTS.md").is_file()
+                or ((ep / "AGENTS.md").is_file() and (ep / "900.maintenance").is_dir())  # file-id-bootstrap
             ):
                 return ep.resolve()
     cur = Path(__file__).resolve().parent
     for p in (cur, *cur.parents):
-        if (p / "900.maintenance").is_dir() and (
-            (p / "AGENTS.md").is_file()
-            or (p / ".obsidian").is_dir()
-            or (p / "900.maintenance" / "910.codey").is_dir()
+        if (
+            (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "900.maintenance").is_dir() and (p / "AGENTS.md").is_file())  # file-id-bootstrap
+            or (p / "900.maintenance" / "910.codey").is_dir()  # file-id-bootstrap
         ):
             return p
     return Path(__file__).resolve().parents[3]
@@ -137,9 +141,15 @@ def _is_outbox_rel(rel_str: str) -> bool:
 
 
 RAW_EXEMPT_PREFIXES = (
+    f"{_DOCKET_DOM}/220.Work/221.Mats",
+    "200.Docket/220.Work/221.Mats",
     f"{_DOCKET_DOM}/220.Work/222.Drafts",
     "200.Docket/220.Work/222.Drafts",
+    f"{_DOCKET_DOM}/220.Work/223.Deliverables",
+    "200.Docket/220.Work/223.Deliverables",
     "200.plan/220.tasks/221.workpaper",
+    f"{_ARCHIVE_DOM}/410.Library/411.Crawls",
+    "400.Archive/410.Library/411.Crawls",
     f"{OUTBOX_REL_ROOT}/482.Github",
     "400.Archive/480.Publish/482.Github",
     "400.resource/480.outbox/482.github",
@@ -157,7 +167,7 @@ SKIP_DIRS = {
     ".trash",
     "__pycache__",
     "node_modules",
-    "917.vendor",
+    "914.data",
     "914-010.lance",
     "versions",
     "_inbox",
@@ -174,12 +184,11 @@ MATERIAL_PANEL_STUB_EXTS = (
 )
 
 SUB_WIKI_MAP: list[tuple[tuple[str, ...], str, str]] = [
-    (("100.Atlas/110.Science", "100.vault/110.science"), "942-100.atlas", "110-science"),
-    (("100.Atlas/120.Humanities", "100.vault/120.humanity"), "942-100.atlas", "120-humanity"),
+    (("100.Atlas/110.Science", "100.Atlas", "100.vault/110.science", "100.vault"), "942-100.atlas", "110-science"),
+    (("100.Atlas/120.Humanities",), "942-100.atlas", "120-humanities"),
     (("100.Atlas/130.Protoscience", "100.vault/130.protoscience"), "942-100.atlas", "130-protoscience"),
-    (("100.Atlas/140.Unproven", "100.vault/140.nonacademic"), "942-100.atlas", "140-nonacademic"),
-    (("100.Atlas/150.Practice", "100.vault/150.occupation"), "942-100.atlas", "150-occupation"),
-    (("100.Atlas/160.Calendar", "100.Atlas", "100.vault/160.calendar", "100.vault"), "942-100.atlas", "160-calendar"),
+    (("100.Atlas/140.Unproven",), "942-100.atlas", "140-unproven"),
+    (("100.Atlas/150.Practice",), "942-100.atlas", "150-practice"),
     # [[210.Routine]] - 루틴 시스템
     (("200.Docket/210.Routine", "200.plan/210.routine"), "942-200.docket", "210-routine"),
     (("200.Docket/220.Work", "200.Docket", "200.plan/220.tasks", "200.plan"), "942-200.docket", "220-tasks"),
@@ -190,8 +199,8 @@ SUB_WIKI_MAP: list[tuple[tuple[str, ...], str, str]] = [
     (("400.Archive/410.Library", "400.resource/410.documents"), "942-400.archive", "410-documents"),
     # [[420.Visuals]] - 미디어 에셋 아카이브 (visuals/assets)
     (("400.Archive/420.Visuals", "400.resource/430.assets"), "942-400.archive", "430-assets"),
-    # [[400.Archive]] - 원본 소스 아카이브 (archive/source)
-    (("400.Archive/420.source", "400.Archive", "400.resource/420.source", "400.resource"), "942-400.archive", "420-source-log"),
+    # [[400.Archive]] - 외부 수집 라이브러리·크롤링 아카이브 (411.Crawls)
+    (("400.Archive/410.Library/411.Crawls", "400.Archive", "400.resource"), "942-400.archive", "411-crawls-log"),
     # [[480.Publish]] - 제출 산출물 아카이브 (publish/outbox)
     (("400.Archive/480.Publish/481.Deliverables", "400.Archive/480.Publish", "400.resource/480.outbox/481.deliverables", "400.resource/480.outbox"), "942-400.archive", "481-deliverables"),
 ]
@@ -231,20 +240,17 @@ def _rel_posix_no_vfs(child: Path, base: Path) -> str:
     return Path(os.path.abspath(os.fspath(child))).relative_to(Path(os.path.abspath(os.fspath(base)))).as_posix()
 
 
-CANONICAL_420_DIRECT_SUBFOLDERS: set[str] = {
-    "420-001.articles",
-    "420-002.books",
-    "420-003.media",
-    "420-004.digests",
-    "420-005.references",
+CANONICAL_411_DIRECT_SUBFOLDERS: set[str] = {
+    "411.Crawls",
+    "412.Records",
+    "413.Certificates",
 }
+CANONICAL_420_DIRECT_SUBFOLDERS: set[str] = CANONICAL_411_DIRECT_SUBFOLDERS
 
 CANONICAL_420_STEM_TO_FOLDER: dict[str, str] = {
-    "420-001": "420-001.articles",
-    "420-002": "420-002.books",
-    "420-003": "420-003.media",
-    "420-004": "420-004.digests",
-    "420-005": "420-005.references",
+    "411": "411.Crawls",
+    "412": "412.Records",
+    "413": "413.Certificates",
 }
 
 MEDIA_SUBPATH_REDIRECTS: tuple[tuple[str, str], ...] = ()
@@ -252,14 +258,13 @@ MEDIA_SUBPATH_REDIRECTS: tuple[tuple[str, str], ...] = ()
 
 def _normalize_legacy_400_rel(rel_dir: str) -> str:
     s = rel_dir.replace("\\", "/").strip("/")
-    # Enforce stem-number uniqueness for any 420-001..420-005 subfolder under 420.source
-    for stem_num, canon_sub in CANONICAL_420_STEM_TO_FOLDER.items():
-        s = re.sub(
-            rf"(^|/)(400\.Archive|400\.resource)/420\.source/{re.escape(stem_num)}\.[A-Za-z0-9_-]+(?=/|$)",
-            rf"\g<1>\g<2>/420.source/{canon_sub}",
-            s,
-            flags=re.IGNORECASE,
-        )
+    # Redirect legacy 400.Archive/420.source/* or 400.resource/420.source/* -> 400.Archive/410.Library/411.Crawls
+    s = re.sub(
+        r"(^|/)(400\.Archive|400\.resource)/420\.source(?=/|$)",
+        r"\g<1>400.Archive/410.Library/411.Crawls",
+        s,
+        flags=re.IGNORECASE,
+    )
     for old_sub, new_sub in MEDIA_SUBPATH_REDIRECTS:
         s = re.sub(
             rf"(^|/){re.escape(old_sub)}(?=/|$)",
@@ -468,35 +473,21 @@ def _quarantine_path_atomic(src_path: Path, tag: str) -> None:
 
 def deduplicate_420_source_folders() -> list[dict[str, str]]:
     """
-    400.Archive/420.source (또는 구 400.resource/420.source) 및 941.raw 하위 내의
-    1) 구 프리픽스 잔재(480-001~480-005), 폐기된 비정규 하위 폴더 중복
-    2) 420-003.media/_inbox 하위 중복 서브폴더
-    3) 실제 컨텐츠 파일이 0개인 빈 유령 하위폴더
-    를 스캔하여 실제 파일은 정규 SSOT 폴더로 무손실 병합(os.replace)하고 중복·유령 폴더는 .trash로 격리한다.
+    400.Archive/410.Library/411.Crawls 및 941.raw 하위 내의
+    비정규 중복·빈 유령 하위폴더를 스캔하여 실제 파일은 정규 SSOT 폴더
+    (`400.Archive/410.Library/411.Crawls`)로 무손실 병합(os.replace)하고 중복·유령 폴더는 .trash로 격리한다.
     """
     actions: list[dict[str, str]] = []
     roots = [("RAW", RAW_ROOT), ("SURF", VAULT)]
 
     for label, base_root in roots:
-        src_420 = base_root / _ARCHIVE_DOM / "420.source"
-        if not src_420.is_dir():
-            legacy_420 = base_root / "400.resource" / "420.source"
-            if legacy_420.is_dir():
-                src_420 = legacy_420
-        if not src_420.is_dir():
+        src_411 = base_root / _ARCHIVE_DOM / "410.Library" / "411.Crawls"
+        if not src_411.is_dir():
             continue
-        for c_sub in CANONICAL_420_DIRECT_SUBFOLDERS:
-            (src_420 / c_sub).mkdir(parents=True, exist_ok=True)
 
-        # A. Retire README.420.source.md duplicate if present
-        retired_readme = src_420 / "README.420.source.md"
-        if retired_readme.is_file():
-            _quarantine_path_atomic(retired_readme, f"{label}_readme")
-            actions.append({"kind": "quarantine_file", "from": to_vault_rel(retired_readme)})
-
-        # B. Scan all directories under 420.source and normalize/merge any non-canonical paths
+        # Scan all directories under 410.Library/411.Crawls and normalize any redirected paths
         all_dirs: list[Path] = []
-        for r, dnames, _ in os.walk(src_420):
+        for r, dnames, _ in os.walk(src_411):
             dnames[:] = sorted(d for d in dnames if not d.startswith("."))
             for dn in dnames:
                 all_dirs.append(Path(r) / dn)
@@ -507,22 +498,8 @@ def deduplicate_420_source_folders() -> list[dict[str, str]]:
                 continue
             rel = d.resolve().relative_to(base_root.resolve()).as_posix()
             norm_rel = _normalize_legacy_400_rel(rel)
-
-            parts = rel.split("/")
-            parts_low = [seg.lower() for seg in parts]
-            # Direct child of 400.Archive/420.source must be in CANONICAL_420_DIRECT_SUBFOLDERS
-            is_non_canonical_direct = (
-                len(parts) == 3
-                and parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"}
-                and parts_low[1] == "420.source"
-                and parts[2] not in CANONICAL_420_DIRECT_SUBFOLDERS
-            )
-            # Any subdirectory inside 420-003.media/_inbox is forbidden
-            is_inbox_subdir = (
-                len(parts) >= 5
-                and parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"}
-                and parts_low[1:4] == ["420.source", "420-003.media", "_inbox"]
-            )
+            is_non_canonical_direct = False
+            is_inbox_subdir = False
 
             if norm_rel != rel or is_non_canonical_direct or is_inbox_subdir:
                 canon_dir = base_root / norm_rel
@@ -547,7 +524,7 @@ def deduplicate_420_source_folders() -> list[dict[str, str]]:
 
         # C. Quarantine empty ghost subdirectories at depth >= 4
         remaining_dirs: list[Path] = []
-        for r, dnames, _ in os.walk(src_420):
+        for r, dnames, _ in os.walk(src_411):
             dnames[:] = sorted(d for d in dnames if not d.startswith("."))
             for dn in dnames:
                 remaining_dirs.append(Path(r) / dn)
@@ -568,7 +545,7 @@ def deduplicate_420_source_folders() -> list[dict[str, str]]:
                 actions.append({"kind": "quarantine_empty_ghost_dir", "from": rel})
 
         # D. Deduplicate flat files inside 420-003.media/_inbox that already exist in categorized subfolders
-        media_dir = src_420 / "420-003.media"
+        media_dir = src_411 / "420-003.media"
         inbox_dir = media_dir / "_inbox"
         if inbox_dir.is_dir():
             classified_names: set[str] = set()
@@ -854,12 +831,8 @@ def refresh_single_folder_map_and_base(rel_dir: str) -> dict[str, Any]:
     norm_parts_low = [seg.lower() for seg in norm_parts]
     if any(_is_skipped_dir_name(seg) for seg in norm_parts if seg):
         return {"ok": False, "rel_dir": norm_rel, "reason": "skipped_dir"}
-    if len(norm_parts) >= 3 and norm_parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"} and norm_parts_low[1] == "420.source":
-        if norm_parts[2] not in CANONICAL_420_DIRECT_SUBFOLDERS:
-            return {"ok": False, "rel_dir": norm_rel, "reason": "non_canonical_420_subfolder"}
-        if len(norm_parts) >= 5 and norm_parts_low[1:4] == ["420.source", "420-003.media", "_inbox"]:
-            return {"ok": False, "rel_dir": norm_rel, "reason": "forbidden_media_inbox_subdir"}
-        if len(norm_parts) >= 4 and not (norm_parts[2] == "420-003.media" and norm_parts[3] in ("_inbox", "versions")):
+    if len(norm_parts) >= 3 and norm_parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"} and norm_parts_low[1] == "410.library":
+        if len(norm_parts) >= 4 and norm_parts_low[2] == "411.crawls":
             if not _has_real_content_files(RAW_ROOT / norm_rel) and not _has_real_content_files(VAULT / norm_rel):
                 return {"ok": False, "rel_dir": norm_rel, "reason": "empty_ghost_subfolder"}
 
@@ -1195,7 +1168,7 @@ def refresh_all_maps_and_bases() -> dict[str, Any]:
             dirnames[:] = sorted(
                 d
                 for d in dirnames
-                if d not in ("node_modules", "__pycache__", "917.vendor", "914-010.lance")
+                if d not in ("node_modules", "__pycache__", "914.data", "914-010.lance")
                 and not d.startswith(".")
             )
             dp = Path(dirpath)
@@ -1686,11 +1659,8 @@ def relocate_and_refresh_all(extra_refresh_dirs: list[str] | None = None) -> dic
 
     dedup_actions = deduplicate_420_source_folders()
     if dedup_actions:
-        # [[400.Archive]] - 원본 소스 아카이브 (source)
-        affected_rel_dirs.add(f"{_ARCHIVE_DOM}/420.source")
-        for sub in CANONICAL_420_DIRECT_SUBFOLDERS:
-            # [[400.Archive]] - 원본 소스 아카이브 (source)
-            affected_rel_dirs.add(f"{_ARCHIVE_DOM}/420.source/{sub}")
+        # [[410.Library]] - 외부 수집 라이브러리 (411.Crawls)
+        affected_rel_dirs.add(f"{_ARCHIVE_DOM}/410.Library/411.Crawls")
         for act in dedup_actions:
             if act.get("to"):
                 affected_rel_dirs.add(act["to"])
@@ -2082,7 +2052,11 @@ def _map_fs_path_to_target_rel_dir(raw_fs_path: str) -> str | None:
     name = p.name
     if not name or name.endswith((".tmp", ".lock", ".base", ".pyc")):
         return None
-    if name in (".gitkeep", "desktop.ini", ".stignore", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md"):
+    if name in (
+        ".gitkeep", "desktop.ini", ".stignore",
+        "VAULT.md", "space.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
+        "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md",
+    ):
         return None
     if name.startswith((",.map.", ",.base.", ",.ui.", ",.dashboard.", ",.raw.list.")):
         return None

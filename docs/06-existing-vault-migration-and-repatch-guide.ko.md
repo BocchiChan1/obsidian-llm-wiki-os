@@ -1,14 +1,14 @@
-# 06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치(Repatch) 가이드 (`v3.0.0`)
+# 06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치(Repatch) 가이드 (`v3.1.0`)
 
 > **언어 / Language**: **한국어 (`06-existing-vault-migration-and-repatch-guide.ko.md`, 현재)** · **[English (`06-existing-vault-migration-and-repatch-guide.md`)](06-existing-vault-migration-and-repatch-guide.md)**
 >
-> 본 문서는 **PARA**, **제텔카스텐(Zettelkasten)**, **Johnny.Decimal**, **플랫 폴더**, 기존 **`v2.0.x` 볼트**, 또는 **사용자 정의 폴더 구조**로 이미 운영 중인 옵시디언 볼트(Windows · macOS · Linux)에 **Obsidian LLM-Wiki OS v3.0.0**을 **단 하나의 기존 노트도 이동·삭제하거나 플러그인을 끄지 않고 무파괴 접목("리패치") 및 업그레이드**하는 완전 실전 가이드입니다.
+> 본 문서는 **PARA**, **제텔카스텐(Zettelkasten)**, **Johnny.Decimal**, **플랫 폴더**, 기존 **`v2.0.x` / `v3.0.0` 볼트**, 또는 **사용자 정의 폴더 구조**로 이미 운영 중인 옵시디언 볼트(Windows · macOS · Linux)에 **Obsidian LLM-Wiki OS v3.1.0**을 **단 하나의 기존 노트도 이동·삭제하거나 플러그인을 끄지 않고 무파괴 접목("리패치") 및 업그레이드**하는 완전 실전 가이드입니다.
 
 ---
 
 ## 1. 핵심 설계 철학: 기존 볼트를 부수지 않고 커널만 접목한다
 
-대부분의 볼트 템플릿은 수년간 쌓아 둔 노트를 포기하고 빈 볼트에서 새로 시작하도록 강요합니다. **Obsidian LLM-Wiki OS v3.0.0**은 순수 Python 3.10+ 표준 라이브러리(외부 패키지 의존성 `0개`)로 작성된 [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py)를 통해 정반대의 안전 계약을 보장합니다:
+대부분의 볼트 템플릿은 수년간 쌓아 둔 노트를 포기하고 빈 볼트에서 새로 시작하도록 강요합니다. **Obsidian LLM-Wiki OS v3.1.0**은 순수 Python 3.10+ 표준 라이브러리(외부 패키지 의존성 `0개`)로 작성된 [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py)를 통해 정반대의 안전 계약을 보장합니다:
 
 | 안전 불변 조건 | `repatch_existing_vault.py` 물리적 강제 방식 |
 |:---|:---|
@@ -16,7 +16,7 @@
 | **2. 기존 노트 이동·리네임 `0건`** | `repatch` 및 `upgrade` 모드의 기본값인 **`--raw-mode hybrid_inplace`**는 사용자의 모든 기존 폴더와 마크다운 노트를 **원래 자리 그대로 보존**합니다. `941.raw/` 강제 이관을 요구하지 않습니다. |
 | **3. 기존 플러그인 & 설정(`data.json`) 100% 보존** | `.obsidian/community-plugins.json`은 기존 목록을 유지한 채 추가 병합(additive merge)만 수행하며, 기존 `.obsidian/plugins/<id>/data.json` 설정 파일은 **절대 덮어쓰지 않습니다**. |
 | **4. 사전 원자 스냅샷 & SHA-256 1-명령 롤백** | `--apply` 실행 직전 수정·병합 대상 파일 전부의 원본 바이트와 `sha256_before` 해시를 `900.maintenance/910.codey/919.logs/repatch-snapshots/<snapshot_id>/`에 자동 백업합니다. 원할 때 명령어 한 줄로 바이트 단위 원복이 가능합니다. |
-| **5. 안전한 버전 업그레이드 (`v2.0.x -> v3.0.0`)** | `--mode upgrade`는 관리 대상 커널 코드와 플러그인 번들만 깔끔하게 갱신하며, 사용자 `vault-profile.json` 커스텀 매핑, `data.json`, 기존 v2 최상위 폴더(`000.inbox`~`500.hub`), 사용자 `921.skill/`, `941.raw/`, `942.wiki/`, 로컬 모델 및 개인 보정 데이터는 철저히 보존합니다. |
+| **5. 안전한 버전 업그레이드 (`v2.0.x / v3.0.0 -> v3.1.0`)** | `--mode upgrade`는 관리 대상 커널 코드와 플러그인 번들만 깔끔하게 갱신하며, 사용자 `vault-profile.json` 커스텀 매핑, `data.json`, 기존 v2 최상위 폴더(`000.inbox`~`500.hub`), 사용자 `921.skill/`, `941.raw/`, `942.wiki/`, 로컬 모델 및 개인 보정 데이터는 철저히 보존합니다. |
 
 ### 기존 볼트 리패치 · 업그레이드 · 롤백 전체 흐름
 
@@ -113,7 +113,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
    - `merge_file`: 기존 사용자 설정을 보존하는 무파괴 추가 병합(`.obsidian/community-plugins.json`, `.gitignore`, `.agents/hooks.json`, `vault-profile.json`).
    - `update_file`: `--mode upgrade`에서 관리 대상 커널 코드·플러그인 코드 파일만 갱신.
    - `ensure_dir`: 필수 런타임 디렉터리 생성 보장.
-   - `skip_preserved`: 기존 파일 유지(이미 존재하는 `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, 플러그인 `data.json`, 기존 `500.Hub/`·`500.hub/` 페이지 등).
+   - `skip_preserved`: 기존 파일 유지(이미 존재하는 `VAULT.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `CODEX.md`, `OPENCODE.md`, `GROK.md`, 플러그인 `data.json`, 기존 `500.Hub/`·`500.hub/` 페이지 등).
 
 ---
 
@@ -126,7 +126,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 | Raw 모드 | 기본 적용 모드 | 마크다운 노트 저장 위치 | 권장 대상 |
 |:---|:---|:---|:---|
 | **`hybrid_inplace`** *(기본 · 강력 권장)* | `--mode repatch`, `--mode upgrade` | **기존 볼트의 원래 위치 그대로 유지** (PARA, 제텔카스텐, Johnny.Decimal, 플랫 폴더 등). `941.raw/`는 사용자가 원할 때 새로 라우팅하는 자동화 노트에만 선택적으로 사용됩니다. | **이미 사용 중인 모든 기존 볼트.** 기존 경로, 위키링크, Obsidian Sync 이력, Dataview 쿼리를 100% 유지합니다. |
-| **`strict_941_raw`** | `--mode fresh` | 표면 폴더(`000.Inbox`–`400.Archive`)는 맵·뷰 전용으로 두고 모든 일반 마크다운 본문을 `900.maintenance/940.llm-wiki/941.raw/<도메인>/`에 격리 보관 (`220.Work/222.Drafts/`, `410.Library/411.Crawls/`, `480.Publish/482.Github/`, `500.Hub/` 제외). | 백지 상태에서 풀 자동화 LLM-Wiki OS 볼트를 새로 구축하는 경우. |
+| **`strict_941_raw`** | `--mode fresh` | 표면 폴더(`000.Inbox`–`400.Archive`)는 맵·뷰 전용으로 두고 모든 일반 마크다운 본문을 `900.maintenance/940.llm-wiki/941.raw/<도메인>/`에 격리 보관 (`RAW_EXEMPT_PREFIXES`: `220.Work/{221.Mats,222.Drafts,223.Deliverables}`, `410.Library/411.Crawls/`, `480.Publish/482.Github/`, `500.Hub/`). | 백지 상태에서 풀 자동화 LLM-Wiki OS 볼트를 새로 구축하는 경우. |
 
 ### 4.2. 실전 `--apply` 실행 레시피
 
@@ -186,9 +186,9 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 | 옵션 | 허용 값 | 상세 동작 |
 |:---|:---|:---|
-| `--with-hub` | 불리언 플래그 (`repatch`는 선택, `fresh`는 자동 활성) | 최상위 플랫 5종 포털(`500.Hub/{home,today,projects,spaces,knowledge}.md`, `AGENTS.md`)을 설치합니다. 기존 `500.Hub` 또는 구버전 `500.hub` 폴더를 대소문자 무관 자동 감지하여 기존 파일을 절대 덮어쓰지 않으며, `--plugins minimal`과 함께 지정하면 `vault-site-hub` 플러그인을 자동 포함합니다. |
+| `--with-hub` | 불리언 플래그 (`repatch`는 선택, `fresh`는 자동 활성) | 최상위 플랫 5종 포털(`500.Hub/{home,today,projects,spaces,knowledge}.md` — `500.Hub/AGENTS.md` 퇴역)을 설치합니다. 기존 `500.Hub` 또는 구버전 `500.hub` 폴더를 대소문자 무관 자동 감지하여 기존 파일을 절대 덮어쓰지 않으며, `--plugins minimal`과 함께 지정하면 `vault-site-hub` 플러그인을 자동 포함합니다. |
 | `--plugins` | `minimal`(기본) · `all` · `none` · `<csv>` · `installed`(`upgrade` 전용) | • **`minimal`**: `empty-save-guard`, `maintenance-filter`, `safe-startup-mediator`, `status-bar-collapse` (+ `--with-hub` 시 `vault-site-hub`).<br/>• **`all`**: 동봉된 무텔레메트리 플러그인 11종 전체(`packages/obsidian-plugins/*` + `llm-wiki-chat`).<br/>• **`<csv>`**: 원하는 ID만 지정 (예: `--plugins empty-save-guard,pdf-power-enhancer,vault-site-hub`).<br/>• **`none`**: 플러그인 미설치.<br/>기존 `.obsidian/community-plugins.json` 목록을 절대 지우지 않고 합집합 병합하며, `data.json`은 일절 건드리지 않습니다. |
-| `--with-hooks` | 불리언 플래그 (선택 opt-in) | `.agents/` 스킬·에이전트 청사진을 기존 파일 보존 방식으로 설치하고, `.agents/hooks.json`을 정규 JSON 중복 제거 방식으로 무파괴 병합합니다(기존 사용자 훅 유지). |
+| `--with-hooks` | 불리언 플래그 (선택 opt-in) | `.agents/{agents,plugins}` 청사진을 기존 파일 보존 방식으로 설치하고(`VAULT-SKILL-921-ONLY-01`: `.agents/skills/`·`.agents/AGENTS.md`는 절대 생성하지 않음), `.agents/hooks.json`을 정규 JSON 중복 제거 방식으로 무파괴 병합합니다(기존 사용자 훅 유지). |
 | `.gitignore` 멱등 병합 | `--apply` 시 자동 수행 | `# >>> obsidian-llm-wiki-os managed block >>>` ~ `# <<< obsidian-llm-wiki-os managed block <<<` 마커 블록만 추가·갱신합니다. 마커 밖의 사용자 규칙은 100% 원본 유지됩니다. |
 
 > **Syncthing 사용자(`.stignore`) 안내**: `.gitignore`는 리패치 엔진이 자동 병합하지만, 기기별 동기화 정책이 다른 `.stignore`는 사용자가 직접 제어하도록 건드리지 않습니다. Syncthing 공존용 권장 `.stignore` 패턴은 [7.2절](#72-동기화-도구-공존-obsidian-sync-syncthing-icloud-onedrive-git)을 참고하세요.
@@ -210,7 +210,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 ```json
 {
   "schema_version": "1.0.0",
-  "os_version": "3.0.0",
+  "os_version": "3.1.0",
   "mode": "repatch",
   "raw_mode": "hybrid_inplace",
   "vault": {
@@ -316,7 +316,7 @@ vaultcli list
 
 ---
 
-## 5. Path C — 안전한 버전 업그레이드 (`v2.0.x -> v3.0.0`)
+## 5. Path C — 안전한 버전 업그레이드 (`v2.0.x / v3.0.0 -> v3.1.0`)
 
 향후 새 버전이 출시되면 클론해 둔 소스 저장소를 `git pull`한 뒤 `--mode upgrade`로 안전하게 엔진만 갱신합니다.
 
@@ -346,12 +346,14 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 ### `--mode upgrade` 갱신 대상 vs. 절대 보존 대상
 
-| 깔끔하게 갱신되는 관리 영역 (`update_file`) | 절대 덮어쓰지 않고 보존되는 사용자 영역 (`skip_preserved` / 병합) |
+| 깔끔하게 갱신 (`update_file`) / 누락 시 설치 (`create_file`) | 절대 덮어쓰지 않고 보존되는 사용자 영역 (`skip_preserved` / 병합) |
 |:---|:---|
-| `912-001.py/` · `912-002.rs/` · `912-003.go/` · `912-004.mjs/` | **`vault-profile.json`** 의 사용자 정의 `domains`, `ports`, `raw_mode` |
-| `913.shell/` · `915.code-harness/` | **`.obsidian/plugins/<id>/data.json`** (모든 플러그인 사용자 설정) |
-| `,.json.vault-profile.template.json` · `scripts/repatch_existing_vault.py` · `scripts/audit_public_release.py` | **모든 사용자 노트·기존 폴더**, **`941.raw/`**, **`942.wiki/`** |
-| 설치된 번들 플러그인 코드 파일 (`manifest.json`, `main.js`, `styles.css`, `data.example.json`) | 사용자 정의 **`921.skill/`**, **`914-009.onnx/`**, **`914-010.lance/`**, **`912-011.npz/`**, 개인 RSI 보정 JSON(`912-008.json/,.json.spe-chan-rsi-*.json`) |
+| `912-001.py/` (23종) · `912-002.rs/` · `912-003.go/` · `912-004.mjs/` | **`vault-profile.json`** 의 사용자 정의 `domains`, `ports`, `raw_mode` |
+| `913.shell/` · `915.code-harness/` (18종 코어) · `916.tools/mobile-plugins/` | **`.obsidian/plugins/<id>/data.json`** (모든 플러그인 사용자 설정) |
+| `,.json.vault-profile.template.json` · `912-005.yaml/,.yaml.vault.agents-map.yaml` · `scripts/repatch_existing_vault.py` · `scripts/audit_public_release.py` | **모든 사용자 노트·기존 폴더**, **`941.raw/`**, **`942.wiki/`**, 기존 사용자 수정 루트/L1 헌법 파일 |
+| 누락된 `VAULT.md` · 6종 CLI 오버레이(`CLAUDE`~`GROK`) · 7개 정규 L1 `*/AGENTS.md` (`allow_overwrite=False` 비파괴 설치) + 번들 플러그인 코드 파일 (`manifest.json`, `main.js`, `styles.css`, `data.example.json`) | 사용자 정의 **`921.skill/`**, **`914-009.onnx/` & `onnx/`**, **`914-010.lance/` & `lance/`** (이중 경로 자동 감지), **`912-011.npz/`**, 개인 RSI 보정 JSON(`912-008.json/,.json.spe-chan-rsi-*.json`) |
+
+> **퇴역 레거시 아티팩트 경고 (자동 삭제 `0건`)**: `--mode upgrade` 실행 시 볼트 내에 퇴역한 `v2/v3.0` 아티팩트(`AGENTS.md`, `.agents/AGENTS.md`, `500.Hub/AGENTS.md`, `500.hub/AGENTS.md`, `.agents/skills`, `100.vault/160.calendar`, `100.Atlas/160.Calendar`, `931-001.herdr`, `914.data/mobile-plugins`)가 남아 있으면 **절대 자동 삭제하지 않고**, 안전한 수동 정리 방법을 담은 `warnings` 항목을 출력합니다.
 
 ---
 
@@ -408,7 +410,7 @@ python -B -X utf8 tests/test_public_smoke.py
 # 2) 소스 저장소 5-Layer 구문·인코딩·링크 무결성 게이트 (클론한 저장소 루트에서 실행)
 python -B -X utf8 scripts/audit_public_release.py
 
-# 3) 대상 볼트 AGENTS.md 계약 검증 (<YOUR_VAULT> 기준 실행)
+# 3) 대상 볼트 VAULT.md & 7 L1 */AGENTS.md 계약 검증 (<YOUR_VAULT> 기준 실행)
 $env:VAULT_ROOT = "C:\Users\<USER>\Documents\<YOUR_VAULT>"
 python -B -X utf8 "$env:VAULT_ROOT\900.maintenance\910.codey\912.vein\912-001.py\,.py.vault.agents-map.py"
 ```
@@ -450,11 +452,13 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
   (?d)*.pyc
   (?d)900.maintenance/910.codey/914.data/914-009.onnx
   (?d)900.maintenance/910.codey/914.data/914-010.lance
+  (?d)900.maintenance/910.codey/914.data/onnx
+  (?d)900.maintenance/910.codey/914.data/lance
   (?d)900.maintenance/910.codey/914.data/_runtime
   (?d)900.maintenance/910.codey/919.logs
   (?d).obsidian/workspace*.json
   ```
-- **Obsidian Sync**: **설정 → Sync → 제외 폴더(Excluded folders)**에 `900.maintenance/910.codey/914.data/914-009.onnx`, `900.maintenance/910.codey/914.data/914-010.lance`, `900.maintenance/910.codey/914.data/_runtime`, `900.maintenance/910.codey/919.logs`를 등록합니다.
+- **Obsidian Sync**: **설정 → Sync → 제외 폴더(Excluded folders)**에 `900.maintenance/910.codey/914.data/914-009.onnx`, `900.maintenance/910.codey/914.data/914-010.lance` (비번호형 `914.data/onnx`, `914.data/lance` 사용 시 함께 포함), `900.maintenance/910.codey/914.data/_runtime`, `900.maintenance/910.codey/919.logs`를 등록합니다.
 - **iCloud Drive / OneDrive**: 벡터 인덱스 갱신 중 파일 잠금 충돌을 피하기 위해 ONNX 모델과 `914-010.lance/`는 클라우드 동기화 제외 또는 로컬 전용으로 유지하세요.
 
 ### 7.3. 문제 해결 (Troubleshooting)
@@ -472,7 +476,7 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
 
 ## 8. 다음 단계
 
-- **`v3.0.0` 구조 개편 & `gscan` 보안 게이트**: **[`08. v3.0.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)**에서 `v2.0.x → v3.0.0` 폴더 분류 체계, `gscan` 5-Layer Git Pre-Push 게이트, Turbo Hybrid 검색 및 Mission Control 블루프린트를 확인하세요.
+- **`v3.1.0` 구조 개편 & `gscan` 보안 게이트**: **[`08. v3.1.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)**에서 2계층 `VAULT.md` 헌법, `v2.0.x → v3.1.0` 폴더 분류 체계, 아틀라스 게이트, `gscan` 5-Layer Git Pre-Push 게이트, Turbo Hybrid 검색 및 Vault Mission Control v6.0 블루프린트를 확인하세요.
 - **나만의 개인 로컬 자가개선 AI 구축**: **[`07. 개인용 스페짱(Spe-chan) RSI 구축 및 안전 운영 가이드`](07-personal-spe-chan-rsi-guide.ko.md)**로 이동해 내 볼트 노트·언어·하드웨어에 맞춘 제로 하드코딩 RSI 엔진을 초기화하세요.
 - **11종 동봉 플러그인 상세 보기**: [`packages/obsidian-plugins/README.md`](../packages/obsidian-plugins/README.md) · [`packages/homepage-hub/README.md`](../packages/homepage-hub/README.md)
 - **PMEST v2 파일 명명법 선택 도입**: [`04. PMEST v2 명명법 & 부트스트랩 가이드`](04-pmest-v2-naming-and-bootstrap-guide.md) (`hybrid_inplace` 모드에서는 완전 선택 사항)

@@ -19,7 +19,9 @@ pub use frontmatter::{
 pub use id_maps::{
     load_fast_cache_only, load_id_maps, merge_registry_md, resolve_target_path, IdMaps,
 };
-pub use root::{find_vault_root, normalize_slash, strip_win_verbatim, to_vault_rel};
+pub use root::{
+    find_vault_root, has_vault_marker, normalize_slash, strip_win_verbatim, to_vault_rel,
+};
 pub use scanner::{
     excluded_dir_set, is_conflict_filename, is_excluded_dir, is_excluded_dir_in, iter_md_files,
     scan_file_id_index, STATIC_EXCLUDE_DIRS,

@@ -1,4 +1,4 @@
-# `packages/ai-stack` — 스페짱(Spe-chan) 로컬 3-Model CoT · Turbo Hybrid (BM25s+PPR+3-Way RRF) · LanceDB · OpenDecider · 10-Layer `tcheck` · `gscan` 패키징 (`obsidian-llm-wiki-os` v3.0.0)
+# `packages/ai-stack` — 스페짱(Spe-chan) 로컬 3-Model CoT · Turbo Hybrid (BM25s+PPR+3-Way RRF) · LanceDB · OpenDecider · 10-Layer `tcheck` · `gscan` 패키징 (`obsidian-llm-wiki-os` v3.1.0)
 
 > **Obsidian LLM-Wiki OS (`https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`)**에서 클라우드 API 비용 **`0원`**으로 동작하는 **스페짱(Spe-chan) 로컬 3-Model CoT 위키 매니저(`Qwen3.8-4B` → `ImaJev-2B` → `Spark-X2.6-1.7B`) + Turbo Hybrid Retrieval (`BM25s` + Personalized PageRank `PPR` + `3-Way RRF` + `Harrier-OSS-v1-0.6B` 1024d + `LanceDB` + `Jina-Reranker-v3.5`) + `OpenDecider-small` + 10-Layer `tcheck` 코드 검수 게이트 + `gscan` Pre-Push 보안 가드**를 원클릭으로 부트스트랩하기 위한 보편 패키징 키트입니다.
 
@@ -8,7 +8,7 @@
 
 | 티어 | Windows 하드웨어 사양 | 지원 범위 |
 |:---|:---|:---|
-| **Tier 1 (경량 · GPU 불필요)** | Windows 10/11 64-bit · 4코어 CPU · 8GB RAM · 2GB SSD · Python 3.12+ · Node 20+ · Obsidian 1.7+ | v3.0.0 볼트 골격(`100.Atlas`·`200.Docket`·`300.Field`·`400.Archive`·`500.Hub`) · 11종 플러그인 · 폴리글롯 |
+| **Tier 1 (경량 · GPU 불필요)** | Windows 10/11 64-bit · 4코어 CPU · 8GB RAM · 2GB SSD · Python 3.12+ · Node 20+ · Obsidian 1.7+ | v3.1.0 볼트 골격(`100.Atlas`·`200.Docket`·`300.Field`·`400.Archive`·`500.Hub`) · 11종 플러그인 · 폴리글롯 |
 | **Tier 2 (권장 표준)** | Windows 11 64-bit · 8코어 CPU(Ryzen 5 / i5+) · **16~32GB RAM** · **NVIDIA 8GB VRAM (RTX 3060/4060+ CUDA 12)** · 15GB NVMe SSD | **스페짱 로컬 AI + Harrier/Jina CUDA + LanceDB + OpenDecider** · **8GB VRAM에서 `airq` 프로파일(`ImaJev-2B` CPU `num_gpu=0` + `Qwen3.8-4B`/`Spark-X2.6-1.7B` `keep_alive=0` 교대 로드)로 3-Model CoT 구동 가능** (`ollama-models.json` `airqProfile`, `docker-compose.ai.yml`) |
 | **Tier 3 (풀 프로덕션)** | Windows 11 64-bit · 12~16코어 CPU · **32~64GB RAM** · **NVIDIA 12~16GB+ VRAM (RTX 4070 Ti/4080+)** · 30GB NVMe SSD · Rust 1.88+ · Go 1.24+ (Windows x64 전용) · Ollama | **스페짱 3-Model CoT 동시 상주(교대 로드 불필요) + 6-패널 멀티 CLI + Rust/Go 고속 로컬 컴파일** |
 
@@ -30,7 +30,7 @@
 | [`ollama-models.json`](ollama-models.json) | 로컬 모델 스택 매니페스트 (Ollama + ONNX/HuggingFace) | 3-Model CoT (`Qwen3.8-4B` / `ImaJev-2B` / `Spark-X2.6-1.7B`), `opendecider-small`, `nomic-embed-text-v1.5`, `Harrier-OSS-v1-0.6B`, `Jina-Reranker-v3.5` |
 | [`spe_chan_rsi_profile.template.json`](spe_chan_rsi_profile.template.json) | **Personal Spe-chan RSI 사용자 프로파일 템플릿** | Ollama 모델 슬롯·임계치·오버피팅 방지·GUARDIAN 무손실 가드 (`domainSeeds: []` 무하드코딩 백지 시작) |
 | [`docker-compose.ai.yml`](docker-compose.ai.yml) | 선택형 로컬 컨테이너 재현 스택 | 루프백(`127.0.0.1`) 전용 Ollama(`:11434`) + OpenDecider(`:8000`) 컨테이너 |
-| [`bootstrap-ai-stack.py`](bootstrap-ai-stack.py) | Windows x64 기준 원클릭 환경 진단·부트스트랩 스크립트 (읽기 전용, v3.0.0) | Python 버전, 핵심 패키지, `Ollama` (`:11434`), `OpenDecider` (`:8000`), `vault-hub` (`:17940`), v3.0.0 표준 도메인(`100.Atlas`~`500.Hub`), `921-500.utrskill`/`921-800.ruskill`, `941.raw`/`914-010.lance`, `gscan` 가드 일괄 점검 |
+| [`bootstrap-ai-stack.py`](bootstrap-ai-stack.py) | Windows x64 기준 원클릭 환경 진단·부트스트랩 스크립트 (읽기 전용, v3.1.0) | Python 버전, 핵심 패키지, `Ollama` (`:11434`), `OpenDecider` (`:8000`), `vault-hub` (`:17940`), v3.1.0 표준 도메인(`100.Atlas`~`500.Hub`), `921-500.utrskill`/`921-800.ruskill`, `941.raw`/`914-010.lance`, `gscan` 가드 일괄 점검 |
 | [`templates/hooks.json`](templates/hooks.json) | 네이티브 `PreToolUse` / `PostToolUse` 훅 템플릿 | 13-Rail `blunder-guard`, 서브에이전트 모델 라우팅 강제, `intent.constraint-gate` |
 | [`templates/cli-roles.yaml`](templates/cli-roles.yaml) | 6-역할 멀티 CLI 편제 & `Alt+M` live steer 템플릿 | `Leader` · `Builder` · `Worker` · `Drone` · `Minion` · `Peon` 역할 경계 및 `CLAIM`/`COORD` 규약 |
 

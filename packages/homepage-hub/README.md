@@ -1,4 +1,4 @@
-# `packages/homepage-hub` — 500.Hub Warm Obsidian Bento & WeatherNext 3 Starter Package (v3.0.0)
+# `packages/homepage-hub` — 500.Hub Warm Obsidian Bento & WeatherNext 3 Starter Package (v3.1.0)
 
 > **`500.Hub/` 최상위 5종 플랫 홈페이지 포털 + Warm Obsidian Bento UI + 무료 Google DeepMind WeatherNext 3 날씨 스트립**을 누구나 자신의 옵시디언 볼트에 즉시 이식·커스터마이징할 수 있도록 패키징한 오픈소스 스타터 키트입니다.
 
@@ -17,11 +17,10 @@
 
 ## 2. `500.Hub/` 5종 플랫 포털 구조 (Quick Install)
 
-루트 `500.Hub/`에는 하위 폴더와 숫자 접두어 없이 **영단어 5개 파일**만 배치합니다(`941.raw` 이관 예외):
+루트 `500.Hub/`에는 하위 폴더와 숫자 접두어 없이 **영단어 5개 파일**만 배치합니다(`941.raw` 이관 예외; 볼트 전역 규칙은 루트 `VAULT.md`(또는 `space.md`) 및 7대 L1 도메인 `*/AGENTS.md`(`000.Inbox`, `100.Atlas`, `200.Docket`, `300.Field`, `400.Archive`, `400.Archive/480.Publish`, `900.maintenance`)에서 관리하며 `500.Hub/`에는 별도 `AGENTS.md`를 두지 않습니다):
 
 ```text
 500.Hub/
-├─ AGENTS.md       # L1 포털 규칙 헌법
 ├─ home.md         # portal: home       (통합 관제 홈 + WeatherNext 3 + 6-KPI + Command Bento)
 ├─ today.md        # portal: today      (일간 루틴 · 마감 레일 · 오늘의 실행 보드)
 ├─ projects.md     # portal: projects   (장기 프로젝트 · 작업지 200.Docket/220.Work/222.Drafts 현황)

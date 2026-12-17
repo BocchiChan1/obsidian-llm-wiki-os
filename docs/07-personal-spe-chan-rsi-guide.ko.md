@@ -1,4 +1,4 @@
-# 07. 개인용 스페짱(Spe-chan) RSI(재귀적 자가개선) 엔진 구축 및 안전 운영 가이드 (`v3.0.0`)
+# 07. 개인용 스페짱(Spe-chan) RSI(재귀적 자가개선) 엔진 구축 및 안전 운영 가이드 (`v3.1.0`)
 
 > **언어 / Language**: **한국어 (`07-personal-spe-chan-rsi-guide.ko.md`, 현재)** · **[English (`07-personal-spe-chan-rsi-guide.md`)](07-personal-spe-chan-rsi-guide.md)**
 >
@@ -313,7 +313,7 @@ python3 -B -X utf8 "$RSI" --vault "$VAULT_ROOT" cycle --use-llm --auto-apply
    - 우선 반영할 나만의 한영 약어는 `organicSeeds.customAliases`에, 오탐을 막고 싶은 헷갈리는 질의는 `organicSeeds.extraNegativeQueries`에 추가해 음성대조 게이트를 강화합니다.
    - 변경분이 만족스러우면 `promote --auto-apply`로 승격합니다.
 3. **1초 환경변수 긴급 롤백 스위치**: 디버깅 중 OSK·RSI 가속 없이 순수 기본 검색과 결과를 대조하고 싶다면 파일 수정 없이 환경변수 1개만 켜면 됩니다:
-   - `VAULT_NO_TURBO_HYBRID=1` — v3.0.0 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) 우회
+   - `VAULT_NO_TURBO_HYBRID=1` — v3.1.0 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) 우회
    - `VAULT_NO_OSK_FUSION=1` — OSK 퓨전 점수 계산 비활성화
    - `VAULT_NO_LEXICAL_SQLITE=1` — 외부 SQLite BM25 사이드카 우회
    - `VAULT_NO_STALENESS_LINT=1` — SHA-256 노후화 추적 비활성화
@@ -336,7 +336,7 @@ python3 -B -X utf8 "$RSI" --vault "$VAULT_ROOT" cycle --use-llm --auto-apply
 
 ## 8. 연계 문서
 
-- **[`08. v3.0.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)** — `v2.0.x → v3.0.0` 폴더 분류 체계, `gscan` 5-Layer Git Pre-Push 게이트, Turbo Hybrid 검색 및 Mission Control 블루프린트.
+- **[`08. v3.1.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)** — 2계층 `VAULT.md` 헌법, `v2.0.x → v3.1.0` 폴더 분류 체계, 아틀라스 게이트, `gscan` 5-Layer Git Pre-Push 게이트, Turbo Hybrid 검색 및 Vault Mission Control v6.0 블루프린트.
 - **[`06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치 가이드`](06-existing-vault-migration-and-repatch-guide.ko.md)** — 개인용 스페짱 RSI 초기화 전 기존 볼트에 OS를 무파괴 접목하는 절차.
 - **[`packages/ai-stack/README.md`](../packages/ai-stack/README.md)** — 로컬 AI 스택 전체 설치 (`requirements-ai.txt`, `docker-compose.ai.yml`, `bootstrap-ai-stack.py`).
 - **[`packages/ai-stack/spe_chan_rsi_profile.template.json`](../packages/ai-stack/spe_chan_rsi_profile.template.json)** · **[`packages/ai-stack/ollama-models.json`](../packages/ai-stack/ollama-models.json)** — 정본 스키마 템플릿.

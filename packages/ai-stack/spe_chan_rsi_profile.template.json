@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "3.0.0",
+  "schemaVersion": "3.1.0",
   "profileId": "personal-default",
-  "description": "User-owned Personal Spe-chan RSI (Recursive Self-Improvement) profile (v3.0.0). Starts with zero hardcoded personal domains and grows organically from your own vault notes, Turbo Hybrid BM25s+PPR+3-Way RRF query telemetry, blunder logs, and script ASTs.",
+  "description": "User-owned Personal Spe-chan RSI (Recursive Self-Improvement) profile (v3.1.0). Starts with zero hardcoded personal domains and grows organically from your own vault notes, Turbo Hybrid BM25s+PPR+3-Way RRF query telemetry, blunder logs, and script ASTs.",
   "retrievalEngine": "turbo_hybrid_bm25s_ppr_3way_rrf",
   "prePushGuard": "gscan",
   "endpoints": {

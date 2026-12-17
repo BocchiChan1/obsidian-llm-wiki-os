@@ -11,7 +11,6 @@ const NEEDLE_PAIRS: &[(&str, &str)] = &[
         "constraint_gate",
         "900.maintenance/910.codey/912.vein/912-001.py/,.py.intent.constraint-gate.py",
     ),
-    ("loop_skill", ".agents/skills/loop/SKILL.md"),
     ("hooks", ".cursor/hooks.json"),
     (
         "cursor_loop",
@@ -35,6 +34,7 @@ struct L1Entry {
 #[derive(Debug, Clone)]
 struct AgentsMapConfig {
     max_lines: usize,
+    root_file: Option<String>,
     root_needles: Vec<String>,
     l1_headings: Vec<String>,
     l1: Vec<L1Entry>,
@@ -48,6 +48,7 @@ impl Default for AgentsMapConfig {
     fn default() -> Self {
         Self {
             max_lines: 80,
+            root_file: None,
             root_needles: Vec::new(),
             l1_headings: Vec::new(),
             l1: Vec::new(),
@@ -312,6 +313,13 @@ fn parse_agents_map_yaml(text: &str) -> AgentsMapConfig {
                     }
                     section = Section::None;
                 }
+                "root_file" => {
+                    let parsed = unquote_yaml_scalar(val);
+                    if !parsed.is_empty() {
+                        cfg.root_file = Some(parsed);
+                    }
+                    section = Section::None;
+                }
                 "root_needles" => {
                     if val.starts_with('[') {
                         cfg.root_needles = parse_inline_list(val);
@@ -472,10 +480,11 @@ fn resolve_with_legacy_fallback(vault: &Path, rel: &str) -> PathBuf {
     // Mirror `,.code-harness.virtual-fs.py` Tier-1 legacy segment rewrites
     // so live-vault wiring/vendor checks match Python `,.py.vault.agents-map.py` byte-for-byte.
     let healed = rel
-        .replace("911.vein/911-001.py", "912.vein/912-001.py")
-        .replace("911.vein/911-003.yaml", "912.vein/912-005.yaml")
-        .replace("911.vein/", "912.vein/")
-        .replace("913.data/", "914.data/");
+        .replace("911.vein/911-001.py", "912.vein/912-001.py") // R-FID-EXEMPT: legacy-rewrite
+        .replace("911.vein/911-003.yaml", "912.vein/912-005.yaml") // R-FID-EXEMPT: legacy-rewrite
+        .replace("911.vein/", "912.vein/") // R-FID-EXEMPT: legacy-rewrite
+        .replace("913.data/", "914.data/") // R-FID-EXEMPT: legacy-rewrite
+        .replace("917.vendor", "914.data"); // R-FID-EXEMPT: legacy-rewrite
     if healed != rel {
         let cand = vault.join(&healed);
         if cand.exists() {
@@ -526,21 +535,35 @@ pub fn check_agents_map(vault: &Path) -> AgentsMapReport {
         cfg.max_lines
     };
 
-    // 1. Root AGENTS.md
-    let root_path = vault.join("AGENTS.md");
+    // 1. Root anchor doc (root_file from YAML defaulting to VAULT.md, fallback space.md / legacy AGENTS.md)
+    let primary_root = cfg
+        .root_file
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .unwrap_or("VAULT.md");
+    let primary_path = vault.join(primary_root);
+    let (root_name, root_path) = if primary_path.is_file() {
+        (primary_root.to_string(), primary_path)
+    } else if primary_root == "VAULT.md" && vault.join("space.md").is_file() {
+        ("space.md".to_string(), vault.join("space.md"))
+    } else if cfg.root_file.is_none() && vault.join("AGENTS.md").is_file() {
+        ("AGENTS.md".to_string(), vault.join("AGENTS.md"))
+    } else {
+        (primary_root.to_string(), primary_path)
+    };
     if !root_path.is_file() {
-        errors.push("missing root AGENTS.md".to_string());
+        errors.push(format!("missing root {root_name}"));
     } else {
         match fs::read_to_string(&root_path) {
             Ok(text) => {
                 for needle in &cfg.root_needles {
                     if !text.contains(needle.as_str()) {
-                        errors.push(format!("root AGENTS.md missing {}", py_repr(needle)));
+                        errors.push(format!("root {root_name} missing {}", py_repr(needle)));
                     }
                 }
             }
             Err(err) => {
-                errors.push(format!("failed reading root AGENTS.md: {err}"));
+                errors.push(format!("failed reading root {root_name}: {err}"));
             }
         }
     }
@@ -693,10 +716,16 @@ mod tests {
     fn test_full_pass_and_failure_cases_on_temp_dir() {
         let td = TempDir::new("cases");
         let v = td.path();
+        let inbox_rel = vault_core::folder_id::rel_by_id(v, "7axvmt6wzn", "000.Inbox");
+        let maint_rel = vault_core::folder_id::rel_by_id(v, "q0xak1fez2", "900.maintenance");
+        let data_rel = vault_core::folder_id::rel_by_id(v, "8rhnifpzxq", "");
+        let py_rel = vault_core::folder_id::rel_by_id(v, "jykjezukut", "");
 
-        let yaml = r####"
+        let yaml = format!(
+            r####"
 # test config
 max_lines: 5
+root_file: "VAULT.md"
 root_needles:
   - "### 0. Load map"
   - "letitloop"
@@ -704,48 +733,47 @@ l1_headings:
   - "### 1. Do"
   - "### 2. Don't"
 l1:
-  - name: 000.Inbox
+  - name: {inbox_rel}
     needles: ["digest", "GUARDIAN"]
-  - name: ".agents"
-    needles: ["sync.cli"]
+  - name: {maint_rel}
+    needles: ["verify-loop"]
 forbidden_oss:
   - letitloop
   - loop-guard
 vendor_roots:
-  - vendor
+  - {data_rel}
 wiring:
   knowledge:
-    - .agents/AGENTS.md
+    - {py_rel}/,.py.sync.cli.py
   guard:
     - .cursor/hooks.json
 needles:
   constraint_gate:
     - letitloop
-  loop_skill:
-    - agents-map
   hooks:
     - intent-constraint-gate
   cursor_loop:
     - prove
-"####;
-        write_file(v, AGENTS_MAP_CFG_REL, yaml);
-        write_file(v, "AGENTS.md", "### 0. Load map\nno letitloop allowed\n");
+"####
+        );
+        write_file(v, AGENTS_MAP_CFG_REL, &yaml);
+        write_file(v, "VAULT.md", "### 0. Load map\nno letitloop allowed\n");
         write_file(
             v,
-            "000.Inbox/AGENTS.md",
+            &format!("{inbox_rel}/AGENTS.md"),
             "### 1. Do\ndigest\n### 2. Don't\nGUARDIAN\n",
         );
         write_file(
             v,
-            ".agents/AGENTS.md",
-            "### 1. Do\nsync.cli\n### 2. Don't\n",
+            &format!("{maint_rel}/AGENTS.md"),
+            "### 1. Do\nverify-loop\n### 2. Don't\n",
         );
+        write_file(v, &format!("{py_rel}/,.py.sync.cli.py"), "# sync\n");
         write_file(
             v,
-            "900.maintenance/910.codey/912.vein/912-001.py/,.py.intent.constraint-gate.py",
+            &format!("{py_rel}/,.py.intent.constraint-gate.py"),
             "FORBIDDEN = ['letitloop']\n",
         );
-        write_file(v, ".agents/skills/loop/SKILL.md", "run agents-map\n");
         write_file(
             v,
             ".cursor/hooks.json",
@@ -753,41 +781,74 @@ needles:
         );
         write_file(
             v,
-            "900.maintenance/910.codey/912.vein/912-001.py/,.py.herdr.cursor-loop.py",
+            &format!("{py_rel}/,.py.herdr.cursor-loop.py"),
             "def prove(): pass\n",
         );
 
         let ok_rep = check_agents_map(v);
         assert!(ok_rep.ok, "expected ok, got: {:?}", ok_rep.errors);
-        assert_eq!(ok_rep.l1, vec!["000.Inbox", ".agents"]);
+        assert_eq!(ok_rep.l1, vec![inbox_rel.clone(), maint_rel.clone()]);
         assert!(ok_rep.errors.is_empty());
 
-        // Trigger multiple failures: too long, missing heading with apostrophe, missing needle, forbidden OSS
+        // Trigger multiple failures: too long, missing heading with apostrophe, missing needle, forbidden OSS under 914.data
         write_file(
             v,
-            "000.Inbox/AGENTS.md",
+            &format!("{inbox_rel}/AGENTS.md"),
             "line1\nline2\nline3\nline4\nline5\nline6\n### 1. Do\ndigest\n",
         );
         write_file(v, ".cursor/hooks.json", "{}\n");
-        fs::create_dir_all(v.join("vendor/My-Loop-Guard-v2")).unwrap();
+        fs::create_dir_all(v.join(&data_rel).join("My-Loop-Guard-v2")).unwrap();
 
         let fail_rep = check_agents_map(v);
         assert!(!fail_rep.ok);
         assert!(fail_rep
             .errors
-            .contains(&"000.Inbox/AGENTS.md too long (8>5)".to_string()));
+            .contains(&format!("{inbox_rel}/AGENTS.md too long (8>5)")));
         assert!(fail_rep
             .errors
-            .contains(&"000.Inbox/AGENTS.md missing \"### 2. Don't\"".to_string()));
+            .contains(&format!("{inbox_rel}/AGENTS.md missing \"### 2. Don't\"")));
         assert!(fail_rep
             .errors
-            .contains(&"000.Inbox/AGENTS.md missing 'GUARDIAN'".to_string()));
+            .contains(&format!("{inbox_rel}/AGENTS.md missing 'GUARDIAN'")));
         assert!(fail_rep
             .errors
             .contains(&".cursor/hooks.json missing 'intent-constraint-gate'".to_string()));
         assert!(fail_rep
             .errors
-            .contains(&"forbidden OSS present: vendor/My-Loop-Guard-v2".to_string()));
+            .contains(&format!("forbidden OSS present: {data_rel}/My-Loop-Guard-v2")));
+    }
+
+    #[test]
+    fn test_root_file_default_vault_md_and_space_md_fallback() {
+        let td = TempDir::new("root_fallback");
+        let v = td.path();
+        let inbox_rel = vault_core::folder_id::rel_by_id(v, "7axvmt6wzn", "000.Inbox");
+
+        // No explicit root_file -> defaults to VAULT.md, falls back to space.md.
+        let yaml = format!(
+            r####"
+max_lines: 10
+root_needles:
+  - "### 0. Load map"
+l1_headings:
+  - "### 1. Do"
+l1:
+  - name: {inbox_rel}
+    needles: ["digest"]
+"####
+        );
+        write_file(v, AGENTS_MAP_CFG_REL, &yaml);
+        write_file(v, "space.md", "### 0. Load map\n");
+        write_file(v, &format!("{inbox_rel}/AGENTS.md"), "### 1. Do\ndigest\n");
+
+        let rep = check_agents_map(v);
+        assert!(rep.ok, "expected space.md fallback ok, got: {:?}", rep.errors);
+
+        // Removing space.md reports missing root VAULT.md (the default).
+        fs::remove_file(v.join("space.md")).unwrap();
+        let miss_rep = check_agents_map(v);
+        assert!(!miss_rep.ok);
+        assert!(miss_rep.errors.contains(&"missing root VAULT.md".to_string()));
     }
 
     #[test]
@@ -807,9 +868,7 @@ needles:
                 "300.Field",
                 "400.Archive",
                 "400.Archive/480.Publish",
-                "500.Hub",
                 "900.maintenance",
-                ".agents",
             ]
         );
         assert!(

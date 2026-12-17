@@ -117,7 +117,9 @@ fn resolved_skip_inc_dirs(vault: &Path) -> HashSet<String> {
     set.insert(name_by_id(vault, "fncb0becba", "919.logs"));
     set.insert(name_by_id(vault, "5tewnjdbnu", "939.logs"));
     set.insert(name_by_id(vault, "llmwikilog", "949.logs"));
-    set.insert(name_by_id(vault, "v3rbn6790m", "921-900.log"));
+    set.insert(name_by_id(vault, "v3rbn6790m", "921-900.logs"));
+    set.insert("921-900.log".to_string());
+    set.insert("921-900.logs".to_string());
     set
 }
 

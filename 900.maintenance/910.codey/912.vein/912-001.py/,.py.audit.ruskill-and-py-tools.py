@@ -8,7 +8,7 @@ file_id: "py7967c820"
   1. 921-800.ruskill SSOT 규칙 준수 여부 점검 (PMEST v2 파일명 규격, .note.md 기본 역할, YAML frontmatter 및 tags/category/type 무결성)
   2. 2026-11-09 이관 정본인 940.llm-wiki/941.raw/** 및 942.wiki/**, 920.prompt/** 전수 스캔 포함
   3. 대학(university) 파일의 과학 계열 태그(natural/formal/applied/social-science) 전면 금지 및 university 태그 준수 검사
-  4. 실천성 arts(vocal, fashion, game guide/data)의 hobby/ 태그 및 153.hobby 카테고리 준수 검사, bare 150.occupation 차단 검사
+  4. 실천성 arts(vocal, fashion, game guide/data)의 hobby/ 태그 및 153.Living 카테고리 준수 검사, bare 150.Practice 차단 검사
   5. 915.code-harness/,.code-harness.yaml.py 등 정식 Python 프레임 생성 도구 적극 사용 여부 점검
   6. file_id 및 리스트 아이템 큰따옴표("...") 규격, 빈 키 금지, 중복 file_id 전수 검사
 """
@@ -38,15 +38,25 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def find_vault_root() -> Path:
-    env_root = os.environ.get("VAULT_ROOT", "").strip()
-    if env_root:
-        ep = Path(env_root)
-        if ep.is_dir() and (ep / "AGENTS.md").is_file():
-            return ep
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_root = os.environ.get(env_key, "").strip()
+        if env_root:
+            ep = Path(env_root)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
     cur = Path(__file__).resolve()
     for p in (cur.parent, *cur.parents):
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():
+        if _is_vault_root(p):
             return p
     return Path(__file__).resolve().parents[4]
 
@@ -71,7 +81,7 @@ def _load_vault_accel() -> Any | None:
 
 EXCLUDE_DIRS = {
     ".git", ".obsidian", ".trash", ".checkpoints", ".smart-env", "node_modules",
-    "__pycache__", "webchat-promoted-archive", "917.vendor",
+    "__pycache__", "webchat-promoted-archive", "914.data",
     "s42-4-fixture", "_superseded", "obsidian-llm-wiki-architecture", "obsidian-llm-wiki-os",
 }
 
@@ -299,11 +309,27 @@ SURFACE_LEAK_GUARD_ROOTS = (
 _SURFACE_LEAK_GUARD_ROOTS_LOW = tuple(r.lower() for r in SURFACE_LEAK_GUARD_ROOTS)
 
 
+RAW_EXEMPT_PREFIXES: tuple[str, ...] = (
+    "200.docket/220.work/221.mats",
+    "200.docket/220.work/222.drafts",
+    "200.docket/220.work/223.deliverables",
+    "400.archive/410.library/411.crawls",
+    "400.archive/480.publish/482.github",
+    "500.hub",
+    # Legacy v2 aliases
+    "200.plan/220.tasks/221.workpaper",
+    "400.resource/480.outbox",
+)
+
+
 def _is_surface_leak_exempt(rel_path: str) -> bool:
-    rel_low = rel_path.lower()
+    rel_low = rel_path.replace("\\", "/").strip("/").lower()
+    for pfx in RAW_EXEMPT_PREFIXES:
+        if rel_low == pfx or rel_low.startswith(pfx + "/"):
+            return True
     if rel_low.startswith(("200.docket/", "200.plan/")):
         parts = rel_low.split("/")
-        if "222.drafts" in parts or "221.workpaper" in parts:
+        if any(seg in parts for seg in ("221.mats", "222.drafts", "223.deliverables", "221.workpaper")):
             return True
     # [[480.Publish]] - 최종 제출 정본
     if rel_low.startswith(("400.archive/480.publish/", "400.resource/480.outbox/")):
@@ -590,13 +616,9 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                         file_issues.append("missing parent tag 'university' in university note")
 
                 _lrel_low = logical_rel.lower()
-                is_occ = _lrel_low.startswith(("100.atlas/150.practice/", "100.vault/150.occupation/"))
+                is_occ = _lrel_low.startswith("100.atlas/150.practice/")
                 if is_occ:
-                    occ_sub = (
-                        _lrel_low[len("100.atlas/150.practice/"):]
-                        if _lrel_low.startswith("100.atlas/150.practice/")
-                        else _lrel_low[len("100.vault/150.occupation/"):]
-                    )
+                    occ_sub = _lrel_low[len("100.atlas/150.practice/"):]
                     if "/" not in occ_sub:
                         file_issues.append("prohibited root placement in 150.Practice")
                     if f.startswith((",skill,", ",occupation;")):
@@ -616,7 +638,7 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                         file_issues.append("unconverted raw webchat/chatbot dialog dump or turn header in body")
 
                 for leg_tag in ent["has_legacy_occ_skill_tag"]:
-                    file_issues.append(f"prohibited legacy tag '{leg_tag}' in 150.occupation")
+                    file_issues.append(f"prohibited legacy tag '{leg_tag}' in 150.Practice")
 
                 if ent["has_prohibited_heading_100_300"]:
                     file_issues.append("prohibited H1/H2/H6 heading in 100.Atlas/300.Field body")
@@ -714,9 +736,12 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
 
     if prompt_root.is_dir():
         for root, dirs, files in os.walk(prompt_root):
-            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".")]
-            # [[921-900.log]] - 스킬 변경 로그
-            if Path(root).name == "921-900.log":
+            dirs[:] = [
+                d for d in dirs
+                if d not in EXCLUDE_DIRS and d not in {"921-900.log", "921-900.logs"} and not d.startswith(".")
+            ]
+            # [[921-900.logs]] - 스킬 변경 로그
+            if Path(root).name in {"921-900.log", "921-900.logs"}:
                 continue
             for fn in sorted(files):
                 if not fn.endswith(".md"):
@@ -741,7 +766,7 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
             or (parent_name.lower() in ("480.publish", "480.outbox") and f.lower() in ("480.publish.md", "480.outbox.md"))
         )
         is_plain_meta = (
-            f in ("AGENTS.md", "README.md")
+            f in ("VAULT.md", "space.md", "AGENTS.md", "README.md")
             or f.startswith((",.base.", ",.md.,.ipynb.", ",.digest."))
             or (f == "SKILL.md" and zone != "surface")
         )
@@ -932,13 +957,9 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                         file_issues.append("missing parent tag 'university' in university note")
 
                 _lrel_low = logical_rel.lower()
-                is_occ = _lrel_low.startswith(("100.atlas/150.practice/", "100.vault/150.occupation/"))
+                is_occ = _lrel_low.startswith("100.atlas/150.practice/")
                 if is_occ:
-                    occ_sub = (
-                        _lrel_low[len("100.atlas/150.practice/"):]
-                        if _lrel_low.startswith("100.atlas/150.practice/")
-                        else _lrel_low[len("100.vault/150.occupation/"):]
-                    )
+                    occ_sub = _lrel_low[len("100.atlas/150.practice/"):]
                     if "/" not in occ_sub:
                         file_issues.append("prohibited root placement in 150.Practice")
                     if f.startswith((",skill,", ",occupation;")):
@@ -964,7 +985,7 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                 if is_occ and not is_uni:
                     for ln in fm_lines:
                         if ln.startswith("-") and _yaml_tag_label(ln).startswith("skill/"):
-                            file_issues.append(f"prohibited legacy tag '{_yaml_tag_label(ln)}' in 150.occupation")
+                            file_issues.append(f"prohibited legacy tag '{_yaml_tag_label(ln)}' in 150.Practice")
 
                 is_100_300 = logical_rel.lower().startswith(("100.atlas/", "300.field/", "100.vault/", "300.areas/"))
                 is_oa_loc = "312.writing/" in logical_rel.lower() and f.endswith(".location.md")

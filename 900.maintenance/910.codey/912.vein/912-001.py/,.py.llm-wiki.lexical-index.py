@@ -54,7 +54,14 @@ def _load_fid_resolver_mod() -> Any:
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -80,15 +87,30 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-SCRIPT = Path(__file__).resolve()
-VAULT = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next(
-        (p for p in SCRIPT.parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in SCRIPT.parents if _is_vault_root(p)),
         Path(__file__).resolve().parents[4],
     )
-)
+
+
+SCRIPT = Path(__file__).resolve()
+VAULT = _resolve_vault_root()
 
 SCHEMA_VERSION = "1"
 RACY_WINDOW_NS = 2_000_000_000
@@ -138,7 +160,7 @@ _WALK_SKIP_DIRS = frozenset({
     ".pytest_cache",
     "node_modules",
     "_runtime",
-    "917.vendor",
+    "914.data",
     "914-010.lance",
     "__pycache__",
 })

@@ -1,0 +1,41 @@
+# SSOT for ,.py.vault.agents-map.py — Universal OSS vault contract. No unapproved loop OSS.
+max_lines: 80
+root_file: "VAULT.md"
+root_needles:
+  - "### 0. Load map"
+  - "vault.agents-map.py"
+  - "letitloop"
+l1_headings:
+  - "### 1. Do"
+  - "### 2. Don't"
+l1:
+  - name: 000.Inbox
+    needles: ["941.raw"]
+  - name: 100.Atlas
+    needles: ["110.Science", "150.Practice"]
+  - name: 200.Docket
+    needles: ["220.Work"]
+  - name: 300.Field
+    needles: ["320.Lounge"]
+  - name: 400.Archive
+    needles: ["410.Library"]
+  - name: 400.Archive/480.Publish
+    needles: ["481.Deliverables"]
+  - name: 900.maintenance
+    needles: ["912-001"]
+forbidden_oss:
+  - letitloop
+  - loopd
+  - agentsge
+  - loop-guard
+vendor_roots:
+  - 900.maintenance/910.codey/914.data
+wiring:
+  knowledge:
+    - 900.maintenance/910.codey/912.vein/912-001.py/,.py.sync.cli.py
+  guard:
+    - 900.maintenance/910.codey/912.vein/912-001.py/,.py.intent.constraint-gate.py
+needles:
+  constraint_gate:
+    - letitloop
+    - agentsge

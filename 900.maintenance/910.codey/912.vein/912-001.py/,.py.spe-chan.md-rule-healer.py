@@ -42,7 +42,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -65,16 +72,25 @@ def _fid_name(fid: str, fallback: str, vault=None) -> str:
 
 # === [H1: CONSTANTS & SSOT POLICIES] ===
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def find_vault_root() -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file() or (ep / ".obsidian").is_dir()):  # file-id-bootstrap
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir() or (ep / ".obsidian").is_dir()):  # file-id-bootstrap
                 return ep
     here = Path(__file__).resolve()
     for p in (here, *here.parents):
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():  # file-id-bootstrap
+        if _is_vault_root(p):
             return p
     for p in (here, *here.parents):
         if (p / "900.maintenance").is_dir():  # file-id-bootstrap
@@ -95,13 +111,13 @@ SKIP_DIRS = frozenset({
     ".git", ".obsidian", ".trash", "node_modules", "__pycache__",
     ".stversions", "localbackup", ".smart-env", ".antigravitycli",
     ".codegraph", ".cursor", ".gemini", ".grok", ".vscode",
-    "audit-wt", "_backups", _fid_name("8rhnifpzxq", fallback="914.data"), "917.vendor", _fid_name("5tewnjdbnu", fallback="939.logs"), _fid_name("llmwikilog", fallback="949.logs"), _fid_name("fncb0becba", fallback="919.logs"),
+    "audit-wt", "_backups", _fid_name("8rhnifpzxq", fallback="914.data"), _fid_name("5tewnjdbnu", fallback="939.logs"), _fid_name("llmwikilog", fallback="949.logs"), _fid_name("fncb0becba", fallback="919.logs"),
 })
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
 
 ROOT_PROTECTED_NAMES = frozenset({
-    "AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md", "CODEX.md",
+    "VAULT.md", "space.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md", "CODEX.md",
     "CURSOR.md", "OPENCODE.md", "README.md", "SKILL.md",
 })
 
@@ -434,7 +450,6 @@ def classify_protection(rel_path: str) -> dict[str, float]:
     is_const_blunder = 1.0 if (
         "/921-800.ruskill/" in low_rel
         or "/921-500.utrskill/" in low_rel
-        or "/921-700.ruskill/" in low_rel
         or "blunders.md" in name.lower()
     ) else 0.0
     is_oa_loc = 1.0 if ("/312.writing/" in low_rel and name.endswith(".location.md")) else 0.0
@@ -447,7 +462,7 @@ def classify_protection(rel_path: str) -> dict[str, float]:
         )
         or name.startswith(",.past.")
         or name.startswith(",.past;")
-        or "/948.mistake/" in low_rel
+        or "/948.mistake/" in low_rel  # R-FID-EXEMPT: retired-bulkhead-guard
     ) else 0.0
     is_daily_tn = 1.0 if (
         ("/" + _fid_name("0zt7zez7qr", fallback="230.Timeline").lower() + "/") in low_rel

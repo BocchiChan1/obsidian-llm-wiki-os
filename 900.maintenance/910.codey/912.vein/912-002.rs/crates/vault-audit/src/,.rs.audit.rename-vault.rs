@@ -44,7 +44,6 @@ pub const PROTECTED_GLOBS: &[&str] = &[
     ",.py.sync.cli.py",
     ",.py.sync.git.py",
     ",.py.sync.gdrive.py",
-    ",.py.sync.openclaw.py",
     ",.py.resync.py",
     ",.py.schedule.checker.py",
     ",.py.folder.discover.py",
@@ -180,7 +179,9 @@ fn resolved_skip_log_dirs(vault: &Path) -> HashSet<String> {
         .map(|s| (*s).to_string())
         .collect();
     set.insert(name_by_id(vault, "5tewnjdbnu", "939.logs"));
-    set.insert(name_by_id(vault, "v3rbn6790m", "921-900.log"));
+    set.insert(name_by_id(vault, "v3rbn6790m", "921-900.logs"));
+    set.insert("921-900.log".to_string());
+    set.insert("921-900.logs".to_string());
     set.insert(name_by_id(vault, "llmwikilog", "949.logs"));
     set
 }
@@ -508,8 +509,16 @@ mod tests {
     }
 
     #[test]
-    fn test_protected_globs_count_is_19() {
-        assert_eq!(PROTECTED_GLOBS.len(), 19);
+    fn test_protected_globs_count_is_18() {
+        assert_eq!(PROTECTED_GLOBS.len(), 18);
+    }
+
+    #[test]
+    fn test_skip_log_dirs_includes_both_921_900_log_and_logs() {
+        let td = TempDir::new("skill_log_skip");
+        let set = resolved_skip_log_dirs(td.path());
+        assert!(set.contains("921-900.log"));
+        assert!(set.contains("921-900.logs"));
     }
 
     #[test]

@@ -40,16 +40,21 @@ def _resolve_vault_root() -> Path:
         if env_val:
             cand = Path(env_val).expanduser()
             if cand.is_dir() and (
-                (cand / "900.maintenance").is_dir()
-                or (cand / ".obsidian").is_dir()
-                or (cand / "AGENTS.md").is_file()
+                (cand / "VAULT.md").is_file()
+                or (cand / "space.md").is_file()
+                or ((cand / "900.maintenance").is_dir() and (cand / ".obsidian").is_dir())  # file-id-bootstrap
+                or ((cand / "900.maintenance").is_dir() and (cand / "AGENTS.md").is_file())  # file-id-bootstrap
+                or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
             ):
                 return cand.resolve()
     for p in Path(__file__).resolve().parents:
-        if (p / "900.maintenance").is_dir() and (
-            (p / "AGENTS.md").is_file()
-            or (p / ".obsidian").is_dir()
-            or (p / "900.maintenance" / "910.codey").is_dir()
+        if (p / "VAULT.md").is_file() or (p / "space.md").is_file() or (
+            (p / "900.maintenance").is_dir()  # file-id-bootstrap
+            and (
+                (p / ".obsidian").is_dir()
+                or (p / "900.maintenance" / "910.codey").is_dir()  # file-id-bootstrap
+                or (p / "AGENTS.md").is_file()
+            )
         ):
             return p
     return Path(__file__).resolve().parents[3]
@@ -250,16 +255,15 @@ CANONICAL_VAULT_CATEGORIES: frozenset[str] = frozenset({
     "121.arts",
     "122.thought",
     _fid_name("jkrnprxqqr", fallback="130.protoscience"),
-    "141.pathological-science",
-    "142.junk-science",
-    "143.pseudoscience",
-    "144.antiscience",
-    "151.specialized",
-    "152.work",
-    "153.hobby",
-    "154.friends",
+    "141.pseudo",
+    "142.myths",
+    "151.expertise",
+    "152.career",
+    "153.living",
+    "154.peers",
     "151-001.stock",
 })
+_CANONICAL_VAULT_CATEGORIES_LOW: frozenset[str] = frozenset(c.lower() for c in CANONICAL_VAULT_CATEGORIES)
 
 CANONICAL_TYPES: frozenset[str] = frozenset({
     # 0. 일반 문헌·지식 노트 기본 역할 (PMEST v2 Content Note Role)
@@ -278,6 +282,7 @@ CANONICAL_TYPES: frozenset[str] = frozenset({
     "taskill",
     "corskill",
     "wfskill",
+    "utrskill",
     "baking",
     "custom",
     "cli",
@@ -409,7 +414,7 @@ NON_TYPE_FILE_EXTENSIONS: frozenset[str] = frozenset({
 
 SYSTEM_EXCLUSIVE_TYPES: frozenset[str] = frozenset({
     "folder", "moc", "wiki", "raw-manifest", "ui",
-    "rule", "skill", "cskill", "txskill", "taskill", "corskill", "wfskill",
+    "rule", "skill", "cskill", "txskill", "taskill", "corskill", "wfskill", "utrskill",
     "baking", "custom", "cli", "yaml", "vault-prop", "config", "registry",
     "memory", "mistake", "apology", "report", "test", "tasks",
     "routine", "tasknote", "daily", "media-asset",
@@ -491,7 +496,7 @@ def clean_category_token(raw: str) -> str:
 
 def is_valid_category_value(val: str) -> bool:
     tok = clean_category_token(val)
-    return bool(tok) and tok in CANONICAL_VAULT_CATEGORIES
+    return bool(tok) and tok.lower() in _CANONICAL_VAULT_CATEGORIES_LOW
 
 
 def is_temporal_or_timezone_token(val: str) -> bool:
@@ -1026,14 +1031,18 @@ ENERGY_ACTION_NOUN_MAP: dict[str, str] = {
 
 
 def normalize_energy_slug(raw: str) -> str:
-    """Normalize a PMEST v2 `!energy` slug: zero `_`, `-` compounds only, banned modifiers removed, nominalized."""
+    """Normalize a PMEST v2 `!energy` slug (`PMEST-KEBAB-AMP-DOLLAR-01`): `-` kebab single concept, `&` intersection, `+` union, zero `_`."""
     s = _strip_collision_version(_clean_scalar_token(raw).strip().lower())
     if not s:
         return ""
-    s = re.sub(r"[^a-z0-9+-]+", "-", s.replace("_", "-")).strip("-")
     if "+" in s:
         parts = [normalize_energy_slug(p) for p in s.split("+") if p.strip()]
         return "+".join(_dedupe([p for p in parts if p]))
+    if "&" in s:
+        parts = [normalize_energy_slug(p) for p in s.split("&") if p.strip()]
+        return "&".join(_dedupe([p for p in parts if p]))
+    s = re.sub(r"[^a-z0-9_-]+", "-", s).strip("-_").replace("_", "-")
+    s = re.sub(r"-{2,}", "-", s)
     if s in ("fact-check", "factcheck", "reality-check"):
         return "fact-check"
     if s in ("bug-fix", "bugfix"):
@@ -1045,9 +1054,10 @@ def normalize_energy_slug(raw: str) -> str:
     for tok in raw_toks:
         if tok in BANNED_SLUG_MODIFIERS:
             continue
-        mapped = ENERGY_ACTION_NOUN_MAP.get(tok, ADJECTIVE_TO_NOUN_MAP.get(tok, tok))
-        if mapped and mapped not in out_toks:
-            out_toks.append(mapped)
+        mapped = ENERGY_ACTION_NOUN_MAP.get(tok, ADJECTIVE_TO_NOUN_MAP.get(tok, tok)).replace("_", "-")
+        for sub_t in mapped.split("-"):
+            if sub_t and sub_t not in out_toks:
+                out_toks.append(sub_t)
     if not out_toks and raw_toks:
         fallback_tok = raw_toks[-1]
         if fallback_tok not in ("theme", "analysis", "summary"):
@@ -1055,17 +1065,223 @@ def normalize_energy_slug(raw: str) -> str:
     return "-".join(out_toks[:4])
 
 
+BANNED_PLACEHOLDER_MATTER_SLUGS: frozenset[str] = frozenset({
+    "highlight-start",
+    "highlight-end",
+    "highlight",
+    "information-overload-memory",
+    "information-overload-and-memory",
+    "digital-preservation-accessibility",
+    "digital-preservation-strategy",
+    "accessibility",
+    "regulation-framework",
+    "regulation-ethics",
+    "community-ecosystem",
+    "information-architecture",
+    "fandom-culture",
+    "fandom",
+    "area-info",
+    "response",
+    "quote",
+    "tech",
+    "content",
+    "topic",
+    "untitled",
+    "unknown",
+    "general",
+    "misc",
+    "other",
+    "default",
+    "fallback",
+    "summary",
+    "note",
+    "notes",
+    "conversation",
+    "chat",
+    "discussion",
+    "query",
+    "question",
+    "answer",
+    "placeholder",
+    "undefined",
+    "null",
+    "none",
+    "empty",
+    "content-copy-request",
+    "abnormality-conversation",
+})
+
+BANNED_HALLUCINATED_ALIAS_SUBSTRINGS: tuple[str, ...] = (
+    "디지털 아카이브",
+    "정보 과부하와 기억 전략",
+    "정보 보존과 접근성",
+    "정보 보존 및 접근성",
+    "정보 보존 접근성",
+    "정보 보존 전략 분석",
+    "정보 접근성 분석",
+    "정보 구조화 전략 분석",
+    "AI 윤리 및 규제 프레임워크 분석",
+    "디지털 콘텐츠 플랫폼 커뮤니티 생태계 분석",
+)
+
+PROTECTED_ALNUM6_SLUGS: frozenset[str] = frozenset({
+    "sigma2",
+    "first5",
+    "last5",
+    "dlss5",
+    "llama3",
+    "gpt4o",
+    "2stage",
+    "3stage",
+    "4stage",
+    "2layer",
+    "3layer",
+    "python3",
+    "win11",
+    "macos",
+    "minpts",
+    "pctgrr",
+    "skills",
+})
+
+DOM_HIGHLIGHT_MARKER_RE = re.compile(r"\[Highlight\s+(?:start|end)\]", re.IGNORECASE)
+RANDOM_HASH_SUFFIX_RE = re.compile(r"^(?:[a-z0-9]{6})$")
+
+
+def strip_dom_highlight_markers(text: str) -> str:
+    """Remove screen-reader `[Highlight start]` / `[Highlight end]` markers cleanly."""
+    if not text or "highlight" not in text.lower():
+        return text
+    out_lines: list[str] = []
+    for ln in text.splitlines():
+        if ln.strip() == "Highlight.":
+            continue
+        if "[highlight " in ln.lower():
+            m_ind = re.match(r"^([ \t]*)(.*)$", ln)
+            indent = m_ind.group(1) if m_ind else ""
+            body = m_ind.group(2) if m_ind else ln
+            body = re.sub(r"\[Highlight\s+start\]\s*", "", body, flags=re.IGNORECASE)
+            body = re.sub(r"\s*\[Highlight\s+end\]", "", body, flags=re.IGNORECASE)
+            body = re.sub(r" {2,}", " ", body)
+            body = re.sub(r"\s+([.,!?;:])", r"\1", body)
+            out_lines.append(indent + body)
+        else:
+            out_lines.append(ln)
+    return "\n".join(out_lines)
+
+
+def is_random_collision_hash_token(tok: str, origin_chat: str = "") -> bool:
+    """Return True if a trailing hyphen token is a 6-char random `mtid`/`chat_id`/UUID hash suffix."""
+    t = str(tok or "").strip().lower()
+    if not t or t in PROTECTED_ALNUM6_SLUGS:
+        return False
+    if origin_chat and 5 <= len(t) <= 8:
+        for idt in re.findall(
+            r"(?:mtid=|/c/|/chat/|/app/|/share/|/s/|/conversations/)([A-Za-z0-9_-]{6,})",
+            origin_chat,
+        ):
+            clean_id = re.sub(r"[^a-zA-Z0-9]", "", idt).lower()
+            if clean_id.startswith(t) or clean_id.endswith(t):
+                return True
+    if len(t) == 6 and RANDOM_HASH_SUFFIX_RE.match(t):
+        if re.search(r"[a-z]", t) and re.search(r"\d", t):
+            if re.fullmatch(r"(?:v\d+|w\d+|20\d{4}|19\d{4})", t):
+                return False
+            if re.fullmatch(r"[a-z]{4,5}\d", t) or re.fullmatch(r"\d[a-z]{5}", t):
+                return False
+            return True
+        # Catch obvious 6-char all-alpha random id strings with rare leading consonant clusters
+        if re.fullmatch(r"[a-z]{6}", t) and re.search(r"^([bcdfghjklmnpqrstvwxz])\1[bcdfghjklmnpqrstvwxz]", t):
+            return True
+    return False
+
+
+def validate_pmest_slug_quality(
+    stem: str,
+    *,
+    aliases: list[str] | None = None,
+    origin_chat: str = "",
+) -> list[str]:
+    """Validate PMEST v2 filename hygiene (R-NAME-HYGIENE-01). Returns list of violation codes (empty = PASS)."""
+    violations: list[str] = []
+    s = str(stem or "").strip()
+    if s.endswith(".md"):
+        s = s[:-3]
+    if ";" in s:
+        after_semi = s.split(";", 1)[1]
+        if "." in after_semi:
+            after_semi = after_semi.rsplit(".", 1)[0]
+        core = re.split(r"[!=@$]", after_semi, maxsplit=1)[0].strip().lower()
+    else:
+        core = ""
+
+    alias_part = ""
+    if "$" in s:
+        after_dollar = s.split("$", 1)[1]
+        if "." in after_dollar:
+            after_dollar = after_dollar.rsplit(".", 1)[0]
+        alias_part = re.split(r"[~;!=@]", after_dollar, maxsplit=1)[0].strip().lower()
+
+    if core:
+        for sub_m in [p.strip() for p in re.split(r"[+&]", core) if p.strip()]:
+            sub_m_cmp = sub_m.replace("_", "-")
+            if (
+                sub_m_cmp in ("highlight", "highlight-start", "highlight-end")
+                or sub_m_cmp.startswith(("highlight-start-", "highlight-end-"))
+                or sub_m_cmp.endswith("-highlight")
+            ):
+                violations.append(f"highlight_dom_leak:{sub_m}")
+            if sub_m_cmp in BANNED_PLACEHOLDER_MATTER_SLUGS:
+                violations.append(f"banned_placeholder_slug:{sub_m}")
+            if re.search(r"(?:^|-)topic$", sub_m_cmp) or sub_m_cmp == "area-info":
+                violations.append(f"domain_topic_placeholder:{sub_m}")
+            parts = [p for p in re.split(r"[-_]+", sub_m) if p]
+            if len(parts) >= 2 and is_random_collision_hash_token(parts[-1], origin_chat=origin_chat):
+                violations.append(f"random_hash6_suffix:{parts[-1]}")
+                base_without_hash = "-".join(parts[:-1])
+                if base_without_hash in BANNED_PLACEHOLDER_MATTER_SLUGS:
+                    violations.append(f"banned_placeholder_slug:{base_without_hash}")
+                elif re.search(r"(?:^|-)topic$", base_without_hash):
+                    violations.append(f"domain_topic_placeholder:{base_without_hash}")
+
+    if alias_part:
+        al_cmp = alias_part.replace("_", "-")
+        if (
+            al_cmp in ("highlight", "highlight-start", "highlight-end")
+            or al_cmp.startswith(("highlight-start-", "highlight-end-"))
+            or al_cmp.endswith("-highlight")
+        ):
+            violations.append(f"highlight_dom_leak:{alias_part}")
+        al_parts = [p for p in re.split(r"[-_]+", alias_part) if p]
+        if len(al_parts) >= 2 and is_random_collision_hash_token(al_parts[-1], origin_chat=origin_chat):
+            violations.append(f"random_hash6_suffix:{al_parts[-1]}")
+
+    for al in aliases or []:
+        al_s = str(al or "").strip()
+        if any(h in al_s for h in BANNED_HALLUCINATED_ALIAS_SUBSTRINGS):
+            violations.append(f"hallucinated_alias:{al_s[:48]}")
+    return list(dict.fromkeys(violations))
+
+
 def normalize_matter_slug(raw: str, *, max_tokens: int = 5) -> str:
-    """Normalize a single `;matter` item: zero `_`, `-` compounds only, nominalized, banned modifiers removed."""
-    s = _strip_collision_version(_clean_scalar_token(raw).strip().lower())
+    """Normalize a single `;matter` item (`PMEST-KEBAB-AMP-DOLLAR-01`): `-` kebab single concept, `&` intersection, `+` union, zero `_`."""
+    s = _strip_collision_version(_clean_scalar_token(strip_dom_highlight_markers(str(raw or ""))).strip().lower())
     if not s:
         return ""
     if "+" in s:
         parts = [normalize_matter_slug(p, max_tokens=max_tokens) for p in s.split("+") if p.strip()]
         return "+".join(_dedupe([p for p in parts if p]))
+    if "&" in s:
+        parts = [normalize_matter_slug(p, max_tokens=max_tokens) for p in s.split("&") if p.strip()]
+        return "&".join(_dedupe([p for p in parts if p]))
 
     # Preserve week prefix and trailing ISO date suffix
     s_norm = re.sub(r"[^a-z0-9_-]+", "-", s).strip("-_")
+    # Strip trailing 6-char random collision/mtid hashes before tokenizing
+    _dash_parts = [p for p in re.split(r"[-_]+", s_norm) if p]
+    while len(_dash_parts) >= 2 and is_random_collision_hash_token(_dash_parts[-1]):
+        _dash_parts.pop()
+    s_norm = "-".join(_dash_parts)
     week_pfx = ""
     m_wk = re.match(r"^(w\d{1,2}(?:[-_](?:w?\d{1,2}))?)[-_]+(.+)$", s_norm)
     if m_wk:
@@ -1143,7 +1359,7 @@ def normalize_matter_slug(raw: str, *, max_tokens: int = 5) -> str:
         if tok in BANNED_SLUG_MODIFIERS:
             continue
         mapped = ADJECTIVE_TO_NOUN_MAP.get(tok, tok)
-        for sub_tok in mapped.split("-"):
+        for sub_tok in re.split(r"[-_]+", mapped):
             if sub_tok and sub_tok not in out_toks:
                 out_toks.append(sub_tok)
 
@@ -1159,7 +1375,7 @@ def normalize_matter_slug(raw: str, *, max_tokens: int = 5) -> str:
             "theme": "motif",
             "essence": "quiddity",
             "core": "foundation",
-            "top": "highlight",
+            "top": "ranking",
             "complete": "completeness",
             "actual": "record",
             "real": "record",
@@ -1179,7 +1395,7 @@ def normalize_matter_slug(raw: str, *, max_tokens: int = 5) -> str:
         core_str = f"{week_pfx}-{core_str}" if core_str else week_pfx
     if date_sfx:
         core_str = f"{core_str}-{date_sfx}" if core_str else date_sfx
-    return core_str.replace("_", "-")
+    return re.sub(r"-{2,}", "-", core_str.replace("_", "-")).strip("-")
 
 
 def normalize_pmest_v2_facets(
@@ -1194,11 +1410,11 @@ def normalize_pmest_v2_facets(
     max_matter_tokens: int = 5,
 ) -> dict[str, list[str]]:
     """
-    SSOT PMEST v2 facet orthogonalizer & linguistic normalizer (Rules A, B, C, D):
+    SSOT PMEST v2 facet orthogonalizer & linguistic normalizer (`PMEST-KEBAB-AMP-DOLLAR-01` · Rules A, B, C, D):
     - Extracts embedded `{target}` entities, nationality/known `~space` tokens, and `!energy` action nouns from `;matter`.
     - Strips domain echo words (`anime` in `,arts,,ani`, etc.) and `@method` echo words (`terms` when `@dic`, etc.).
-    - Enforces zero `_` in `;matter` and `!energy`, nominalizes adjectives (`controversial` -> `controversition`),
-      and removes banned modifiers (`most`, `very`, `best`, `previously`, `essence`, `real`, etc.).
+    - Uses `-` kebab-case for single concepts (zero `_` in `;matter`/`!energy`/`$alias`), `&` for intersection (`∩`),
+      and `+` for union (`∪`); nominalizes adjectives (`controversial` -> `controversition`) and drops banned modifiers.
     """
     subs = [s.strip().lower() for s in (subfields or []) if s and s.strip()]
     tg_out: list[str] = []
@@ -1285,6 +1501,37 @@ def normalize_pmest_v2_facets(
 
     for raw_m in (matters or []):
         for sub_m in str(raw_m).split("+"):
+            amp_raw_parts = [p for p in sub_m.split("&") if p.strip()]
+            if len(amp_raw_parts) >= 2:
+                amp_norm_parts: list[str] = []
+                for amp_sub in amp_raw_parts:
+                    sub_res = normalize_pmest_v2_facets(
+                        top_cat=top_cat,
+                        subfields=subfields,
+                        targets=[],
+                        spaces=[],
+                        matters=[amp_sub],
+                        energies=[],
+                        methods=mt_out,
+                        max_matter_tokens=max_matter_tokens,
+                    )
+                    for _tg in sub_res.get("targets") or []:
+                        if _tg not in tg_out:
+                            tg_out.append(_tg)
+                    for _sp in sub_res.get("spaces") or []:
+                        if _sp not in sp_out:
+                            sp_out.append(_sp)
+                    for _en in sub_res.get("energies") or []:
+                        if _en not in pending_energies:
+                            pending_energies.append(_en)
+                    for _ma in sub_res.get("matters") or []:
+                        if _ma and _ma not in amp_norm_parts:
+                            amp_norm_parts.append(_ma)
+                if amp_norm_parts:
+                    joined_amp = "&".join(amp_norm_parts)
+                    if joined_amp not in ma_out:
+                        ma_out.append(joined_amp)
+                continue
             s_item = _strip_collision_version(sub_m.strip().lower())
             if not s_item:
                 continue
@@ -1700,6 +1947,7 @@ def infer_flexible_types(
             ",.taskill.",
             ",.corskill.",
             ",.wfskill.",
+            ",.utrskill.",
             ",.baking.",
             ",.custom.",
             ",tasknote",
@@ -2085,7 +2333,7 @@ def _is_skill_path(rel: str) -> bool:
     return (
         # @920.prompt — 프롬프트
         rel.startswith(SKILL_DIR_REL)
-        and name.startswith((",.cskill.", ",.taskill.", ",.wfskill.", ",.txskill.", ",.corskill."))
+        and name.startswith((",.cskill.", ",.taskill.", ",.wfskill.", ",.txskill.", ",.corskill.", ",.utrskill."))
         and rel.endswith(".md")
     )
 
@@ -2470,7 +2718,7 @@ VAULT_CATEGORY_MAP = {
     "arts": "121.arts",
     "thought": "122.thought",
     "history": "114.social-science",
-    "occ": _fid_name("p1ofuioaii", fallback="150.occupation"),
+    "occ": _fid_name("p1ofuioaii", fallback="150.Practice"),
 }
 
 VAULT_DISCIPLINE_ABBREV = {
@@ -2542,11 +2790,15 @@ VAULT_DISCIPLINE_ABBREV = {
     "webcast": "webcast",
     "fict": "fiction",
     "subc": "subculture",
-    # 150.occupation
-    "spec": "specialized",
-    "work": "work",
-    "hobby": "hobby",
-    "friends": "friends",
+    # 150.Practice
+    "spec": "expertise",
+    "expertise": "expertise",
+    "work": "career",
+    "career": "career",
+    "hobby": "living",
+    "living": "living",
+    "friends": "peers",
+    "peers": "peers",
     "stock": "stock",
     "cli": "cli",
     "fintech": "fintech",
@@ -2669,12 +2921,14 @@ def format_pmest_v2_filename(
     role_type: str = "note",
     *,
     times: list[str] | None = None,
+    alias_slug: str | None = None,
     subfield: str | None = None,
     note_type: str | None = None,
 ) -> str:
     """
     Deterministically build a canonical PMEST v2 filename stem (without .md):
-    `,{상위P},,{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][={시간}][@{방법론_또는_정보성종류}].{역할type}`
+    `,{상위P},,{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][={시간}][@{방법론_또는_정보성종류}][${별칭}].{역할type}`
+    - `PMEST-KEBAB-AMP-DOLLAR-01`: `-` single-concept kebab-case (never split), `&` intersection (`∩`), `+` union (`∪`), `$` non-tag alias.
     (`={시간}` is an optional modular Time facet active only in temporal archetypes; 0 impact on evergreen PMEST v2.)
     """
     if subfield and not subfields:
@@ -2719,16 +2973,26 @@ def format_pmest_v2_filename(
         for sub_m in str(raw_ma).split("+"):
             if is_matter_set_operator(sub_m):
                 continue
-            c_ma = _strip_collision_version(sub_m.strip().lower()).replace("_", "-")
-            c_ma = re.sub(r"-{2,}", "-", c_ma).strip("-")
+            amp_chunks: list[str] = []
+            for amp_piece in sub_m.split("&"):
+                c_piece = _strip_collision_version(amp_piece.strip().lower()).replace("_", "-")
+                c_piece = re.sub(r"-{2,}", "-", c_piece).strip("-")
+                if c_piece and c_piece not in amp_chunks:
+                    amp_chunks.append(c_piece)
+            c_ma = "&".join(amp_chunks)
             if c_ma and c_ma not in ma_items:
                 ma_items.append(c_ma)
 
     en_items: list[str] = []
     for raw_en in (energies or []):
         for sub_e in str(raw_en).split("+"):
-            c_en = _strip_collision_version(sub_e.strip().lower()).replace("_", "-")
-            c_en = re.sub(r"-{2,}", "-", c_en).strip("-")
+            amp_en_chunks: list[str] = []
+            for amp_e in sub_e.split("&"):
+                c_ep = _strip_collision_version(amp_e.strip().lower()).replace("_", "-")
+                c_ep = re.sub(r"-{2,}", "-", c_ep).strip("-")
+                if c_ep and c_ep not in amp_en_chunks:
+                    amp_en_chunks.append(c_ep)
+            c_en = "&".join(amp_en_chunks)
             if c_en and c_en not in en_items:
                 en_items.append(c_en)
 
@@ -2764,14 +3028,21 @@ def format_pmest_v2_filename(
     else:
         rtype = canonicalize_type_token(rtype_raw) or "note"
 
-    ma_joiner = "-" if (has_inter_op and not has_union_op) else "+"
+    al_clean = ""
+    if alias_slug:
+        al_raw = str(alias_slug).strip().lstrip("$").lower()
+        al_raw = re.sub(r"[^a-z0-9가-힣_-]+", "-", al_raw).replace("_", "-")
+        al_clean = re.sub(r"-{2,}", "-", al_raw).strip("-")
+
+    ma_joiner = "&" if (has_inter_op and not has_union_op) else "+"
     tg_part = "{" + "+".join(tg_items) + "}" if tg_items else ""
     sp_part = "~" + "+".join(sp_items) if sp_items else ""
     ma_part = ";" + ma_joiner.join(ma_items) if ma_items else ""
     en_part = "!" + "+".join(en_items) if en_items else ""
     tm_part = "=" + "+".join(tm_items) if tm_items else ""
     mt_part = "@" + "+".join(mt_items) if mt_items else ""
-    return f"{cat_part}{tg_part}{sp_part}{ma_part}{en_part}{tm_part}{mt_part}.{rtype}"
+    al_part = f"${al_clean}" if al_clean else ""
+    return f"{cat_part}{tg_part}{sp_part}{ma_part}{en_part}{tm_part}{mt_part}{al_part}.{rtype}"
 
 
 def format_spme_filename(
@@ -2847,8 +3118,10 @@ def parse_vault_filename(stem: str) -> dict:
     energies: list[str] = []
     times: list[str] = []
     methods: list[str] = []
+    alias_slug: str = ""
     legacy_filmos: list[str] = []
 
+    has_modern_matter = False
     if not is_legacy_multi_semi:
         # ── PMEST v2 Native Single-Char Facet Mode (`{target}`, `~space`, `;matter`, `!energy`, `=time`, `@method`) ──
         if info_low in BANNED_AMBIGUOUS_TYPES or not is_valid_type_value(info_low):
@@ -2882,10 +3155,10 @@ def parse_vault_filename(stem: str) -> dict:
             rest = rest[end_brace + 1:]
 
         if rest:
-            if rest[0] not in "~;!=@":
+            if rest[0] not in "~;!=@$":
                 raise ValueError(f"Unexpected characters '{rest}' after domain/target in PMEST v2 filename {stem}")
-            facet_tokens = re.split(r"([~;!=@])", rest)
-            order_map = {"~": 1, ";": 2, "!": 3, "=": 4, "@": 5}
+            facet_tokens = re.split(r"([~;!=@$])", rest)
+            order_map = {"~": 1, ";": 2, "!": 3, "=": 4, "@": 5, "$": 6}
             last_ord = 0
             raw_pmest_matter_segs: list[str] = []
             for idx in range(1, len(facet_tokens), 2):
@@ -2896,11 +3169,20 @@ def parse_vault_filename(stem: str) -> dict:
                 cur_ord = order_map[sep]
                 if cur_ord < last_ord:
                     raise ValueError(
-                        f"PMEST v2 facet order violation ('{sep}' appeared after higher facet; must follow ~ -> ; -> ! -> = -> @) in {stem}"
+                        f"PMEST v2 facet order violation ('{sep}' appeared after higher facet; must follow ~ -> ; -> ! -> = -> @ -> $) in {stem}"
                     )
                 last_ord = cur_ord
                 if sep == ";":
                     raw_pmest_matter_segs.append(val_raw)
+                    continue
+                if sep == "$":
+                    if alias_slug:
+                        raise ValueError(f"Duplicate '$alias' slot in PMEST v2 filename {stem}")
+                    al_norm = re.sub(r"[^a-z0-9가-힣_-]+", "-", val_raw.strip().lower()).replace("_", "-")
+                    al_norm = re.sub(r"-{2,}", "-", al_norm).strip("-")
+                    if not al_norm:
+                        raise ValueError(f"Empty '$alias' slug in PMEST v2 filename {stem}")
+                    alias_slug = al_norm
                     continue
                 for sub_v in val_raw.split("+"):
                     if sep == "=":
@@ -2922,10 +3204,10 @@ def parse_vault_filename(stem: str) -> dict:
                             if sp_p and sp_p not in spaces:
                                 spaces.append(sp_p)
                     elif sep == "!":
-                        e_clean = v_clean.replace("_", "-")
-                        e_clean = re.sub(r"-{2,}", "-", e_clean).strip("-")
-                        if e_clean and e_clean not in energies:
-                            energies.append(e_clean)
+                        for amp_e in v_clean.split("&"):
+                            e_clean = re.sub(r"-{2,}", "-", amp_e.strip().replace("_", "-")).strip("-")
+                            if e_clean and e_clean not in energies:
+                                energies.append(e_clean)
                     elif sep == "@":
                         c_mt = canonicalize_method_token(v_clean)
                         if not c_mt:
@@ -2935,6 +3217,7 @@ def parse_vault_filename(stem: str) -> dict:
                         if c_mt not in methods:
                             methods.append(c_mt)
             if raw_pmest_matter_segs:
+                has_modern_matter = True
                 matters.extend(
                     expand_pmest_v2_matter_raw(
                         raw_pmest_matter_segs,
@@ -3093,8 +3376,8 @@ def parse_vault_filename(stem: str) -> dict:
         or ((not subfields or subfields == ["hobby"]) and matter_joined and any(m in ("fashion", "vocal") for m in re.split(r"[-._]", matter_joined)))
     ):
         disc = "vocal" if ("vocal" in subfields or top_cat == "vocal" or "vocal" in matter_joined) else "fashion"
-        canonical_cat = "153.hobby"
-        extra_subs = [VAULT_DISCIPLINE_ABBREV.get(sf, sf) for sf in subfields if sf not in ("vocal", "fashion", "hobby")]
+        canonical_cat = "153.living"
+        extra_subs = [VAULT_DISCIPLINE_ABBREV.get(sf, sf) for sf in subfields if sf not in ("vocal", "fashion", "hobby", "living")]
         if extra_subs:
             tags.append(f"hobby/{disc}/{'/'.join(extra_subs)}")
         else:
@@ -3105,15 +3388,15 @@ def parse_vault_filename(stem: str) -> dict:
         base_game_tag = "arts/game"
         tags.append(base_game_tag)
         domain_personalities = ["arts", "game"]
-    elif top_cat in ("occ", "occupation") or canonical_cat == _fid_name("p1ofuioaii", fallback="150.occupation"):
-        if any(sf in ("hobby",) for sf in subfields):
-            canonical_cat = "153.hobby"
-        elif any(sf in ("work", "office", "workflow") for sf in subfields):
-            canonical_cat = "152.work"
-        elif any(sf in ("friends",) for sf in subfields):
-            canonical_cat = "154.friends"
+    elif top_cat in ("occ", "occupation", "practice") or (canonical_cat or "").lower() in (_fid_name("p1ofuioaii", fallback="150.Practice").lower(), "150.practice", "150.occupation", "150.modus"):
+        if any(sf in ("hobby", "living") for sf in subfields):
+            canonical_cat = "153.living"
+        elif any(sf in ("work", "career", "office", "workflow") for sf in subfields):
+            canonical_cat = "152.career"
+        elif any(sf in ("friends", "peers", "folks") for sf in subfields):
+            canonical_cat = "154.peers"
         else:
-            canonical_cat = "151.specialized"
+            canonical_cat = "151.expertise"
         top_clean = canonical_cat.split(".")[-1]
         full_subs = [VAULT_DISCIPLINE_ABBREV.get(sf, sf) for sf in subfields if VAULT_DISCIPLINE_ABBREV.get(sf, sf) != top_clean]
         if full_subs:
@@ -3146,7 +3429,11 @@ def parse_vault_filename(stem: str) -> dict:
             tags.append(f"space/{sp_low}")
     is_routine_fn = (top_cat == "routine")
     for ma in matters:
-        tags.extend(expand_atomic_facet_tags("matter", ma, is_routine=is_routine_fn))
+        if has_modern_matter:
+            if not is_matter_set_operator(ma) and is_valid_matter_value(ma):
+                tags.append(f"matter/{ma}")
+        else:
+            tags.extend(expand_atomic_facet_tags("matter", ma, is_routine=is_routine_fn))
     for en in energies:
         tags.extend(expand_atomic_facet_tags("energy", en, is_routine=is_routine_fn))
     for mt in methods:
@@ -3184,6 +3471,7 @@ def parse_vault_filename(stem: str) -> dict:
         "time_facet": times,
         "inferred_calender": inferred_calender,
         "method": methods,
+        "alias_slug": alias_slug,
         "filmo": [],
         "is_pmest_v2": is_pmest_v2,
         "is_spme": True,
@@ -3206,45 +3494,15 @@ ATOMIC_TAG_COMPOUND_ALLOWLIST: frozenset[str] = frozenset({
 
 
 def split_atomic_facet_slug(slug: str) -> list[str]:
-    """Split hyphenated/plus PMEST v2 `;matter` or `!energy` slug into idempotent atomic tag tokens."""
+    """Split PMEST v2 `;matter` or `!energy` slug into concept tokens (`PMEST-KEBAB-AMP-DOLLAR-01`: split ONLY on `+` and `&`; keep kebab `-` single concepts intact)."""
     s = _clean_scalar_token(slug).strip().lower()
     if not s:
         return []
     out: list[str] = []
-    for plus_part in s.split("+"):
-        sub = plus_part.strip()
-        if not sub:
-            continue
-        if sub in ATOMIC_TAG_COMPOUND_ALLOWLIST or "-" not in sub:
-            if sub not in out:
-                out.append(sub)
-            continue
-        segs = [seg for seg in sub.split("-") if seg]
-        if len(segs) <= 1:
-            if sub not in out:
-                out.append(sub)
-            continue
-        pass1: list[str] = []
-        idx = 0
-        while idx < len(segs):
-            if len(segs[idx]) == 1 and (idx == 0 or segs[idx].isalpha()) and idx + 1 < len(segs):
-                pass1.append(f"{segs[idx]}-{segs[idx + 1]}")
-                idx += 2
-            else:
-                pass1.append(segs[idx])
-                idx += 1
-        if pass1 and pass1[0].isdigit() and len(pass1) >= 2:
-            pass1 = [f"{pass1[0]}-{pass1[1]}"] + pass1[2:]
-        pass2: list[str] = []
-        for seg in pass1:
-            is_year_start = len(seg) == 4 and seg.isdigit() and seg[:2] in ("19", "20")
-            if pass2 and ((seg.isdigit() and not is_year_start) or len(seg) == 1):
-                pass2[-1] = f"{pass2[-1]}-{seg}"
-            else:
-                pass2.append(seg)
-        for final_seg in pass2:
-            if final_seg and final_seg not in out:
-                out.append(final_seg)
+    for part in re.split(r"[+&]", s):
+        sub = re.sub(r"-{2,}", "-", part.strip().replace("_", "-")).strip("-")
+        if sub and sub not in out:
+            out.append(sub)
     return out
 
 
@@ -3254,7 +3512,9 @@ def expand_pmest_v2_matter_raw(
     subfields: list[str] | None = None,
     is_routine: bool = False,
 ) -> list[str]:
-    """Expand PMEST v2 `;matter` segment(s) into YAML `matter:` values (`['ai']`, `['∩', ...]`, `['∪', ...]`)."""
+    """Expand PMEST v2 `;matter` segment(s) into YAML `matter:` values (`['dyson-swarm']`, `['∩', ...]`, `['∪', ...]`).
+    `PMEST-KEBAB-AMP-DOLLAR-01`: `-` joins words within ONE single concept (NEVER split into `∩`); ONLY `&` triggers `∩` and ONLY `+` triggers `∪`.
+    """
     combined = "+".join(s.strip() for s in raw_segments if s and s.strip())
     if not combined:
         return []
@@ -3270,31 +3530,28 @@ def expand_pmest_v2_matter_raw(
     plus_groups: list[list[str]] = []
     used_intersection = False
     for sub_v in combined.split("+"):
-        v_clean = _strip_collision_version(sub_v.strip().lower())
-        if not v_clean:
-            continue
-        m_clean = re.sub(
-            r"[._-]+(?:19|20)\d{2}(?:[._-]?\d{2})?(?:[._-]?\d{2})?(?:t\d{2,6})?$",
-            "",
-            v_clean,
-        ).strip("._-")
-        m_clean = re.sub(r"[._-]+w\d{1,2}(?:[._-]\d+)?$", "", m_clean).strip("._-")
-        m_clean = re.sub(r"^w\d{1,2}(?:[._-]w?\d{1,2})?[._-]+", "", m_clean).strip("._-")
-        m_clean = m_clean.replace(".", "-").replace("_", "-")
-        m_clean = re.sub(r"-{2,}", "-", m_clean).strip("-")
-        if m_clean.startswith(("webchat_", "webchat-")):
-            m_clean = "chat-" + m_clean[8:]
-        if not m_clean:
-            continue
-        part_atoms: list[str] = []
-        for tok in split_atomic_facet_slug(m_clean):
-            tok_norm = tok.replace("_", "-")
-            if not is_matter_set_operator(tok_norm) and is_valid_matter_value(tok_norm):
-                if tok_norm not in part_atoms:
-                    part_atoms.append(tok_norm)
-        if part_atoms:
-            plus_groups.append(part_atoms)
-            if len(part_atoms) >= 2:
+        amp_atoms: list[str] = []
+        for amp_raw in sub_v.split("&"):
+            v_clean = _strip_collision_version(amp_raw.strip().lower())
+            if not v_clean:
+                continue
+            m_clean = re.sub(
+                r"[._-]+(?:19|20)\d{2}(?:[._-]?\d{2})?(?:[._-]?\d{2})?(?:t\d{2,6})?$",
+                "",
+                v_clean,
+            ).strip("._-")
+            m_clean = re.sub(r"[._-]+w\d{1,2}(?:[._-]\d+)?$", "", m_clean).strip("._-")
+            m_clean = re.sub(r"^w\d{1,2}(?:[._-]w?\d{1,2})?[._-]+", "", m_clean).strip("._-")
+            m_clean = m_clean.replace(".", "-").replace("_", "-")
+            m_clean = re.sub(r"-{2,}", "-", m_clean).strip("-")
+            if m_clean.startswith("webchat-"):
+                m_clean = "chat-" + m_clean[8:]
+            if m_clean and not is_matter_set_operator(m_clean) and is_valid_matter_value(m_clean):
+                if m_clean not in amp_atoms:
+                    amp_atoms.append(m_clean)
+        if amp_atoms:
+            plus_groups.append(amp_atoms)
+            if len(amp_atoms) >= 2:
                 used_intersection = True
 
     all_atoms: list[str] = []
@@ -3333,7 +3590,7 @@ def expand_atomic_facet_tags(axis: str, slug: str, *, is_routine: bool = False) 
     for part in split_atomic_facet_slug(clean_s):
         if is_matter_set_operator(part):
             continue
-        if validator(part.replace("_", "-")):
+        if validator(part):
             cand = f"{axis}/{part}"
             if cand not in tags_out:
                 tags_out.append(cand)
@@ -3438,7 +3695,13 @@ _RAW_GUARDED_DOMAINS_LOW = frozenset(
 )
 _RAW_EXEMPT_PREFIXES = (
     _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts"),
+    "200.Docket/220.Work/221.Mats",
+    "200.Docket/220.Work/223.Deliverables",
     "200.plan/220.tasks/221.workpaper",
+    _fid_rel("kwy2cto442", fallback="400.Archive/410.Library/411.Crawls"),
+    "400.Archive/410.Library/411.Crawls",
+    "400.Archive/480.Publish/482.Github",
+    "400.Archive/480.Publish/github",
 )
 
 
@@ -3485,7 +3748,7 @@ def coerce_to_raw_vault_path(target_path: Path | str) -> Path:
         return RAW_VAULT_ROOT / rel
 
     fn = p.name
-    if fn in (".gitkeep", "desktop.ini", ".stignore", "AGENTS.md", "README.md", "SKILL.md"):
+    if fn in (".gitkeep", "desktop.ini", ".stignore", "VAULT.md", "space.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md", "README.md", "SKILL.md"):
         return p
     if fn == f"{p.parent.name}.md":
         return p
@@ -3601,8 +3864,10 @@ def resolve_vault_target_dir(parsed: dict) -> Path:
 
     if cat_folder.startswith(("111.", "112.", "113.", "114.")):
         return RAW_VAULT_ROOT / _fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science") / cat_folder
-    if cat_folder.startswith(("121.", "122.", "123.", "124.")):
+    if cat_folder.startswith(("121.", "122.")):
         return RAW_VAULT_ROOT / _fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities") / cat_folder
+    if cat_folder.startswith(("140.", "141.", "142.")):
+        return RAW_VAULT_ROOT / "100.Atlas/140.Unproven" / cat_folder
     if cat_folder.startswith(("150.", "151.", "152.", "153.", "154.")):
         return RAW_VAULT_ROOT / _fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice") / cat_folder
     return RAW_VAULT_ROOT / _fid_rel("dttqnjmvhe", fallback="100.Atlas")
@@ -3623,6 +3888,19 @@ def gen_vault_note_from_title(
     """
     parsed = parse_vault_filename(title)
     stem = parsed["title"]
+    allow_placeholder = bool(extra_values.pop("allow_placeholder", False))
+    if not allow_placeholder:
+        hygiene_errs = validate_pmest_slug_quality(
+            stem,
+            aliases=aliases,
+            origin_chat=str(extra_values.get("origin_chat") or ""),
+        )
+        if hygiene_errs:
+            raise ValueError(
+                f"R-NAME-HYGIENE-01 violation for stem={stem!r}: {', '.join(hygiene_errs)}"
+            )
+    if body:
+        body = strip_dom_highlight_markers(body)
 
     if out_dir is None:
         out_dir = resolve_vault_target_dir(parsed)
@@ -3636,9 +3914,14 @@ def gen_vault_note_from_title(
     extra_info = extra_clean.pop("info", None)
     extra_clean.pop("category", None)
 
+    alias_from_stem = (parsed.get("alias_slug") or "").strip()
+    resolved_aliases = list(aliases or [])
+    if not resolved_aliases:
+        resolved_aliases = [alias_from_stem.replace("-", " ")] if alias_from_stem else [stem]
+
     values = {
         "title": stem,
-        "aliases": aliases or [stem],
+        "aliases": resolved_aliases,
         "type": parsed.get("type") or parsed.get("form") or parsed.get("info") or ["note"],
         "personality": parsed.get("domain_personalities") or parsed.get("personality") or [],
         "target": parsed.get("target") or [],
@@ -3770,22 +4053,22 @@ def _infer_fallback_types_for_note(
     if "_writing-projects" in logical_rel:
         return ["plan"]
     # [[920.prompt]] - 프롬프트
-    if _lrel_low.startswith((_fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill").lower() + "/", "900.maintenance/920.prompt/921.skill/921-700.ruskill/")):
+    if _lrel_low.startswith((_fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill").lower() + "/")):  # file-id-bootstrap
         return ["rule"]
     # [[920.prompt]] - 프롬프트
-    if _lrel_low.startswith((_fid_rel("jyu0e5spbk", fallback="900.maintenance/920.prompt/921.skill/921-000.cskill").lower() + "/")):
+    if _lrel_low.startswith((_fid_rel("jyu0e5spbk", fallback="900.maintenance/920.prompt/921.skill/921-000.cskill").lower() + "/")):  # file-id-bootstrap
         return ["cskill"]
     # [[920.prompt]] - 프롬프트
-    if _lrel_low.startswith((_fid_rel("4yqbk2nfpz", fallback="900.maintenance/920.prompt/921.skill/921-100.txskill").lower() + "/")):
+    if _lrel_low.startswith((_fid_rel("4yqbk2nfpz", fallback="900.maintenance/920.prompt/921.skill/921-100.txskill").lower() + "/")):  # file-id-bootstrap
         return ["txskill"]
     # [[920.prompt]] - 프롬프트
-    if _lrel_low.startswith((_fid_rel("qvtvt3wdof", fallback="900.maintenance/920.prompt/921.skill/921-200.taskill").lower() + "/")):
+    if _lrel_low.startswith((_fid_rel("qvtvt3wdof", fallback="900.maintenance/920.prompt/921.skill/921-200.taskill").lower() + "/")):  # file-id-bootstrap
         return ["taskill"]
     # [[920.prompt]] - 프롬프트
-    if _lrel_low.startswith((_fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill").lower() + "/")):
+    if _lrel_low.startswith((_fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill").lower() + "/")):  # file-id-bootstrap
         return ["corskill"]
     # [[920.prompt]] - 프롬프트
-    if _lrel_low.startswith((_fid_rel("v66arrioeo", fallback="900.maintenance/920.prompt/921.skill/921-400.wfskill").lower() + "/", "900.maintenance/920.prompt/921.skill/921-800.wfskill/")):
+    if _lrel_low.startswith((_fid_rel("v66arrioeo", fallback="900.maintenance/920.prompt/921.skill/921-400.wfskill").lower() + "/")):  # file-id-bootstrap
         return ["wfskill"]
     # [[920.prompt]] - 프롬프트
     if _lrel_low.startswith((_fid_rel("utrsk1llfd", fallback="900.maintenance/920.prompt/921.skill/921-500.utrskill").lower() + "/")):
@@ -3820,7 +4103,7 @@ def normalize_vault_note_frontmatter(
          빈 선택 속성(`category: []`, `target: []`, `space: []`, `personality: []`, `matter: []`, `energy: []`, `method: []`),
          오염 태그(`webchat/promoted`) 제거.
       5. 파일명(`parse_vault_filename`) 기준으로 누락된 필수 키(`title`, `type`, `category`, `target`/`matter`, `tags`) 및
-         취미·실천 arts(`vocal`, `fashion`, `game` guide/data -> `[[153.hobby]]` & `hobby/*`),
+         취미·실천 arts(`vocal`, `fashion`, `game` guide/data -> `[[153.living]]` & `hobby/*`),
          대학 노트(`category` 생략 & `university` 상위 태그 필수) 규칙 동기화.
     """
     import yaml as _pyyaml
@@ -4083,7 +4366,7 @@ def normalize_vault_note_frontmatter(
 
     is_hobby_game_note = bool(
         "323.game" in logical_rel and (any(t in PRACTICAL_GAME_TYPES for t in type_list) or any(m in PRACTICAL_GAME_TYPES for m in method_list))
-    ) or ("153.hobby" in legacy_valid_cats and "game" in logical_rel)
+    ) or (("153.living" in legacy_valid_cats or "153.hobby" in legacy_valid_cats) and "game" in logical_rel)
 
     raw_tags = [_clean_scalar_token(t) for t in _dedupe(_as_list(data.get("tags")))]
     cleaned_tags: list[str] = []
@@ -4188,9 +4471,9 @@ def normalize_vault_note_frontmatter(
             if lc_slug and lc_slug != "occupation" and is_valid_personality_value(lc_slug):
                 pers_list.append(lc_slug)
     if not pers_list and logical_rel.lower().startswith(
-        (_fid_rel("issytbq5wr", fallback="100.Atlas/150.Practice/151.Expertise/151-003.obsidian").lower() + "/", "100.vault/150.occupation/151.specialized/151-006.obsidian/")
+        (_fid_rel("issytbq5wr", fallback="100.Atlas/150.Practice/151.Expertise/151-003.obsidian").lower() + "/",)
     ):
-        pers_list = ["specialized", "obsidian"]
+        pers_list = ["expertise", "obsidian"]
     if is_uni:
         BANNED_UNI_PERS = {"natural-science", "formal-science", "applied-science", "social-science", "science"}
         pers_list = [p for p in pers_list if p.lower() not in BANNED_UNI_PERS]
@@ -4202,7 +4485,8 @@ def normalize_vault_note_frontmatter(
 
     aliases_list = _dedupe(_as_list(data.get("aliases")))
     if not aliases_list and parsed:
-        aliases_list = [stem]
+        alias_from_stem = (parsed.get("alias_slug") or "").strip()
+        aliases_list = [alias_from_stem.replace("-", " ")] if alias_from_stem else [stem]
 
     data["aliases"] = aliases_list
     data["type"] = _dedupe(type_list)

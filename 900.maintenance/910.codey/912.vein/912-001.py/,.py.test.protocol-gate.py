@@ -53,19 +53,28 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _find_vault_root(start: Path) -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     cur = start.resolve()
     for p in (cur, *cur.parents):
-        if (p / "AGENTS.md").exists() and (p / "900.maintenance").is_dir():
+        if _is_vault_root(p):
             return p
     for p in (cur, *cur.parents):
-        if (p / "900.maintenance").is_dir():
+        if (p / "900.maintenance").is_dir():  # file-id-bootstrap
             return p
     return Path(__file__).resolve().parents[4]
 
@@ -2005,9 +2014,9 @@ HISTORICAL_FAILURE_RULES: list[tuple[str, str, str, str]] = [
     (
         "R-PY-08",
         "unbounded_vault_walk_vendor",
-        # [[917.vendor]] - 벤더 패키지
-        "전 트리 무분별 순회(os.walk/rglob)로 인한 917.vendor·.git·LanceDB 병목 및 오염 (Unbounded Walk / Vendor Pollution)",
-        r"(917\.vendor|os\.walk|rglob|node_modules|전수\s*스캔|타임아웃|병목|lance)",
+        # [[914.data]] - 런타임/벤더 데이터
+        "전 트리 무분별 순회(os.walk/rglob)로 인한 914.data·.git·LanceDB 병목 및 오염 (Unbounded Walk / Data Pollution)",
+        r"(914\.data|vendor|os\.walk|rglob|node_modules|전수\s*스캔|타임아웃|병목|lance)",
     ),
     (
         "R-PY-09",
@@ -2089,7 +2098,7 @@ def check_historical_failure_patterns(path: Path, autofix: bool = False) -> dict
     """
     Layer 7: Automatically inspects candidate/test .py code against the 10 recurring
     historical Python execution & result failure categories (R-PY-01 .. R-PY-10)
-    mined from 948.mistake, 911.test fail logs, and 939.logs.
+    mined from 921-300.corskill, 911.test fail logs, and 939.logs.
     """
     import warnings
 
@@ -2123,16 +2132,16 @@ def check_historical_failure_patterns(path: Path, autofix: bool = False) -> dict
                 advisory.append(f"[R-PY-05] Line {w.lineno}: SyntaxWarning: {w.message} (use raw string r'...' for Windows paths)")
                 matched_rules.append("R-PY-05")
 
-    # R-SAFE-01 & R-PY-03: Ban unanchored Path(__file__).resolve().parents[N] (enforce AGENTS.md + 900.maintenance anchor)
+    # R-SAFE-01 & R-PY-03: Ban unanchored Path(__file__).resolve().parents[N] (enforce VAULT.md/space.md + 900.maintenance anchor)  # R-FID-EXEMPT: rule-comment
     unanchored_parents_re = re.compile(r"Path\(__file__\)\.resolve\(\)\.parents\[[2345]\]")
-    anchor_expr = 'next((p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()), Path(__file__).resolve().parents[4])'
-    if unanchored_parents_re.search(text) and 'AGENTS.md' not in text:
+    anchor_expr = 'next((p for p in Path(__file__).resolve().parents if (p / "VAULT.md").is_file() or (p / "space.md").is_file() or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())), Path(__file__).resolve().parents[4])'  # file-id-bootstrap
+    if unanchored_parents_re.search(text) and not any(tok in text for tok in ("VAULT.md", "space.md", "AGENTS.md")):
         if autofix:
             text = unanchored_parents_re.sub(anchor_expr, text)
             path.write_text(text, encoding="utf-8", newline="\n")
-            advisory.append("[R-SAFE-01] Auto-remediated unanchored `Path(__file__).resolve().parents[N]` -> `AGENTS.md` + `900.maintenance` anchor resolution")
+            advisory.append("[R-SAFE-01] Auto-remediated unanchored `Path(__file__).resolve().parents[N]` -> `VAULT.md`/`space.md` + `900.maintenance` anchor resolution")  # R-FID-EXEMPT: msg
         else:
-            blocking.append("[R-SAFE-01] Unanchored `Path(__file__).resolve().parents[N]` is forbidden by [[,.ruskill.structure.code-safety-governance]]; use `AGENTS.md` + `900.maintenance` anchor resolution")
+            blocking.append("[R-SAFE-01] Unanchored `Path(__file__).resolve().parents[N]` is forbidden by [[,.ruskill.structure.code-safety-governance]]; use `VAULT.md`/`space.md` + `900.maintenance` anchor resolution")  # R-FID-EXEMPT: msg
             matched_rules.append("R-SAFE-01")
 
     # Parse AST for deeper structural & Safety Engineering (R-SAFE-01..05) checks
@@ -2206,9 +2215,9 @@ def check_historical_failure_patterns(path: Path, autofix: bool = False) -> dict
             )
             matched_rules.append("R-SAFE-02")
 
-        if has_unbounded_walk and "917.vendor" not in text and "vendor" not in text.lower():
-            # [[917.vendor]] - 벤더 패키지
-            advisory.append("[R-PY-08] File uses `os.walk` / `.rglob` without referencing `917.vendor` exclusion guard")
+        if has_unbounded_walk and "914.data" not in text and "vendor" not in text.lower():
+            # [[914.data]] - 런타임/벤더 데이터
+            advisory.append("[R-PY-08] File uses `os.walk` / `.rglob` without referencing `914.data` exclusion guard")
             matched_rules.append("R-PY-08")
         _ = has_subprocess_run
 
@@ -2380,16 +2389,16 @@ def check_ast_taint_and_dynamic_loader_guard(path: Path, autofix: bool = False) 
             )
             matched_rules.append("R-PY-22")
 
-        # R-PY-23: Ban retired Model="flash" / gemini-3.8-flash / gemini-4-hydrogen-preview in calls or keyword args
+        # R-PY-23: Ban retired Model="flash" / legacy-flash / preview-fast-model in calls or keyword args
         if (
             isinstance(node, ast.keyword)
             and node.arg in ("Model", "model")
             and isinstance(node.value, ast.Constant)
-            and str(node.value.value).strip().lower() in ("flash", "gemini-3.8-flash-high", "gemini-4-hydrogen-preview")
+            and str(node.value.value).strip().lower() in ("flash", "legacy-flash", "preview-fast-model")
         ):
             if not is_harness_or_gate and "subagent-router" not in path.name and "daily-mesh-audit" not in path.name:
                 blocking.append(
-                    f'[R-PY-23] Line {getattr(node, "lineno", 0)}: `Model={node.value.value!r}` maps to retired `gemini-3.8-flash-high` or nonexistent `gemini-4-hydrogen-preview`; use `Model="inherit"` or `tsub` (`gemini-4-hydrogen-high`)!'
+                    f'[R-PY-23] Line {getattr(node, "lineno", 0)}: `Model={node.value.value!r}` maps to a retired fast model; use `Model="inherit"` or `tsub` (configured via `VAULT_FAST_SUBAGENT_MODEL`)!'
                 )
                 matched_rules.append("R-PY-23")
         if isinstance(node, ast.Call):
@@ -2402,7 +2411,7 @@ def check_ast_taint_and_dynamic_loader_guard(path: Path, autofix: bool = False) 
                 for kw in node.keywords:
                     if kw.arg in ("Model", "model") and isinstance(kw.value, ast.Constant) and str(kw.value.value).strip().lower() == "flash":
                         blocking.append(
-                            f'[R-PY-23] Line {getattr(node, "lineno", 0)}: `invoke_subagent(..., Model="flash")` is strictly forbidden; use `Model="inherit"` (`gemini-4-hydrogen-high`)!'
+                            f'[R-PY-23] Line {getattr(node, "lineno", 0)}: `invoke_subagent(..., Model="flash")` is strictly forbidden; use `Model="inherit"` or configured fast subagent model!'
                         )
                         matched_rules.append("R-PY-23")
 
@@ -2620,7 +2629,11 @@ def run_hypothesis_and_audit_sandbox_gate(path: Path) -> dict[str, Any]:
             nfd = unicodedata.normalize("NFD", hangul_stem)
             assert unicodedata.normalize("NFC", nfd) == nfc
             # Verify vault anchor resolution never resolves to VAULT.parent
-            assert (VAULT / "AGENTS.md").is_file() and (VAULT / "900.maintenance").is_dir()
+            assert (
+                (VAULT / "VAULT.md").is_file()
+                or (VAULT / "space.md").is_file()
+                or (VAULT / "900.maintenance").is_dir()  # file-id-bootstrap
+            ) and (VAULT / "900.maintenance").is_dir()  # file-id-bootstrap
             _ = depth_offset
 
         _prop_nfc_and_anchor_invariant()
@@ -2639,7 +2652,7 @@ def run_hypothesis_and_audit_sandbox_gate(path: Path) -> dict[str, Any]:
 def compile_historical_failure_skill() -> dict[str, Any]:
     """
     Scans all historical .py execution/result failure records across:
-      - 900.maintenance/940.llm-wiki/948.mistake/*.md
+      - 900.maintenance/920.prompt/921.skill/921-300.corskill/*.md
       - 900.maintenance/910.codey/911.test/,.test.log.*.txt
       - 900.maintenance/930.agent/939.logs/*.md
     Bundles them into:
@@ -2647,15 +2660,14 @@ def compile_historical_failure_skill() -> dict[str, Any]:
       2. 900.maintenance/920.prompt/921.skill/921-300.corskill/,.corskill.cli.test-code-inspector.md
       3. 900.maintenance/920.prompt/921.skill/921-400.wfskill/,.wfskill.test.py-failure-inspector.md
       4. 900.maintenance/920.prompt/922.baking/,.baking.custom.test-code-inspector.md
-      5. .agents/skills/test-code-inspector/SKILL.md
     And atomically registers all generated skill/baking files in ,.md.registry.id.md.
     """
     from collections import Counter, defaultdict
 
-    mistake_948_dir = VAULT / "900.maintenance" / "940.llm-wiki" / "948.mistake"
-    logs_939_dir = VAULT / "900.maintenance" / "930.agent" / "939.logs"
+    corskill_blunder_dir = VAULT / "900.maintenance" / "920.prompt" / "921.skill" / "921-300.corskill"  # R-FID-EXEMPT: protocol-gate-ssot
+    logs_939_dir = VAULT / "900.maintenance" / "930.agent" / "939.logs"  # R-FID-EXEMPT: protocol-gate-ssot
 
-    f948 = sorted(mistake_948_dir.glob("*.md")) if mistake_948_dir.is_dir() else []
+    f948 = sorted(corskill_blunder_dir.glob("*.md")) if corskill_blunder_dir.is_dir() else []
     f938: list[Path] = []
     f933 = sorted(TEST_DIR.glob(",.test.log.*.txt")) if TEST_DIR.is_dir() else []
     f939 = sorted(logs_939_dir.glob("*.md")) if logs_939_dir.is_dir() else []
@@ -2670,7 +2682,7 @@ def compile_historical_failure_skill() -> dict[str, Any]:
     cat_examples: dict[str, list[tuple[str, str]]] = defaultdict(list)
     py_related_count = 0
 
-    for src_kind, p in [("948.mistake", x) for x in f948] + [("938.archive", x) for x in f938]:
+    for src_kind, p in [("921-300.corskill", x) for x in f948] + [("938.archive", x) for x in f938]:
         try:
             txt = p.read_text(encoding="utf-8", errors="replace")
         except Exception:
@@ -2683,7 +2695,7 @@ def compile_historical_failure_skill() -> dict[str, Any]:
         for rid, _cid, _title, pat in compiled_rules:
             if pat.search(txt):
                 cat_counts[rid] += 1
-                if src_kind == "948.mistake" and fid and len(cat_examples[rid]) < 5:
+                if src_kind == "921-300.corskill" and fid and len(cat_examples[rid]) < 5:
                     cat_examples[rid].append((p.stem, fid))
 
     fail_log_entries: list[dict[str, str]] = []
@@ -2784,7 +2796,7 @@ created_date: {date_only}T00:00
 modified_date: {ts_now}
 skill_spec:
   skill_type: "corskill"
-  purpose: "역대 Python 수행·결과 실패 기록(948.mistake + 911.test 로그 + 939.logs)을 10대 규칙(R-PY-01~R-PY-10)으로 자동 묶어, 모든 CLI가 911.test 코드 작성·검수·승격 시 10계층 자동 검사를 필수로 수행하도록 강제한다."
+  purpose: "역대 Python 수행·결과 실패 기록(921-300.corskill + 911.test 로그 + 939.logs)을 10대 규칙(R-PY-01~R-PY-10)으로 자동 묶어, 모든 CLI가 911.test 코드 작성·검수·승격 시 10계층 자동 검사를 필수로 수행하도록 강제한다."
   target: "모든 CLI 에이전트 (Leader, Builder, Worker, Drone, cli 서브에이전트, Cursor Minion/Peon, Codex, Gemini CLI)"
   triggers:
     - "911.test 코드 작성 및 검사"
@@ -2800,7 +2812,7 @@ skill_spec:
 
 ### 1. 개요 및 전수 집계 현황 (Historical `.py` Failure Aggregation)
 
-볼트 내 역대 에이전트 실수 및 실행 실패 기록 **총 `{len(f948) + len(f938) + len(f933) + len(f939):,}건`**(`948.mistake` `{len(f948)}건` + `911.test` 실행 로그 `{len(f933)}건` + `939.logs` 세션 로그 `{len(f939):,}건`)을 전수 스캔하여, **Python(`.py`) 코드 수행 및 결과 실패 기록 `{py_related_count}건`**을 10대 핵심 실패 패턴(`R-PY-01` ~ `R-PY-10`)으로 자동 클러스터링하였다.
+볼트 내 역대 에이전트 실수 및 실행 실패 기록 **총 `{len(f948) + len(f938) + len(f933) + len(f939):,}건`**(`921-300.corskill` `{len(f948)}건` + `911.test` 실행 로그 `{len(f933)}건` + `939.logs` 세션 로그 `{len(f939):,}건`)을 전수 스캔하여, **Python(`.py`) 코드 수행 및 결과 실패 기록 `{py_related_count}건`**을 10대 핵심 실패 패턴(`R-PY-01` ~ `R-PY-10`)으로 자동 클러스터링하였다.
 
 모든 CLI 에이전트(`Leader`, `Builder`, `Worker`, `Drone`, `cli` 서브에이전트, Cursor `Minion`/`Peon`, Codex, Gemini CLI)는 `911.test`에서 테스트 코드나 후보 `.py` 스크립트를 작성·수정·실행할 때 **반드시 본 스킬과 `tcheck` (또는 `,.py.test.protocol-gate.py`)를 실행하여 10계층 자동 검사를 통과해야 한다.**
 
@@ -2808,7 +2820,7 @@ skill_spec:
 
 ### 2. 역대 Python 수행·결과 실패 10대 클러스터 (`R-PY-01` ~ `R-PY-10`)
 
-| 규칙 ID | 슬러그 | 역대 실패 유형 설명 | 누적 빈도 | 대표 실패 기록 (`948.mistake`) |
+| 규칙 ID | 슬러그 | 역대 실패 유형 설명 | 누적 빈도 | 대표 실패 기록 (`921-300.corskill`) |
 |:---|:---|:---|---:|:---|
 {chr(10).join(rule_table_rows)}
 
@@ -2831,7 +2843,7 @@ skill_spec:
 4. **Layer 4 (`Pyflakes` + `Mypy`)**: 심볼 오타·미정의 참조 교차 검증 및 정적 타입/속성 불일치 검사.
 5. **Layer 5 (`Bandit` + `Vulture`)**: 고위험 보안 취약점(`bandit -lll`, `B324` 약한 SHA1 해시 등) 차단 및 도달 불가능한 죽은 코드(`unreachable code`) 탐지.
 6. **Layer 6 (`Pytest` / Smoke Execution Gate)**: `pytest` 또는 `--help` 스모크 실행 검증 및 `911.test/,.test.log.<slug>-{{pass|fail}}.txt` 자동 기록.
-7. **Layer 7 (`Historical Failure Pattern Guard` — `R-PY-01`~`R-PY-10` + `R-SAFE-01`~`R-SAFE-05`)**: 역대 Python 실패 기록에서 추출한 10대 실패 패턴(`SyntaxWarning` 윈도우 경로 이스케이프, `space` + `AGENTS.md` 볼트 앵커 강제, `subprocess.run` 타임아웃 누락, 폐기 폴더 경로 회귀, `917.vendor` 미제외 순회 등) 자동 탐지 및 교정.
+7. **Layer 7 (`Historical Failure Pattern Guard` — `R-PY-01`~`R-PY-10` + `R-SAFE-01`~`R-SAFE-05`)**: 역대 Python 실패 기록에서 추출한 10대 실패 패턴(`SyntaxWarning` 윈도우 경로 이스케이프, `VAULT.md`/`space.md` 볼트 앵커 강제, `subprocess.run` 타임아웃 누락, 폐기 폴더 경로 회귀, `914.data` 미제외 순회 등) 자동 탐지 및 교정.
 8. **Layer 8 (`AST Taint, Mass-Mutation Loop & Dynamic Loader Guard` — `R-PY-11`~`R-PY-15`)**: `spec.loader.exec_module` 호출 전 `sys.modules` 사전 등록 강제 및 자동 교정(`R-PY-11`), 루프 내 `(conflict ...)` 무검증 삭제 차단(`R-PY-12`), `startswith('.')` + `rmtree` 결합 숨김 자산(`.extracted`/`.m4a-recover`) 증발 차단(`R-PY-13`), Subprocess 파괴적 셸 명령 차단(`R-PY-14`), `os.replace`/덮어쓰기 내용 급감 탐지(`R-PY-15`).
 9. **Layer 9 (`Open-Source Cyclomatic Complexity & Maintainability Index Gate` — `radon 6.0.1` + `icontract 2.7.3`)**: 모든 함수의 McCabe 순환 복잡도(`cc_visit`) 및 유지보수성 지수(`mi_visit`)를 산출하고 고복잡도 위험 구간(`CC > 25`)을 식별.
 10. **Layer 10 (`Open-Source Property-Based Adversarial Path Fuzzing Gate` — `hypothesis 6.170.15` + PEP 578 Audit Sandbox)**: 한글 NFC/NFD 자소 정규화, 깊이 오프셋(`depth_offset`), 볼트 앵커 불변식을 자동 퍼징 테스트.
@@ -2848,7 +2860,7 @@ tcheck 900.maintenance/910.codey/911.test/test_my_feature.py --autofix
 # [1~3단계 원스톱] 1번(7계층 검사) -> 2번(911-001.py 승격) -> 3번(,.cskill.py.<domain>.<action>.md 즉시 생성 및 레지스트리 등록)
 tcheck 900.maintenance/910.codey/911.test/,.py.domain.action.py --promote --target-name ,.py.domain.action.py
 
-# [역대 실패 기록 재집계] 948.mistake + 938.archive + 933.test + 939.logs 스캔 후 본 스킬 최신화
+# [역대 실패 기록 재집계] 921-300.corskill + 911.test + 939.logs 스캔 후 본 스킬 최신화
 tcheck --compile-failures
 ```
 
@@ -2915,7 +2927,7 @@ skill_spec:
 3. **3단계 (`Step 3: 921-000.cskill 자동 생성 및 레지스트리 등록`)**:
    - 승격 즉시 `900.maintenance/920.prompt/921.skill/921-000.cskill/,.cskill.py.<domain>.<action>.md`를 생성하고 `,.md.registry.id.md`에 원자적으로 등록한다.
 4. **4단계 (`Step 4: 역대 실패 기록 자동 학습`)**:
-   - 새로운 실패 기록이 `948.mistake`나 `933.test`에 추가되면 `tcheck --compile-failures`로 [[,.corskill.cli.test-code-inspector]] 카탈로그를 즉시 재컴파일한다.
+   - 새로운 실패 기록이 `921-300.corskill`이나 `911.test`에 추가되면 `tcheck --compile-failures`로 [[,.corskill.cli.test-code-inspector]] 카탈로그를 즉시 재컴파일한다.
 
 #### 보존 색인 (GUARDIAN)
 - [[,.corskill.cli.test-code-inspector]]
@@ -2959,57 +2971,8 @@ modified_date: {ts_now}
 """
     baking_path.write_text(baking_md, encoding="utf-8", newline="\n")
 
-    # 4) Active CLI Skill (.agents/skills/test-code-inspector/SKILL.md)
-    agent_skill_dir = VAULT / ".agents" / "skills" / "test-code-inspector"
-    agent_skill_dir.mkdir(parents=True, exist_ok=True)
-    agent_skill_path = agent_skill_dir / "SKILL.md"
-    agent_skill_md = f"""---
-name: test-code-inspector
-description: Mandatory 7-layer Python test code inspector and 3-step 933.test -> 911-001.py -> cskill protocol gate powered by ruff, pyflakes, mypy, bandit, vulture, pytest, and 554 historical vault Python failure records (R-PY-01..R-PY-10). Use whenever writing, testing, auditing, or promoting any .py script in 933.test or 911-001.py.
----
-# Test Code Inspector (`test-code-inspector`)
-
-Mandatory skill for **all CLI agents** (`Leader`, `Builder`, `Worker`, `Drone`, `cli` subagent, Cursor `Minion`/`Peon`, Codex, Gemini CLI) when writing, testing, inspecting, or promoting Python (`.py`) scripts.
-
-## 1. Quick CLI Commands (`tcheck` & `,.py.test.protocol-gate.py`)
-
-```powershell
-# 1) Inspect any test/candidate .py script in 933.test (7 layers + autofix)
-tcheck 900.maintenance/910.codey/911.test/<script>.py --autofix
-
-# 2) Full 3-Step Pipeline: Step 1 (7-Layer Check) -> Step 2 (Promote to 911-001.py) -> Step 3 (Auto-create cskill)
-tcheck 900.maintenance/910.codey/911.test/<script>.py --promote --target-name ,.py.<domain>.<action>.py
-
-# 3) Recompile historical .py failure records (948.mistake + 938.archive + 933.test + 939.logs)
-tcheck --compile-failures
-```
-
-Or invoke the gate engine directly:
-```powershell
-python -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.test.protocol-gate.py step1-check --candidate <path.py> --autofix
-python -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.test.protocol-gate.py run --candidate <path.py> --target-name ,.py.<domain>.<action>.py
-```
-
-## 2. The 10 Historical Python Failure Rules (`R-PY-01` ~ `R-PY-10`, Mined from {py_related_count} Vault Failure Records)
-
-1. **`R-PY-01` (`encoding_utf8_io`, {cat_counts['R-PY-01']} hits)**: Always pass `encoding="utf-8"` to `open()`, `.read_text()`, `.write_text()`. Call `sys.stdout.reconfigure(encoding="utf-8")` in CLI scripts. Never use PowerShell `Set-Content` / `Out-File` / `WriteAllText`.
-2. **`R-PY-02` (`untested_direct_edit_911`, {cat_counts['R-PY-02']} hits)**: Never move or write uninspected `.py` scripts directly into `911-001.py/`. Always write/stage in `900.maintenance/910.codey/911.test/` and pass `step1-check` first.
-3. **`R-PY-03` (`vault_root_parents_depth`, {cat_counts['R-PY-03']} hits)**: `933.test` is depth 3 (`parents[3]`) while `911-001.py` is depth 4 (`parents[4]`). `step2-promote` and Layer 7 automatically detect and remediate `parents[3]` -> `parents[4]`.
-4. **`R-PY-04` (`missing_cskill_and_registry`, {cat_counts['R-PY-04']} hits)**: Every `.py` script in `911-001.py` MUST have a `file_id` and a matching `921-000.cskill/,.cskill.py.<domain>.<action>.md` registered in `,.md.registry.id.md`.
-5. **`R-PY-05` (`syntax_import_undefined_name`, {cat_counts['R-PY-05']} hits)**: Zero `SyntaxError`, `SyntaxWarning` (always use raw strings `r"..."` for Windows paths in docstrings/regexes), or undefined names (`F821`).
-6. **`R-PY-06` (`subprocess_timeout_cli_quoting`, {cat_counts['R-PY-06']} hits)**: Pass `timeout=`, `encoding="utf-8"`, `errors="replace"` to `subprocess.run()`, and invoke Python subprocesses with `-X utf8`.
-7. **`R-PY-07` (`stale_retired_paths_and_folders`, {cat_counts['R-PY-07']} hits)**: Never hardcode retired paths (`930.llm-wiki`, `938.memory`, `940.UI`, `950.UI`, `918.code-center`, `990.rule`). Use `940.llm-wiki/948.mistake`, `500.Hub`, `915.code-harness`, `921-800.ruskill`.
-8. **`R-PY-08` (`unbounded_vault_walk_vendor`, {cat_counts['R-PY-08']} hits)**: Always exclude `917.vendor`, `.git`, `.obsidian`, `node_modules`, and `913-010.lance` when walking the vault.
-9. **`R-PY-09` (`guardian_truncation_data_loss`, {cat_counts['R-PY-09']} hits)**: Never truncate/summarize user notes or strip `#### 보존 색인 (GUARDIAN)`. Never write directly to `939.logs/` or `948.mistake/`.
-10. **`R-PY-10` (`security_bandit_weak_hash_shell`, {cat_counts['R-PY-10']} hits)**: Pass `bandit -lll` (use `hashlib.sha256` instead of `sha1`/`md5`; avoid untrusted `shell=True`).
-
-## 3. SSOT References
-- Vault Core Skill: `900.maintenance/920.prompt/921.skill/921-300.corskill/,.corskill.cli.test-code-inspector.md`
-- Workflow Skill: `900.maintenance/920.prompt/921.skill/921-400.wfskill/,.wfskill.test.py-failure-inspector.md`
-- Protocol Rule: `900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.protocol.test-promote-cskill.md`
-"""
-    agent_skill_path.write_text(agent_skill_md, encoding="utf-8", newline="\n")
-
+    # 4) VAULT-SKILL-921-ONLY-01: retired `.agents/skills/` is never written as an active vault skill root.
+    #    Canonical test-code-inspector skills reside solely in 921-300.corskill, 921-400.wfskill, and 922.baking.
     reg_added = batch_register_paths([
         (corskill_path, "cskpytstinsp", "skill"),
         (wfskill_path, "wfspytstinsp", "skill"),
@@ -3024,7 +2987,7 @@ python -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.test.protocol-
         "corskill": str(corskill_path.relative_to(VAULT)).replace("\\", "/"),
         "wfskill": str(wfskill_path.relative_to(VAULT)).replace("\\", "/"),
         "baking": str(baking_path.relative_to(VAULT)).replace("\\", "/"),
-        "agent_skill": str(agent_skill_path.relative_to(VAULT)).replace("\\", "/"),
+        "agent_skill": "",
         "catalog_json": str(catalog_json_path.relative_to(VAULT)).replace("\\", "/"),
         "registry_rows_added": reg_added,
     }

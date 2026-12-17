@@ -290,8 +290,17 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _is_vault_root_dir(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())
+    )
+
+
 def resolve_vault_root(explicit_vault: str | None = None) -> Path:
-    """Resolve vault root dynamically via --vault -> OBSIDIAN_VAULT_ROOT/VAULT_ROOT -> ancestor AGENTS.md -> cwd."""
+    """Resolve vault root dynamically via --vault -> OBSIDIAN_VAULT_ROOT/VAULT_ROOT -> ancestor VAULT.md/space.md -> cwd."""
     if explicit_vault:
         return Path(explicit_vault).expanduser().resolve()
     env_root = os.environ.get("OBSIDIAN_VAULT_ROOT", "").strip() or os.environ.get("VAULT_ROOT", "").strip()
@@ -301,10 +310,10 @@ def resolve_vault_root(explicit_vault: str | None = None) -> Path:
             return cand
     here = Path(__file__).resolve()
     for parent in here.parents:
-        if (parent / "AGENTS.md").is_file() and not (parent.parent / "AGENTS.md").is_file():
+        if _is_vault_root_dir(parent):
             return parent
-    for parent in Path.cwd().resolve().parents:
-        if (parent / "AGENTS.md").is_file() and not (parent.parent / "AGENTS.md").is_file():
+    for parent in [Path.cwd().resolve(), *Path.cwd().resolve().parents]:
+        if _is_vault_root_dir(parent):
             return parent
     return Path.cwd().resolve()
 
@@ -580,7 +589,7 @@ def scan_vault_notes(vault: Path, profile: dict[str, Any]) -> list[dict[str, Any
             for fname in sorted(filenames):
                 if not fname.endswith(".md"):
                     continue
-                if fname.startswith((",.map.", ",.raw.", ",.base.", ",.ui.")) or fname == "AGENTS.md":
+                if fname.startswith((",.map.", ",.raw.", ",.base.", ",.ui.")) or fname in ("AGENTS.md", "VAULT.md", "space.md"):
                     continue
                 fp = Path(dirpath) / fname
                 try:
@@ -1808,7 +1817,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="personal-rsi",
         description="Universal Personal Spe-chan RSI Engine (stdlib-first + optional local Ollama/OpenDecider).",
     )
-    parser.add_argument("--vault", default=None, help="Explicit vault root directory (default: OBSIDIAN_VAULT_ROOT/VAULT_ROOT env or ancestor AGENTS.md).")
+    parser.add_argument("--vault", default=None, help="Explicit vault root directory (default: OBSIDIAN_VAULT_ROOT/VAULT_ROOT env or ancestor VAULT.md/space.md).")
     parser.add_argument("--profile", default=None, help="Explicit path to personal RSI profile JSON.")
     parser.add_argument("--offline", action="store_true", help="Force 100%% offline deterministic mode (skip all loopback HTTP calls).")
 

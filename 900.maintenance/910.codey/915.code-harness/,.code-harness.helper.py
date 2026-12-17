@@ -43,12 +43,25 @@ def _load_fid_resolver_mod():
         _ev = os.environ.get(_ek, "").strip()
         if _ev:
             _ep = _fid_Path(_ev).expanduser()
-            if _ep.is_dir() and ((_ep / "900.maintenance").is_dir() or (_ep / ".obsidian").is_dir() or (_ep / "AGENTS.md").is_file()):
+            if _ep.is_dir() and (
+                (_ep / "VAULT.md").is_file()
+                or (_ep / "space.md").is_file()
+                or (_ep / "900.maintenance").is_dir()  # file-id-bootstrap
+                or (_ep / ".obsidian").is_dir()
+                or ((_ep / "AGENTS.md").is_file() and (_ep / "900.maintenance").is_dir())  # file-id-bootstrap
+            ):
                 _v = _ep.resolve()
                 break
     if _v is None:
         _v = next(
-            (p for p in _fid_Path(__file__).resolve().parents if (p / "900.maintenance").is_dir()),
+            (
+                p
+                for p in _fid_Path(__file__).resolve().parents
+                if (p / "VAULT.md").is_file()
+                or (p / "space.md").is_file()
+                or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+                or (p / "900.maintenance").is_dir()  # file-id-bootstrap
+            ),
             _fid_Path(__file__).resolve().parents[3],
         )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -181,9 +194,9 @@ def _resolve_folder_by_note_id(vault_root, file_id):
         return _FOLDER_ID_CACHE[cache_key]
     fid_re = re.compile(rf"^file_id:\s*[\"']?{re.escape(file_id)}[\"']?\s*$", re.MULTILINE)
     skip_dirs = {
-        "__pycache__", "917.vendor", "vendor", _fid_name("fncb0becba", fallback="919.logs"), "913-007.npz",
-        "914-009.onnx", "914-010.lance", _fid_name("llmwikiraw", fallback="941.raw"), _fid_name("llmwikikb1", fallback="942.wiki"), "948.mistake",
-        _fid_name("l9ks6rw5ak", fallback="420.source"), "_runtime", "audit-wt",
+        "__pycache__", "914.data", "vendor", _fid_name("fncb0becba", fallback="919.logs"), "913-007.npz",
+        "914-009.onnx", "914-010.lance", _fid_name("llmwikiraw", fallback="941.raw"), _fid_name("llmwikikb1", fallback="942.wiki"), "948.mistake",  # R-FID-EXEMPT: retired-bulkhead-guard
+        _fid_name("kwy2cto442", fallback="411.Crawls"), "_runtime", "audit-wt",
     }
     for root, dirs, files in os.walk(vault_root):
         dirs[:] = [
@@ -257,17 +270,23 @@ def get_vault_root():
         if env_root:
             expanded = os.path.abspath(os.path.expanduser(env_root))
             if os.path.isdir(expanded) and (
-                os.path.isdir(os.path.join(expanded, "900.maintenance"))
+                os.path.isfile(os.path.join(expanded, "VAULT.md"))
+                or os.path.isfile(os.path.join(expanded, "space.md"))
+                or os.path.isdir(os.path.join(expanded, "900.maintenance"))  # file-id-bootstrap
                 or os.path.isdir(os.path.join(expanded, ".obsidian"))
-                or os.path.isfile(os.path.join(expanded, "AGENTS.md"))
+                or (os.path.isfile(os.path.join(expanded, "AGENTS.md")) and os.path.isdir(os.path.join(expanded, "900.maintenance")))  # file-id-bootstrap
             ):
                 return expanded
     current = os.path.abspath(os.path.dirname(__file__))
     while True:
         # [[900.maintenance]] - 유지보수 시스템
-        if os.path.isdir(os.path.join(current, _fid_rel("q0xak1fez2", fallback="900.maintenance"))):
+        if os.path.isdir(os.path.join(current, _fid_rel("q0xak1fez2", fallback="900.maintenance"))):  # file-id-bootstrap
             return current
-        if os.path.exists(os.path.join(current, ".obsidian")) and os.path.isfile(os.path.join(current, "AGENTS.md")):
+        if (
+            os.path.isfile(os.path.join(current, "VAULT.md"))
+            or os.path.isfile(os.path.join(current, "space.md"))
+            or (os.path.exists(os.path.join(current, ".obsidian")) and os.path.isdir(os.path.join(current, "900.maintenance")))  # file-id-bootstrap
+        ):
             return current
         parent = os.path.dirname(current)
         if parent == current:
@@ -468,17 +487,24 @@ def find_vault_root(from_file_path=__file__):
         if env_val:
             cand = Path(env_val).expanduser()
             if cand.is_dir() and (
-                (cand / "900.maintenance").is_dir()
+                (cand / "VAULT.md").is_file()
+                or (cand / "space.md").is_file()
+                or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
                 or (cand / ".obsidian").is_dir()
-                or (cand / "AGENTS.md").is_file()
+                or ((cand / "AGENTS.md").is_file() and (cand / "900.maintenance").is_dir())  # file-id-bootstrap
             ):
                 return cand.resolve()
     cur = Path(from_file_path).resolve()
     if cur.is_file():
         cur = cur.parent
-    maint_rel = _fid_rel("q0xak1fez2", fallback="900.maintenance")
+    maint_rel = _fid_rel("q0xak1fez2", fallback="900.maintenance")  # file-id-bootstrap
     for p in (cur, *cur.parents):
-        if (p / maint_rel).is_dir() or (p / "900.maintenance").is_dir():
+        if (
+            (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or (p / maint_rel).is_dir()
+            or (p / "900.maintenance").is_dir()  # file-id-bootstrap
+        ):
             return p
     return Path(get_vault_root())
 

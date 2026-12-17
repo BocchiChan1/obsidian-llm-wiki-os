@@ -6,6 +6,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [3.1.0] - 2026-12-18
+
+### Breaking / Major Governance & Architecture Refinement (`v3.0.0 → v3.1.0`)
+- **2-Tier Root CLI Instruction Architecture (`VAULT.md` + 6 CLI Overlays + 7 L1 `*/AGENTS.md`)**:
+  - Permanently retired root `AGENTS.md`, `.agents/AGENTS.md`, `500.Hub/AGENTS.md`, and `.agents/skills/` (enforcing **`VAULT-SKILL-921-ONLY-01`**: `900.maintenance/920.prompt/921.skill/` is the single skill root; `.agents/skills/` mirroring is strictly forbidden).
+  - Introduced **`VAULT.md`** as the universal Tier-1 Shared Common Baseline inherited by **6 concise Tier-2 CLI-specialized overlays** (`CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `CODEX.md`, `OPENCODE.md`, `GROK.md`), plus upgraded all **7 L1 domain `*/AGENTS.md`** files (`000.Inbox`, `100.Atlas`, `200.Docket`, `300.Field`, `400.Archive`, `400.Archive/480.Publish`, `900.maintenance`) strictly adhering to the H3+ heading floor (`PAT-SKILL-12`).
+  - Codified **`R-SKILL-LANG-01`** (Protocol English default `lang: "en"` with bilingual `aliases:` + `translate_policy: "keep-ko"` for native-language domains).
+- **PMEST v2 Final Operator & Anti-Bloat Slot Standard (`PMEST-KEBAB-AMP-DOLLAR-01` + `PMEST-ALIAS-SLOT-01`)**:
+  - Preserved `-` strictly as single-concept kebab-case (never split into tokens on parse), isolated `&` for intersection (`∩`), `+` for alphabetically sorted union (`∪`), `_` strictly for proper-noun entities / domain codes / `@case_study`, and added the **`$alias` non-tag subtitle/disambiguator slot** (`0` pollution into `matter:`, `energy:`, or `tags:`).
+- **Atlas Worthiness, Pure Academic & Distillation Gates**:
+  - Formalized **`ATLAS-WORTHINESS-GATE-01`** (`REJECT_NON_INFORMATIVE` blocked across all of `100.Atlas`, `origin_chat:` scoping protecting manually authored & `@catalog` notes), **`ATLAS-ACADEMIC-110-120-GATE-01`** (`ACADEMIC_SCHOLARLY` strictly for `110.Science`/`120.Humanities`; `PRACTICAL_NON_ACADEMIC` routed to `150.Practice/` or `320.Lounge/`), **`PURE-KNOWLEDGE-DISTILL-01`**, and **`KOREAN-DISTILL-GATE-01`** (`$0` Groq S0 ZDR synthesis).
+- **Parent-Driven Numbering & Capital-First v2 Clarification (`R-FOLDER-PARENT-NUM-01/02/03` v2)**:
+  - Documented full parent YAML `child_numbering` options (`"001"`, `"000+100"`, `"100+100"`, `"<START>+<STEP>"`, `"decade"`, `"century"`, `"none"`, `child_numbering_exclude`), **Capital-First single Latin letter** casing (NOT PascalCase), lowercase-fixed `001`/`002`/`003` unit-step leaves and `log`/`logs`, plus the explicit POSIX cross-platform lowercase exemption for `900.maintenance/910.codey`..`940.llm-wiki`.
+
+### Added
+- **Vault Mission Control v6.0 Architecture Blueprint (`127.0.0.1:17945`)**:
+  - Expanded Mission Control documentation to v6.0: **14-Theme 1.0x Obsidian Native 2D Flowboard**, per-session `X-VMC-Token` CSRF guard, `POST /api/action/cancel`, zero-lag CSS hover spotlight (`0` `backdrop-filter`, `R-UI-04`), and `14-Theme ↔ 18-Utrskill` control binding (explicitly scoped as architecture blueprint / local app).
+- **`942.wiki/942-500.deep-atlas/` Ontology Hub**:
+  - Added the `942-500.deep-atlas/` hub tier under `900.maintenance/940.llm-wiki/942.wiki/` for deep cross-domain atlas synthesis.
+- **3-Stage Output Boundary Clarification**:
+  - Explicitly defined the lifecycle boundary across `200.Docket/220.Work/223.Deliverables` (completed active work) → `400.Archive/470.Finals/471.Submissions` (read-only archived submission finals) → `400.Archive/480.Publish/{481.Deliverables, 482.Github}` (external deliverables & public GitHub staging).
+
+### Fixed / Hardened
+- **Purged Stale `160.Calendar` / `160-calendar` & Legacy v2 Drift**:
+  - Removed all active `160.Calendar` / `160-calendar` / `wikisub160` references across engine scripts, harnesses, and docs, and hardened `RAW_EXEMPT_PREFIXES` (`220.Work/{221.Mats,222.Drafts,223.Deliverables}`, `410.Library/411.Crawls`, `480.Publish/482.Github`, `500.Hub`).
+- **Directory Hygiene & Deduplication**:
+  - Deduplicated `931.session/931-001.herdr/` into canonical `931.session/931-001.multi-cli/`.
+  - Relocated mobile plugin staging from `914.data/mobile-plugins/` to `916.tools/mobile-plugins/`.
+  - Fixed stray lowercase `500.hub/` references in `README.md` and `README.ko.md` → `500.Hub/`.
+- **Hardened Release Gate, Repatch Engine, `.gitattributes` & Smoke Suite (`v3.1.0`)**:
+  - Upgraded `scripts/audit_public_release.py` Layer 4 to explicitly block retired `AGENTS.md`, `.agents/AGENTS.md`, `500.Hub/AGENTS.md`, `.agents/skills`, `100.Atlas/160.Calendar`, `100.vault/160.calendar`, `921-800.wfskill`, and `931-001.herdr`; added Layer-4 active code regression scanning against `160-calendar`, `wikisub160`, root `AGENTS.md` assertions, `931-001.herdr`, `.agents/skills/loop/SKILL.md`, hardcoded pane IDs (`w\d+:p...`), and private tokens; and enforced presence of `VAULT.md` + 6 CLI overlays + 7 L1 `*/AGENTS.md`.
+  - Updated `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.1.0"`) so `--mode upgrade` non-destructively installs missing `VAULT.md` + 6 CLI overlays + 7 canonical L1 `*/AGENTS.md` (`allow_overwrite=False`), refreshes `912-005.yaml/,.yaml.vault.agents-map.yaml`, protects both numbered `914.data/{914-009.onnx,914-010.lance}` and unnumbered `914.data/{onnx,lance}`, and surfaces non-destructive cleanup `warnings` for retired v2/v3.0 artifacts; standardized `.gitattributes` LF/CRLF rules; and expanded `tests/test_public_smoke.py` (`9/9 PASS`) with real v2-upgrade E2E and Layer-4 regression traps.
+  - Synchronized truthful shipped counts (`912-001.py/`: 23 shipped Python scripts; `915.code-harness/`: 18 shipped core modules vs 47-module full production reference blueprint in `docs/01`), explicit blueprint annotations, dual `914.data/{onnx,lance}` layout docs, and `PAT-SKILL-12` compliance across `README.md`, `README.ko.md`, `VAULT.md`, 6 CLI overlays, 7 L1 `*/AGENTS.md`, and `docs/01`–`08`.
+
+---
+
 ## [3.0.0] - 2026-12-18
 
 ### Breaking / Major Structural Architecture (`v2.0.x → v3.0.0`)

@@ -26,22 +26,66 @@ func execCommandHidden(ctx context.Context, name string, args ...string) *exec.C
 	return cmd
 }
 
-// isVaultRootDir checks whether dir is a valid vault anchor directory:
-// base name is "space" (case-insensitive) and contains a regular AGENTS.md file.
+// hasPrimaryVaultMarker reports whether dir contains an unambiguous v3 vault
+// root marker: VAULT.md, space.md, or an .obsidian directory.
+func hasPrimaryVaultMarker(dir string) bool {
+	if dir == "" {
+		return false
+	}
+	if info, err := os.Stat(filepath.Join(dir, "VAULT.md")); err == nil && !info.IsDir() {
+		return true
+	}
+	if info, err := os.Stat(filepath.Join(dir, "space.md")); err == nil && !info.IsDir() {
+		return true
+	}
+	if info, err := os.Stat(filepath.Join(dir, ".obsidian")); err == nil && info.IsDir() {
+		return true
+	}
+	return false
+}
+
+// hasVaultMarker reports whether dir contains a vault root marker: VAULT.md,
+// space.md, .obsidian directory, or legacy AGENTS.md fallback.
+func hasVaultMarker(dir string) bool {
+	if hasPrimaryVaultMarker(dir) {
+		return true
+	}
+	if dir == "" {
+		return false
+	}
+	if info, err := os.Stat(filepath.Join(dir, "AGENTS.md")); err == nil && !info.IsDir() {
+		return true
+	}
+	return false
+}
+
+// isVaultRootDir checks whether dir is a valid vault root directory:
+// contains VAULT.md, space.md, or .obsidian (for any vault directory name),
+// or legacy AGENTS.md when anchored by base name "space" or a maintenance
+// folder underneath (preventing nested L1 */AGENTS.md directories from
+// hijacking ancestor walk-up).
 func isVaultRootDir(dir string) bool {
 	if dir == "" {
 		return false
 	}
 	clean := filepath.Clean(dir)
-	if !strings.EqualFold(filepath.Base(clean), "space") {
-		return false
+	if hasPrimaryVaultMarker(clean) {
+		return true
 	}
-	info, err := os.Stat(filepath.Join(clean, "AGENTS.md"))
-	return err == nil && !info.IsDir()
+	if info, err := os.Stat(filepath.Join(clean, "AGENTS.md")); err == nil && !info.IsDir() {
+		if strings.EqualFold(filepath.Base(clean), "space") {
+			return true
+		}
+		// O(1) stat-only check during ancestor walk-up (never trigger recursive folder scan).
+		if mInfo, mErr := os.Stat(filepath.Join(clean, "900.maintenance")); mErr == nil && mInfo.IsDir() { // R-FID-EXEMPT: root-anchor-stat
+			return true
+		}
+	}
+	return false
 }
 
-// walkUpForVaultRoot walks upward from startDir looking for a directory whose
-// base name is "space" and which contains AGENTS.md.
+// walkUpForVaultRoot walks upward from startDir looking for a valid vault root
+// directory containing VAULT.md, space.md, .obsidian, or legacy AGENTS.md.
 func walkUpForVaultRoot(startDir string) (string, bool) {
 	if startDir == "" {
 		return "", false
@@ -67,14 +111,14 @@ func walkUpForVaultRoot(startDir string) (string, bool) {
 }
 
 // findVaultRoot discovers the Obsidian vault root directory anchored by
-// folder name "space" + "AGENTS.md".
+// VAULT.md, space.md, .obsidian, or legacy AGENTS.md fallback.
 func findVaultRoot(startDir string) (string, error) {
 	if envRoot := strings.TrimSpace(os.Getenv("VAULT_ROOT")); envRoot != "" {
 		if isVaultRootDir(envRoot) {
 			return filepath.Clean(envRoot), nil
 		}
-		// Also accept VAULT_ROOT directly if it contains AGENTS.md even in custom test roots.
-		if info, err := os.Stat(filepath.Join(envRoot, "AGENTS.md")); err == nil && !info.IsDir() {
+		// Also accept VAULT_ROOT directly if it contains VAULT.md / space.md / .obsidian / legacy AGENTS.md even in custom test roots.
+		if hasVaultMarker(envRoot) {
 			return filepath.Clean(envRoot), nil
 		}
 	}
@@ -94,14 +138,14 @@ func findVaultRoot(startDir string) (string, error) {
 		}
 	}
 
-	// Fallback: check current directory if it contains AGENTS.md + 900.maintenance
+	// Fallback: check current directory if it is a valid vault root.
 	if cwd, err := os.Getwd(); err == nil && cwd != "" {
-		if info, err := os.Stat(filepath.Join(cwd, "AGENTS.md")); err == nil && !info.IsDir() {
+		if isVaultRootDir(cwd) {
 			return filepath.Clean(cwd), nil
 		}
 	}
 
-	return "", errors.New("vault root (space/AGENTS.md) not found")
+	return "", errors.New("vault root (VAULT.md / space.md / .obsidian) not found")
 }
 
 // isRegularFile checks that path exists and is not a directory.

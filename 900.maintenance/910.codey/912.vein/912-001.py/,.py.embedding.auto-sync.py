@@ -46,7 +46,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -68,14 +75,29 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
-VAULT = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next(
-        (p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():
+                return ep
+    return next(
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
         Path(__file__).resolve().parents[4],
     )
-)
+
+
+VAULT = _resolve_vault_root()
 KST = timezone(timedelta(hours=9))
 
 PY_DIR = VAULT / _fid_rel("jykjezukut", fallback="900.maintenance/910.codey/912.vein/912-001.py")
@@ -329,7 +351,11 @@ if __name__ == "__main__":
 
 
 def test_embedding_auto_sync_contract() -> None:
-    assert (VAULT / "AGENTS.md").is_file()
+    assert (
+        (VAULT / "VAULT.md").is_file()
+        or (VAULT / "space.md").is_file()
+        or (VAULT / "900.maintenance").is_dir()
+    )
     assert callable(_run_py_module)
     assert callable(sync_memory_npz)
     assert callable(sync_harrier_lancedb)

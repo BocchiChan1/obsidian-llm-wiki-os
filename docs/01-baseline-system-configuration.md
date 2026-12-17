@@ -1,6 +1,6 @@
-# 01. 상시 운영 기본 시스템 구성 백과사전 (Obsidian LLM-Wiki OS Baseline — v3.0.0)
+# 01. 상시 운영 기본 시스템 구성 백과사전 (Obsidian LLM-Wiki OS Baseline — v3.1.0)
 
-> 본 문서는 **Obsidian LLM-Wiki OS (`https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`)**를 무중단으로 운영하기 위한 **Windows 3-Tier 시스템·하드웨어 권장사양 · OS 무창 데몬·스케줄러(`913.shell`) · 스페짱(Spe-chan) 로컬 3-Model CoT · Turbo Hybrid(`bm25s`+Hub-Damped PPR+3-Way RRF) & OSK 4-Step 실측 최적화(`914.data`) · 6-패널 멀티 CLI 오케스트레이션 · Unified Domain Supervisor Fleet · Native Desktop Mission Control(`:17945`) · `OpenDecider` 4-Stage · `47+` 자율 방어 코드 하네스 모듈 카탈로그(`915.code-harness`) · `gscan` 5-Layer Git Pre-Push 보안 게이트 · 11종 범용 & 3-Tier 하드포크 플러그인 · 격리 브라우저/동기화/보안 백업**의 보편 레퍼런스 명세서입니다. (`v3.0.0` 구조 개편 및 보안 게이트 상세: [`08. v3.0.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md))
+> 본 문서는 **Obsidian LLM-Wiki OS (`https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`)**를 무중단으로 운영하기 위한 **Windows 3-Tier 시스템·하드웨어 권장사양 · OS 무창 데몬·스케줄러(`913.shell`) · 스페짱(Spe-chan) 로컬 3-Model CoT · Turbo Hybrid(`bm25s`+Hub-Damped PPR+3-Way RRF) & OSK 4-Step 실측 최적화(`914.data`) · 6-패널 멀티 CLI 오케스트레이션 · Unified Domain Supervisor Fleet · Vault Mission Control v6.0 블루프린트(`:17945`) · `OpenDecider` 4-Stage · `915.code-harness` 18종 기본 탑재 코어 / 47모듈 풀 레퍼런스 카탈로그 · `gscan` 5-Layer Git Pre-Push 보안 게이트 · 11종 번들 범용 & 3-Tier 하드포크 플러그인 · 격리 브라우저/동기화/보안 백업**의 보편 레퍼런스 명세서입니다. (`v3.1.0` 구조 개편 및 보안 게이트 상세: [`08. v3.1.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md))
 
 ---
 
@@ -35,7 +35,7 @@
 | **`127.0.0.1:9210`** | Isolated Agent Browser MCP (`/mcp`) | 멀티 CLI가 공용으로 연결하는 **Streamable HTTP 브라우저 MCP 서버** |
 | **`127.0.0.1:11434`** | `Ollama` 싱글톤 | 로컬 **3-Model CoT** (`Qwen3.8-4B` / `ImaJev-2B` / `Spark-X2.6-1.7B`), `opendecider-small`, `nomic-embed-text-v1.5` 상시 서빙 |
 | **`127.0.0.1:17940`** | **`vault-hub.exe` (Go 무의존성 제어 평면)** | **4MB 힙 · `<2ms` 인메모리 캐시 & 데몬 관제 허브** (`/health`, `/id`, `/agents-map`, `/home-stats`, `/grep`, `/ruskill`, `/daemons`, `/refresh`) |
-| **`127.0.0.1:17945`** | **Native Desktop Mission Control (Loopback HTTP/SSE)** | **Unified Domain Supervisor Fleet 관제 · 1.0x 네이티브 2D Flowboard · 세션별 `X-VMC-Token` CSRF 보호** (`vault-control-center` 플러그인 연동) |
+| **`127.0.0.1:17945`** | **Vault Mission Control v6.0 *(Blueprint / Local App)*** | **14-Theme 1.0x Obsidian Native 2D Flowboard · `14-Theme ↔ 18-Utrskill` 바인딩 · 세션별 `X-VMC-Token` CSRF · `POST /api/action/cancel` · 제로-렉 CSS 호버 스포트라이트(`backdrop-filter` 0건)** (`vault-control-center` 연동) |
 | **`127.0.0.1:18793`** | `llm-wiki-readonly-chat.py` (Read-Only 웜 데몬) | **`sys.addaudithook` 커널 레벨 Read-Only 감옥** 위에서 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) + `LanceDB` + 3-Model CoT 하이브리드 검색 및 `/reload` 무중단 인덱스 핫리로드 수행 |
 | **`127.0.0.1:27129`** | `safe-startup-mediator` Ghost Bridge | 포커스 탈취 없는 옵시디언 플러그인 무중단 리로드(`reload-plugin`) · `data.json` 안전 비활성화 · DOM 시각 QA 브릿지 |
 
@@ -51,9 +51,9 @@
 | `01` | `obsidian-vector-db-sync` | 매 `30분` (`PT30M`) | 파일 해시 변경분만 무창 증분 벡터 임베딩 갱신(`embedding.auto-sync.py`) 후 `:18793/reload` 무중단 핫리로드 |
 | `02` | `registry-auto-id` | 로그온 + 주기 스캔 | 신규 생성 마크다운 문서의 10자리 불변 `file_id` 및 폴더 `file_id` 맵(`folder-file-id-map.json`) 자동 갱신 |
 | `03` | `ghost-outlink-healer` | 일일 1회 | 끊어진 유령 아웃링크(`ids_outlink`) 탐지 및 벡터·레지스트리 기반 자동 치유 |
-| `04` | `sync-cli-constitution` | 변경 감지 / 일일 | `920.prompt/921.skill` SSOT → `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`·`.agents/skills`·`.cursor/rules` 정기 동기화 |
-| `05` | `code-harness-daily-audit` | 일일 1회 | 47+ 코드 하네스 메쉬 · Rust `truskill` 15편 헌법(`921-800.ruskill`) 준수 여부 · `folder-resolver.py` 100% 커버리지 자동 감사 |
-| `06` | `autonomous-surface-loop` | 상시 / 주기 워치 | `AGENTS.md`, `500.Hub/`, `922.baking`, `921.skill`(`921-500.utrskill` 포함), 표면 폴더(`000.Inbox`~`400.Archive`) 무결성 감시 |
+| `04` | `sync-cli-constitution` | 변경 감지 / 일일 | `920.prompt/921.skill` 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`) → `VAULT.md` + 6종 CLI 오버레이(`CLAUDE`~`GROK`) · `.cursor/rules` 정기 동기화 (`.agents/skills/` 미러링 영구 금지) |
+| `05` | `code-harness-daily-audit` | 일일 1회 | `915.code-harness/` 코어 하네스 메쉬(18종 기본 탑재 / 47모듈 설계 참조) · Rust `truskill` 15편 헌법(`921-800.ruskill`) 준수 여부 · `folder-resolver.py` 100% 커버리지 자동 감사 |
+| `06` | `autonomous-surface-loop` | 상시 / 주기 워치 | `VAULT.md` + 7개 L1 `*/AGENTS.md`, `500.Hub/`, `922.baking`, `921.skill`(`921-500.utrskill` 포함), 표면 폴더(`000.Inbox`~`400.Archive`) 무결성 감시 |
 | `07` | `blunder-embed-sync` | 변경 감지 폴링 | `921-300.corskill/*-blunders.md` 통합 블런더 SSOT의 `nomic-embed-text-v1.5` 768d NPZ 임베딩 갱신 |
 | `08` | `inbox-activity-log` | 주기 스캔 | `000.Inbox` 및 `400.Archive` 유입 파일 활동 감사 로깅 (`490.logs`) |
 | `09` | `vault-git-and-snapshot-backup` | 주기 / 일일 | 싱글톤 락 기반 Git 자동 백업 및 외장 증분 암호화 스냅샷 생성 (`vault-hub :17940` RAM 감사 연동) |
@@ -77,18 +77,19 @@
 | **확률 라우터 (SLM)** | **`OpenDecider-small`** (`opendecider-small:latest`) | Ollama (`:11434`) → `:8000` | Calibrated SLM | 단일 순전파 확률 `p` 산출 (`p >= 0.85` `sharp` 시 LLM 없이 파이썬 도구 즉시 실행 `hsolve`) |
 | **경량 블런더 원장 임베딩** | **`nomic-embed-text-v1.5`** | Ollama (`:11434`) + `912-011.npz` | `768d` | `921-300.corskill/*-blunders.md` 통합 블런더 SSOT 초고속 유사도 회상(`embedding.memory.py`) |
 
-### 2.2. `LanceDB` (`914-010.lance/`) 3대 하이브리드 테이블 & 무중단 증분 동기화 구조
+### 2.2. `LanceDB` (`914-010.lance/` · `lance/` 이중 자동 감지) 3대 하이브리드 테이블 & 무중단 증분 동기화 구조
+> **이중 경로 자동 감지 (`914.data/`)**: 로컬 모델 및 벡터 DB는 번호형 `914.data/{914-009.onnx, 914-010.lance}`와 비번호형 `914.data/{onnx, lance}` 레이아웃을 **모두 자동 감지**하며, 두 경로 모두 `.gitignore`와 `scripts/repatch_existing_vault.py` 보호 대상입니다.
 1. **`llm_wiki.lance`**: `942.wiki` 허브 + `941.raw` 정본 마크다운 본문/헤딩 청크 하이브리드 인덱스 (Dense Vector + BM25 Full-Text).
 2. **`skills_compact.lance`**: `920.prompt/921.skill` 8계층 스킬(`921-000.cskill`..`921-500.utrskill`..`921-800.ruskill`) + `912-001.py` 도구 매핑 전용 압축 인덱스 (`hskill`, `hcode` 0.1초 응답).
 3. **`selective_docs.lance`**: 15편 분자 헌법(`921-800.ruskill`) 및 핵심 아키텍처 정밀 검색 테이블.
 - **무중단 핫리로드 루프**: `embedding.auto-sync.py`가 파일 해시 변경분만 증분 임베딩한 뒤 `POST http://127.0.0.1:18793/reload`를 호출하여 옵시디언 내장 Read-Only 챗봇이 재시작 없이 즉시 최신 노트를 참조합니다.
 
-### 2.3. 스페짱(Spe-chan) AI OSK 4-Step + `v3.0.0` Turbo Hybrid 최적화 & 1초 롤백
+### 2.3. 스페짱(Spe-chan) AI OSK 4-Step + `v3.1.0` Turbo Hybrid 최적화 & 1초 롤백
 1. **Step 1 — Windows NTFS WAL 동시성 검증**: SQLite WAL 모드 동시 읽기 **`14,034`회 오류 `0`건** 달성.
 2. **Step 2 — 외부 `%LOCALAPPDATA%` SQLite BM25 사이드카**: 볼트 외부 로컬 SSD에 배치하여 콜드 쿼리 **`1.11~3.52 ms` (`25×` 가속)**, 1파일 증분 갱신 **`8.39 ms`** 달성 (즉시 롤백: `VAULT_NO_LEXICAL_SQLITE=1`).
 3. **Step 3 — OSK Fusion + `Harrier-OSS-v1-0.6B` 실측 코사인 하한(`0.624`)**: **`MRR +0.0347`** 개선 및 음성대조(Negative Control) 기권 **`10/10`** (`100%` 근거 외 추측 차단, 즉시 롤백: `VAULT_NO_OSK_FUSION=1`).
 4. **Step 4 — SHA-256 규범 노후화 추적기(`recheck-tracker`)**: 헌법·스킬·코드 변경 시 종속 문서 노후화 자동 검출 (즉시 롤백: `VAULT_NO_STALENESS_LINT=1`).
-5. **`v3.0.0` Turbo Hybrid Retrieval (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**: `bm25s` mmap 어휘 검색 + 허브 차수 감쇠 개인화 페이지랭크(Hub-Damped PPR) + 3-Way RRF(`k=30`) + mtime 캐시 결합 (즉시 롤백: `VAULT_NO_TURBO_HYBRID=1`, 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md)).
+5. **`v3.1.0` Turbo Hybrid Retrieval (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**: `bm25s` mmap 어휘 검색 + 허브 차수 감쇠 개인화 페이지랭크(Hub-Damped PPR) + 3-Way RRF(`k=30`) + mtime 캐시 결합 (즉시 롤백: `VAULT_NO_TURBO_HYBRID=1`, 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md)).
 
 ---
 
@@ -112,23 +113,25 @@
 - **`enforce-hydrogen.py` (서브에이전트 모델 라우팅 강제)**: 저품질 레거시 경량 모델 호출을 런타임에 즉시 차단(`deny`)하고 검증된 고속 모델 계층 또는 세션 상속(`inherit`)만 허용합니다.
 - **`intent.constraint-gate.py`**: 사용자가 명시적으로 배제한 대체 기술·구조를 무단 삽입하려는 파일 쓰기를 즉시 거부합니다.
 
-### 3.3. `.agents/skills/` 보편 CLI 네이티브 스킬 목록 (`7종`)
+### 3.3. `921.skill/` 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`) & 핵심 보편 스킬 도메인 (`7종`)
 
-| 순번 | 스킬 폴더명 (`.agents/skills/`) | 핵심 기능 및 자동 활성화 시점 |
+> **`VAULT-SKILL-921-ONLY-01` (`v3.1.0`)**: `.agents/skills/` 복제 미러는 영구 퇴역되었습니다. 아래 7종 핵심 보편 스킬과 모든 도메인·규칙·블런더 문서는 오직 **`900.maintenance/920.prompt/921.skill/`** 단일 정본에서만 관리됩니다.
+
+| 순번 | 핵심 보편 스킬 도메인 (`921.skill/` SSOT) | 핵심 기능 및 자동 활성화 시점 |
 |:---:|:---|:---|
-| `01` | **`agent-desktop`** | OS 네이티브 접근성 트리(UIA) 기반 무간섭 데스크톱 앱 검사·검증 표준 (픽셀 추측 금지) |
-| `02` | **`bases`** | 옵시디언 코어 데이터베이스 뷰(`.base`) 필터·수식·카드 레이아웃 설계 규격 |
-| `03` | **`browser-automation`** | 사용자의 일상 브라우저와 분리된 격리 브라우저(`127.0.0.1:9210/mcp`) 백그라운드 제어 표준 |
-| `04` | **`canvas.json`** | 옵시디언 JSON Canvas(`.canvas`) 노드·엣지·그룹 시각 다이어그램 및 Lean-Math 원자 맵 규격 |
-| `05` | **`loop`** | `/loop` 명시 호출 시 테스트+로그+재작업을 `Pass`까지 반복하는 자율 검증 루프 |
-| `06` | **`markdown`** | 볼트 마크다운 헤딩·리스트·수식·폴더 구조 및 PMEST v2 YAML 프론트매터 작성 표준 |
-| `07` | **`test-code-inspector`** | `911.test` **10-Layer** 정적·동적·복잡도·퍼징 코드 검수 및 3단계 승격 게이트 (`tcheck`) |
+| `01` | **`agent-desktop`** (`921-200.taskill`) | OS 네이티브 접근성 트리(UIA) 기반 무간섭 데스크톱 앱 검사·검증 표준 (픽셀 추측 금지) |
+| `02` | **`bases`** (`921-100.txskill`) | 옵시디언 코어 데이터베이스 뷰(`.base`) 필터·수식·카드 레이아웃 설계 규격 |
+| `03` | **`browser-automation`** (`921-200.taskill`) | 사용자의 일상 브라우저와 분리된 격리 브라우저(`127.0.0.1:9210/mcp`) 백그라운드 제어 표준 |
+| `04` | **`canvas.json`** (`921-100.txskill`) | 옵시디언 JSON Canvas(`.canvas`) 노드·엣지·그룹 시각 다이어그램 및 Lean-Math 원자 맵 규격 |
+| `05` | **`loop`** (`921-400.wfskill`) | `/loop` 명시 호출 시 테스트+로그+재작업을 `Pass`까지 반복하는 자율 검증 루프 |
+| `06` | **`markdown`** (`921-100.txskill`) | 볼트 마크다운 H3+ 헤딩(`PAT-SKILL-12`), `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` 및 YAML 작성 표준 |
+| `07` | **`test-code-inspector`** (`921-000.cskill`) | `911.test` **10-Layer** 정적·동적·복잡도·퍼징 코드 검수 및 3단계 승격 게이트 (`tcheck`) |
 
 ---
 
-## 4. Complete `47`-Module `915.code-harness/` Kernel & Self-Healing Architecture Catalog
+## 4. `915.code-harness/` Kernel & Self-Healing Catalog (18 Shipped Core Modules / 47-Module Full Reference Blueprint)
 
-볼트의 물리적 질서와 데이터 무결성을 수호하는 `900.maintenance/910.codey/915.code-harness/` 계층의 **`47`개 표준 방어·제어·복구 모듈 패턴**입니다 (v2.0.0에서 `,.code-harness.control-tower.py` 중앙 제어 평면 모듈이 추가되었습니다).
+> **기본 탑재 vs. 풀 레퍼런스 블루프린트 구분**: 본 공개 저장소의 `900.maintenance/910.codey/915.code-harness/`에는 즉시 실행 가능한 **핵심 18개 모듈**(`#03 decider-engine`, `#06 file-resolver`, `#07 file-tracker`, `#09 folder-resolver`, `#12 harrier-decider`, `#13 helper`, `#14 id`, `#15 lookup-paths`, `#20 model-lifecycle`, `#26 preop-backup`, `#28 raw-guard`, `#30 registry-lock`, `#31 registry`, `#33 safety-governor`, `#35 sentinel`, `#42 test-gate`, `#43 variable`, `#47 yaml`)이 기본 탑재되어 있습니다. 아래 표의 나머지 29개 항목(`control-tower.py`, `outlink-healer.py` 등)은 대규모 프로덕션 볼트 확장 시 참조할 수 있는 **전체 47-모듈 레퍼런스 블루프린트 패턴**입니다.
 
 | 순번 | 모듈 파일명 (`915.code-harness/`) | 대표 공개 심볼 | 핵심 아키텍처 방어·제어·복구 역할 |
 |:---:|:---|:---|:---|
@@ -159,7 +162,7 @@
 | `25` | `,.code-harness.plugin.variable.py` | — | 옵시디언 플러그인 제어용 공통 설정 상수 모듈 |
 | `26` | `,.code-harness.preop-backup.py` | `find_vault_root`, `find_zstd`, `ensure_preop_backup` | 대규모 리네임·마이그레이션 직전 볼트 외부 `zstd` 초고속 사전 스냅샷 백업 생성·복원 안전망 |
 | `27` | `,.code-harness.py-update-log.py` | `rel`, `sha256_file`, `iter_py_files` | 볼트 내 모든 `.py` 코드의 SHA256 변경 이력을 `919.logs`에 자동 기록하는 코드 감사기 |
-| `28` | `,.code-harness.raw-guard.py` | `find_vault_root`, `now_iso`, `today_str` | 표면 폴더(`000.Inbox`~`400.Archive`) 일반 `.md` 생성을 감지해 `941.raw/`로 즉시 이관(`200.Docket/220.Work/222.Drafts/` · `400.Archive/410.Library/411.Crawls/` · `400.Archive/480.Publish/482.Github/` · `500.Hub/` 예외)하고 `,.map.*`·`,.base.*` 자동 갱신 |
+| `28` | `,.code-harness.raw-guard.py` | `find_vault_root`, `now_iso`, `today_str` | 표면 폴더(`000.Inbox`~`400.Archive`) 일반 `.md` 생성을 감지해 `941.raw/`로 즉시 이관(`RAW_EXEMPT_PREFIXES`: `200.Docket/220.Work/{221.Mats,222.Drafts,223.Deliverables}` · `400.Archive/410.Library/411.Crawls/` · `400.Archive/480.Publish/482.Github/` · `500.Hub/`)하고 `,.map.*`·`,.base.*` 자동 갱신 |
 | `29` | `,.code-harness.recovery-harness.py` | `resolve_vault_root`, `now_iso`, `sha12_bytes` | 비정상 작업 중단·파일 손상 감지 시 체크포인트 및 SHA12 대조 기반 자동 복구 하네스 |
 | `30` | `,.code-harness.registry-lock.py` | `RegistryLockTimeout`, `lock_depth`, `registry_lock` | 멀티 에이전트 동시 접근 시 레지스트리 경합을 막는 공유 락(`RegistryLock`) 및 원자적 파일 쓰기(`atomic_write_text`) |
 | `31` | `,.code-harness.registry.py` | `load_registry_text`, `save_registry_text`, `update_registry_text` | 레지스트리 마크다운 테이블 로드·저장·인덱싱 단일 책임 모듈 |
@@ -219,8 +222,8 @@
 | **시각화·다이어그램** | `obsidian-excalidraw-plugin`, `drawio-obsidian`, `floating-toc`, `obsidian-footnotes` | 아키텍처 스케치, SVG 다이어그램, 장문 목차 탐색, 학술 각주 관리 |
 
 ### 5.4. `.obsidian/` 코어 설정 운영 4대 철칙
-1. **표면 뷰(`{folder}.md` + `,.map.*` + `,.base.*`)와 본문(`941.raw`) 물리 분리**: 파일 탐색기 트리가 대량 노트로 마비되지 않도록 표면 폴더는 안내판과 데이터베이스 뷰만 렌더링 (`500.Hub/` 플랫 5포털 · `222.Drafts/` · `411.Crawls/` · `482.Github/` 예외).
-2. **하드포크 격리 & 모바일 34KB 분리 (`R-PLUGIN-FORK-01` · `R-MOBILE-PLUGIN-OVERLAY-01`)**: 커스텀 개조 플러그인은 독립 ID로 포크해 `Update All` 충돌을 영구 차단하고, 모바일 경량 빌드는 `914.data/mobile-plugins/`에 분리 보관.
+1. **표면 뷰(`{folder}.md` + `,.map.*` + `,.base.*`)와 본문(`941.raw`) 물리 분리**: 파일 탐색기 트리가 대량 노트로 마비되지 않도록 표면 폴더는 안내판과 데이터베이스 뷰만 렌더링 (`500.Hub/` 플랫 5포털 · `220.Work/{221.Mats,222.Drafts,223.Deliverables}` · `411.Crawls/` · `482.Github/` 예외).
+2. **하드포크 격리 & 모바일 34KB 분리 (`R-PLUGIN-FORK-01` · `R-MOBILE-PLUGIN-OVERLAY-01`)**: 커스텀 개조 플러그인은 독립 ID로 포크해 `Update All` 충돌을 영구 차단하고, 모바일 경량 빌드는 **`916.tools/mobile-plugins/`**에 분리 보관.
 3. **Electron `Partitions` 보존 원칙**: 캐시 정리 시 `IndexedDB` 및 순수 Chromium 캐시만 정리하고, 플러그인 활성화 토큰이 담긴 `Partitions` 폴더는 절대 이동·삭제하지 않아 Restricted Mode 초기화 사고를 원천 방지.
 4. **Zero-Lag 컴포지터 & Data-Race 가드 (`R-UI-04` · `R-DATA-RACE-01`)**: 전역 `backdrop-filter` `0건`, 실행 중 플러그인 `data.json` 수정 전 Ghost Bridge `:27129` `disableOnly:true` 선행 언로드.
 

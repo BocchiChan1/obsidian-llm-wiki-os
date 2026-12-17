@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obsidian-llm-wiki-os-ai-stack"
-version = "3.0.0"
+version = "3.1.0"
 description = "Local 3-Model CoT (Spe-chan OSK), Turbo Hybrid BM25s+PPR+3-Way RRF, LanceDB Hybrid RAG, OpenDecider, and 10-Layer tcheck stack for Obsidian LLM-Wiki OS"
 readme = "README.md"
 requires-python = ">=3.12"

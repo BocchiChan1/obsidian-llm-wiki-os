@@ -21,7 +21,29 @@ from datetime import datetime
 # Vault 루트: 환경변수 > __file__ 위치 추정 (절대경로 하드코딩 제거)
 # script: vault/900.maintenance/910.codey/912.vein/912-001.py/,.py.sync.cli.py
 # parents: [0]=912-001.py [1]=912.vein [2]=910.codey [3]=900.maintenance [4]=vault
-_VAULT = Path(os.environ.get("OBSIDIAN_VAULT_ROOT") or next((p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()), Path(__file__).resolve().parents[4]))
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
+        Path(__file__).resolve().parents[4],
+    )
+
+
+_VAULT = _resolve_vault_root()
 
 # ── 자동 탐지 (접미사 기반 — 번호 변경 시 코드 수정 불필요) ──
 import importlib.util as _ilu
@@ -62,9 +84,9 @@ _SKILL = _VAULT / _disc.find("920.prompt", "skill")
 
 _CC_PROJECT_SLUG = str(_VAULT).replace(":\\", "--").replace("\\", "-").replace("/", "-").strip("-")
 CC_MEMORY = Path.home() / ".claude" / "projects" / _CC_PROJECT_SLUG / "memory"
-# 948.mistake: 로컬 에이전트 실수·교훈 SSOT (Claude/Gemini/Codex/Grok/Cursor 공유)
-# [[930.agent]] - AI 작업공간
-VAULT_MEMORY = _VAULT / "900.maintenance/940.llm-wiki/948.mistake"
+# 921-300.corskill: 로컬 에이전트 실수·교훈 SSOT (Claude/Gemini/Codex/Grok/Cursor 공유)
+# [[920.prompt]] - 스킬·규칙 SSOT
+VAULT_MEMORY = _VAULT / "900.maintenance/920.prompt/921.skill/921-300.corskill"  # R-FID-EXEMPT: sync-cli-ssot
 MANIFEST = VAULT_MEMORY / ".sync_manifest.json"
 
 GEMINI_MEMORY = Path.home() / ".gemini" / "memory"
@@ -73,7 +95,11 @@ GEMINI_FILE = "GEMINI.md"
 
 CODEX_MEMORY = Path.home() / ".codex" / "memories"
 CODEX_VAULT = VAULT_MEMORY
-CODEX_AGENTS = _VAULT / "AGENTS.md"
+CODEX_AGENTS = (
+    _VAULT / "VAULT.md"
+    if (_VAULT / "VAULT.md").is_file()
+    else (_VAULT / "space.md" if (_VAULT / "space.md").is_file() else _VAULT / "CODEX.md")
+)
 
 GROK_VAULT = VAULT_MEMORY
 
@@ -110,12 +136,12 @@ SKILLS_MANIFEST = _SKILL / ".skills_sync_manifest.json"
 
 SYNC_PATTERN = ",.memory.*.md"
 INDEX_FILE = "MEMORY.md"
-_SKIP_FILES = {"desktop.ini", ".gitkeep", "948.mistake.md", ".sync_manifest.json"}
+_SKIP_FILES = {"desktop.ini", ".gitkeep", "921-300.corskill.md", ".sync_manifest.json"}
 _SKIP_PREFIX = "README."
 
 # 922.memory is retired. Memory hub sync stays off. Skills and commands sync still run.
 MEMORY_SYNC_ENABLED = False
-# 2026-11-08: 940.llm-wiki (931.raw, 933.wiki, 948.mistake) MUST NEVER sync with CLI local memories
+# 2026-11-08: 940.llm-wiki & 921-300.corskill MUST NEVER sync with CLI local memories
 # (~/.claude, ~/.gemini, ~/.codex, ~/.cursor, ~/.grok) to prevent massive token waste on every CLI turn.
 LLM_WIKI_SYNC_FORBIDDEN = True
 
@@ -282,7 +308,7 @@ def run_sync(dry_run: bool = False, direction: str = "both"):
 
 
 def run_gemini_sync(dry_run: bool = False) -> int:
-    """948.mistake/ ↔ ~/.gemini/memory/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
+    """921-300.corskill/ ↔ ~/.gemini/memory/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
     if not MEMORY_SYNC_ENABLED:
         return _memory_sync_disabled("gemini memory sync", dry_run)
     GEMINI_VAULT.mkdir(parents=True, exist_ok=True)
@@ -331,7 +357,7 @@ def run_gemini_sync(dry_run: bool = False) -> int:
 
 
 def run_codex_sync(dry_run: bool = False) -> int:
-    """948.mistake/ ↔ ~/.codex/memories/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
+    """921-300.corskill/ ↔ ~/.codex/memories/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
     if not MEMORY_SYNC_ENABLED:
         return _memory_sync_disabled("codex memory sync", dry_run)
     if not CODEX_MEMORY.parent.exists():
@@ -402,7 +428,7 @@ def find_grok_memory_dir() -> Path:
 
 
 def run_grok_sync(dry_run: bool = False) -> int:
-    """948.mistake/ ↔ ~/.grok/memory/<project-slug>-<hash8>/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
+    """921-300.corskill/ ↔ ~/.grok/memory/<project-slug>-<hash8>/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
     if not MEMORY_SYNC_ENABLED:
         return _memory_sync_disabled("grok memory sync", dry_run)
     GROK_VAULT.mkdir(parents=True, exist_ok=True)
@@ -453,7 +479,7 @@ def run_grok_sync(dry_run: bool = False) -> int:
 
 
 def run_cursor_sync(dry_run: bool = False) -> int:
-    """948.mistake/ ↔ ~/.cursor/projects/<slug>/memory/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
+    """921-300.corskill/ ↔ ~/.cursor/projects/<slug>/memory/ 전체 파일 양방향 동기화 (mtime 최신 우선)."""
     if not MEMORY_SYNC_ENABLED:
         return _memory_sync_disabled("cursor memory sync", dry_run)
     CURSOR_VAULT.mkdir(parents=True, exist_ok=True)
@@ -1034,11 +1060,11 @@ ROOT_CUSTOM_MIRRORS = (
     ("GROK.md", ",.custom.cli.grok.md", "custgrkcli1"),
     ("CLAUDE.md", ",.custom.cli.claude.md", "custcldcli1"),
     ("CODEX.md", ",.custom.cli.codex.md", "custcdxcli1"),
-    ("AGENTS.md", ",.custom.cli.agents.md", "custagtcli1"),
+    ("VAULT.md", ",.custom.cli.vault.md", "custvltcli1"),
     ("CURSOR.md", ",.custom.cli.cursor.md", "custcurcli1"),
 )
 # [[920.prompt]] - 프롬프트
-_CUSTOM_DIR = _VAULT / "900.maintenance/920.prompt/928.custom"
+_CUSTOM_DIR = _VAULT / "900.maintenance/920.prompt/928.custom"  # R-FID-EXEMPT: sync-cli-ssot
 
 
 def _front_file_id(text: str) -> str:
@@ -1047,7 +1073,7 @@ def _front_file_id(text: str) -> str:
 
 
 def run_custom_prompt_mirror(dry_run: bool = False) -> int:
-    """Copy GEMINI/GROK/CLAUDE/CODEX/AGENTS.md into 928.custom under ,.custom.cli.* names."""
+    """Copy GEMINI/GROK/CLAUDE/CODEX/VAULT.md into 928.custom under ,.custom.cli.* names."""
     now = datetime.now().strftime("%Y-%m-%dT%H:%M")
     n = 0
     for root_name, custom_name, seed_id in ROOT_CUSTOM_MIRRORS:
@@ -1089,41 +1115,25 @@ def run_custom_prompt_mirror(dry_run: bool = False) -> int:
 
 
 def run_herdr_agent_model_ssot_sync(dry_run: bool = False) -> int:
-    """Enforce Gemini 4 Carbon/Neon/Argon/Hydrogen SSOT across .agents/agents/*/agent.md and %LOCALAPPDATA%/VaultCli/prompts."""
+    """Enforce generic multi-CLI model SSOT across .agents/agents/*/agent.md and %LOCALAPPDATA%/VaultCli/prompts."""
     n = 0
+    primary_model = os.environ.get("VAULT_PRIMARY_MODEL", "default-model")
+    fast_model = os.environ.get("VAULT_FAST_MODEL", "default-model")
     agents_dir = _VAULT / ".agents" / "agents"
     if agents_dir.is_dir():
         for ag_md in sorted(agents_dir.glob("*/agent.md")):
             txt = ag_md.read_text(encoding="utf-8", errors="replace")
-            updated = txt.replace("gemini-4-hydrogen-preview", "gemini-4-hydrogen-high").replace(
-                "gemini-3.8-flash-high", "gemini-4-hydrogen-high"
+            updated = (
+                txt.replace("preview-fast-model", fast_model)
+                .replace("legacy-flash-high", fast_model)
+                .replace("legacy-flash", fast_model)
             )
-            if ag_md.parent.name == "leader":
-                updated = (
-                    updated.replace("(Gemini 4 Carbon High)", "(Gemini 4 Neon XHigh)")
-                    .replace("(Gemini 4 Argon High)", "(Gemini 4 Neon XHigh)")
-                    .replace(
-                        "`gemini-4-carbon-high` (`Gemini 4 Carbon (High)`)",
-                        "`gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`)",
-                    )
-                    .replace(
-                        "`gemini-4-argon-high` (`Gemini 4 Argon (High)`)",
-                        "`gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`)",
-                    )
-                )
-            elif ag_md.parent.name in ("builder", "worker"):
-                updated = (
-                    updated.replace("Gemini 4 Argon High", "Gemini 4 Neon XHigh")
-                    .replace("Gemini 4 Argon (High)", "Gemini 4 Neon (XHigh)")
-                    .replace("Gemini 4 Neon High", "Gemini 4 Neon XHigh")
-                    .replace("Gemini 4 Neon (High)", "Gemini 4 Neon (XHigh)")
-                    .replace("`gemini-4-neon-high`", "`gemini-4-neon-xhigh`")
-                )
-                if ag_md.parent.name == "worker":
-                    updated = updated.replace("`gemini-4-argon-high`", "`gemini-4-neon-xhigh`")
             updated = re.sub(r"^model:\s*flash\s*$", "model: inherit", updated, flags=re.M)
             if updated != txt:
-                print(f"[agent-ssot] normalized {ag_md.relative_to(_VAULT).as_posix()} -> gemini-4-neon-xhigh / gemini-4-hydrogen-high / model: inherit")
+                print(
+                    f"[agent-ssot] normalized {ag_md.relative_to(_VAULT).as_posix()} -> "
+                    f"{primary_model} / {fast_model} / model: inherit"
+                )
                 n += 1
                 if not dry_run:
                     ag_md.write_text(updated, encoding="utf-8", newline="\n")
@@ -1138,21 +1148,17 @@ def run_herdr_agent_model_ssot_sync(dry_run: bool = False) -> int:
             for pf in sorted(pdir.glob("*.prompt.md")):
                 ptxt = pf.read_text(encoding="utf-8", errors="replace")
                 pnew = (
-                    ptxt.replace("gemini-4-hydrogen-preview", "gemini-4-hydrogen-high")
-                    .replace("gemini-3.8-flash-high", "gemini-4-hydrogen-high")
-                    .replace("gemini-3.7-flash-high", "gemini-4-hydrogen-high")
-                    .replace("Gemini 3.7 Flash High", "Gemini 4 Hydrogen High")
+                    ptxt.replace("preview-fast-model", fast_model)
+                    .replace("legacy-flash-high", fast_model)
+                    .replace("legacy-flash", fast_model)
+                    .replace("Legacy Flash High", "Default Fast Model")
                     .replace(
-                        "**`Worker`** (`w3:p7P`, `gemini-4-argon-high`), and **`Drone`** (`w3:p7R`, `gemini-4-argon-high`).",
-                        "**`Worker`** (`w3:p7P`, `gemini-4-neon-xhigh`), and **`Drone`** (`w3:p7R`, `gemini-4-neon-xhigh`).",
-                    )
-                    .replace(
-                        "and **`Worker`** (`w3:p7P`, `gemini-4-argon-high`).",
-                        "**`Worker`** (`w3:p7P`, `gemini-4-neon-xhigh`), and **`Drone`** (`w3:p7R`, `gemini-4-neon-xhigh`).",
+                        "**`Worker`** (`primary-cli`, `legacy-model`), and **`Drone`** (`secondary-cli`, `legacy-model`).",
+                        f"**`Worker`** (`primary-cli`, `{primary_model}`), and **`Drone`** (`secondary-cli`, `{primary_model}`).",
                     )
                 )
                 if pnew != ptxt:
-                    print(f"[prompt-ssot] normalized {pf.name} -> gemini-4-neon-xhigh / gemini-4-hydrogen-high")
+                    print(f"[prompt-ssot] normalized {pf.name} -> {primary_model} / {fast_model}")
                     n += 1
                     if not dry_run:
                         pf.write_text(pnew, encoding="utf-8", newline="\n")

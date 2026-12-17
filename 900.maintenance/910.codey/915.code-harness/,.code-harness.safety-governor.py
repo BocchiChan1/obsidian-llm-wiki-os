@@ -147,13 +147,24 @@ def resolve_vault_root(start: Path | str | None = None) -> Path:
         env_val = os.environ.get(env_key, "").strip()
         if env_val:
             cand = Path(env_val).expanduser()
-            if cand.is_dir() and ((cand / "900.maintenance").is_dir() or (cand / "AGENTS.md").is_file() or (cand / ".obsidian").is_dir()):
+            if cand.is_dir() and (
+                (cand / "VAULT.md").is_file()
+                or (cand / "space.md").is_file()
+                or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
+                or (cand / ".obsidian").is_dir()
+                or ((cand / "AGENTS.md").is_file() and (cand / "900.maintenance").is_dir())  # file-id-bootstrap
+            ):
                 return cand.resolve()
     cur = Path(start or __file__).resolve()
     if cur.is_file():
         cur = cur.parent
     for p in (cur, *cur.parents):
-        if (p / "900.maintenance").is_dir():
+        if (
+            (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or (p / "900.maintenance").is_dir()  # file-id-bootstrap
+        ):
             return p
     return Path(__file__).resolve().parents[3]
 
@@ -277,6 +288,8 @@ class AuditHazardGate:
     )
 
     SPINE_PROTECTED_FILES: ClassVar[set[str]] = {
+        f"{VAULT_POSIX}/vault.md",
+        f"{VAULT_POSIX}/space.md",
         f"{VAULT_POSIX}/agents.md",
         f"{VAULT_POSIX}/gemini.md",
         f"{VAULT_POSIX}/claude.md",
@@ -329,8 +342,8 @@ class AuditHazardGate:
         f"{VAULT_POSIX}/{_fid_rel('fpzacb78ep', fallback='900.maintenance/910.codey/913.shell')}/",
         # [[900.maintenance]] - 유지보수 시스템
         f"{VAULT_POSIX}/{_fid_rel('febnhxds', fallback='900.maintenance/910.codey/915.code-harness')}/",
-        # [[900.maintenance]] - 유지보수 시스템
-        f"{VAULT_POSIX}/{_fid_rel('q0xak1fez2', fallback='900.maintenance')}/950.ui/",
+        # [[500.Hub]] - UI 허브
+        f"{VAULT_POSIX}/{_fid_rel('2qyjuircti', fallback='500.Hub').lower()}/",
     )
 
     # User-unlocked working/staging folders (exempt from R-SAFE-06/07/08/09 delete & shrink locks,
@@ -645,10 +658,10 @@ class AuditHazardGate:
         except Exception:
             pass
 
-        # 2. Append to Herdr shared alarm board (,.herdr.alarms.md)
+        # 2. Append to Multi-CLI shared alarm board (,.multi-cli.alarms.md)
         try:
             # [[930.agent]] - 에이전트 세션 및 작업 공간
-            alarm_md = VAULT_ROOT / "900.maintenance/930.agent/931.session/931-001.herdr/,.herdr.alarms.md"
+            alarm_md = VAULT_ROOT / "900.maintenance/930.agent/931.session/931-001.multi-cli/,.multi-cli.alarms.md"
             alarm_md.parent.mkdir(parents=True, exist_ok=True)
             with open(alarm_md, "a", encoding="utf-8", newline="\n") as af:
                 af.write(f"- {now_kst_iso()} | R-SAFE-06 PROMPT_HIJACK | {question_ko}\n")
@@ -942,7 +955,13 @@ class AuditHazardGate:
                     "400.resource",
                 ):
                     is_exempt_sub = (
-                        rel_surf.startswith((_fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts").lower() + "/", "200.plan/220.tasks/221.workpaper/"))
+                        rel_surf.startswith((
+                            _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts").lower() + "/",
+                            "200.docket/220.work/221.mats/",
+                            "200.docket/220.work/223.deliverables/",
+                            "200.plan/220.tasks/221.workpaper/",
+                            "400.archive/410.library/411.crawls/",
+                        ))
                         # [[480.Publish]] - 제출 산출물 아카이브 (publish/outbox)
                         or rel_surf.startswith((_fid_rel("zxysyas47h", fallback="400.Archive/480.Publish").lower() + "/", "400.resource/480.outbox/"))
                     )
@@ -950,7 +969,7 @@ class AuditHazardGate:
                     fname_s = surf_p.name.lower()
                     is_allowed_surface_md = (
                         is_exempt_sub
-                        or fname_s in ("agents.md", "readme.md", "claude.md", "gemini.md", "grok.md", "codex.md", "opencode.md", "skill.md")
+                        or fname_s in ("vault.md", "space.md", "agents.md", "readme.md", "claude.md", "gemini.md", "grok.md", "codex.md", "cursor.md", "opencode.md", "skill.md")
                         or fname_s.startswith((",.map.", ",.base.", ",.ui.", ",.dashboard."))
                         or fname_s == f"{surf_p.parent.name.lower()}.md"
                     )
@@ -1323,10 +1342,15 @@ class AuditHazardGate:
                             _fid_name("kcrbjvfrab", fallback="920.prompt").lower(),
                             _fid_name("sg9mc0ekaj", fallback="930.agent").lower(),
                             _fid_name("sg9mc0ekak", fallback="940.llm-wiki").lower(),
-                            "950.ui",
+                            "500.hub",
+                            "vault.md",
+                            "space.md",
                             "agents.md",
                             "gemini.md",
                             "claude.md",
+                            "cursor.md",
+                            "codex.md",
+                            "opencode.md",
                             "grok.md",
                         )
                     )

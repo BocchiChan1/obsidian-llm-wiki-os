@@ -45,7 +45,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -66,15 +73,24 @@ def _fid_name(fid: str, fallback: str, vault=None) -> str:
     return _load_fid_resolver_mod().folder_name_by_id(fid, fallback=fallback, vault=vault)
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _resolve_vault_root() -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):  # file-id-bootstrap
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     for p in Path(__file__).resolve().parents:
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():  # file-id-bootstrap
+        if _is_vault_root(p):
             return p
     for p in Path(__file__).resolve().parents:
         if (p / "900.maintenance").is_dir():  # file-id-bootstrap
@@ -118,7 +134,7 @@ TIER_L3 = "FORBID_ESCALATE_GEMINI_L3"
 
 LODO_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), _fid_rel("q0xak1fez2", fallback="900.maintenance"))
 EXCLUDED_WALK_DIRS = frozenset(
-    {"917.vendor", "914-010.lance", ".git", ".obsidian", "node_modules", "audit-wt", "__pycache__"}
+    {"914.data", "914-010.lance", ".git", ".obsidian", "node_modules", "audit-wt", "__pycache__"}
 )
 
 SLM_HALLUCINATION_MARKERS = (
@@ -155,11 +171,10 @@ PROTECTED_ZONES = (
     "920.prompt/921.skill/",
     "921-800.ruskill/",
     "921-500.utrskill/",
-    "921-700.ruskill/",
     (_fid_name("bakingfldr", fallback="922.baking") + "/"),
     (_fid_name("0ttyzm09eu", fallback="928.custom") + "/"),
     (_fid_name("5tewnjdbnu", fallback="939.logs") + "/"),
-    "948.mistake/",
+    "948.mistake/",  # R-FID-EXEMPT: retired-bulkhead-guard
     (_fid_name("febnhxds", fallback="915.code-harness") + "/"),
     (_fid_name("zxysyas47h", fallback="480.Publish") + "/"),
     "480.outbox/",
@@ -174,7 +189,7 @@ OUTLINK_FORBIDDEN_ZONES = (
     ".bad",
     (_fid_name("wgw68p7akm", fallback="911.test") + "/"),
     (_fid_name("5tewnjdbnu", fallback="939.logs") + "/"),
-    "948.mistake/",
+    "948.mistake/",  # R-FID-EXEMPT: retired-bulkhead-guard
     (_fid_name("fncb0becba", fallback="919.logs") + "/"),
     "_trash",
     "_superseded",
@@ -437,7 +452,7 @@ def is_structural_raw_manifest(logical_rel: str, filename: str) -> bool:
     """Return True for structural manifest/index files that are never content notes."""
     if "/" not in logical_rel:
         return True
-    if filename in ("AGENTS.md", ".gitkeep", "desktop.ini"):
+    if filename in ("VAULT.md", "space.md", "AGENTS.md", ".gitkeep", "desktop.ini"):
         return True
     return filename.startswith((",.raw.", ",.map.", ",.base.", ",.ui."))
 
@@ -485,7 +500,7 @@ def check_domain_folder_coherence(logical_rel: str, parsed: dict[str, Any] | Non
     if len(parts) < 2 or _has_protected_zone(logical_rel):
         return False
     if logical_rel.lower().startswith(
-        (_fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice").lower() + "/", "100.vault/150.occupation/")
+        _fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice").lower() + "/"
     ) and len(parts) < 3:
         return False
     allowed = _DOMAIN_ALLOWED_TOP_CATS_LOW.get(parts[0].lower())

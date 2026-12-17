@@ -1,4 +1,4 @@
-# 07. Personal Spe-chan RSI (Recursive Self-Improvement) Engine Guide (`v3.0.0`)
+# 07. Personal Spe-chan RSI (Recursive Self-Improvement) Engine Guide (`v3.1.0`)
 
 > **Language / 언어**: **English (`07-personal-spe-chan-rsi-guide.md`, Current)** · **[한국어 (`07-personal-spe-chan-rsi-guide.ko.md`)](07-personal-spe-chan-rsi-guide.ko.md)**
 >
@@ -313,7 +313,7 @@ python3 -B -X utf8 "$RSI" --vault "$VAULT_ROOT" cycle --use-llm --auto-apply
    - Add domain-specific bilingual shorthand you want prioritized under `organicSeeds.customAliases`, and add tricky false-friend queries under `organicSeeds.extraNegativeQueries` to harden the negative-control gate.
    - Approve with `promote --auto-apply` once you are happy with the diff.
 3. **1-Second Environment Variable Escape Hatches**: To compare raw search against OSK/RSI calibration during debugging without touching any files on disk:
-   - `VAULT_NO_TURBO_HYBRID=1` — bypasses v3.0.0 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF)
+   - `VAULT_NO_TURBO_HYBRID=1` — bypasses v3.1.0 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF)
    - `VAULT_NO_OSK_FUSION=1` — disables OSK fusion scoring
    - `VAULT_NO_LEXICAL_SQLITE=1` — bypasses the external SQLite BM25 sidecar
    - `VAULT_NO_STALENESS_LINT=1` — disables SHA-256 staleness tracking
@@ -336,7 +336,7 @@ python3 -B -X utf8 "$RSI" --vault "$VAULT_ROOT" cycle --use-llm --auto-apply
 
 ## 8. Related Documentation
 
-- **[`08. v3.0.0 Architecture & Security Gate Guide`](08-v3-architecture-and-security-gate-guide.md)** — `v2.0.x → v3.0.0` folder taxonomy, `gscan` 5-layer Git pre-push gate, Turbo Hybrid retrieval, and Mission Control blueprint.
+- **[`08. v3.1.0 Architecture & Security Gate Guide`](08-v3-architecture-and-security-gate-guide.md)** — 2-tier `VAULT.md` constitutions, `v2.0.x → v3.1.0` folder taxonomy, Atlas gates, `gscan` 5-layer Git pre-push gate, Turbo Hybrid retrieval, and Vault Mission Control v6.0 blueprint.
 - **[`06. Existing Vault Migration & Repatch Guide`](06-existing-vault-migration-and-repatch-guide.md)** — Graft Obsidian LLM-Wiki OS onto any existing vault non-destructively before initializing Personal Spe-chan RSI.
 - **[`packages/ai-stack/README.md`](../packages/ai-stack/README.md)** — Full local AI stack setup (`requirements-ai.txt`, `docker-compose.ai.yml`, `bootstrap-ai-stack.py`).
 - **[`packages/ai-stack/spe_chan_rsi_profile.template.json`](../packages/ai-stack/spe_chan_rsi_profile.template.json)** & **[`packages/ai-stack/ollama-models.json`](../packages/ai-stack/ollama-models.json)** — Canonical schema templates.

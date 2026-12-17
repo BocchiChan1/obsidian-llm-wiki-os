@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Clean Mock-Vault E2E Smoke Suite for `obsidian-llm-wiki-os` (v3.0.0).
+Clean Mock-Vault E2E Smoke Suite for `obsidian-llm-wiki-os` (v3.1.0).
 
 Run either with pytest or standalone Python:
   python -B -X utf8 -m pytest tests/test_public_smoke.py -v
@@ -65,11 +65,12 @@ def _build_mock_vault(base: Path) -> Path:
         "200.Docket/220.Work/221.Mats",
         "200.Docket/220.Work/222.Drafts",
         "200.Docket/220.Work/223.Deliverables",
+        "200.Docket/230.Timeline",
         "300.Field/310.Focus",
         "300.Field/320.Lounge",
         "400.Archive/410.Library/411.Crawls",
         "400.Archive/420.Visuals",
-        "400.Archive/470.Finals",
+        "400.Archive/470.Finals/471.Submissions",
         "400.Archive/480.Publish/481.Deliverables",
         "400.Archive/480.Publish/482.Github",
         "400.Archive/490.logs",
@@ -78,10 +79,12 @@ def _build_mock_vault(base: Path) -> Path:
         "900.maintenance/910.codey/912.vein/912-001.py",
         "900.maintenance/910.codey/912.vein/912-008.json",
         "900.maintenance/910.codey/915.code-harness",
+        "900.maintenance/910.codey/916.tools/mobile-plugins",
         "900.maintenance/920.prompt/921.skill/921-500.utrskill",
         "900.maintenance/920.prompt/921.skill/921-800.ruskill",
+        "900.maintenance/930.agent/931.session/931-001.multi-cli",
         "900.maintenance/940.llm-wiki/941.raw",
-        "900.maintenance/940.llm-wiki/942.wiki",
+        "900.maintenance/940.llm-wiki/942.wiki/942-500.deep-atlas",
         ".agents",
     ]
     for rel in dirs:
@@ -90,23 +93,37 @@ def _build_mock_vault(base: Path) -> Path:
     for page in ("home.md", "today.md", "projects.md", "spaces.md", "knowledge.md"):
         (vault / "500.Hub" / page).write_text(f"### {page.removesuffix('.md').title()}\n", encoding="utf-8", newline="\n")
 
-    (vault / "AGENTS.md").write_text(
-        "### Load Map\n- `000.Inbox/AGENTS.md`\n- `500.Hub/home.md`\n- `900.maintenance/AGENTS.md`\n",
+    (vault / "VAULT.md").write_text(
+        "### 0. Load map\n"
+        "- `000.Inbox/AGENTS.md`\n"
+        "- `100.Atlas/AGENTS.md`\n"
+        "- `200.Docket/AGENTS.md`\n"
+        "- `300.Field/AGENTS.md`\n"
+        "- `400.Archive/AGENTS.md`\n"
+        "- `400.Archive/480.Publish/AGENTS.md`\n"
+        "- `900.maintenance/AGENTS.md`\n"
+        "- Gate: `,.py.vault.agents-map.py` (never install `letitloop`).\n",
         encoding="utf-8",
         newline="\n",
     )
-    for l1 in (
-        "000.Inbox",
-        "100.Atlas",
-        "200.Docket",
-        "300.Field",
-        "400.Archive",
-        "400.Archive/480.Publish",
-        "500.Hub",
-        "900.maintenance",
-        ".agents",
-    ):
-        (vault / l1 / "AGENTS.md").write_text(f"### {l1}\n", encoding="utf-8", newline="\n")
+    for overlay in ("CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md"):
+        (vault / overlay).write_text(
+            f"### {overlay.removesuffix('.md')} Overlay\nInherits `VAULT.md`.\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+
+    l1_bodies = {
+        "000.Inbox": "### 1. Do\n- digest & GUARDIAN.\n### 2. Don't\n- No subfolders.\n",
+        "100.Atlas": "### 1. Do\n- ATLAS-WORTHINESS-GATE-01.\n### 2. Don't\n- 기본 로드 금지.\n",
+        "200.Docket": "### 1. Do\n- 220.Work and 230.Timeline.\n### 2. Don't\n- No clutter.\n",
+        "300.Field": "### 1. Do\n- 310.Focus and 320.Lounge.\n### 2. Don't\n- No ops logs.\n",
+        "400.Archive": "### 1. Do\n- Copy-Only _inbox and 411.Crawls.\n### 2. Don't\n- No mutation.\n",
+        "400.Archive/480.Publish": "### 1. Do\n- 223.Deliverables -> 482.Github.\n### 2. Don't\n- No 230.output.\n",
+        "900.maintenance": "### 1. Do\n- verify-loop and 912-001.\n### 2. Don't\n- No letitloop.\n",
+    }
+    for l1, body in l1_bodies.items():
+        (vault / l1 / "AGENTS.md").write_text(body, encoding="utf-8", newline="\n")
 
     (vault / "900.maintenance/940.llm-wiki/941.raw/sample.note.md").write_text(
         "---\ntitle: \"Sample Note\"\nfile_id: \"smpl000001\"\ntype:\n  - \"note\"\n---\n### Sample\nHello mock vault.\n",
@@ -119,23 +136,51 @@ def _build_mock_vault(base: Path) -> Path:
 def test_01_mock_vault_skeleton_invariants() -> None:
     with tempfile.TemporaryDirectory(prefix="pub_smoke_vault_") as td:
         vault = _build_mock_vault(Path(td))
-        assert (vault / "AGENTS.md").is_file()
-        assert (vault / "000.Inbox" / "AGENTS.md").is_file()
-        assert (vault / "100.Atlas" / "AGENTS.md").is_file()
+        # Tier-1 + 6 Tier-2 CLI overlays
+        for root_doc in ("VAULT.md", "CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md"):
+            assert (vault / root_doc).is_file(), f"Missing root constitution: {root_doc}"
+        # 7 L1 domain AGENTS.md
+        for l1 in (
+            "000.Inbox",
+            "100.Atlas",
+            "200.Docket",
+            "300.Field",
+            "400.Archive",
+            "400.Archive/480.Publish",
+            "900.maintenance",
+        ):
+            assert (vault / l1 / "AGENTS.md").is_file(), f"Missing L1 AGENTS.md: {l1}"
+        # Retired root/hub/skills/160 paths must NOT exist
+        for retired in (
+            "AGENTS.md",
+            ".agents/AGENTS.md",
+            ".agents/skills",
+            "500.Hub/AGENTS.md",
+            "100.Atlas/160.Calendar",
+            "900.maintenance/930.agent/931.session/931-001.herdr",
+            "900.maintenance/910.codey/914.data/mobile-plugins",
+        ):
+            assert not (vault / retired).exists(), f"Retired path unexpectedly exists in mock vault: {retired}"
+
         for stage in ("221.Mats", "222.Drafts", "223.Deliverables"):
             assert (vault / "200.Docket" / "220.Work" / stage).is_dir()
-        assert (vault / "300.Field" / "AGENTS.md").is_file()
+        assert (vault / "200.Docket" / "230.Timeline").is_dir()
+        assert (vault / "400.Archive" / "470.Finals" / "471.Submissions").is_dir()
         assert (vault / "400.Archive" / "480.Publish" / "481.Deliverables").is_dir()
         assert (vault / "400.Archive" / "480.Publish" / "482.Github").is_dir()
+        assert (vault / "900.maintenance" / "910.codey" / "916.tools" / "mobile-plugins").is_dir()
         assert (vault / "900.maintenance" / "920.prompt" / "921.skill" / "921-500.utrskill").is_dir()
         assert (vault / "900.maintenance" / "920.prompt" / "921.skill" / "921-800.ruskill").is_dir()
+        assert (vault / "900.maintenance" / "930.agent" / "931.session" / "931-001.multi-cli").is_dir()
         assert (vault / "900.maintenance" / "940.llm-wiki" / "941.raw" / "sample.note.md").is_file()
+        assert (vault / "900.maintenance" / "940.llm-wiki" / "942.wiki" / "942-500.deep-atlas").is_dir()
+
         hub_dir = vault / "500.Hub"
         hub_subdirs = [p for p in hub_dir.iterdir() if p.is_dir()]
-        hub_pages = sorted(p.name for p in hub_dir.glob("*.md") if p.name != "AGENTS.md")
+        hub_pages = sorted(p.name for p in hub_dir.glob("*.md"))
         assert hub_subdirs == [], f"500.Hub must be flat: {hub_subdirs}"
         assert hub_pages == ["home.md", "knowledge.md", "projects.md", "spaces.md", "today.md"], (
-            f"Expected 5 canonical hub portal pages, got {hub_pages}"
+            f"Expected exactly 5 canonical hub portal pages (no AGENTS.md), got {hub_pages}"
         )
 
 
@@ -301,7 +346,7 @@ print(json.dumps({"ok": True, "loaded": loaded, "vault_root": os.environ.get("VA
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=30,
+            timeout=60,
             creationflags=CREATE_NO_WINDOW,
             check=False,
         )
@@ -311,19 +356,38 @@ print(json.dumps({"ok": True, "loaded": loaded, "vault_root": os.environ.get("VA
         assert len(out_json["loaded"]) == len(existing)
 
         if AGENTS_MAP_SCRIPT.is_file():
-            ap = subprocess.run(
-                [sys.executable, "-B", "-X", "utf8", str(AGENTS_MAP_SCRIPT)],
+            # Synthetic mock vault without ,.yaml.vault.agents-map.yaml passes with explicit --mock
+            ap_mock = subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(AGENTS_MAP_SCRIPT), "--mock"],
                 cwd=str(REPO_ROOT),
                 env=env,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=30,
+                timeout=60,
                 creationflags=CREATE_NO_WINDOW,
                 check=False,
             )
-            assert ap.returncode == 0, f"agents-map failed: {ap.stderr}\n{ap.stdout}"
+            assert ap_mock.returncode == 0, f"agents-map --mock failed: {ap_mock.stderr}\n{ap_mock.stdout}"
+            # Real repository root passes strict config-backed agents-map gate (no --mock)
+            repo_env = dict(os.environ)
+            repo_env["VAULT_ROOT"] = str(REPO_ROOT)
+            repo_env["OBSIDIAN_VAULT_ROOT"] = str(REPO_ROOT)
+            repo_env["PYTHONDONTWRITEBYTECODE"] = "1"
+            ap_real = subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(AGENTS_MAP_SCRIPT)],
+                cwd=str(REPO_ROOT),
+                env=repo_env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+                creationflags=CREATE_NO_WINDOW,
+                check=False,
+            )
+            assert ap_real.returncode == 0, f"agents-map on REPO_ROOT failed: {ap_real.stderr}\n{ap_real.stdout}"
 
 
 def test_05_audit_public_release_self_test_all_5_layers() -> None:
@@ -331,10 +395,28 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
     with tempfile.TemporaryDirectory(prefix="pub_smoke_audit_") as td:
         base = Path(td)
 
-        # 5A: Pristine synthetic repo must pass with 0 blocking and 0 warnings
+        # 5A: Pristine synthetic v3.1.0 repo must pass with 0 blocking and 0 warnings
         clean = base / "clean_repo"
         (clean / "docs").mkdir(parents=True)
         (clean / "scripts").mkdir(parents=True)
+        (clean / "VERSION").write_text("3.1.0\n", encoding="utf-8", newline="\n")
+        for root_doc in ("VAULT.md", "CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md"):
+            (clean / root_doc).write_text(f"### {root_doc}\nClean tier doc.\n", encoding="utf-8", newline="\n")
+        for l1 in (
+            "000.Inbox",
+            "100.Atlas",
+            "200.Docket",
+            "300.Field",
+            "400.Archive",
+            "400.Archive/480.Publish",
+            "900.maintenance",
+        ):
+            (clean / l1).mkdir(parents=True, exist_ok=True)
+            (clean / l1 / "AGENTS.md").write_text(
+                f"### 1. Do\n- {l1}\n### 2. Don't\n- None.\n",
+                encoding="utf-8",
+                newline="\n",
+            )
         (clean / "docs" / "guide.md").write_text("### Guide\nUse `C:\\Users\\<USER>\\vault`.\n", encoding="utf-8", newline="\n")
         (clean / "README.md").write_text(
             "### Demo\nSee [Guide](docs/guide.md) and `C:/Users/<USERNAME>/vault`.\n",
@@ -365,9 +447,20 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
         assert res_clean["blocking_count"] == 0
         assert res_clean["warning_count"] == 0
 
-        # 5B: Hostile synthetic repo with deliberate faults across all 5 layers
+        # 5B: Hostile synthetic repo with deliberate faults across all 5 layers + v3.1.0 Layer-4 traps
         dirty = base / "dirty_repo"
         (dirty / "scripts").mkdir(parents=True)
+        (dirty / "VERSION").write_text("3.1.0\n", encoding="utf-8", newline="\n")
+        # Plant retired v3.1.0 paths: root AGENTS.md, .agents/AGENTS.md, 500.Hub/AGENTS.md, .agents/skills/, 160.Calendar, 931-001.herdr
+        (dirty / "AGENTS.md").write_text("### Retired Root\n", encoding="utf-8", newline="\n")
+        (dirty / ".agents").mkdir(parents=True)
+        (dirty / ".agents" / "AGENTS.md").write_text("### Retired Agents\n", encoding="utf-8", newline="\n")
+        (dirty / ".agents" / "skills" / "demo").mkdir(parents=True)
+        (dirty / ".agents" / "skills" / "demo" / "SKILL.md").write_text("### Retired Skill Mirror\n", encoding="utf-8", newline="\n")
+        (dirty / "500.Hub").mkdir(parents=True)
+        (dirty / "500.Hub" / "AGENTS.md").write_text("### Retired Hub Agents\n", encoding="utf-8", newline="\n")
+        (dirty / "100.Atlas" / "160.Calendar").mkdir(parents=True)
+        (dirty / "900.maintenance" / "930.agent" / "931.session" / "931-001.herdr").mkdir(parents=True)
         (dirty / "900.maintenance" / "950.UI").mkdir(parents=True)
         (dirty / "100.vault").mkdir(parents=True)
         (dirty / "900.maintenance" / "920.prompt" / "921.skill" / "921-700.ruskill").mkdir(parents=True)
@@ -375,6 +468,22 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
         (dirty / "scripts" / "__pycache__" / "leaked.cpython-312.pyc").write_bytes(b"\xcb\r\r\n" + b"\x00" * 16)
         (dirty / "scripts" / "stray.pyc").write_bytes(b"\xcb\r\r\n" + b"\x00" * 16)
         (dirty / "desktop.ini").write_text("[.ShellClassInfo]\n", encoding="utf-8", newline="\n")
+        # Plant active code regression (160-calendar, wikisub160, root AGENTS.md assert, 931-001.herdr, .agents/skills/loop, pane ID, private token)
+        (dirty / "scripts" / "stale_regression.py").write_text(
+            "from pathlib import Path\n"
+            "VAULT = Path('.')\n"
+            + 'LEGACY_A = "100.Atlas/' + '160.Calendar"\n'
+            + 'LEGACY_B = "160-' + 'calendar"\n'
+            + 'LEGACY_C = "wikisub' + '160"\n'
+            + 'LEGACY_D = "900.maintenance/930.agent/931.session/931-001.' + 'herdr"\n'
+            + 'LEGACY_E = ".agents/skills/' + 'loop/SKILL.md"\n'
+            + 'LEGACY_F = "pane w3:' + 'p7P"\n'
+            + 'LEGACY_G = "private_' + ' ' + 'open' + 'claw' + ' token"\n'
+            + "def check_old() -> None:\n"
+            + '    assert (VAULT / "' + 'AGENTS.md").is_file()\n',
+            encoding="utf-8",
+            newline="\n",
+        )
 
         # Synthetic Layer 1 (real user path + custom extra blocklist) + Layer 2 (secrets + personal email)
         extra_bl = base / "extra_blocklist.txt"
@@ -435,6 +544,16 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
             "BAT_NOT_CRLF",
             "PY_COMPILE_ERROR",
             "RETIRED_PATH_EXISTS",
+            "MISSING_REQUIRED_ROOT_FILE",
+            "MISSING_REQUIRED_L1_AGENTS",
+            "L4_STALE_160_CALENDAR_PATH",
+            "L4_STALE_160_CALENDAR_SLUG",
+            "L4_STALE_WIKISUB160",
+            "L4_STALE_ROOT_AGENTS_ASSERT",
+            "L4_STALE_HERDR_SESSION_PATH",
+            "L4_STALE_AGENTS_SKILLS_LOOP",
+            "L4_HARDCODED_PANE_ID",
+            "L4_PRIVATE_OPENCLAW_TOKEN",
             "BUILD_ARTIFACT_DIR",
             "FORBIDDEN_PYC_BINARY",
             "FORBIDDEN_ARTIFACT_FILE",
@@ -444,10 +563,17 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
         assert not missing_rules, f"Auditor missed rules: {missing_rules}"
 
         retired_hits = {f["file"] for f in res_dirty["findings"] if f["rule"] == "RETIRED_PATH_EXISTS"}
-        assert "100.vault" in retired_hits, f"Auditor missed retired v2 folder 100.vault: {retired_hits}"
-        assert "900.maintenance/920.prompt/921.skill/921-700.ruskill" in retired_hits, (
-            f"Auditor missed retired v2 skill folder 921-700.ruskill: {retired_hits}"
-        )
+        for must_block in (
+            "AGENTS.md",
+            ".agents/AGENTS.md",
+            "500.Hub/AGENTS.md",
+            ".agents/skills",
+            "100.Atlas/160.Calendar",
+            "900.maintenance/930.agent/931.session/931-001.herdr",
+            "100.vault",
+            "900.maintenance/920.prompt/921.skill/921-700.ruskill",
+        ):
+            assert must_block in retired_hits, f"Auditor missed retired path {must_block}: {retired_hits}"
 
         # Strict Layer 5 must upgrade warning to blocking failure
         res_strict = mod.audit_repository(dirty, strict_layer5=True, extra_blocklist=extra_bl)
@@ -609,12 +735,13 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert not (user_vault / "900.maintenance").exists(), "Dry-run mutated target vault!"
         assert not (user_vault / "500.Hub").exists(), "Dry-run created 500.Hub!"
 
-        # 7B: Apply non-destructive repatch
+        # 7B: Apply non-destructive repatch (including --with-hooks to verify VAULT-SKILL-921-ONLY-01)
         applied = _run_repatch(
             "--target", str(user_vault),
             "--mode", "repatch",
             "--raw-mode", "hybrid_inplace",
             "--with-hub",
+            "--with-hooks",
             "--plugins", "minimal",
             "--apply",
         )
@@ -628,9 +755,16 @@ def test_07_repatch_existing_vault_e2e() -> None:
         gi_text = user_gitignore.read_text(encoding="utf-8")
         assert "*.tmp" in gi_text and "obsidian-llm-wiki-os managed block" in gi_text, ".gitignore merge failed!"
         assert (user_vault / "500.Hub" / "home.md").is_file(), "500.Hub not installed with --with-hub"
+        for root_doc in ("VAULT.md", "CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md"):
+            assert (user_vault / root_doc).is_file(), f"Repatch did not install {root_doc}"
+        assert not (user_vault / "AGENTS.md").exists(), "Repatch created retired root AGENTS.md!"
+        assert not (user_vault / ".agents" / "AGENTS.md").exists(), "Repatch created retired .agents/AGENTS.md!"
+        assert not (user_vault / ".agents" / "skills").exists(), "Repatch created retired .agents/skills!"
+        assert not (user_vault / "500.Hub" / "AGENTS.md").exists(), "Repatch created retired 500.Hub/AGENTS.md!"
         profile_path = user_vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json"
         assert profile_path.is_file(), "vault-profile.json not written!"
         prof = json.loads(profile_path.read_text(encoding="utf-8"))
+        assert prof["os_version"] == "3.1.0", f"Expected os_version 3.1.0, got {prof['os_version']}"
         assert prof["raw_mode"] == "hybrid_inplace"
         assert "1_Projects" in prof["vault"]["preserved_user_dirs"]
 
@@ -666,11 +800,24 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert user_gitignore.read_text(encoding="utf-8") == "# My existing gitignore\n*.tmp\n"
         assert not (user_vault / "500.Hub" / "home.md").exists(), "Rollback did not remove newly created 500.Hub/home.md!"
 
-        # 7E: Legacy v2.0.x vault compatibility (OS_MANAGED_TOP_DIRS + case-insensitive 500.hub preservation)
+        # 7E: Legacy v2.0.x vault upgrade E2E (--dry-run + --apply + retired warnings + agents-map gate)
         legacy_v2 = Path(td) / "legacy_v2_vault"
         for v2_dir in ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource", "500.hub", "CustomNotes"):
             (legacy_v2 / v2_dir).mkdir(parents=True)
         (legacy_v2 / "500.hub" / "home.md").write_text("### Custom v2 Home\n", encoding="utf-8", newline="\n")
+        # Plant retired v2 artifacts & unnumbered 914.data/{onnx,lance} user model files
+        (legacy_v2 / "AGENTS.md").write_text("### Legacy v2 Root AGENTS\n", encoding="utf-8", newline="\n")
+        (legacy_v2 / ".agents" / "skills" / "old-demo").mkdir(parents=True)
+        (legacy_v2 / ".agents" / "skills" / "old-demo" / "SKILL.md").write_text("### Old Skill\n", encoding="utf-8", newline="\n")
+        (legacy_v2 / "100.vault" / "160.calendar").mkdir(parents=True)
+        (legacy_v2 / "100.vault" / "160.calendar" / "cal.md").write_text("### Old Cal\n", encoding="utf-8", newline="\n")
+        onnx_user = legacy_v2 / "900.maintenance" / "910.codey" / "914.data" / "onnx" / "user_model.txt"
+        lance_user = legacy_v2 / "900.maintenance" / "910.codey" / "914.data" / "lance" / "user_index.txt"
+        onnx_user.parent.mkdir(parents=True, exist_ok=True)
+        lance_user.parent.mkdir(parents=True, exist_ok=True)
+        onnx_user.write_text("keep-onnx\n", encoding="utf-8", newline="\n")
+        lance_user.write_text("keep-lance\n", encoding="utf-8", newline="\n")
+
         v2_plan = _run_repatch(
             "--target", str(legacy_v2),
             "--mode", "upgrade",
@@ -688,6 +835,74 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert hub_home_actions and hub_home_actions[0]["kind"] == "skip_preserved", (
             f"Existing v2 500.hub/home.md was not preserved: {hub_home_actions}"
         )
+        v2_warn_blob = "\n".join(v2_plan.get("warnings") or [])
+        for expected_retired in ("AGENTS.md", ".agents/skills", "100.vault/160.calendar"):
+            assert expected_retired in v2_warn_blob, (
+                f"Upgrade dry-run warnings missed retired artifact {expected_retired}: {v2_plan.get('warnings')}"
+            )
+
+        # Apply --mode upgrade on simulated v2 vault and verify full v3.1 contract
+        v2_applied = _run_repatch(
+            "--target", str(legacy_v2),
+            "--mode", "upgrade",
+            "--with-hub",
+            "--plugins", "none",
+            "--apply",
+        )
+        assert v2_applied["ok"] is True
+        v2_apply_warn_blob = "\n".join(v2_applied.get("warnings") or [])
+        for expected_retired in ("AGENTS.md", ".agents/skills", "100.vault/160.calendar"):
+            assert expected_retired in v2_apply_warn_blob, (
+                f"Upgrade apply warnings missed retired artifact {expected_retired}: {v2_applied.get('warnings')}"
+            )
+        # Never auto-delete user files, preserve 500.hub/home.md and unnumbered 914.data/{onnx,lance}
+        assert (legacy_v2 / "AGENTS.md").is_file(), "Upgrade deleted legacy AGENTS.md without user consent!"
+        assert (legacy_v2 / "100.vault" / "160.calendar" / "cal.md").is_file(), "Upgrade deleted user calendar note!"
+        assert (legacy_v2 / "500.hub" / "home.md").read_text(encoding="utf-8") == "### Custom v2 Home\n"
+        assert onnx_user.read_text(encoding="utf-8") == "keep-onnx\n"
+        assert lance_user.read_text(encoding="utf-8") == "keep-lance\n"
+
+        # Assert v3.1 root constitutions, agents-map YAML, and all 7 L1 */AGENTS.md are installed
+        for root_doc in ("VAULT.md", "CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md"):
+            assert (legacy_v2 / root_doc).is_file(), f"v2 upgrade did not install {root_doc}"
+        assert (
+            legacy_v2 / "900.maintenance" / "910.codey" / "912.vein" / "912-005.yaml" / ",.yaml.vault.agents-map.yaml"
+        ).is_file(), "v2 upgrade did not install ,.yaml.vault.agents-map.yaml"
+        expected_l1_domains = (
+            "000.Inbox",
+            "100.Atlas",
+            "200.Docket",
+            "300.Field",
+            "400.Archive",
+            "400.Archive/480.Publish",
+            "900.maintenance",
+        )
+        for l1_dom in expected_l1_domains:
+            assert (legacy_v2 / l1_dom / "AGENTS.md").is_file(), f"v2 upgrade did not install {l1_dom}/AGENTS.md"
+
+        # Run ,.py.vault.agents-map.py on the upgraded vault -> must exit 0 with all 7 L1 domains
+        upg_env = dict(env)
+        upg_env["VAULT_ROOT"] = str(legacy_v2)
+        upg_env["OBSIDIAN_VAULT_ROOT"] = str(legacy_v2)
+        upg_agents_script = (
+            legacy_v2 / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py" / ",.py.vault.agents-map.py"
+        )
+        ap_v2 = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(upg_agents_script), "json"],
+            cwd=str(legacy_v2),
+            env=upg_env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            creationflags=CREATE_NO_WINDOW,
+            check=False,
+        )
+        assert ap_v2.returncode == 0, f"agents-map failed on upgraded v2 vault: stderr={ap_v2.stderr}\nstdout={ap_v2.stdout}"
+        ap_data = json.loads(ap_v2.stdout)
+        assert ap_data["ok"] is True and ap_data["errors"] == [], f"Unexpected agents-map errors: {ap_data}"
+        assert set(expected_l1_domains).issubset(set(ap_data["l1"])), f"Missing L1 domains: {ap_data['l1']}"
 
 
 def test_08_personal_spe_chan_rsi_closed_loop() -> None:

@@ -111,10 +111,10 @@ mod tests {
 
     #[test]
     fn test_format_tid_block_spacing() {
-        let out = format_tid_block("gh2tj6tq7o", "AGENTS", "AGENTS.md");
+        let out = format_tid_block("gh2tj6tq7o", "VAULT", "VAULT.md");
         assert_eq!(
             out,
-            "file_id : gh2tj6tq7o\nstem    : AGENTS\npath    : AGENTS.md\noutlink : - \"gh2tj6tq7o\"  # AGENTS\n"
+            "file_id : gh2tj6tq7o\nstem    : VAULT\npath    : VAULT.md\noutlink : - \"gh2tj6tq7o\"  # VAULT\n"
         );
     }
 }

@@ -137,7 +137,7 @@ impl RuskillPaths {
             lifestyle_name: name_by_id(vault, "m7ya9m0kgp", "322.Culture"),
             game_name: name_by_id(vault, "04wq12dbkv", "321.Media"),
             data_name: name_by_id(vault, "8rhnifpzxq", "914.data"),
-            skill_log_name: name_by_id(vault, "v3rbn6790m", "921-900.log"),
+            skill_log_name: name_by_id(vault, "v3rbn6790m", "921-900.logs"),
         }
     }
 }
@@ -152,6 +152,8 @@ fn is_excluded_dir(name: &str, paths: &RuskillPaths) -> bool {
         || name.ends_with(".lance")
         || name == paths.data_name
         || name == paths.skill_log_name
+        || name == "921-900.log"
+        || name == "921-900.logs"
         || EXCLUDE_DIRS.contains(&name)
 }
 
@@ -250,17 +252,44 @@ pub(crate) fn extract_fm_values(fm: &str, key: &str) -> Vec<String> {
     out
 }
 
-/// Exact port of `,.py.audit.ruskill-and-py-tools.py::_is_surface_leak_exempt`.
+/// Exact port of `,.py.audit.ruskill-and-py-tools.py::_is_surface_leak_exempt`,
+/// exempting all 5 canonical v3.1 `RAW_EXEMPT_PREFIXES` (case-insensitive) alongside legacy fallbacks.
 fn is_surface_leak_exempt(rel_path: &str, paths: &RuskillPaths) -> bool {
-    if rel_path.starts_with(paths.plan_prefix.as_str())
-        && rel_path.split('/').any(|seg| seg == paths.workpaper_name)
+    let norm = rel_path.replace('\\', "/");
+    let norm = norm.trim_matches('/');
+    let norm_low = norm.to_ascii_lowercase();
+    let plan_low = paths.plan_prefix.to_ascii_lowercase();
+    let wp_low = paths.workpaper_name.to_ascii_lowercase();
+    if (norm_low.starts_with(plan_low.as_str())
+        || norm_low.starts_with("200.docket/")
+        || norm_low.starts_with("200.plan/"))
+        && norm_low
+            .split('/')
+            .any(|seg| seg == wp_low || seg == "222.drafts" || seg == "221.workpaper")
     {
         return true;
     }
-    if rel_path.starts_with(&format!("{}410.legacy-archive/", paths.resource_prefix)) // R-FID-EXEMPT: retired-folder-guard
-        || rel_path.starts_with(paths.outbox_prefix.as_str())
+    let legacy_arch_low = format!(
+        "{}410.legacy-archive/",
+        paths.resource_prefix.to_ascii_lowercase()
+    ); // R-FID-EXEMPT: retired-folder-guard
+    let outbox_low = paths.outbox_prefix.to_ascii_lowercase();
+    if norm_low.starts_with(legacy_arch_low.as_str())
+        || norm_low.starts_with(outbox_low.as_str())
+        || norm_low.starts_with("400.archive/480.publish/")
+        || norm_low.starts_with("400.resource/480.outbox/")
     {
         return true;
+    }
+    // Sync all 5 canonical v3.1 RAW_EXEMPT_PREFIXES (221.Mats, 222.Drafts, 223.Deliverables,
+    // 411.Crawls, 482.Github) plus 500.Hub & legacy fallbacks (case-insensitive).
+    if is_exempt_rel_dir(norm) {
+        return true;
+    }
+    if let Some((parent_dir, _)) = norm.rsplit_once('/') {
+        if is_exempt_rel_dir(parent_dir) {
+            return true;
+        }
     }
     false
 }
@@ -945,16 +974,17 @@ pub fn yaml_frontmatter_issues(fm: &str) -> Vec<String> {
 fn walk_dir_sorted_ext(
     dir: &Path,
     ext: &str,
-    skip_files_in_dir_name: Option<&str>,
+    skip_files_in_dir_names: &[&str],
     out: &mut Vec<PathBuf>,
 ) {
     let Ok(read_dir) = fs::read_dir(dir) else {
         return;
     };
-    let skip_here = skip_files_in_dir_name.is_some_and(|skip_name| {
-        dir.file_name()
-            .is_some_and(|n| n.to_string_lossy() == skip_name)
-    });
+    let skip_here = !skip_files_in_dir_names.is_empty()
+        && dir.file_name().is_some_and(|n| {
+            let ns = n.to_string_lossy();
+            skip_files_in_dir_names.iter().any(|&s| ns == s)
+        });
 
     let mut subdirs: Vec<(String, PathBuf)> = Vec::new();
     let mut files: Vec<(String, PathBuf)> = Vec::new();
@@ -988,7 +1018,7 @@ fn walk_dir_sorted_ext(
             .par_iter()
             .map(|(_, sd)| {
                 let mut sub_out = Vec::new();
-                walk_dir_sorted_ext(sd, ext, skip_files_in_dir_name, &mut sub_out);
+                walk_dir_sorted_ext(sd, ext, skip_files_in_dir_names, &mut sub_out);
                 sub_out
             })
             .collect();
@@ -996,7 +1026,7 @@ fn walk_dir_sorted_ext(
             out.extend(sub);
         }
     } else if let Some((_, sd)) = subdirs.into_iter().next() {
-        walk_dir_sorted_ext(&sd, ext, skip_files_in_dir_name, out);
+        walk_dir_sorted_ext(&sd, ext, skip_files_in_dir_names, out);
     }
 }
 
@@ -1842,7 +1872,7 @@ pub fn audit_base_files_fast(vault: &Path) -> BaseAuditReport {
                 return batch;
             }
             let mut found: Vec<PathBuf> = Vec::new();
-            walk_dir_sorted_ext(&sp, ".base", None, &mut found);
+            walk_dir_sorted_ext(&sp, ".base", &[], &mut found);
             for fp in found {
                 if let Ok(rel) = fp.strip_prefix(vault) {
                     batch.push((fp.clone(), normalize_slash(&rel.to_string_lossy()), false));
@@ -2118,7 +2148,7 @@ fn scan_single_zone_item(item: &ZoneWorkItem, paths: &RuskillPaths) -> RuskillZo
 
 /// High-speed 4-zone parallel pre-scanner for `,.py.audit.ruskill-and-py-tools.py::audit_ruskill_compliance`.
 ///
-/// Walks the exact 4 zones (`surface`, `raw`, `wiki`, `prompt` excluding `921-900.log`), deduplicates
+/// Walks the exact 4 zones (`surface`, `raw`, `wiki`, `prompt` excluding `921-900.log` and `921-900.logs`), deduplicates
 /// by `rel_path` in traversal order, and extracts all frontmatter fields and deterministic body/YAML
 /// rule flags in parallel with Rayon so Python performs zero `.md` disk reads.
 pub fn scan_ruskill_compliance_zones(vault: &Path) -> RuskillZoneScanResult {
@@ -2159,7 +2189,7 @@ pub fn scan_ruskill_compliance_zones(vault: &Path) -> RuskillZoneScanResult {
                     let sp = vault.join(sr);
                     if sp.is_dir() {
                         let mut found: Vec<PathBuf> = Vec::new();
-                        walk_dir_sorted_ext(&sp, ".md", None, &mut found);
+                        walk_dir_sorted_ext(&sp, ".md", &[], &mut found);
                         for fp in found {
                             if let Ok(rel) = fp.strip_prefix(vault) {
                                 let rel_s = normalize_slash(&rel.to_string_lossy());
@@ -2171,7 +2201,7 @@ pub fn scan_ruskill_compliance_zones(vault: &Path) -> RuskillZoneScanResult {
                 ZoneRootSpec::Raw => {
                     if raw_root.is_dir() {
                         let mut found: Vec<PathBuf> = Vec::new();
-                        walk_dir_sorted_ext(&raw_root, ".md", None, &mut found);
+                        walk_dir_sorted_ext(&raw_root, ".md", &[], &mut found);
                         for fp in found {
                             if let Ok(rel) = fp.strip_prefix(vault) {
                                 let rel_s = normalize_slash(&rel.to_string_lossy());
@@ -2191,7 +2221,7 @@ pub fn scan_ruskill_compliance_zones(vault: &Path) -> RuskillZoneScanResult {
                 ZoneRootSpec::Wiki => {
                     if wiki_root.is_dir() {
                         let mut found: Vec<PathBuf> = Vec::new();
-                        walk_dir_sorted_ext(&wiki_root, ".md", None, &mut found);
+                        walk_dir_sorted_ext(&wiki_root, ".md", &[], &mut found);
                         for fp in found {
                             if let Ok(rel) = fp.strip_prefix(vault) {
                                 let rel_s = normalize_slash(&rel.to_string_lossy());
@@ -2206,7 +2236,7 @@ pub fn scan_ruskill_compliance_zones(vault: &Path) -> RuskillZoneScanResult {
                         walk_dir_sorted_ext(
                             &prompt_root,
                             ".md",
-                            Some(paths.skill_log_name.as_str()),
+                            &[paths.skill_log_name.as_str(), "921-900.log", "921-900.logs"],
                             &mut found,
                         );
                         for fp in found {
@@ -2248,7 +2278,19 @@ pub fn scan_ruskill_compliance_zones(vault: &Path) -> RuskillZoneScanResult {
 
         let is_folder_note = (file_name == format!("{parent_name}.md"))
             || (parent_name == paths.outbox_name && file_name == outbox_note_name);
-        let is_plain_meta = matches!(file_name.as_str(), "AGENTS.md" | "README.md")
+        let is_plain_meta = matches!(
+            file_name.as_str(),
+            "VAULT.md"
+                | "space.md"
+                | "AGENTS.md"
+                | "CLAUDE.md"
+                | "GEMINI.md"
+                | "CURSOR.md"
+                | "CODEX.md"
+                | "OPENCODE.md"
+                | "GROK.md"
+                | "README.md"
+        )
             || file_name.starts_with(",.base.")
             || file_name.starts_with(",.md.,.ipynb.")
             || file_name.starts_with(",.digest.")
@@ -2339,7 +2381,7 @@ fn canonical_vault_categories() -> &'static [String] {
             name_by_id(&v, "zxg7kqaljn", "121.Arts"),
             name_by_id(&v, "btl9jiwjoc", "122.Thought"),
             name_by_id(&v, "jkrnprxqqr", "130.Protoscience"),
-            name_by_id(&v, "5cq9suim8r", "141.Pseudo"),
+            name_by_id(&v, "5uzfokgign", "141.Pseudo"),
             name_by_id(&v, "tly6kksjho", "142.Myths"),
             name_by_id(&v, "3j8i3c9p", "151-001.engineering"),
             name_by_id(&v, "hx0dyz5su3", "151.Expertise"),
@@ -3007,6 +3049,8 @@ fn parse_vault_filename_pmest_v2(
         let mut has_space = false;
         let mut has_matter = false;
         let mut has_energy = false;
+        let mut has_time = false;
+        let mut has_alias = false;
 
         while let Some(after_open) = rest.strip_prefix('{') {
             let Some(end_brace) = after_open.find('}') else {
@@ -3024,7 +3068,7 @@ fn parse_vault_filename_pmest_v2(
 
         if !rest.is_empty() {
             let first = rest.as_bytes()[0];
-            if !matches!(first, b'~' | b';' | b'!' | b'@') {
+            if !matches!(first, b'~' | b';' | b'!' | b'=' | b'@' | b'$') {
                 return Err(format!(
                     "Unexpected characters '{rest}' after domain/target in PMEST v2 filename {stem}"
                 ));
@@ -3034,7 +3078,7 @@ fn parse_vault_filename_pmest_v2(
             let mut cur_sep: Option<char> = None;
             let mut seg_start = 0usize;
             for (byte_idx, ch) in rest.char_indices() {
-                if matches!(ch, '~' | ';' | '!' | '@') {
+                if matches!(ch, '~' | ';' | '!' | '=' | '@' | '$') {
                     if let Some(prev_sep) = cur_sep {
                         pairs.push((prev_sep, &rest[seg_start..byte_idx]));
                     }
@@ -3057,12 +3101,14 @@ fn parse_vault_filename_pmest_v2(
                     '~' => 1,
                     ';' => 2,
                     '!' => 3,
-                    '@' => 4,
+                    '=' => 4,
+                    '@' => 5,
+                    '$' => 6,
                     _ => unreachable!(),
                 };
                 if cur_ord < last_ord {
                     return Err(format!(
-                        "PMEST v2 facet order violation ('{sep}' appeared after higher facet; must follow ~ -> ; -> ! -> @) in {stem}"
+                        "PMEST v2 facet order violation ('{sep}' appeared after higher facet; must follow ~ -> ; -> ! -> = -> @ -> $) in {stem}"
                     ));
                 }
                 last_ord = cur_ord;
@@ -3072,7 +3118,41 @@ fn parse_vault_filename_pmest_v2(
                     continue;
                 }
 
+                // PMEST-KEBAB-AMP-DOLLAR-01: `$alias` non-tag descriptive slot (max 1; never leaks into matter/energy/method/tags).
+                if sep == '$' {
+                    if has_alias {
+                        return Err(format!("Duplicate '$alias' slot in PMEST v2 filename {stem}"));
+                    }
+                    let al_clean = val_raw.trim_matches(['-', '_']);
+                    if al_clean.is_empty() {
+                        return Err(format!("Empty '$alias' slug in PMEST v2 filename {stem}"));
+                    }
+                    has_alias = true;
+                    continue;
+                }
+
                 for sub_v in val_raw.split('+') {
+                    if sep == '=' {
+                        let t_raw = sub_v.trim().to_lowercase().replace('_', "-");
+                        let t_collapsed = MULTI_DASH_RE.replace_all(&t_raw, "-");
+                        let t_clean = t_collapsed.trim_matches('-');
+                        if t_clean.is_empty()
+                            || t_clean.contains("..")
+                            || !t_clean
+                                .bytes()
+                                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+                            || !t_clean
+                                .as_bytes()
+                                .first()
+                                .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+                        {
+                            return Err(format!(
+                                "Invalid '=T' time facet token '{sub_v}' in {stem} (must match [0-9a-z-]+ without '..')"
+                            ));
+                        }
+                        has_time = true;
+                        continue;
+                    }
                     let sub_low = sub_v.trim().to_lowercase();
                     let v_clean = strip_collision_version(&sub_low);
                     if v_clean.is_empty() {
@@ -3086,11 +3166,13 @@ fn parse_vault_filename_pmest_v2(
                             }
                         }
                         '!' => {
-                            let replaced = v_clean.replace('_', "-");
-                            let collapsed = MULTI_DASH_RE.replace_all(&replaced, "-");
-                            let e_clean = collapsed.trim_matches('-');
-                            if !e_clean.is_empty() {
-                                has_energy = true;
+                            for amp_e in v_clean.split('&') {
+                                let replaced = amp_e.trim().replace('_', "-");
+                                let collapsed = MULTI_DASH_RE.replace_all(&replaced, "-");
+                                let e_clean = collapsed.trim_matches('-');
+                                if !e_clean.is_empty() {
+                                    has_energy = true;
+                                }
                             }
                         }
                         '@' if dict.canonicalize_method_token(v_clean).is_none() => {
@@ -3124,7 +3206,7 @@ fn parse_vault_filename_pmest_v2(
             }
         }
 
-        if !has_target && !has_matter && !has_energy && !has_space {
+        if !has_target && !has_matter && !has_energy && !has_space && !has_time {
             return Err(format!(
                 "PMEST v2 filename must contain at least one '{{target}}', ';matter', or '!energy' facet: {stem}"
             ));
@@ -4209,7 +4291,7 @@ pub fn audit_ruskill_compliance_complete(
                         WalkSpec::Raw => {
                             if raw_root.is_dir() {
                                 let mut found: Vec<PathBuf> = Vec::new();
-                                walk_dir_sorted_ext(&raw_root, ".md", None, &mut found);
+                                walk_dir_sorted_ext(&raw_root, ".md", &[], &mut found);
                                 for fp in found {
                                     if let Ok(rel) = fp.strip_prefix(vault) {
                                         let rel_s = normalize_slash(&rel.to_string_lossy());
@@ -4230,7 +4312,7 @@ pub fn audit_ruskill_compliance_complete(
                         WalkSpec::Wiki => {
                             if wiki_root.is_dir() {
                                 let mut found: Vec<PathBuf> = Vec::new();
-                                walk_dir_sorted_ext(&wiki_root, ".md", None, &mut found);
+                                walk_dir_sorted_ext(&wiki_root, ".md", &[], &mut found);
                                 for fp in found {
                                     if let Ok(rel) = fp.strip_prefix(vault) {
                                         let rel_s = normalize_slash(&rel.to_string_lossy());
@@ -4245,7 +4327,11 @@ pub fn audit_ruskill_compliance_complete(
                                 walk_dir_sorted_ext(
                                     &prompt_root,
                                     ".md",
-                                    Some(paths.skill_log_name.as_str()),
+                                    &[
+                                        paths.skill_log_name.as_str(),
+                                        "921-900.log",
+                                        "921-900.logs",
+                                    ],
                                     &mut found,
                                 );
                                 for fp in found {
@@ -4322,7 +4408,19 @@ pub fn audit_ruskill_compliance_complete(
 
         let is_folder_note = (file_name == format!("{parent_name}.md"))
             || (parent_name == paths.outbox_name && file_name == outbox_note_name);
-        let is_plain_meta = matches!(file_name.as_str(), "AGENTS.md" | "README.md")
+        let is_plain_meta = matches!(
+            file_name.as_str(),
+            "VAULT.md"
+                | "space.md"
+                | "AGENTS.md"
+                | "CLAUDE.md"
+                | "GEMINI.md"
+                | "CURSOR.md"
+                | "CODEX.md"
+                | "OPENCODE.md"
+                | "GROK.md"
+                | "README.md"
+        )
             || file_name.starts_with(",.base.")
             || file_name.starts_with(",.md.,.ipynb.")
             || file_name.starts_with(",.digest.")
@@ -5028,7 +5126,7 @@ tags:\n\
         .unwrap();
         fs::write(wiki_root.join("README.md"), "# readme\n").unwrap();
 
-        // Prompt skill note + SKILL.md plain meta + excluded 921-900.log file
+        // Prompt skill note + SKILL.md plain meta + excluded 921-900.logs & legacy 921-900.log files
         fs::write(
             prompt_skill.join(",.ruskill.test.md"),
             "---\ntitle: \"Rule\"\nfile_id: \"rus001\"\n---\n",
@@ -5036,6 +5134,9 @@ tags:\n\
         .unwrap();
         fs::write(prompt_skill.join("SKILL.md"), "# skill meta\n").unwrap();
         fs::write(prompt_log.join("changelog.md"), "no fm ignored\n").unwrap();
+        let legacy_prompt_log = v.join("900.maintenance/920.prompt/921.skill/921-900.log");
+        fs::create_dir_all(&legacy_prompt_log).unwrap();
+        fs::write(legacy_prompt_log.join("legacy-changelog.md"), "no fm ignored\n").unwrap();
 
         let scan = scan_ruskill_compliance_zones(v);
         // Raw: overview + AGENTS + bad + occ + finance + proj + practice + lifestyle + media = 9 (1 plain meta)
@@ -5052,8 +5153,9 @@ tags:\n\
             .map(|e| (e.rel_path.as_str(), e))
             .collect();
 
-        // 921-900.log excluded
+        // Both 921-900.logs AND legacy 921-900.log excluded
         assert!(!by_rel.contains_key(format!("{skill_log_rel}/changelog.md").as_str()));
+        assert!(!by_rel.contains_key("900.maintenance/920.prompt/921.skill/921-900.log/legacy-changelog.md"));
 
         // Surface checks
         assert!(by_rel[format!("{sci_rel}/{sci_name}.md").as_str()].is_folder_note);
@@ -5126,10 +5228,82 @@ tags:\n\
     }
 
     #[test]
+    fn test_is_surface_leak_exempt_all_canonical_v31_prefixes() {
+        let tv = TempVault::new("surface_exempt_v31");
+        let v = tv.path();
+        let paths = RuskillPaths::resolve(v);
+
+        let exempt_cases = [
+            "200.Docket/220.Work/221.Mats/notes.md",
+            "200.docket/220.work/221.mats/sub/spec.md",
+            "200.Docket/220.Work/222.Drafts/draft.md",
+            "200.docket/220.work/222.drafts/sub/wip.md",
+            "200.Docket/220.Work/223.Deliverables/report.md",
+            "200.docket/220.work/223.deliverables/final/deck.md",
+            "400.Archive/410.Library/411.Crawls/clip.md",
+            "400.archive/410.library/411.crawls/web/article.md",
+            "400.Archive/480.Publish/482.Github/README.md",
+            "400.archive/480.publish/482.github/repo/doc.md",
+            "200.plan/220.tasks/221.workpaper/legacy.md",
+            "400.resource/480.outbox/482.github/legacy.md",
+            "500.Hub/home.md",
+        ];
+        for rel in exempt_cases {
+            assert!(
+                is_surface_leak_exempt(rel, &paths),
+                "expected '{rel}' to be surface-leak exempt"
+            );
+        }
+
+        let non_exempt_cases = [
+            "100.Atlas/110.Science/leak.md",
+            "200.Docket/210.Routine/leak.md",
+            "400.Archive/410.Library/412.Records/leak.md",
+        ];
+        for rel in non_exempt_cases {
+            assert!(
+                !is_surface_leak_exempt(rel, &paths),
+                "expected '{rel}' NOT to be surface-leak exempt"
+            );
+        }
+
+        // End-to-end check with `audit_ruskill_fast` & `scan_ruskill_compliance_zones`
+        for rel in [
+            "200.Docket/220.Work/221.Mats/mat.md",
+            "200.Docket/220.Work/222.Drafts/drf.md",
+            "200.Docket/220.Work/223.Deliverables/deliv.md",
+            "400.Archive/410.Library/411.Crawls/crawl.md",
+            "400.Archive/480.Publish/482.Github/gh.md",
+        ] {
+            let p = v.join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(&p, "---\ntitle: \"Exempt\"\nfile_id: \"ex000001\"\n---\n").unwrap();
+        }
+        let leak_p = v.join("400.Archive/410.Library/412.Records/leak.md");
+        fs::create_dir_all(leak_p.parent().unwrap()).unwrap();
+        fs::write(&leak_p, "---\ntitle: \"Leak\"\nfile_id: \"lk000001\"\n---\n").unwrap();
+
+        let fast = audit_ruskill_fast(v, 0);
+        assert_eq!(
+            fast.surface_leak_hits,
+            vec!["400.Archive/410.Library/412.Records/leak.md".to_string()]
+        );
+
+        let zones = scan_ruskill_compliance_zones(v);
+        let zone_leaks: Vec<&str> = zones
+            .entries
+            .iter()
+            .filter(|e| e.has_surface_leak)
+            .map(|e| e.rel_path.as_str())
+            .collect();
+        assert_eq!(zone_leaks, vec!["400.Archive/410.Library/412.Records/leak.md"]);
+    }
+
+    #[test]
     fn test_live_vault_parity_smoke() {
         let vault_buf = std::env::var("VAULT_ROOT").map(std::path::PathBuf::from).unwrap_or_default();
         let vault = vault_buf.as_path();
-        if !vault.join("AGENTS.md").is_file() {
+        if !vault_core::has_vault_marker(vault) {
             return;
         }
         let t0 = std::time::Instant::now();
@@ -5277,6 +5451,19 @@ tags:\n\
         assert_eq!(
             parse_vault_filename_pmest_v2(",arts,,game{nte};guide@comparison.note", &dict),
             Ok(true)
+        );
+        // PMEST-KEBAB-AMP-DOLLAR-01: `&` intersection + `$alias` non-tag slot
+        assert_eq!(
+            parse_vault_filename_pmest_v2(
+                ",n_sci,,astro;dyson-swarm&game-model@comparison$mercury-disassembly.note",
+                &dict
+            ),
+            Ok(true)
+        );
+        assert!(
+            parse_vault_filename_pmest_v2(",n_sci,,astro;dyson-swarm$a$b.note", &dict)
+                .unwrap_err()
+                .contains("Duplicate '$alias'")
         );
         assert!(parse_vault_filename_pmest_v2("no_comma.note", &dict)
             .unwrap_err()
@@ -5576,7 +5763,7 @@ tags:\n\
     fn test_live_vault_complete_parity_and_perf() {
         let vault_buf = std::env::var("VAULT_ROOT").map(std::path::PathBuf::from).unwrap_or_default();
         let vault = vault_buf.as_path();
-        if !vault.join("AGENTS.md").is_file() {
+        if !vault_core::has_vault_marker(vault) {
             return;
         }
         let t0 = std::time::Instant::now();

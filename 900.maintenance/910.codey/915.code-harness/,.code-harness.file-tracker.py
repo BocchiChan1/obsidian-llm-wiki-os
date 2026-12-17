@@ -37,16 +37,20 @@ def _resolve_vault_root() -> Path:
         if env_val:
             cand = Path(env_val).expanduser()
             if cand.is_dir() and (
-                (cand / "900.maintenance").is_dir()
+                (cand / "VAULT.md").is_file()
+                or (cand / "space.md").is_file()
+                or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
                 or (cand / ".obsidian").is_dir()
-                or (cand / "AGENTS.md").is_file()
+                or ((cand / "AGENTS.md").is_file() and (cand / "900.maintenance").is_dir())  # file-id-bootstrap
             ):
                 return cand.resolve()
     for p in Path(__file__).resolve().parents:
-        if (p / "900.maintenance").is_dir() and (
-            (p / "AGENTS.md").is_file()
-            or (p / ".obsidian").is_dir()
-            or (p / "900.maintenance" / "910.codey").is_dir()
+        if (
+            (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "900.maintenance").is_dir() and (p / "AGENTS.md").is_file())  # file-id-bootstrap
+            or (p / "900.maintenance" / "910.codey").is_dir()  # file-id-bootstrap
         ):
             return p
     return Path(__file__).resolve().parents[3]
@@ -80,7 +84,7 @@ EXCLUDE_DIRS = {
     "node_modules",
     ".node_modules",
     "__pycache__",
-    "917.vendor",
+    "914.data",
     "_runtime",
     "audit-wt",
     "919.logs",

@@ -12,7 +12,7 @@ Safety Guarantees:
   4. Non-destructively merges `.obsidian/community-plugins.json`, `.gitignore`, and `.agents/hooks.json`.
   5. Creates an atomic pre-operation snapshot before `--apply` (`919.logs/repatch-snapshots/<id>/`)
      so `--rollback <id>` restores every touched file byte-for-byte and removes only newly created files.
-  6. In `--mode upgrade` (e.g. v2.0.x -> v3.0.0), refreshes managed kernel code & plugin bundles while
+  6. In `--mode upgrade` (e.g. v2.0.x / v3.0.0 -> v3.1.0), refreshes managed kernel code & plugin bundles while
      strictly preserving user `vault-profile.json`, `data.json`, `941.raw/`, `942.wiki/`, and local models.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ import secrets
 import sys
 from typing import Any
 
-ENGINE_VERSION = "3.0.0"
+ENGINE_VERSION = "3.1.0"
 SNAPSHOTS_REL = "900.maintenance/910.codey/919.logs/repatch-snapshots"
 PROFILE_REL = "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.json"
 PROFILE_TEMPLATE_REL = "900.maintenance/910.codey/912.vein/912-008.json/,.json.vault-profile.template.json"
@@ -113,10 +113,12 @@ UPGRADE_MANAGED_SUBTREES: tuple[str, ...] = (
     "900.maintenance/910.codey/912.vein/912-004.mjs",
     "900.maintenance/910.codey/913.shell",
     "900.maintenance/910.codey/915.code-harness",
+    "900.maintenance/910.codey/916.tools/mobile-plugins",
 )
 
 UPGRADE_MANAGED_FILES: tuple[str, ...] = (
     PROFILE_TEMPLATE_REL,
+    "900.maintenance/910.codey/912.vein/912-005.yaml/,.yaml.vault.agents-map.yaml",
     "scripts/repatch_existing_vault.py",
     "scripts/audit_public_release.py",
 )
@@ -127,6 +129,8 @@ USER_DATA_PROTECTED_PREFIXES: tuple[str, ...] = (
     "900.maintenance/940.llm-wiki/942.wiki/",
     "900.maintenance/910.codey/914.data/914-009.onnx/",
     "900.maintenance/910.codey/914.data/914-010.lance/",
+    "900.maintenance/910.codey/914.data/onnx/",
+    "900.maintenance/910.codey/914.data/lance/",
     "900.maintenance/910.codey/912.vein/912-011.npz/",
 )
 
@@ -139,9 +143,63 @@ FRESH_TOP_SKELETON_DIRS: tuple[str, ...] = (
 )
 
 ROOT_CONSTITUTION_FILES: tuple[str, ...] = (
-    "AGENTS.md",
+    "VAULT.md",
     "CLAUDE.md",
     "GEMINI.md",
+    "CURSOR.md",
+    "CODEX.md",
+    "OPENCODE.md",
+    "GROK.md",
+)
+
+CANONICAL_L1_AGENTS_FILES: tuple[str, ...] = (
+    "000.Inbox/AGENTS.md",
+    "100.Atlas/AGENTS.md",
+    "200.Docket/AGENTS.md",
+    "300.Field/AGENTS.md",
+    "400.Archive/AGENTS.md",
+    "400.Archive/480.Publish/AGENTS.md",
+    "900.maintenance/AGENTS.md",
+)
+
+# Retired v2/v3.0 artifacts surfaced as non-destructive cleanup warnings during upgrade/repatch
+RETIRED_UPGRADE_ARTIFACTS: tuple[tuple[str, str], ...] = (
+    (
+        "AGENTS.md",
+        "Superseded by VAULT.md + 6 Tier-2 CLI overlays. Back up any custom instructions, then remove root AGENTS.md.",
+    ),
+    (
+        ".agents/AGENTS.md",
+        "Superseded by VAULT.md + 7 L1 */AGENTS.md. Migrate custom lines and remove .agents/AGENTS.md.",
+    ),
+    (
+        "500.Hub/AGENTS.md",
+        "500.Hub holds only 5 flat portal pages in v3.1.0. Remove 500.Hub/AGENTS.md safely after review.",
+    ),
+    (
+        "500.hub/AGENTS.md",
+        "500.Hub holds only 5 flat portal pages in v3.1.0. Remove 500.hub/AGENTS.md safely after review.",
+    ),
+    (
+        ".agents/skills",
+        "Retired mirror (VAULT-SKILL-921-ONLY-01). Keep all skills under 900.maintenance/920.prompt/921.skill/ and remove .agents/skills/ after merging any custom skills.",
+    ),
+    (
+        "100.vault/160.calendar",
+        "Retired v2 calendar folder; timelines live under 200.Docket/230.Timeline/. Migrate notes before removing.",
+    ),
+    (
+        "100.Atlas/160.Calendar",
+        "Retired 160.Calendar folder; timelines live under 200.Docket/230.Timeline/. Migrate notes before removing.",
+    ),
+    (
+        "900.maintenance/930.agent/931.session/931-001." + "herdr",
+        "Deduplicated into 900.maintenance/930.agent/931.session/931-001.multi-cli/. Archive or remove the old session dir safely.",
+    ),
+    (
+        "900.maintenance/910.codey/914.data/mobile-plugins",
+        "Relocated to 900.maintenance/910.codey/916.tools/mobile-plugins/. Remove the old folder after verifying.",
+    ),
 )
 
 DEFAULT_GITIGNORE_LINES: tuple[str, ...] = (
@@ -157,6 +215,13 @@ DEFAULT_GITIGNORE_LINES: tuple[str, ...] = (
     "!*.lance/.gitkeep",
     "900.maintenance/910.codey/914.data/914-009.onnx/*",
     "!900.maintenance/910.codey/914.data/914-009.onnx/.gitkeep",
+    "900.maintenance/910.codey/914.data/914-010.lance/*",
+    "!900.maintenance/910.codey/914.data/914-010.lance/.gitkeep",
+    "900.maintenance/910.codey/914.data/onnx/*",
+    "!900.maintenance/910.codey/914.data/onnx/.gitkeep",
+    "900.maintenance/910.codey/914.data/lance/*",
+    "!900.maintenance/910.codey/914.data/lance/.gitkeep",
+    "900.maintenance/910.codey/916.tools/mobile-plugins/node_modules/",
     "900.maintenance/910.codey/912.vein/912-011.npz/*",
     "!900.maintenance/910.codey/912.vein/912-011.npz/.gitkeep",
     ".env",
@@ -636,6 +701,40 @@ def _queue_file_copy(
         actions.append(PlannedAction("create_file", rel, reason, source_path=src_path))
 
 
+def _detect_retired_artifacts(target_root: Path) -> list[str]:
+    """Detect retired v2/v3.0 artifacts in target_root and return actionable cleanup warnings (zero deletions)."""
+    if not target_root.is_dir():
+        return []
+    warnings: list[str] = []
+    seen_real: set[str] = set()
+    for rel, advice in RETIRED_UPGRADE_ARTIFACTS:
+        cand = target_root / rel
+        if not cand.exists():
+            continue
+        key = os.path.normcase(os.path.abspath(str(cand)))
+        if key in seen_real:
+            continue
+        seen_real.add(key)
+        actual_rel = rel
+        try:
+            cur = target_root
+            actual_parts: list[str] = []
+            for part in Path(rel).parts:
+                matched = part
+                if cur.is_dir():
+                    for child in cur.iterdir():
+                        if child.name.lower() == part.lower():
+                            matched = child.name
+                            break
+                actual_parts.append(matched)
+                cur = cur / matched
+            actual_rel = "/".join(actual_parts)
+        except OSError:
+            actual_rel = rel
+        warnings.append(f"Retired legacy artifact detected: '{actual_rel}' — {advice}")
+    return warnings
+
+
 def _resolve_hub_dir_names(source_root: Path, target_root: Path) -> tuple[str, str]:
     """Return (source_hub_dir_name, target_hub_dir_name) with case-insensitive 500.Hub/500.hub detection."""
     if (source_root / "500.Hub").is_dir():
@@ -764,6 +863,19 @@ def build_plan(
                 plan.actions, seen_rels, rel, src_p, target_root,
                 allow_overwrite=True, reason="upgrade management tool",
             )
+        # Non-destructively install missing v3.1 root constitutions & canonical L1 */AGENTS.md (never clobber customized user files)
+        for root_doc in ROOT_CONSTITUTION_FILES:
+            src_doc = source_root / root_doc
+            _queue_file_copy(
+                plan.actions, seen_rels, root_doc, src_doc, target_root,
+                allow_overwrite=False, reason="upgrade v3.1 root constitution (preserve existing)",
+            )
+        for l1_doc in CANONICAL_L1_AGENTS_FILES:
+            src_l1 = source_root / l1_doc
+            _queue_file_copy(
+                plan.actions, seen_rels, l1_doc, src_l1, target_root,
+                allow_overwrite=False, reason="upgrade v3.1 L1 domain AGENTS.md (preserve existing)",
+            )
         # Ensure 940.llm-wiki skeleton dirs exist without touching any existing files inside 941.raw/942.wiki
         for keep_dir in (
             "900.maintenance/940.llm-wiki/941.raw",
@@ -774,11 +886,16 @@ def build_plan(
             if not (target_root / keep_dir).is_dir():
                 plan.actions.append(PlannedAction("ensure_dir", keep_dir, "ensure kernel runtime dir"))
 
-    # 2. Optional 500.Hub Bento portals (detect existing 500.Hub/500.hub case-insensitively; never overwrite)
+    if mode in ("repatch", "upgrade"):
+        plan.warnings.extend(_detect_retired_artifacts(target_root))
+
+    # 2. Optional 500.Hub Bento portals (detect existing 500.Hub/500.hub case-insensitively; never overwrite; skip retired AGENTS.md)
     if effective_with_hub:
         src_hub_name, dst_hub_name = _resolve_hub_dir_names(source_root, target_root)
         src_hub_prefix = f"{src_hub_name}/"
         for src_rel, src_p in _iter_clean_source_files(source_root, src_hub_name):
+            if src_p.name.lower() == "agents.md":
+                continue
             suffix = src_rel[len(src_hub_prefix):] if src_rel.startswith(src_hub_prefix) else src_p.name
             dst_rel = f"{dst_hub_name}/{suffix}"
             _queue_file_copy(
@@ -786,10 +903,15 @@ def build_plan(
                 allow_overwrite=False, reason=f"{dst_hub_name} Bento portal (preserve existing)",
             )
 
-    # 3. Optional .agents hooks & skills blueprint (merge hooks.json non-destructively)
+    # 3. Optional .agents hooks & agent/plugin blueprints (VAULT-SKILL-921-ONLY-01: never sync .agents/skills or .agents/AGENTS.md)
     if with_hooks:
         for rel, src_p in _iter_clean_source_files(source_root, ".agents"):
-            if rel == HOOKS_REL:
+            if (
+                rel == HOOKS_REL
+                or rel == ".agents/AGENTS.md"
+                or rel == ".agents/skills"
+                or rel.startswith(".agents/skills/")
+            ):
                 continue
             _queue_file_copy(
                 plan.actions, seen_rels, rel, src_p, target_root,
@@ -1007,6 +1129,7 @@ def apply_plan(plan: ExecutionPlan) -> dict[str, Any]:
         "backed_up_files": len(overwritten_files),
         "created_files": len(created_files),
         "preserved_user_dirs": plan.preserved_user_dirs,
+        "warnings": list(plan.warnings),
     }
 
 
@@ -1129,6 +1252,7 @@ def _plan_summary(plan: ExecutionPlan) -> dict[str, Any]:
         "plugins_requested": plan.plugins_requested,
         "existing_plugins": plan.existing_plugins,
         "preserved_user_dirs": plan.preserved_user_dirs,
+        "warnings": list(plan.warnings),
         "counts": counts,
         "actions": [
             {"kind": a.kind, "rel_path": a.rel_path, "reason": a.reason}
@@ -1152,6 +1276,12 @@ def _format_plan_text(summary: dict[str, Any]) -> str:
             f"merge={c['merge_file']}, dirs={c['ensure_dir']}, preserved/skip={c['skip_preserved']}"
         ),
     ]
+    warnings = summary.get("warnings") or []
+    if warnings:
+        lines.append("")
+        lines.append(f"Warnings ({len(warnings)} — manual cleanup recommended; zero user files deleted automatically):")
+        for w in warnings:
+            lines.append(f"  [WARN] {w}")
     non_skip = [a for a in summary["actions"] if a["kind"] != "skip_preserved"]
     if non_skip:
         lines.append("")
@@ -1217,7 +1347,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--with-hooks",
         action="store_true",
-        help="Also install/merge .agents/hooks.json and .agents/ skills blueprint non-destructively.",
+        help="Also install/merge .agents/hooks.json and .agents/{agents,plugins} blueprints non-destructively (VAULT-SKILL-921-ONLY-01: never syncs .agents/skills).",
     )
     parser.add_argument(
         "--raw-mode",
@@ -1314,6 +1444,8 @@ def main(argv: list[str] | None = None) -> int:
             f"merge={c['merge_file']}, preserved/skip={c['skip_preserved']}\n"
             f"     Rollback    : python -B -X utf8 scripts/repatch_existing_vault.py --target \"{target_root}\" --rollback {result['snapshot_id']}"
         )
+        for w in result.get("warnings") or []:
+            print(f"     [WARN] {w}")
     return 0
 
 

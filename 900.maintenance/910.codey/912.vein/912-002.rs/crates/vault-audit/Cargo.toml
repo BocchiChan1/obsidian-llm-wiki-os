@@ -3,6 +3,7 @@ name = "vault-audit"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 [lib]
 path = "src/,.rs.audit.lib.rs"

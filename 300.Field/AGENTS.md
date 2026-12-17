@@ -1,4 +1,20 @@
-# 300.Field — Long-Term Focus Areas & Curated Lounge
-- `310.Focus`: 장기 집중 프로젝트·집필·창작 영역(`311.Projects`, `312.Writing`, `313.Creative`).
-- `320.Lounge`: 재사용 가능한 지식·가이드·관심 분야 아카이브(`321.Media`, `322.Culture`, `323.Hobbies`, `324.Practice`).
-- 운영 트러블슈팅·앱 설정 로그는 `320.Lounge` 대신 `900.maintenance/920.prompt/921.skill/921-200.taskill/`에 기록합니다.
+---
+title: "300.Field AGENTS"
+type: "cli"
+version: "3.1.0"
+lang: "en"
+---
+### 0. Domain Scope (`300.Field`)
+
+Long-term creative focus areas (`310.Focus`) and curated reusable interest domains (`320.Lounge`).
+
+### 1. Do
+- **`310.Focus/`**: organize sustained multi-week/multi-month initiatives under `311.Projects/`, `312.Writing/`, and `313.Creative/`.
+- **`320.Lounge/`**: curate reusable domain knowledge, guides, and structured references under `321.Media/`, `322.Culture/`, `323.Hobbies/`, and `324.Practice/`.
+- Apply **`PMEST-KEBAB-AMP-DOLLAR-01`** + **`PMEST-ALIAS-SLOT-01`** when naming permanent Markdown notes, routing regular `.md` files under `900.maintenance/940.llm-wiki/941.raw/300.Field/<subpath>/` in `strict_941_raw` mode (`gen_vault_note_from_title()`).
+- Keep surface folders clean (`{folder}.md`, `,.map.*`, `,.base.*`, `AGENTS.md`).
+
+### 2. Don't
+- Never log app/OS/network/CLI operational troubleshooting in `320.Lounge/` — record operational fixes under `900.maintenance/920.prompt/921.skill/921-200.taskill/`.
+- Never run full-tree scans across all of `300.Field/`; inspect only the targeted project or lounge subfolder.
+- Never leave regular content `.md` notes loose in surface folders under `strict_941_raw` mode or use deprecated tokens (`theme`, `analysis`, `summary`).

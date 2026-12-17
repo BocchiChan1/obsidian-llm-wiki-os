@@ -1,7 +1,7 @@
 {
   "id": "media-studio",
   "name": "Media Studio (YouTube · RSS · HLS · PiP)",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "minAppVersion": "1.5.0",
   "description": "Mini YouTube & RSS Video Home, Subscriptions Sidebar, Live/HLS & Direct Video Player, and PiP inside Obsidian. Supports YouTube No-Cookie embed with Error 153 referer protection, Twitch/Vimeo/Bilibili/MP4/HLS playback up to 5x, playlists, #t=start,end A-B looping, timestamp insertion, and frame screenshot capture.",
   "author": "Obsidian LLM-Wiki OS Contributors",

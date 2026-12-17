@@ -11,7 +11,7 @@
   - 카테고리: 921-800.ruskill/,.ruskill.yaml.vault.prop.category.md
   - 파일명: 921-800.ruskill/,.ruskill.file.name.vault.md
 
-[Vault 폴더 구조 - 921-800.ruskill v3.0.0 기준]
+[Vault 폴더 구조 - 921-800.ruskill v3.1.0 기준]
 
   ┌─────────────────────────────────────────────────────────┐
   │ 최상위 폴더 (Root Level)                                │
@@ -29,30 +29,27 @@
   ┌─────────────────────────────────────────────────────────┐
   │ 100.Atlas (영구 지식)                                   │
   ├─────────────────────────────────────────────────────────┤
-  │ 110.science                                             │
-  │   ├─ 111.natural-science    (n-sci: 물리/화학/생물)    │
-  │   ├─ 112.formal-science     (f-sci: 수학/컴퓨터과학)   │
-  │   ├─ 113.applied-science    (a-sci: 공학/의학)         │
-  │   └─ 114.social-science     (s-sci: 심리/경제/정치)    │
+  │ 110.Science                                             │
+  │   ├─ 111.Natural-science    (n-sci: 물리/화학/생물)     │
+  │   ├─ 112.Formal-science     (f-sci: 수학/컴퓨터과학)    │
+  │   ├─ 113.Applied-science    (a-sci: 공학/의학)          │
+  │   └─ 114.Social-science     (s-sci: 심리/경제/정치/역사)│
   │                                                         │
-  │ 120.humanity                                            │
-  │   ├─ 121.arts               (예술/서브컬처)            │
-  │   ├─ 122.thought            (철학/종교)                │
-  │   ├─ 123.history            (역사)                     │
-  │   └─ 124.language           (언어학)                   │
+  │ 120.Humanities                                          │
+  │   ├─ 121.Arts               (예술/서브컬처)             │
+  │   └─ 122.Thought            (철학/사상/종교)            │
   │                                                         │
-  │ 130.protoscience            (원시과학: 연금술/점성술)  │
+  │ 130.Protoscience            (원시과학: 연금술/점성술)   │
   │                                                         │
-  │ 140.nonacademic             (비학문)                   │
-  │   ├─ 141.pathological-science                          │
-  │   ├─ 142.junk-science                                  │
-  │   ├─ 143.pseudoscience                                 │
-  │   └─ 144.antiscience                                   │
+  │ 140.Unproven                (비학문)                    │
+  │   ├─ 141.Pseudo             (유사과학/사이비과학)       │
+  │   └─ 142.Myths              (신화/전승/통념)            │
   │                                                         │
-  │ 150.occupation              (능력·실무; ≠ 921.skill)   │
-  │   ├─ 151.specialized        (전문·특화: stock 등)     │
-  │   ├─ 152.work               (업무·작업 효율)           │
-  │   └─ 153.hobby              (취미·여가)                │
+  │ 150.Practice                (실천·실무; ≠ 921.skill)    │
+  │   ├─ 151.Expertise          (전문·특화: 공학/CLI 등)    │
+  │   ├─ 152.Career             (커리어·직무·업무)          │
+  │   ├─ 153.Living             (생활·취미·여가)            │
+  │   └─ 154.Peers              (교우·인간관계)             │
   └─────────────────────────────────────────────────────────┘
 
   ┌─────────────────────────────────────────────────────────┐
@@ -214,10 +211,12 @@ _hrn_sentinel = _load_hrn("hrn_sentinel", _SENTINEL_PATH) if _SENTINEL_PATH.is_f
 
 def _is_valid_vault_root(cand: _Path) -> bool:
     return cand.is_dir() and (
-        (cand / "AGENTS.md").is_file()
-        or (cand / "900.maintenance").is_dir()
+        (cand / "VAULT.md").is_file()
+        or (cand / "space.md").is_file()
+        or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
         or (cand / ".obsidian").is_dir()
         or (cand / "vault-profile.json").is_file()
+        or ((cand / "AGENTS.md").is_file() and (cand / "900.maintenance").is_dir())  # file-id-bootstrap
     )
 
 
@@ -236,10 +235,12 @@ def _resolve_vault_root() -> _Path:
         except Exception:
             pass
     for parent in _Path(__file__).resolve().parents:
-        if (parent / "900.maintenance").is_dir() and (
-            (parent / "AGENTS.md").is_file()
-            or (parent / ".obsidian").is_dir()
-            or (parent / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json").is_file()
+        if (
+            (parent / "VAULT.md").is_file()
+            or (parent / "space.md").is_file()
+            or ((parent / "900.maintenance").is_dir() and (parent / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((parent / "900.maintenance").is_dir() and (parent / "AGENTS.md").is_file())  # file-id-bootstrap
+            or (parent / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json").is_file()  # file-id-bootstrap
         ):
             return parent
     return _Path(__file__).resolve().parents[3]
@@ -366,7 +367,7 @@ except Exception:
     else:
         _HARNESS_EXTRA = {}
 
-# --- vault-profile.json (이식성·기존 볼트 리패치 안전 폴백 프로파일, v3.0.0+) ---
+# --- vault-profile.json (이식성·기존 볼트 리패치 안전 폴백 프로파일, v3.1.0+) ---
 _DEFAULT_VAULT_DOMAINS = {
     "inbox": "000.Inbox",
     "atlas": "100.Atlas",
@@ -515,7 +516,7 @@ API_KEY_DIR_REL = _disc.find("910.codey", "code-harness")
 LOGS_DIR_REL = _disc.find("910.codey", "logs")
 JSON_DIR_REL = _disc.find("910.codey", "data") + "/presets"
 # 2026-10-24: 000.Inbox/080.factory 단계 폴더는 없다. 라이브 수집은 000.Inbox.
-# v3.0.0: SSOT 규칙은 921.skill/921-800.ruskill 평탄 파일(및 921-500.utrskill).
+# v3.1.0: SSOT 규칙은 921.skill/921-800.ruskill 평탄 파일(및 921-500.utrskill).
 RULE_DIR_REL = _disc.find_sub(_disc.find("920.prompt", "skill"), "ruskill")
 SKILL_DIR_REL = _disc.find("920.prompt", "skill")
 
@@ -618,10 +619,6 @@ SKILL_IDS = {
     "cskill.git.history.recover": "cxt4gmej3k",
     "cskill.obsidian.performance.triage": "blnl1p2c73",
     "cskill.obsidian.theme-runtime.optimization": "thmrun6q2z",
-    "cskill.openclaw.gcp.admin": "qhopafcdj5",
-    "cskill.openclaw.servers": "pdjzddm8wi",
-    "cskill.openclaw.skill.creation": "4z1c4ts6q0",
-    "cskill.openclaw.troubleshooting": "v11m3ugktn",
     "cskill.pipeline.overview": "dwrvnje0kz",
     "cskill.plugin.catbox-uploader": "pzrayhrqsv",
     "cskill.plugin.cmd-flash-trace": "cmdflash01",
@@ -678,7 +675,6 @@ SKILL_IDS = {
     "cskill.py.rule.sync": "a3jloztdxc",
     "cskill.py.sync.gdrive": "hstnhw3ueu",
     "cskill.py.sync.git": "ntkeo3uw7l",
-    "cskill.py.sync.openclaw": "1ari5nytro",
     "cskill.py.sync.syncthing.stignore": "ijppflwroc",
     "cskill.py.tools": "fyojvwji0z",
     "cskill.py.txt.convert": "siekgplqw6",
@@ -740,10 +736,6 @@ SKILL_IDS = {
     "obsidian.theme-runtime.optimization": "thmrun6q2z",
     "obsidian-plugin-dev": "dajd7jivv7",
     "obsidian-plugin-lag-triage": "7pofjn4zku",
-    "openclaw.gcp.admin": "qhopafcdj5",
-    "openclaw.servers": "pdjzddm8wi",
-    "openclaw.skill.creation": "4z1c4ts6q0",
-    "openclaw.troubleshooting": "v11m3ugktn",
     "outlink.staleness": "lwhqhg9wdk",
     "pipeline.overview": "dwrvnje0kz",
     "pixel-art-sprite-pipeline": "vsrchibi01",
@@ -835,7 +827,6 @@ SKILL_IDS = {
     "py.rule.sync": "a3jloztdxc",
     "py.sync.gdrive": "hstnhw3ueu",
     "py.sync.git": "ntkeo3uw7l",
-    "py.sync.openclaw": "1ari5nytro",
     "py.sync.syncthing.stignore": "ijppflwroc",
     "py.tools": "fyojvwji0z",
     "py.txt.convert": "siekgplqw6",

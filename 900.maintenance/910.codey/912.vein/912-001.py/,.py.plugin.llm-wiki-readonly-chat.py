@@ -53,7 +53,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -267,16 +274,33 @@ def apply_worker_memory_cap_job(max_mb: int | None = None) -> bool:
         pass
     return False
 
-# Vault root resolution (VAULT_ROOT env + AGENTS.md anchor)
+# Vault root resolution (OBSIDIAN_VAULT_ROOT/VAULT_ROOT env + VAULT.md/space.md anchor)
 SCRIPT = Path(__file__).resolve()
-VAULT = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next(
-        (p for p in SCRIPT.parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+
+
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in SCRIPT.parents if _is_vault_root(p)),
         Path(__file__).resolve().parents[4],
     )
-)
+
+
+VAULT = _resolve_vault_root()
 
 _VAULT_ACCEL_MOD: Any = None
 
@@ -307,8 +331,21 @@ def _try_load_vault_accel(vault_root: Path = VAULT, *, jail_active: bool = False
 # Paths & SSOT
 JSON_DIR = VAULT / _fid_rel("poqfus22ai", fallback="900.maintenance/910.codey/912.vein/912-008.json")
 NPZ_DIR = VAULT / _fid_rel("epnk3p2mt8", fallback="900.maintenance/910.codey/912.vein/912-011.npz")
-LANCE_WIKI_DIR = VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") / "914-010.lance" / "llm_wiki.lance"
-LANCE_MAIN_DB_DIR = VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") / "914-010.lance" / "db"
+def _resolve_lance_root(data_dir: Path, subdir: str = "") -> Path:
+    unnumbered = data_dir / "lance"
+    numbered = data_dir / "914-010.lance"
+    if subdir:
+        if (unnumbered / subdir).is_dir():
+            return unnumbered / subdir
+        if (numbered / subdir).is_dir():
+            return numbered / subdir
+        return (unnumbered if unnumbered.is_dir() else numbered) / subdir
+    return unnumbered if unnumbered.is_dir() else numbered
+
+
+_DATA_DIR = VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data")
+LANCE_WIKI_DIR = _resolve_lance_root(_DATA_DIR, "llm_wiki.lance")
+LANCE_MAIN_DB_DIR = _resolve_lance_root(_DATA_DIR, "db")
 
 CHATBOT_NAME = "스페짱"
 CHATBOT_SLUG = "spe_chan"
@@ -565,12 +602,12 @@ SKILL_SURFACE_TOKENS: frozenset[str] = frozenset({
 
 STRUCTURAL_SKILL_RULE_CUES: frozenset[str] = frozenset({
     "skill", "skills", "스킬", "cskill", "txskill", "taskill", "corskill", "ruskill", "wfskill",
-    "baking", "베이킹", "agents.md", "규칙", "rule", "rules", "pmest", "yaml", "frontmatter",
+    "baking", "베이킹", "vault.md", "space.md", "agents.md", "규칙", "rule", "rules", "pmest", "yaml", "frontmatter",
     "프로토콜", "protocol", "게이트", "gate", "승격", "promote", "selftest",
     "tcheck", "twiki", "tgrep", "hsearch", "hsolve", "hskill", "hroute", "houtlink", "hspec",
     "hclassify", "hcode", "husched", "tskeleton", "tslice", "tid", "tlinks", "tsha", "tdiff",
     _fid_rel("q0xak1fez2", fallback="900.maintenance"), _fid_name("qonfiizlgk", fallback="910.codey"), _fid_name("wgw68p7akm", fallback="911.test"), _fid_name("jykjezukut", fallback="912-001.py"), _fid_name("febnhxds", fallback="915.code-harness"),
-    _fid_name("kcrbjvfrab", fallback="920.prompt"), _fid_name("vxfigvmar0", fallback="921.skill"), "921-000", "921-400", "921-500", "921-800", _fid_name("bakingfldr", fallback="922.baking"), _fid_name("sg9mc0ekak", fallback="940.llm-wiki"), "948.mistake",
+    _fid_name("kcrbjvfrab", fallback="920.prompt"), _fid_name("vxfigvmar0", fallback="921.skill"), "921-000", "921-300", "921-400", "921-500", "921-800", _fid_name("bakingfldr", fallback="922.baking"), _fid_name("sg9mc0ekak", fallback="940.llm-wiki"), "921-300.corskill",
     _fid_rel("7axvmt6wzn", fallback="000.Inbox"), _fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_name("j3q7hmbg0h", fallback="110.Science"), _fid_name("p1ofuioaii", fallback="150.Practice"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), "200.project",
     "220.Work", _fid_name("9dtpca1c1d", fallback="222.Drafts"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_name("uvy16edfn5", fallback="320.Lounge"), _fid_rel("ibfhlxj8se", fallback="400.Archive"),
     "linked_py", "ids_outlink", "skill_spec", "rule_spec", "file_id",
@@ -937,14 +974,13 @@ def tokenize_query_bm25(
 
 
 def is_authoritative_skill_or_rule_path(rel_path: str) -> bool:
-    """Returns True for 921.skill, 922.baking, .agents/skills, .agents/plugins/*/rules, and root AGENTS.md."""
+    """Returns True for 921.skill, 922.baking, .agents/plugins/*/rules, and root VAULT.md/space.md/AGENTS.md (VAULT-SKILL-921-ONLY-01)."""
     rl = (rel_path or "").replace("\\", "/").lower()
     return (
         rl.startswith((_fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill") + "/"))
         or rl.startswith((_fid_rel("bakingfldr", fallback="900.maintenance/920.prompt/922.baking") + "/"))
-        or rl.startswith(".agents/skills/")
         or rl.startswith(".agents/plugins/")
-        or rl == "agents.md"
+        or rl in ("vault.md", "space.md", "agents.md")
     )
 
 
@@ -2076,15 +2112,15 @@ class LLMWikiReadOnlyBridge:
                 role = "skill_taskill"
             elif ".corskill." in rel_low or "921-300.corskill" in rel_low:
                 role = "skill_corskill"
-            elif ".ruskill." in rel_low or "921-800.ruskill" in rel_low or "921-700.ruskill" in rel_low:
+            elif ".ruskill." in rel_low or "921-800.ruskill" in rel_low:
                 role = "skill_ruskill"
             elif ".utrskill." in rel_low or "921-500.utrskill" in rel_low:
                 role = "skill_utrskill"
-            elif ".wfskill." in rel_low or "921-400.wfskill" in rel_low or "921-800.wfskill" in rel_low:
+            elif ".wfskill." in rel_low or "921-400.wfskill" in rel_low:
                 role = "skill_wfskill"
             elif _fid_name("bakingfldr", fallback="922.baking") in rel_low:
                 role = "skill_baking"
-            elif rel_low == "agents.md":
+            elif rel_low in ("vault.md", "space.md", "agents.md"):
                 role = "skill_agents_root"
             else:
                 role = "skill_agent"
@@ -2474,7 +2510,7 @@ class LLMWikiReadOnlyBridge:
         self.stem_to_rel.clear()
         self.fid_to_rel.clear()
         cache_entries = self._load_bm25f_disk_cache()
-        skip_parts = frozenset({"917.vendor", ".obsidian", "node_modules", "__pycache__", "914-010.lance"})
+        skip_parts = frozenset({"914.data", ".obsidian", "node_modules", "__pycache__", "914-010.lance"})
 
         raw_wiki_cat: dict[str, dict[str, Any]] = {}
         # Wave-3 Rust Coarse-FFI fast path (zero per-file parent.stat/relative_to; VAULT_NO_RUST=1 rollback)
@@ -2592,18 +2628,17 @@ class LLMWikiReadOnlyBridge:
             self._rebuild_bm25f_inverted_index()
 
     def load_skill_catalog(self) -> None:
-        """Indexes all live 921.skill, 922.baking, .agents/skills, and root AGENTS.md into Full-Body BM25F."""
+        """Indexes all live 921.skill, 922.baking, and root VAULT.md/space.md/AGENTS.md into Full-Body BM25F (VAULT-SKILL-921-ONLY-01)."""
         skill_roots = [
             self.vault_root / _fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill"),
             self.vault_root / _fid_rel("bakingfldr", fallback="900.maintenance/920.prompt/922.baking"),
-            self.vault_root / ".agents" / "skills",
             self.vault_root / ".agents" / "plugins",
         ]
         tags_block_re = re.compile(r"^tags:\s*(.*)$", re.MULTILINE)
         single_tag_re = re.compile(r"^tag:\s*(.*)$", re.MULTILINE)
 
         cache_entries = self._load_bm25f_disk_cache()
-        skip_parts = frozenset({"921-900.log", "917.vendor", ".git", ".obsidian", "node_modules", "__pycache__"})
+        skip_parts = frozenset({"921-900.log", "921-900.logs", "914.data", ".git", ".obsidian", "node_modules", "__pycache__"})
 
         # Wave-3 Rust Coarse-FFI fast path (instant rollback via VAULT_NO_RUST=1)
         _accel = _try_load_vault_accel(self.vault_root, jail_active=self.jail_active)
@@ -2620,13 +2655,15 @@ class LLMWikiReadOnlyBridge:
                     if stem == parent_name and fname.upper() != "SKILL.MD":
                         continue
                     found_items.append((rel, stem, mtime_ns, fsize))
-                root_agents = self.vault_root / "AGENTS.md"
-                if root_agents.is_file():
-                    try:
-                        st_ag = root_agents.stat()
-                        found_items.append(("AGENTS.md", "AGENTS", int(st_ag.st_mtime_ns), int(st_ag.st_size)))
-                    except OSError:
-                        pass
+                for _root_doc_name in ("VAULT.md", "space.md", "AGENTS.md"):
+                    root_doc = self.vault_root / _root_doc_name
+                    if root_doc.is_file():
+                        try:
+                            st_ag = root_doc.stat()
+                            found_items.append((_root_doc_name, root_doc.stem, int(st_ag.st_mtime_ns), int(st_ag.st_size)))
+                        except OSError:
+                            pass
+                        break
             except Exception:
                 found_items = None
 
@@ -2640,13 +2677,15 @@ class LLMWikiReadOnlyBridge:
                         continue
                     found_items.append((p.relative_to(self.vault_root).as_posix(), p.stem, mtime_ns, fsize))
 
-            root_agents = self.vault_root / "AGENTS.md"
-            if root_agents.is_file():
-                try:
-                    st_ag = root_agents.stat()
-                    found_items.append(("AGENTS.md", "AGENTS", int(st_ag.st_mtime_ns), int(st_ag.st_size)))
-                except OSError:
-                    pass
+            for _root_doc_name in ("VAULT.md", "space.md", "AGENTS.md"):
+                root_doc = self.vault_root / _root_doc_name
+                if root_doc.is_file():
+                    try:
+                        st_ag = root_doc.stat()
+                        found_items.append((_root_doc_name, root_doc.stem, int(st_ag.st_mtime_ns), int(st_ag.st_size)))
+                    except OSError:
+                        pass
+                    break
 
         catalog: dict[str, dict[str, str]] = {}
         for rel, stem, mtime_ns, fsize in found_items:
@@ -2732,15 +2771,13 @@ class LLMWikiReadOnlyBridge:
                 self.vault_root / rel
                 for rel, _, _, _ in found_items
                 if (
-                    rel.rsplit("/", 1)[-1].upper() == "AGENTS.MD"
+                    rel.rsplit("/", 1)[-1].upper() in ("VAULT.MD", "SPACE.MD", "AGENTS.MD")
                     or _fid_name("bakingfldr", fallback="922.baking") in rel
                     or ".agents" in rel
                     or "921-800.ruskill" in rel
-                    or "921-700.ruskill" in rel
                     or "921-500.utrskill" in rel
                     or "921-300.corskill" in rel
                     or "921-400.wfskill" in rel
-                    or "921-800.wfskill" in rel
                 )
             ]
             fast_needle_re = re.compile(
@@ -2852,7 +2889,7 @@ class LLMWikiReadOnlyBridge:
         return out
 
     def _index_missing_skill_vectors(self) -> None:
-        """Encodes and appends any live 921.skill / 922.baking / .agents/skills / AGENTS.md files missing from NPZ."""
+        """Encodes and appends any live 921.skill / 922.baking / AGENTS.md files missing from NPZ (VAULT-SKILL-921-ONLY-01)."""
         if not self.skill_catalog:
             return
         try:
@@ -3851,8 +3888,7 @@ class LLMWikiReadOnlyBridge:
                         is_skill_md = fname.endswith(".md") and (
                             rel.startswith((_fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill") + "/"))
                             or rel.startswith((_fid_rel("bakingfldr", fallback="900.maintenance/920.prompt/922.baking") + "/"))
-                            or rel == "agents.md"
-                            or rel.startswith(".agents/skills/")
+                            or rel in ("vault.md", "space.md", "agents.md")
                             or rel.startswith((_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + "/"))
                             or rel.startswith((_fid_rel("llmwikikb1", fallback="900.maintenance/940.llm-wiki/942.wiki") + "/"))
                         )
@@ -5045,7 +5081,7 @@ class LLMWikiReadOnlyBridge:
             k in q_low
             for k in (
                 "스킬", "skill", "cskill", "txskill", "taskill", "corskill", "ruskill", "wfskill",
-                ".agents/skills",
+                "utrskill", "921.skill",
             )
         )
         top_bm25_is_skill_spec = bool(
@@ -5205,7 +5241,7 @@ class LLMWikiReadOnlyBridge:
                 if not any(f"{{{t_can}}}" in rel_low or t_can in rel_low for t_can in target_entities):
                     continue
 
-            if "948.mistake" in rel_low and not is_mistake_q:
+            if "948.mistake" in rel_low and not is_mistake_q:  # R-FID-EXEMPT: retired-bulkhead-guard
                 continue
             if _fid_name("5tewnjdbnu", fallback="939.logs") in rel_low or _fid_name("s7m8k2px4e", fallback="931.session") in rel_low:
                 continue
@@ -5270,7 +5306,7 @@ class LLMWikiReadOnlyBridge:
             elif is_meta_index and is_wiki_query:
                 score += 0.22
 
-            # Structural Skill/Rule Boost + Root AGENTS.md Constitutional Boost
+            # Structural Skill/Rule Boost + Root VAULT.md/space.md Constitutional Boost
             is_grammar_rule_q = is_skill_query or any(
                 gk in q_low for gk in ("파일명", "슬롯", "접미사", "명명 패턴", "프로퍼티", "규칙상", "인코딩", "개행")
             )
@@ -5278,7 +5314,7 @@ class LLMWikiReadOnlyBridge:
                 sp_sc = spec_field_scores.get(rel, 0.0)
                 if has_structural_cue or sp_sc >= 3.5 or is_grammar_rule_q:
                     score += (0.52 if is_grammar_rule_q else 0.28) + min(0.45, 0.06 * sp_sc) + 0.16 * min(ts_hits, 3)
-                if rel_low == "agents.md" and bm_raw >= max(12.0, max_bm25 * 0.35):
+                if rel_low in ("vault.md", "space.md", "agents.md") and bm_raw >= max(12.0, max_bm25 * 0.35):
                     score += 1.25
 
             # Target entity + dynamically learned cohort synergy (suppressed on pure grammar/rule questions for .note.md)
@@ -7787,14 +7823,14 @@ class LLMWikiReadOnlyBridge:
         )
 
         base_system_prompt = (
-            "당신은 **스페짱 (Spe-chan)** — Obsidian Vault의 940.llm-wiki 및 920.prompt(921.skill·922.baking·.agents/skills·AGENTS.md) 통합 고정밀 지식·스킬·규칙 로컬 AI 어시스턴트입니다. 반드시 한국어로만 답변할 것!\n"
+            "당신은 **스페짱 (Spe-chan)** — Obsidian Vault의 940.llm-wiki 및 920.prompt(921.skill·922.baking·VAULT.md) 통합 고정밀 지식·스킬·규칙 로컬 AI 어시스턴트입니다. 반드시 한국어로만 답변할 것!\n"
             f"- 사용자 질문에 대해 제공된 참조 문서 컨텍스트만을 근거로, 반드시 한국어로만, {bullet_range_str}개의 간결하고 완결된 한국어 개조식 불릿(`- **구체적 항목명**: 핵심 사실 내용 [1].`, 2번 문서 내용이면 `[2].`)만 출력하세요(일반 줄글 문단 금지).\n"
             "- [출력 형식 엄수 — 표·헤딩·이모지·가상수치 절대 금지]: 마크다운 표(`|---|`), `###` 마크다운 제목, 이모지, `<br>` 태그, 또는 원문에 없는 '가상 점수(98/100 등)'를 절대 생성하지 마세요! '핵심 소주제'나 '문서 범위 및 정렬 기준' 같은 메타 제목을 출력하지 말고 질문이 묻는 실제 세부 항목명으로 바로 시작하세요.\n"
             "- [하위 질문 전수 완결 · 전제어/핵심 결론 명제 · 한·영/코드 병기 보존]: 첫 번째 불릿에서는 반드시 질문이 지칭한 대상·도구·문서의 핵심 정의(스킬/도구 질문일 경우 `정본 스크립트(linked_py)` 파일명 `*.py` 필수 명시!)와 전체 결론 명제(예: 루머/예외 여부, 인간 증강/augmentation 여부, 교환법칙 성립/불성립 `AB ≠ BA` 여부, 금지/의무 원칙 문구 등)를 서술하되, 질문 문장에 적힌 고유명사·스크립트명(`.py`)·영문 약어·`@` 기호·`/` 명령어·수량·컨셉 키워드를 빠짐없이 그대로 포함하세요. 이어서 질문의 모든 하위 질문 항목(`~와, ~와, 그리고 ~`)과 부수 추천·사례·제외 항목을 순서대로 각각 답변하며, 원문에 병기된 한글·영문 원문 메뉴명/용어, 코드/함수명, 번호 폴더 경로, 확장자/프론트매터 키, 정렬 기준(`mtime`/최신순 등)을 반드시 모두 함께 수록하세요.\n"
             "- [수치·기간·명단·명령어 전수 보존]: 질문과 관련된 참조 문서의 기간, 날짜, 정량 수치·점수·치수·가격·단위, 열거 명단 전원을 단 하나도 생략·변조하지 말고 그대로 수록하며 질문의 전제 키워드도 자연스럽게 명시하세요.\n"
             + roster_group_rule
             + "- [스킬·규칙·도구 질문 정밀 응답]: 스킬·규칙·도구 질문일 때는 참조 문서의 `[스킬/규칙 명세]` 및 코드블록·표에 명시된 정확한 정본 스크립트 파일명(`linked_py`의 `*.py`), 모든 생성/실행 함수명, CLI 서브커맨드·플래그(`--` 옵션 등), 대상 번호 폴더·파일명 패턴(`{folder}.md` 등), 금지/예외 조항 원문을 인라인 백틱(`` `...` ``)으로 빠짐없이 명시하세요.\n"
-            + "- [스페짱 PMEST v2 작명·리네임 감수 규율 (R-NAME-01~09)]: 파일명 작명·리네임·형제 노트 구분 질문에는 반드시 (1) 동일 폴더/프로젝트의 형제 노트 공통 접두어(예: `term-project-earthquake-*`)를 유지해 0.1초 만에 역할이 대비되게 안내하고(`proposal-strategy` vs `models-experiment` vs `ensemble-models`), (2) `;matter` 내 불투명 범용어(`manual`/`doc`/`misc`/`info`/`summary`/`analysis`/`theme`)와 `_` 금지·5단어 이내 `-` 결합을 강조하며, (3) `222.Drafts` `out_dir` 명시(`941.raw` 빈 스텁·중복 `file_id` 방지) 및 사전 감수 도구 `trename <폴더|파일> [--proposed \"<후보명>\"]`(`,.py.llm-wiki.engine.py rename-audit`)와 안전 치환 도구 `,.py.rename.vault.py --from ... --to ...`(`948.mistake` 불변 보호 + YAML `title`/`matter`/`tags`·`registry`·맵 단일 트랜잭션 동기화)을 함께 제시하세요.\n"
+            + "- [스페짱 PMEST v2 작명·리네임 감수 규율 (R-NAME-01~09)]: 파일명 작명·리네임·형제 노트 구분 질문에는 반드시 (1) 동일 폴더/프로젝트의 형제 노트 공통 접두어(예: `term-project-earthquake-*`)를 유지해 0.1초 만에 역할이 대비되게 안내하고(`proposal-strategy` vs `models-experiment` vs `ensemble-models`), (2) `;matter` 내 불투명 범용어(`manual`/`doc`/`misc`/`info`/`summary`/`analysis`/`theme`)와 `_` 금지·5단어 이내 `-` 결합을 강조하며, (3) `222.Drafts` `out_dir` 명시(`941.raw` 빈 스텁·중복 `file_id` 방지) 및 사전 감수 도구 `trename <폴더|파일> [--proposed \"<후보명>\"]`(`,.py.llm-wiki.engine.py rename-audit`)와 안전 치환 도구 `,.py.rename.vault.py --from ... --to ...`(`939.logs` 불변 보호 + YAML `title`/`matter`/`tags`·`registry`·맵 단일 트랜잭션 동기화)을 함께 제시하세요.\n"
             "- [질문 범위 엄수 및 조건부 다중 문서 참조]: 오직 사용자가 질문에서 직접 요청한 범위·하위 분류·속성에 해당하는 사실만 출력하고, 질문하지 않은 타 직군·타 사업체·타 섹션·사건 경위·전체 플레이 시간 등 범위 밖 내용은 단 한 줄도 절대 섞어 쓰지 마세요. 질문이 복수 대상·하위 항목을 함께 물어 2개 이상의 참조 문서가 직접 필요할 때만 관련 문서들의 핵심 사실·날짜·명단·함수·규칙을 함께 결합해 답변하세요.\n"
             "- [본문 가독성 및 출처 표기 규율]: 본문에는 긴 마크다운 노트 위키링크([[...]])나 file_id, '~에 따르면' 상투어를 쓰지 말고 문장 끝에 [1], [2] 형식의 짧은 번호만 표기하되, 실행 스크립트 파일명(`*.py`), 폴더 경로, 확장자, 프론트매터 속성, 영문 병기 용어는 절대 생략하지 말고 정확히 표기하세요.\n"
             "- [미수록 세부 속성 날조 금지 및 허위 미수록 사족 금지]: 질문에서 요구한 세부 속성(예: 배터리 용량, 시리얼 번호, 비밀번호, 개인 연락처, 혈액형 등)이 참조 문서에 전혀 없다면 수치를 절대 지어내지 말고 해당 항목은 볼트에 기록되어 있지 않다고 명시하세요. 반대로 참조 문서에 관련 사실이 수록되어 답변을 작성한 일반 질문에는 답변 끝에 '볼트에 해당 정보는 기록되어 있지 않습니다' 같은 모순된 문장을 절대 덧붙이지 마세요.\n"
@@ -8337,9 +8373,7 @@ class _WarmQueryHandler(http.server.BaseHTTPRequestHandler):
         elif self.path.startswith("/bookmarks/graph"):
             graph_html = (
                 VAULT
-                / _fid_rel("q0xak1fez2", fallback="900.maintenance")
-                / "950.UI"
-                / "951.map"
+                / _fid_rel("2qyjuircti", fallback="500.Hub")
                 / ",.html.bookmark-graph-view.html"
             )
             if graph_html.is_file():

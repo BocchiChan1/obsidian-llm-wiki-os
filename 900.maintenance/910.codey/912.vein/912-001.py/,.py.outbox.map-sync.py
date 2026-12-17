@@ -44,7 +44,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -74,15 +81,24 @@ if hasattr(sys.stderr, "reconfigure"):
 CREATE_NO_WINDOW: int = 0x08000000 if sys.platform == "win32" else 0
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def find_vault_root() -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):  # file-id-bootstrap
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     for p in Path(__file__).resolve().parents:
-        if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir():  # file-id-bootstrap
+        if _is_vault_root(p):
             return p
     for p in Path(__file__).resolve().parents:
         if (p / "900.maintenance").is_dir():  # file-id-bootstrap
@@ -148,7 +164,7 @@ _OUTBOX_MAP_SKIP_PARTS: frozenset[str] = frozenset({
     "_archive_cleanup",
     "_archive",
     "481-999.log",
-    "917.vendor",
+    "914.data",
     "old-versions",
     "symbols",
     ".git",
@@ -235,7 +251,11 @@ def scan_outbox_artifacts() -> dict[str, list[dict]]:
             outbox_rel_low = _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish").lower()
             wp_name_low = _fid_name("9dtpca1c1d", fallback="222.Drafts").lower()
             rel_low = rel_path.lower()
-            in_outbox = outbox_rel_low in rel_low or "400.resource/480.outbox" in rel_low
+            in_outbox = (
+                outbox_rel_low in rel_low
+                or "400.archive/480.publish" in rel_low
+                or "400.resource/480.outbox" in rel_low
+            )
             in_wp = wp_name_low in rel_low or "221.workpaper" in rel_low
 
             if role == "workpaper":
@@ -266,7 +286,11 @@ def scan_outbox_artifacts() -> dict[str, list[dict]]:
                 # Prefer 222.Drafts canonical path for drafts, and 400.Archive/480.Publish canonical path for deliverables
                 if role == "workpaper" and in_wp and not (wp_name_low in prev_low or "221.workpaper" in prev_low):
                     by_slug_name[key] = entry
-                elif role == "deliverable" and in_outbox and not (outbox_rel_low in prev_low or "400.resource/480.outbox" in prev_low):
+                elif role == "deliverable" and in_outbox and not (
+                    outbox_rel_low in prev_low
+                    or "400.archive/480.publish" in prev_low
+                    or "400.resource/480.outbox" in prev_low
+                ):
                     by_slug_name[key] = entry
 
     for (slug, _), entry in by_slug_name.items():

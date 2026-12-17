@@ -1,51 +1,76 @@
-# 08. Obsidian LLM-Wiki OS `v3.0.0` 아키텍처 · 보안 게이트(`gscan`) · Turbo Hybrid & Mission Control 가이드
+# 08. Obsidian LLM-Wiki OS `v3.1.0` 아키텍처 · 2계층 헌법 · 아틀라스 게이트 · 보안 게이트(`gscan`) · Turbo Hybrid & Mission Control v6.0 가이드
 
 > **언어 / Language**: **한국어 (`08-v3-architecture-and-security-gate-guide.ko.md`, 현재)** · **[English (`08-v3-architecture-and-security-gate-guide.md`)](08-v3-architecture-and-security-gate-guide.md)**
 >
-> 본 문서는 **Obsidian LLM-Wiki OS `v3.0.0`**의 5대 핵심 도약 — **`v2.0.x → v3.0.0` 보편 폴더 분류 체계 개편**, **`gscan` 5-Layer 오픈소스 Git Pre-Push 보안 게이트**, **Turbo Hybrid 검색 아키텍처(`bm25s` + Hub-Damped PPR + 3-Way RRF)**, **Unified Domain Supervisor Fleet & Native Desktop Mission Control(`:17945`) 블루프린트**, 그리고 **`repatch_existing_vault.py --mode upgrade` 기반 무손실 업그레이드 체크리스트**를 정리한 심층 가이드입니다.
+> 본 문서는 **Obsidian LLM-Wiki OS `v3.1.0`**의 핵심 아키텍처 — **2계층 CLI 헌법(`VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md` + `VAULT-SKILL-921-ONLY-01`)**, **`v2.0.x → v3.1.0` 보편 폴더 분류 체계 및 3단계 출고 경계**, **아틀라스 가치·순수학문·정제 4대 게이트**, **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`**, **`R-FOLDER-PARENT-NUM-01/02/03` v2**, **`gscan` 5-Layer Git Pre-Push 보안 게이트**, **Turbo Hybrid 검색(`bm25s` + Hub-Damped PPR + 3-Way RRF)**, **Vault Mission Control v6.0 블루프린트(`:17945`)**, 그리고 **`repatch_existing_vault.py --mode upgrade` 기반 무손실 업그레이드 체크리스트**를 정리한 심층 가이드입니다.
 
 ---
 
-## 1. `v2.0.x → v3.0.0` 보편 폴더 분류 체계 전면 개편
+## 1. `v2.0.x → v3.1.0` 보편 폴더 분류 체계 · 2계층 헌법 · 거버넌스 게이트
 
-`v3.0.0`은 기존 `v2.0.x`의 소문자 최상위 분류를 단일 책임 원칙(Single Responsibility)이 더욱 선명한 도메인 구조로 승격했습니다. 동시에 [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py)와 `vault-profile.json`이 구버전 `v2.0.x` 폴더와 신버전 `v3.0.0` 폴더를 모두 인식하므로 기존 볼트 업그레이드 시 **100% 역호환**을 보장합니다.
+`v3.1.0`은 구버전 `v2.0.x` 소문자 최상위 구조를 단일 책임 원칙으로 승격하고 중복 루트/허브/스킬 미러 파일(`AGENTS.md`, `.agents/AGENTS.md`, `500.Hub/AGENTS.md`, `.agents/skills/`)을 영구 퇴역했습니다. 동시에 [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py)와 `vault-profile.json`이 구버전 `v2.0.x`와 `v3.x` 폴더를 모두 인식하므로 기존 볼트 업그레이드 시 **100% 역호환**을 보장합니다.
 
-### 1.1. `v2.0.x → v3.0.0` 최상위 도메인 완전 매핑표
+### 1.1. `v2.0.x → v3.1.0` 최상위 도메인 완전 매핑표 & 3단계 출고 경계
 
-| 대역 | 구버전 `v2.0.x` 경로 | `v3.0.0` 정규 경로 | 핵심 구조 개선 내용 |
+| 대역 | 구버전 `v2.0.x` / `v3.0` 경로 | `v3.1.0` 정규 경로 | 핵심 구조 개선 내용 |
 |:---:|:---|:---|:---|
+| **Root** | `AGENTS.md` · `.agents/AGENTS.md` · `.agents/skills/` | **`VAULT.md`** + **6종 Tier-2 CLI 오버레이**(`CLAUDE`~`GROK`) + **7개 L1 `*/AGENTS.md`** | 2계층 상속으로 루트 중복 제거; **`VAULT-SKILL-921-ONLY-01`**(`921.skill/` 단일 스킬 루트); **`R-SKILL-LANG-01`**(Protocol English 기본 + 이중언어 `aliases:` + `translate_policy: "keep-ko"`). |
 | **`000`** | `000.inbox/` | **`000.Inbox/`** | 상주 파일 `0개`·Flat 임시 수집 버퍼 (`000.Inbox/AGENTS.md`). 유입 즉시 `941.raw/` 또는 `400.Archive/410.Library/411.Crawls/`로 직통 분류. |
-| **`100`** | `100.vault/` (`110.science` ~ `160.calendar`) | **`100.Atlas/`** (`110.Science`, `120.Humanities`, `130.Protoscience`, `140.Unproven`, `150.Practice`) | **Pure Academic Worthiness Gate** 도입 (`110.Science` + `120.Humanities`는 검증 가능한 순수 학술·이론 전용; 실무·커리어·생활·동료 지식은 `150.Practice/`로 분리; `140.Unproven/`을 `141.Pseudo` + `142.Myths` 2대 격리 구역으로 단순화; `160.calendar`는 `200.Docket/230.Timeline/`으로 통합). |
-| **`200`** | `200.plan/` (`220.tasks/221.workpaper`) | **`200.Docket/`** (`210.Routine`, **`220.Work`**, `230.Timeline`) | `220.Work/` 하위에 **3-Stage 작업 파이프라인** 구축: **`221.Mats`**(불변 원재료) → **`222.Drafts`**(진행 초안·실시간 작업지, `941.raw` 표면 예외, 9-Kind 모듈라이저) → **`223.Deliverables`**(완료 확정본). `210.Routine/{211.Rest,212.Upkeep,213.Health}` 및 `230.Timeline/` 정렬. |
-| **`300`** | `300.areas/` (`310.projects`, `320.domains`) | **`300.Field/`** (`310.Focus`, `320.Lounge`) | 장기 집중 작업 영역(`310.Focus/{311.Projects,312.Writing,313.Creative}`)과 큐레이션 관심·실천 영역(`320.Lounge/{321.Media,322.Culture,323.Hobbies,324.Practice}`)을 명확히 분리. 운영 트러블슈팅은 `921-200.taskill/`에 격리. |
-| **`400`** | `400.resource/` (`410.documents`, `420.source`, `430.assets`, `480.outbox`, `490.log`) | **`400.Archive/`** (`410.Library`, `420.Visuals`, `470.Finals`, **`480.Publish`**, `490.logs`) | Copy-Only 원본 라이브러리(`410.Library/{411.Crawls,412.Records,413.Certificates}`; `411.Crawls` 표면 예외), 시각 자산(`420.Visuals/{421.Captures,422.Ui-assets,423.Gallery}`), 제출 완료 아카이브(`470.Finals/471.Submissions`), 대외 출고·공개 배포(`480.Publish/{481.Deliverables,482.Github}`; `482.Github` 표면 예외), 통합 로그(`490.logs/`) 체계화. |
-| **`500`** | `500.hub/` | **`500.Hub/`** | 플랫 5포털 Warm Obsidian Bento 허브(`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md`, `AGENTS.md`). **빈 화면 방지 가드(`R-VSH-BLANK-GUARD-01`)** 및 `500.Hub`/`500.hub` 대소문자 무관 매칭 적용. |
-| **`900`** | `900.maintenance/` (`921-700.ruskill`, `921-800.wfskill`) | **`900.maintenance/`** (`+ 916.tools/`, **`921-400.wfskill`**, **`921-500.utrskill`**, **`921-800.ruskill`**, `921-900.logs`) | 플러그인·관제 UI 워크스페이스 `916.tools/` 신설 및 `921.skill/`을 8계층 단일 스킬 트리로 개편(**`921-500.utrskill` 최상위 우산 컨트롤 플레인** + **`921-800.ruskill` 15편 분자 헌법**). 커널 하위(`910.codey`~`940.llm-wiki`)는 OS 간 업그레이드 호환성을 위해 디스크 소문자 유지. |
+| **`100`** | `100.vault/` (`110.science` ~ `160.calendar`) | **`100.Atlas/`** (`110.Science`, `120.Humanities`, `130.Protoscience`, `140.Unproven`, `150.Practice`) | `ATLAS-WORTHINESS-GATE-01`, `ATLAS-ACADEMIC-110-120-GATE-01`, `PURE-KNOWLEDGE-DISTILL-01`, `KOREAN-DISTILL-GATE-01` 강제; `160.calendar`는 `200.Docket/230.Timeline/`으로 영구 통합. |
+| **`200`** | `200.plan/` (`220.tasks/221.workpaper`) | **`200.Docket/`** (`210.Routine`, **`220.Work`**, `230.Timeline`) | `220.Work/` **3-Stage 작업 파이프라인**(3종 모두 `RAW_EXEMPT`): **`221.Mats`**(불변 원재료) → **`222.Drafts`**(진행 초안·9-Kind 모듈라이저) → **`223.Deliverables`**(**출고 1단계**: 완료된 활성 작업 확정본). `230.Timeline/`이 일일 회고·일정·시계열 타임라인 전담. |
+| **`300`** | `300.areas/` (`310.projects`, `320.domains`) | **`300.Field/`** (`310.Focus`, `320.Lounge`) | 장기 집중 작업(`310.Focus/{311.Projects,312.Writing,313.Creative}`)과 큐레이션 관심·실천(`320.Lounge/{321.Media,322.Culture,323.Hobbies,324.Practice}`) 분리. 운영 트러블슈팅은 `921-200.taskill/`에 격리. |
+| **`400`** | `400.resource/` (`410.documents`, `420.source`, `430.assets`, `480.outbox`, `490.log`) | **`400.Archive/`** (`410.Library`, `420.Visuals`, `470.Finals`, **`480.Publish`**, `490.logs`) | Copy-Only 원본 라이브러리(`411.Crawls` `RAW_EXEMPT`), 시각 자산(`420.Visuals`), **출고 2단계**(`470.Finals/471.Submissions`: 읽기 전용 제출 확정 아카이브), **출고 3단계**(`480.Publish/{481.Deliverables,482.Github}`: 외부 배포 정본 및 공개 GitHub 스테이징, `482.Github` `RAW_EXEMPT`). |
+| **`500`** | `500.hub/` · `500.Hub/AGENTS.md` | **`500.Hub/`** | 플랫 5포털 Warm Obsidian Bento 허브(`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md` 전용 — `500.Hub/AGENTS.md` 영구 퇴역) + **빈 화면 방지 가드(`R-VSH-BLANK-GUARD-01`)** 및 대소문자 무관 매칭. |
+| **`900`** | `900.maintenance/` (`914.data/mobile-plugins`, `921-700.ruskill`, `921-800.wfskill`, `931-001.herdr`) | **`900.maintenance/`** (`912-001.py/` 23종 기본 스크립트, `915.code-harness/` 18종 기본 코어 / 47모듈 블루프린트, `914.data/` 번호형·비번호형 `{onnx,lance}` 이중 자동 감지, `916.tools/mobile-plugins`, `921-400.wfskill`, `921-500.utrskill`, `921-800.ruskill`, `931-001.multi-cli`, `942-500.deep-atlas`) | 모바일 플러그인을 `916.tools/mobile-plugins/`로 이전, `931-001.herdr`를 `931-001.multi-cli/`로 중복 제거, `942-500.deep-atlas/` 신설, `914.data/{onnx,lance}` 이중 경로 자동 감지 지원, 커널 하위(`910.codey`~`940.llm-wiki`)는 명시적 POSIX 소문자 예외 유지. |
 
-### 1.2. `921-500.utrskill` 우산 컨트롤 플레인 & 거버넌스 권위 위계
+- **3단계 산출물 출고 경계 (3-Stage Output Lifecycle)**:
+  1. **1단계 — `200.Docket/220.Work/223.Deliverables/`**: 활성 작업 스트림 내에서 완성된 작업 확정본 (작업 진행 맥락에서 검수·연계 유지).
+  2. **2단계 — `400.Archive/470.Finals/471.Submissions/`**: 공식 제출이 끝난 뒤 영구 보존하는 읽기 전용 제출 완료 아카이브.
+  3. **3단계 — `400.Archive/480.Publish/`**: 외부·공개 배포 전용 허브 — `481.Deliverables/`는 대외 배포용 검증 단일 정본(내부 완료본 `223.Deliverables/`와 명확히 구분), `482.Github/`는 `gscan` 게이트를 통과하는 공개 GitHub 스테이징.
 
-여러 하위 스킬에 중복되던 작업 전 사전 체크리스트, 도구 라우팅 경계, 보안 게이트 및 도메인 감독 정책을 **`921-500.utrskill/`** 최상위 우산 컨트롤 플레인으로 승격해 단일 지점에서 일괄 통제합니다:
+### 1.2. 2계층 CLI 헌법 · `VAULT-SKILL-921-ONLY-01` & 거버넌스 권위 위계
+
+루트 파일 중복과 `.agents/skills/` 미러 드리프트를 없애기 위해 `v3.1.0`은 4계층 권위 위계와 H3+ 헤딩 바닥 규칙(`PAT-SKILL-12`)을 강제합니다:
 
 ```mermaid
 flowchart TD
-    R["1계층: 921-800.ruskill<br/>15편 분자 헌법 (최고 규범 SSOT)"]
-    U["2계층: 921-500.utrskill<br/>우산 컨트롤 플레인 (사전 체크리스트 &amp; 도메인 교차 정책)"]
-    G["3계층: 루트 및 L1 헌법<br/>AGENTS.md · CLAUDE.md · GEMINI.md · 도메인별 AGENTS.md"]
-    S["4계층: 하위 실행 스킬 및 베이킹<br/>921-000.cskill · 921-100.txskill · 921-200.taskill<br/>921-300.corskill (블런더) · 921-400.wfskill · 922.baking"]
+    R["1계층 권위: 921-800.ruskill<br/>15편 분자 헌법 (최고 규범 SSOT)"]
+    U["2계층 권위: 921-500.utrskill<br/>우산 컨트롤 플레인 (18 울트라 스킬 &amp; 사전 정책)"]
+    G["3계층 권위: 2계층 루트 헌법<br/>VAULT.md (공통 기준선) -&gt; 6종 오버레이 (CLAUDE · GEMINI · CURSOR · CODEX · OPENCODE · GROK)"]
+    S["4계층 권위: 7개 L1 도메인 AGENTS.md &amp; 하위 스킬<br/>000..400/480.Publish/900 AGENTS.md · 921-000..400 (단일 루트: VAULT-SKILL-921-ONLY-01) · 922.baking"]
 
     R --> U --> G --> S
 ```
 
-### 1.3. 부모 주도 YAML `child_numbering` & PascalCase 부모 / 소문자 리프 규율 (`R-FOLDER-PARENT-NUM-03`)
+### 1.3. 아틀라스 4대 게이트 & `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`
 
-`v3.0.0`은 하위 폴더 넘버링과 대소문자 규칙을 부모 폴더 노트의 YAML 프론트매터에 명시하여 자동화 스크립트의 추측을 제거합니다:
+1. **아틀라스 품질·라우팅·정제 4대 게이트**:
+   - **`ATLAS-WORTHINESS-GATE-01`**: 유입 문서를 `REJECT_NON_INFORMATIVE`(`150.Practice/` 포함 `100.Atlas/` 전역 승격 전면 금지 — 잡담·AI 거절·일회성 가격/출시 확인·일회성 디버그 로그 차단), `PRACTICAL_NON_ACADEMIC`, `ACADEMIC_SCHOLARLY`로 판별합니다. 자동 격리는 `origin_chat:` 유입분에만 적용되어 수동 작성 노트와 `@catalog` 노트를 항상 보호합니다.
+   - **`ATLAS-ACADEMIC-110-120-GATE-01`**: 검증 가능한 `ACADEMIC_SCHOLARLY` 이론·수식·알고리즘·학술 비평만 `110.Science/`·`120.Humanities/`에 배치하고, `PRACTICAL_NON_ACADEMIC` 실용·시험·OS/CLI·생활 가이드는 `150.Practice/` 또는 `300.Field/320.Lounge/`로 라우팅합니다.
+   - **`PURE-KNOWLEDGE-DISTILL-01` & `KOREAN-DISTILL-GATE-01`**: 채팅 대화 턴·화자 논쟁·AI 메타 비평 및 미번역 영어 덤프를 `$0` Groq S0 ZDR 합성을 통해 백과사전형 H3/H4 순수 지식 노트로 정제합니다(`0 MiB` 로컬 GPU).
+2. **`PMEST-KEBAB-AMP-DOLLAR-01` + `PMEST-ALIAS-SLOT-01`**:
+   - 정본 공식: `,{상위P},,{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][={시간}][@{방법론}][${별칭}].{역할type}.md`
+   - **`-`**: 단일 복합 개념 케밥케이스 — YAML 파싱 시 절대 단어별로 미분할(`;national-security-law` → `matter: ["national-security-law"]`, `!bug-fix` → `energy: ["bug-fix"]`).
+   - **`&`**: 서로 다른 개념 교집합(`∩`, `;dyson-swarm&game-model` → `matter: ["∩", "dyson-swarm", "game-model"]`).
+   - **`+`**: 알파벳순 대등 병렬 합집합(`∪`, `{python+rust}`).
+   - **`_`**: 고유명사 엔티티·도메인 고정 코드(`,f_sci`)·`@case_study` 전용(`;matter`/`!energy`/`$alias` 사용 금지).
+   - **`$alias`** (`PMEST-ALIAS-SLOT-01`): `@method` 뒤 비태그 서술 부제·구분어 슬롯(`$mercury-disassembly`, `$bill-progress`) — `matter:`·`energy:`·`tags:` 오염 **`0건`**.
 
-- **PascalCase 부모 / 소문자 리프(Lowercase-Leaf) 정책**:
-  - **상위 카테고리 폴더**(`000.Inbox`, `100.Atlas`, `110.Science`, `111.Natural-science`, `200.Docket`, `220.Work`, `221.Mats`, `300.Field`, `310.Focus`, `400.Archive`, `480.Publish`, `500.Hub`)는 **PascalCase**를 사용합니다.
-  - **번호 말단 리프**(`111-001.astro` ~ `114-019.socwk`, `151-001.engineering` ~ `151-004.research`), **`logs` 폴더**(`490.logs`, `919.logs`, `921-900.logs`, `939.logs`, `949.logs`), 그리고 **커널 기본 축**(`900.maintenance`, `910.codey`, `920.prompt`, `930.agent`, `940.llm-wiki`)은 대소문자를 구분하는 Linux/macOS 환경의 무중단 업그레이드를 위해 **소문자 고정**을 유지합니다.
-- **YAML `child_numbering` 속성**:
-  - 대분류 부모 폴더는 `child_numbering: "000+100"` 또는 `"100+100"`을 선언해 100/10단위 구조 분기를 정의합니다.
-  - 말단 리프 컨테이너는 `child_numbering: "001"`을 선언해 3자리 제로패딩 순차 리프(`{parent}-{seq}.{slug}`, 예: `112-001.cs`) 규칙을 단일 진실 공급원(SSOT)으로 고정합니다.
+### 1.4. 부모 주도 YAML `child_numbering` & Capital-First v2 규율 (`R-FOLDER-PARENT-NUM-01/02/03` v2)
+
+`v3.1.0`은 하위 폴더 넘버링과 대소문자 규칙을 부모 폴더 노트의 YAML 프론트매터에 명시하여 자동화 스크립트의 추측을 제거합니다:
+
+- **Capital-First / 소문자 고정 계약 (`R-FOLDER-PARENT-NUM-03` v2)**:
+  - **Capital-First (첫 영문자 1자만 대문자 — PascalCase 아님)**: 3자리 대분류(`NNN.Slug`) 및 100단위 하이픈(`NNN-X00.Slug`, `sub_num % 100 == 0`) 폴더는 슬러그의 **첫 영문자 1자만** 대문자로 표기합니다 — 예: `000.Inbox`, `100.Atlas`, `111.Natural-science`, `200.Docket`, `220.Work`, `422.Ui-assets`, `480.Publish`, `500.Hub`.
+  - **소문자 고정 (`Lowercase-Fixed`)**: 모든 `001`/`002`/`003` 단위 번호 리프(`NNN-MMM.slug`, `sub_num % 100 != 0` — 예: `111-001.astro`, `151-001.engineering`, `912-001.py`)와 모든 `log`/`logs` 폴더(`490.logs`, `919.logs`, `921-900.logs`, `939.logs`, `949.logs`)는 소문자를 고정합니다.
+  - **명시적 POSIX 크로스플랫폼 소문자 예외**: `900.maintenance/` 하위 커널 축(`910.codey`, `911.test`, `912.vein`, `913.shell`, `914.data`, `915.code-harness`, `916.tools`, `920.prompt`, `921.skill`, `930.agent`, `940.llm-wiki`, `941.raw`, `942.wiki`)은 Windows·macOS·대소문자 구분 Linux 간 `--mode upgrade` 호환성을 위해 디스크 소문자 예외를 유지합니다.
+- **부모 폴더 노트 YAML `child_numbering` 전체 명세 (`R-FOLDER-PARENT-NUM-02`)**:
+  - `"001"`: 3자리 순차 리프(`PPP-001`, `PPP-002`, `PPP-003` — `111`~`114`, `151.Expertise`, `912.vein`).
+  - `"000+100"`: 0 시작 100단위 계층(`PPP-000`, `PPP-100`, `PPP-200` — `921.skill`).
+  - `"100+100"`: 100 시작 100단위 계층(`PPP-100`, `PPP-200`, `PPP-300` — `942.wiki`).
+  - `"<START>+<STEP>"`: 사용자 정의 시작·간격(예: `"101+1"`, `"201+1"`, `"000+1"`).
+  - `"decade"`(`XX1..XX9`, 예: `220.Work`, `910.codey`) · `"century"`(`X10..X90`, 예: `200.Docket`, `900.maintenance`).
+  - `"none"` + 선택 `child_numbering_exclude: [...]`: 자동 넘버링 비활성화 또는 특정 보조 폴더 제외.
 
 ---
 
@@ -53,7 +78,7 @@ flowchart TD
 
 개인 옵시디언 볼트와 공개 오픈소스 저장소를 같은 워크스테이션에서 함께 운영할 때 가장 치명적인 사고는 ① 개인 볼트 자체를 외부 원격 저장소로 푸시하거나 시크릿·개인정보가 유출되는 것, ② GitHub `noreply` 주소 대신 개인 소비자 이메일이 커밋 이력에 남는 것입니다.
 
-`v3.0.0`은 저장소 바깥(`%USERPROFILE%/.config/git/` 또는 `~/.config/git/`)에 개인 차단 규칙을 분리 보관하는 범용 **5-Layer Git 보안 게이트**(`900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py`, 단축 심 **`gscan`**)를 기본 탑재했습니다.
+`v3.1.0`(`v3.0.0` 도입)은 저장소 바깥(`%USERPROFILE%/.config/git/` 또는 `~/.config/git/`)에 개인 차단 규칙을 분리 보관하는 범용 **5-Layer Git 보안 게이트**(`900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py`, 단축 심 **`gscan`**)를 기본 탑재했습니다.
 
 ```mermaid
 flowchart LR
@@ -112,7 +137,7 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
 
 대규모 지식 볼트에서 순수 벡터 검색은 고유 약어·심볼 정확 매칭을 놓치기 쉽고, 일반 페이지랭크(PageRank)는 아웃링크가 수백 개인 목차(MOC)·허브 노트에 점수가 쏠려 정작 핵심 원자 노트가 밀리는 문제가 발생합니다.
 
-`v3.0.0`은 세 가지 이질적 신호를 초고속으로 융합하면서 **환경변수 1개로 1초 만에 즉시 롤백**할 수 있는 **Turbo Hybrid 검색 아키텍처**를 정립했습니다:
+`v3.1.0`(`v3.0.0` 도입)은 세 가지 이질적 신호를 초고속으로 융합하면서 **환경변수 1개로 1초 만에 즉시 롤백**할 수 있는 **Turbo Hybrid 검색 아키텍처**를 제공합니다:
 
 ```mermaid
 flowchart LR
@@ -136,26 +161,26 @@ flowchart LR
 2. **SciPy CSR Hub-Damped Personalized PageRank (PPR)**: 볼트의 `[[위키링크]]` 및 `ids_outlink` 엣지를 압축 희소 행렬(CSR)로 구성하고, 어휘·시맨틱 상위 시드에서 개인화 페이지랭크를 전개합니다. 이때 초고차수 허브(폴더 맵·총람 인덱스)에 차수 감쇠(Hub Damping)를 적용해 실제 근거가 담긴 말단 원자 노트가 상위에 올라오도록 보장합니다.
 3. **3-Way Reciprocal Rank Fusion (`RRF`, `k = 30`)**: 어휘(`bm25s`), 시맨틱(`Harrier-OSS-v1-0.6B` / `LanceDB`), 그래프(`Hub-Damped PPR`) 순위를 스케일 독립적인 역순위 합산(`k=30`)으로 결합한 뒤 선택적 `Jina-Reranker-v3.5` 교차 리랭킹을 적용합니다.
 4. **1초 즉시 롤백 스위치**:
-   - `VAULT_NO_TURBO_HYBRID=1` — `v3.0.0` Turbo Hybrid(`bm25s` + Hub-Damped PPR + 3-Way RRF)를 즉시 우회해 기존 OSK 검색 경로로 폴백합니다.
+   - `VAULT_NO_TURBO_HYBRID=1` — Turbo Hybrid(`bm25s` + Hub-Damped PPR + 3-Way RRF)를 즉시 우회해 기존 OSK 검색 경로로 폴백합니다.
    - 기존 `VAULT_NO_LEXICAL_SQLITE=1`, `VAULT_NO_OSK_FUSION=1`, `VAULT_NO_STALENESS_LINT=1`, `VAULT_NO_RUST=1`과 독립 조합 가능합니다.
 
 ---
 
-## 4. Unified Domain Supervisor Fleet & Native Desktop Mission Control (`:17945`)
+## 4. Unified Domain Supervisor Fleet & Vault Mission Control v6.0 (`:17945`) *(아키텍처 블루프린트 / 로컬 앱)*
 
-로컬 AI 데몬, 벡터 증분 동기화, 멀티 CLI 세션, 옵시디언 플러그인이 함께 동작할 때 상태가 여러 터미널에 흩어지면 장애 감지가 늦어집니다. `v3.0.0`은 외부 네트워크 노출 `0%`의 루프백 통합 관제 아키텍처를 정의합니다:
+로컬 AI 데몬, 벡터 증분 동기화, 멀티 CLI 세션, 옵시디언 플러그인이 함께 동작할 때 상태가 여러 터미널에 흩어지면 장애 감지가 늦어집니다. `v3.1.0`은 외부 네트워크 노출 `0%`의 루프백 통합 관제 **아키텍처 블루프린트 / 로컬 앱**인 **Vault Mission Control v6.0**을 정의합니다 (참고: 본 공개 저장소는 아키텍처 계약을 명세하며 컴파일된 데스크톱 바이너리는 번들하지 않습니다):
 
 ```mermaid
 flowchart TD
-    subgraph FLEET["Unified Domain Supervisor Fleet (tfleet / tmaster)"]
-        F1["지식·위키 슈퍼바이저<br/>(941.raw · 942.wiki · Turbo Hybrid)"]
+    subgraph FLEET["Unified Domain Supervisor Fleet (tfleet / tmaster · 14-Theme &lt;-&gt; 18-Utrskill)"]
+        F1["지식·위키 슈퍼바이저<br/>(941.raw · 942.wiki · 942-500.deep-atlas · Turbo Hybrid)"]
         F2["코드·보안 게이트 슈퍼바이저<br/>(911.test · tcheck · gscan)"]
         F3["동기화·백업 슈퍼바이저<br/>(Git 싱글톤 · preop-backup · 490.logs)"]
         F4["멀티 CLI·허브 슈퍼바이저<br/>(vault-hub :17940 · RAM 감시)"]
     end
 
-    MC["Native Desktop Mission Control<br/>127.0.0.1:17945 (Loopback HTTP + SSE)<br/>세션별 X-VMC-Token CSRF 방어"]
-    FB["1.0x 네이티브 2D Flowboard<br/>backdrop-filter 0건 (R-UI-04)<br/>선명한 실시간 노드·엣지 토폴로지"]
+    MC["Vault Mission Control v6.0 (로컬 앱 / 블루프린트)<br/>127.0.0.1:17945 (Loopback HTTP + SSE)<br/>세션별 X-VMC-Token CSRF · POST /api/action/cancel"]
+    FB["14-Theme 1.0x Obsidian 네이티브 2D Flowboard<br/>제로-렉 CSS 호버 스포트라이트 · backdrop-filter 0건 (R-UI-04)<br/>14-Theme &lt;-&gt; 18-Utrskill 실시간 바인딩"]
     VCC["vault-control-center 플러그인 블루프린트<br/>옵시디언 내장 관제 표면<br/>+ Ghost Bridge (:27129)"]
 
     FLEET --> MC
@@ -163,22 +188,22 @@ flowchart TD
     MC <--> VCC
 ```
 
-### 4.1. 핵심 설계 계약
+### 4.1. Vault Mission Control v6.0 핵심 설계 계약 *(블루프린트 / 로컬 앱)*
 
-| 구성 요소 | 포트 / 명령 | 보안 및 성능 불변 계약 |
+| 구성 요소 | 포트 / 엔드포인트 / 명령 | 보안 및 성능 불변 계약 |
 |:---|:---|:---|
-| **Unified Domain Supervisor Fleet** | `tfleet` / `tmaster` | 도메인별 헬스 워커를 동시성 상한 내에서 통합 관리하고 표준 JSON 스냅샷 및 `vault-hub`(`127.0.0.1:17940/daemons`) RAM 임계치(`>250 MB`) 경보를 집계합니다. |
-| **루프백 Mission Control 서버** | **`127.0.0.1:17945`** | 오직 `127.0.0.1` 루프백에만 바인딩됩니다(외부 LAN/WAN 노출 `0%`). 모든 상태 변경 요청은 세션별 동적 발급 **`X-VMC-Token` CSRF 헤더**를 fail-closed로 검증합니다. |
-| **1.0x 네이티브 2D Flowboard** | Mission Control 캔버스 | 데몬·검색·슈퍼바이저 토폴로지를 **`backdrop-filter` `0건`(`R-UI-04`)**의 1.0x 네이티브 선명도로 렌더링하여 GPU 컴포지터 부하를 제거합니다. |
-| **`vault-control-center` 블루프린트** | 옵시디언 플러그인 표면 | Mission Control(`:17945`)과 `safe-startup-mediator` Ghost Bridge(`:27129`)를 결합해 OS 창 포커스를 뺏지 않고 옵시디언 내부에서 플릿 상태 확인과 안전 리로드를 수행합니다. |
+| **Unified Domain Supervisor Fleet** | `tfleet` / `tmaster` | **14대 테마 ↔ 18대 우산 스킬(`921-500.utrskill`)** 간 도메인 헬스 워커를 동시성 상한 내에서 통합 관리하고 표준 JSON 스냅샷 및 `vault-hub`(`127.0.0.1:17940/daemons`) RAM 임계치(`>250 MB`) 경보를 집계합니다. |
+| **루프백 Mission Control v6.0 서버** | **`127.0.0.1:17945`**<br/>`POST /api/action/cancel` | 오직 `127.0.0.1` 루프백에만 바인딩됩니다(외부 LAN/WAN 노출 `0%`). 모든 상태 변경 요청은 세션별 동적 발급 **`X-VMC-Token` CSRF 헤더**를 fail-closed로 검증하며 `POST /api/action/cancel`로 실행 작업을 안전 취소합니다. |
+| **14-Theme 1.0x Obsidian 네이티브 2D Flowboard** | Mission Control 캔버스 | 14대 도메인 테마 토폴로지를 **제로-렉 CSS 호버 스포트라이트**와 **`backdrop-filter` `0건`(`R-UI-04`)**의 1.0x 네이티브 선명도로 렌더링하여 GPU 컴포지터 부하를 제거합니다. |
+| **`vault-control-center` 블루프린트** | 옵시디언 플러그인 표면 | Mission Control v6.0(`:17945`)과 `safe-startup-mediator` Ghost Bridge(`:27129`)를 결합해 OS 창 포커스를 뺏지 않고 옵시디언 내부에서 플릿 상태 확인·취소·안전 리로드를 수행합니다. |
 
 ---
 
-## 5. 안전한 `v2.0.x → v3.0.0` 업그레이드 체크리스트 (`repatch_existing_vault.py`)
+## 5. 안전한 `v2.0.x / v3.0.0 → v3.1.0` 업그레이드 체크리스트 (`repatch_existing_vault.py`)
 
-기존 `v2.0.x` 볼트는 **기존 노트를 단 하나도 옮기거나 폴더 이름을 억지로 바꾸지 않고도** `v3.0.0` 커널로 무파괴 업그레이드할 수 있습니다. `scripts/repatch_existing_vault.py`(`ENGINE_VERSION = "3.0.0"`)는 `v3.0.0`(`000.Inbox`~`500.Hub`)과 구버전 `v2.0.x`(`000.inbox`~`500.hub`) 최상위 폴더를 모두 관리 대상으로 인식하며, `500.Hub`/`500.hub`를 대소문자 무관 감지하고 수정 전 SHA-256 롤백 스냅샷을 자동 생성합니다.
+기존 `v2.0.x` 및 `v3.0.0` 볼트는 **기존 노트를 단 하나도 옮기거나 폴더 이름을 억지로 바꾸지 않고도** `v3.1.0` 커널로 무파괴 업그레이드할 수 있습니다. `scripts/repatch_existing_vault.py`(`ENGINE_VERSION = "3.1.0"`)는 `v3.x`(`000.Inbox`~`500.Hub`)와 구버전 `v2.0.x`(`000.inbox`~`500.hub`) 최상위 폴더를 모두 관리 대상으로 인식하며, 누락된 `VAULT.md` + 6종 CLI 오버레이 + 7개 정규 L1 `*/AGENTS.md`를 비파괴 설치(`allow_overwrite=False`)하고 `912-005.yaml/,.yaml.vault.agents-map.yaml`을 최신화하며(`.agents/skills/` 미러링 금지), 번호형·비번호형 `914.data/{onnx,lance}`를 모두 보호하고, 퇴역 레거시 아티팩트는 자동 삭제 없이 `warnings`로 안내하며 수정 전 SHA-256 롤백 스냅샷을 자동 생성합니다.
 
-### Step 1 — `v3.0.0` 소스 최신화 및 무변경 드라이런 확인
+### Step 1 — `v3.1.0` 소스 최신화 및 무변경 드라이런 확인
 
 ```powershell
 # 별도로 클론해 둔 obsidian-llm-wiki-os 소스 저장소에서 실행:
@@ -197,7 +222,8 @@ python -B -X utf8 scripts/repatch_existing_vault.py `
 드라이런 결과에서 다음을 확인합니다:
 - 구버전 `v2.0.x` 폴더(`100.vault`, `200.plan`, `300.areas`, `400.resource`)가 오분류·삭제·이동되지 않음.
 - 기존 `500.hub/` 또는 `500.Hub/` 사용자 포털 페이지가 `skip_preserved`로 보존됨.
-- 기존 `.obsidian/plugins/*/data.json`, `vault-profile.json` 커스텀 설정, `941.raw/`, `942.wiki/`, 로컬 모델이 100% 보존됨.
+- 기존 `.obsidian/plugins/*/data.json`, `vault-profile.json` 커스텀 설정, `941.raw/`, `942.wiki/`, 로컬 모델(`914-009.onnx`/`onnx`, `914-010.lance`/`lance`)이 100% 보존됨.
+- 볼트 내 퇴역 `v2/v3.0` 아티팩트(`AGENTS.md`, `.agents/skills/`, `100.vault/160.calendar/` 등)는 자동 삭제 없이 `warnings`로 안전한 수동 정리 안내가 출력됨.
 
 ### Step 2 — 스냅샷 기반 안전 업그레이드 적용
 
@@ -212,7 +238,7 @@ python -B -X utf8 scripts/repatch_existing_vault.py `
 
 출력된 `Snapshot ID`(예: `repatch-20261218T000000Z-xxxxxx`)를 기록해 둡니다.
 
-### Step 3 — `v3.0.0` 4종 필수 검증 체크리스트
+### Step 3 — `v3.1.0` 4종 필수 검증 체크리스트
 
 ```powershell
 # 1) 모의 볼트 & gscan 9/9 E2E 스모크 테스트 (클론한 소스 저장소 루트)
@@ -224,15 +250,15 @@ python -B -X utf8 scripts/audit_public_release.py --strict-layer5
 # 3) 전역 Git Pre-Push 보안 게이트(gscan) 헬스 점검
 python -B -X utf8 "$env:OBSIDIAN_VAULT_ROOT\900.maintenance\910.codey\912.vein\912-001.py\,.py.git.pre-push-guard.py" status
 
-# 4) 대상 볼트 AGENTS.md 계약 검증
+# 4) 대상 볼트 VAULT.md & 7 L1 */AGENTS.md 계약 검증
 $env:VAULT_ROOT = "C:\Users\<USER>\Documents\<YOUR_VAULT>"
 python -B -X utf8 "$env:VAULT_ROOT\900.maintenance\910.codey\912.vein\912-001.py\,.py.vault.agents-map.py"
 ```
 
 ### Step 4 — 선택적 점진 폴더 전환 & 1-명령 바이트 단위 롤백
 
-- **`hybrid_inplace` 그대로 유지 (무마찰)**: 기존 `v2.0.x` 또는 PARA 폴더 이름을 바꾸지 않고 `vault-profile.json`의 `domains.*`만 매핑한 채 `v3.0.0` 커널·`gscan`·Turbo Hybrid·플러그인을 바로 사용할 수 있습니다.
-- **원할 때 `v3.0.0` 폴더명으로 점진 전환**: `100.vault → 100.Atlas`, `200.plan → 200.Docket`, `300.areas → 300.Field`, `400.resource → 400.Archive`, `500.hub → 500.Hub` 전환을 원할 때는 볼트 외부 백업 후 `,.py.rename.folder.py`로 실행하여 `file_id` 맵과 `941.raw` 동기화를 유지합니다.
+- **`hybrid_inplace` 그대로 유지 (무마찰)**: 기존 `v2.0.x` 또는 PARA 폴더 이름을 바꾸지 않고 `vault-profile.json`의 `domains.*`만 매핑한 채 `v3.1.0` 커널·2계층 헌법·`gscan`·Turbo Hybrid·플러그인을 바로 사용할 수 있습니다.
+- **원할 때 `v3.1.0` 폴더명으로 점진 전환**: `100.vault → 100.Atlas`, `200.plan → 200.Docket`, `300.areas → 300.Field`, `400.resource → 400.Archive`, `500.hub → 500.Hub` 전환을 원할 때는 볼트 외부 백업 후 `,.py.rename.folder.py`로 실행하여 `file_id` 맵과 `941.raw` 동기화를 유지합니다.
 - **1-명령 바이트 단위 롤백**:
   ```powershell
   python -B -X utf8 scripts/repatch_existing_vault.py `
@@ -244,8 +270,9 @@ python -B -X utf8 "$env:VAULT_ROOT\900.maintenance\910.codey\912.vein\912-001.py
 
 ## 6. 연계 문서
 
-- **[`02. 전체 디렉토리 트리 & 도메인별 세부 리프 전수 카탈로그`](02-directory-tree-and-domain-catalog.md)** — `v3.0.0` 전체 폴더·리프 규격(`000.Inbox` ~ `500.Hub` ~ `900.maintenance`).
+- **[`02. 전체 디렉토리 트리 & 도메인별 세부 리프 전수 카탈로그`](02-directory-tree-and-domain-catalog.md)** — `v3.1.0` 전체 폴더·리프 규격(`000.Inbox` ~ `500.Hub` ~ `900.maintenance`).
 - **[`03. 보편 폴리글롯·Python 자동화 도메인 · 10-Layer tcheck & gscan`](03-python-automation-and-7layer-gate.md)** — `VaultCli` 단축 심, 13-Rail Blunder Guard 및 27대 자동화 도메인.
+- **[`04. PMEST v2 명명법 & 부트스트랩 가이드`](04-pmest-v2-naming-and-bootstrap-guide.md)** — `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` 및 `R-FOLDER-PARENT-NUM-01/02/03` v2.
 - **[`06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치 가이드`](06-existing-vault-migration-and-repatch-guide.ko.md)** — 리패치, `vault-profile.json` 커스터마이징 및 롤백 매뉴얼.
 - **[`07. 개인용 스페짱(Spe-chan) RSI 가이드`](07-personal-spe-chan-rsi-guide.ko.md)** — 제로 하드코딩 개인용 재귀적 자가개선 엔진.
-- **[`scripts/README.md`](../scripts/README.md)** · **[`CHANGELOG.md`](../CHANGELOG.md)** — 검증 명령어 및 `v3.0.0` 전체 변경 이력.
+- **[`scripts/README.md`](../scripts/README.md)** · **[`CHANGELOG.md`](../CHANGELOG.md)** — 검증 명령어 및 `v3.1.0` 전체 변경 이력.

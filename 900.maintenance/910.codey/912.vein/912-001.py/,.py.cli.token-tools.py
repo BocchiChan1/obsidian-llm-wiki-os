@@ -50,7 +50,14 @@ def _load_fid_resolver_mod():
     if "hrn_folder_resolver" in _fid_sys.modules:
         return _fid_sys.modules["hrn_folder_resolver"]
     _v = next(
-        (p for p in _fid_Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()),
+        (
+            p
+            for p in _fid_Path(__file__).resolve().parents
+            if (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+        ),
         _fid_Path(__file__).resolve().parents[4],
     )
     _fr_p = _v / "900.maintenance" / "910.codey" / "915.code-harness" / ",.code-harness.folder-resolver.py"  # file-id-bootstrap
@@ -266,16 +273,25 @@ def _heavy_model_infer_lock(timeout_sec: float = 180.0) -> _HeavyInferLockCtx:
 
 
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
 def _resolve_vault() -> Path:
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:
             ep = Path(env_root)
-            if ep.is_dir() and ((ep / "900.maintenance").is_dir() or (ep / "AGENTS.md").is_file()):  # file-id-bootstrap
+            if ep.is_dir() and (_is_vault_root(ep) or (ep / "900.maintenance").is_dir()):  # file-id-bootstrap
                 return ep
     cur = Path(__file__).resolve()
     for p in [cur.parent, *cur.parents]:
-        if (p / "900.maintenance").is_dir() and (p / "AGENTS.md").is_file():  # file-id-bootstrap
+        if _is_vault_root(p):
             return p
     for p in [cur.parent, *cur.parents]:
         if (p / "900.maintenance").is_dir():  # file-id-bootstrap
@@ -1269,7 +1285,7 @@ def cmd_tgate(args: argparse.Namespace) -> int:
             for sk in pack.get("matched_skills", [])[:4]:
                 print(f"  [skill/tool]     {sk.get('file_id')} -> {sk.get('rel_path')}")
             for ms in pack.get("recent_mistakes", [])[:3]:
-                print(f"  [948.mistake]    {ms}")
+                print(f"  [921-300.corskill] {ms}")
             for gk, gv in (pack.get("mandatory_gates") or {}).items():
                 print(f"  [gate:{gk}] {gv}")
         return 0 if out["ok"] else 1
@@ -1319,13 +1335,16 @@ def cmd_tgate(args: argparse.Namespace) -> int:
             top_seg = rel.split("/", 1)[0]
             fname = p.name
             is_allowed_surface = (
-                fname in ("AGENTS.md", "README.md", "README.ko.md")
+                fname in ("VAULT.md", "space.md", "AGENTS.md", "README.md", "README.ko.md")
                 or fname.startswith(",.map.")
                 or fname.startswith(",.base.")
                 or fname.startswith(",.ui.")
                 or fname == f"{p.parent.name}.md"
                 or (_fid_name("9dtpca1c1d", fallback="222.Drafts").lower() + "/") in rel.lower()
+                or "/221.mats/" in ("/" + rel.lower())
+                or "/223.deliverables/" in ("/" + rel.lower())
                 or "/221.workpaper/" in ("/" + rel.lower())
+                or "/411.crawls/" in ("/" + rel.lower())
                 or (_fid_name("zxysyas47h", fallback="480.Publish").lower() + "/482.github/") in rel.lower()
                 or "/482.github/" in ("/" + rel.lower())
             )
@@ -1479,7 +1498,7 @@ def cmd_tfastgrep(args: argparse.Namespace) -> int:
 
     skip_dirs = {
         ".git", ".obsidian", ".claude", "__pycache__", "node_modules", ".trash",
-        "917.vendor", "914-010.lance", _fid_name("8rhnifpzxq", fallback="914.data"), "target", "_backups", "audit-wt", ".mypy_cache", ".ruff_cache",
+        "914-010.lance", _fid_name("8rhnifpzxq", fallback="914.data"), "target", "_backups", "audit-wt", ".mypy_cache", ".ruff_cache",
     }
     rx = None
     if args.regex:

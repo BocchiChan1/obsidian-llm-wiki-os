@@ -1,2 +1,23 @@
 * text=auto eol=lf
+
+# Source, config, docs & scripts — strictly LF (matches VAULT.md)
+*.md text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.go text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.xml text eol=lf
+*.vbs text eol=lf
+
+# Windows batch scripts — strictly CRLF (7-bit ASCII)
 *.bat text eol=crlf
+*.cmd text eol=crlf

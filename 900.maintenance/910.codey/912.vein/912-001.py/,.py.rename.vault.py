@@ -21,7 +21,7 @@ Options:
     --dry            실제 변경 없이 예상 결과만 출력
     --files-only     파일/폴더 이름만 교체 (내용 제외)
     --content-only   파일 내용만 교체 (이름 제외)
-    --skip-logs      939.logs, 948.mistake 건너뜀 (기본: True)
+    --skip-logs      939.logs, 949.logs 건너뜀 (기본: True)
 
 대상 파일 확장자: .md .py .bat .js .json .txt .yaml .yml .css
 건너뜀: .git .obsidian .claude __pycache__ (숨김 디렉토리)
@@ -40,12 +40,30 @@ import sys
 from pathlib import Path
 from typing import Any
 
+def _is_vault_root(p: Path) -> bool:
+    return p.is_dir() and (
+        (p / "VAULT.md").is_file()
+        or (p / "space.md").is_file()
+        or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+        or ((p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir())  # file-id-bootstrap
+    )
+
+
+def _resolve_vault_root() -> Path:
+    for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            ep = Path(env_val)
+            if _is_vault_root(ep) or (ep / "900.maintenance").is_dir():  # file-id-bootstrap
+                return ep
+    return next(
+        (p for p in Path(__file__).resolve().parents if _is_vault_root(p)),
+        Path(__file__).resolve().parents[4],
+    )
+
+
 # vault root = 이 파일의 4단계 위
-VAULT = (
-    Path(os.environ["VAULT_ROOT"])
-    if os.environ.get("VAULT_ROOT", "").strip() and (Path(os.environ["VAULT_ROOT"]) / "AGENTS.md").is_file()
-    else next((p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").is_file() and (p / "900.maintenance").is_dir()), Path(__file__).resolve().parents[4])
-)
+VAULT = _resolve_vault_root()
 
 
 def _load_vault_accel() -> Any | None:
@@ -67,9 +85,9 @@ TEXT_EXTS = {'.md', '.py', '.bat', '.js', '.json', '.txt',
 
 SKIP_DIRS = {'.git', '.obsidian', '.claude', '.venv', '__pycache__',
              'node_modules', '.trash', 'target', 'audit-wt', '_runtime',
-             '917.vendor', '914-010.lance'}
+             '914.data', '914-010.lance'}
 
-SKIP_LOG_DIRS = {'939.logs', '948.mistake', '921-900.log', '949.logs'}
+SKIP_LOG_DIRS = {'939.logs', '948.mistake', '921-900.log', '921-900.logs', '949.logs'}  # R-FID-EXEMPT: retired-bulkhead-guard
 
 # GUARDIAN: 경로 상수·API 키·스케줄러 런처 등 치환 시 깨지는 파일.
 # rename.vault 실행 시 기본 보호 — 명시적 --include-protected로만 포함.
@@ -84,7 +102,6 @@ PROTECTED_GLOBS = {
     ',.py.sync.cli.py',
     ',.py.sync.git.py',
     ',.py.sync.gdrive.py',
-    ',.py.sync.openclaw.py',
     ',.py.resync.py',
     ',.py.schedule.checker.py',
     ',.py.folder.discover.py',
@@ -246,8 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--content-only', action='store_true',
                    help='파일 내용만 교체 (이름 제외)')
     p.add_argument('--skip-logs', action='store_true', default=True,
-                   # @948.mistake — 작업 보고서
-                   help='939.logs/948.mistake 건너뜀 (기본: True)')
+                   help='939.logs/949.logs 건너뜀 (기본: True)')
     p.add_argument('--no-skip-logs', action='store_false', dest='skip_logs',
                    help='로그/리포트도 포함')
     p.add_argument('--include-protected', action='store_true', default=False,
@@ -257,15 +273,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def refuse_digest_rollback(old: str, new: str) -> None:
-    """Digest output moved to 420-005.digest. Do not rename that path back under 000.Inbox."""
+    """Digest/crawl output lives in 410.Library/411.Crawls. Do not rename that path back under 000.Inbox."""
     old_n = old.replace("\\", "/").lower()
     new_n = new.replace("\\", "/").lower()
     # [[410.Library]] - 원본 소스 아카이브 (source)
     if (
-        "400.archive/420.source/420-005.digest" in old_n
-        or "400.resource/420.source/420-005.digest" in old_n
+        "400.archive/410.library/411.crawls" in old_n
+        or "400.archive/410.library" in old_n
     ) and "000.inbox" in new_n:
-        print("[ERROR] refusing to move 400.Archive/420.source/420-005.digest back under 000.Inbox")
+        print("[ERROR] refusing to move 400.Archive/410.Library/411.Crawls back under 000.Inbox")
         sys.exit(2)
 
 

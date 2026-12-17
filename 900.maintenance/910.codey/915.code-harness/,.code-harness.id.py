@@ -42,16 +42,20 @@ def _resolve_vault_root() -> Path:
         if env_val:
             cand = Path(env_val).expanduser()
             if cand.is_dir() and (
-                (cand / "900.maintenance").is_dir()
+                (cand / "VAULT.md").is_file()
+                or (cand / "space.md").is_file()
+                or (cand / "900.maintenance").is_dir()  # file-id-bootstrap
                 or (cand / ".obsidian").is_dir()
-                or (cand / "AGENTS.md").is_file()
+                or ((cand / "AGENTS.md").is_file() and (cand / "900.maintenance").is_dir())  # file-id-bootstrap
             ):
                 return cand.resolve()
     for p in Path(__file__).resolve().parents:
-        if (p / "900.maintenance").is_dir() and (
-            (p / "AGENTS.md").is_file()
-            or (p / ".obsidian").is_dir()
-            or (p / "900.maintenance" / "910.codey").is_dir()
+        if (
+            (p / "VAULT.md").is_file()
+            or (p / "space.md").is_file()
+            or ((p / "900.maintenance").is_dir() and (p / ".obsidian").is_dir())  # file-id-bootstrap
+            or ((p / "900.maintenance").is_dir() and (p / "AGENTS.md").is_file())  # file-id-bootstrap
+            or (p / "900.maintenance" / "910.codey").is_dir()  # file-id-bootstrap
         ):
             return p
     return Path(__file__).resolve().parents[3]
@@ -191,7 +195,7 @@ def _discover_registry_target(target_fid: str) -> Path:
                     return cand
     excl = {
         ".obsidian", ".git", ".claude", ".smart-env", "node_modules", ".node_modules",
-        "__pycache__", "917.vendor", _fid_name("fncb0becba", fallback="919.logs"), _fid_name("epnk3p2mt8", fallback="912-011.npz"), "913-007.npz", "914-009.onnx", "914-010.lance", ".syncthing", ".extracted",
+        "__pycache__", "914.data", _fid_name("fncb0becba", fallback="919.logs"), _fid_name("epnk3p2mt8", fallback="912-011.npz"), "913-007.npz", "914-009.onnx", "914-010.lance", ".syncthing", ".extracted",
         ".trash", ".grok", ".makemd", ".vscode", "vault_chunks.lance",
         _fid_name("wgw68p7akm", fallback="911.test"), "933" + ".test", "931.tools", _fid_name("laa62tqohp", fallback="932.tasks"),
         _fid_name("5tewnjdbnu", fallback="939.logs"),
@@ -242,7 +246,7 @@ PRESERVE_DIRS = {
 
 TECH_EXCLUDE_DIRS = {
     ".obsidian", ".git", ".claude", ".smart-env", "node_modules", ".node_modules",
-    "__pycache__", "target", "audit-wt", "917.vendor", _fid_name("fncb0becba", fallback="919.logs"), _fid_name("epnk3p2mt8", fallback="912-011.npz"), "913-007.npz", "914-009.onnx", "914-010.lance", ".syncthing", ".extracted",
+    "__pycache__", "target", "audit-wt", "914.data", _fid_name("fncb0becba", fallback="919.logs"), _fid_name("epnk3p2mt8", fallback="912-011.npz"), "913-007.npz", "914-009.onnx", "914-010.lance", ".syncthing", ".extracted",
     ".trash", ".grok", ".makemd", ".vscode", "vault_chunks.lance",
 }
 
@@ -1677,13 +1681,13 @@ _SEC_HEAD = re.compile(r"^###\s+(\d+)\.\s+([a-z][a-z\- ]*[a-z])\s+\((\d+)\)\s*$"
 def _category_for_path(path: Path) -> str:
     rel = path.resolve().relative_to(VAULT).as_posix().replace("\\", "/")
     # [[921-800.ruskill]] - 규칙 스킬
-    if "/921-800.ruskill/" in rel.lower() or "/921-700.ruskill/" in rel.lower():
+    if "/921-800.ruskill/" in rel.lower():
         return "rule"
     # [[921.skill]] - 스킬 프롬프트
     if ("/" + _fid_name("vxfigvmar0", fallback="921.skill") + "/") in rel:
         return "skill"
-    # [[948.mistake]] - 로컬 에이전트 메모리 (memory)
-    if "/948.mistake/" in rel:
+    # [[948.mistake]] - 퇴역 로컬 에이전트 메모리 (legacy guard)
+    if "/948.mistake/" in rel:  # R-FID-EXEMPT: retired-bulkhead-guard
         return "memory"
     # [[930.agent]] - AI 작업공간
     if ("/" + _fid_name("sg9mc0ekak", fallback="940.llm-wiki") + "/") in rel:

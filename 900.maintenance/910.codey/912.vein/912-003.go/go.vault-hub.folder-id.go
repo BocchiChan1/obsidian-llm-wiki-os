@@ -346,7 +346,11 @@ func rescanVaultFolderIDs(cleanRoot, targetFID string) (string, map[string]strin
 						continue
 					}
 					n := ent.Name()
-					if !strings.HasSuffix(strings.ToLower(n), ".md") || strings.EqualFold(n, "AGENTS.md") || strings.EqualFold(n, "README.md") {
+					if !strings.HasSuffix(strings.ToLower(n), ".md") ||
+						strings.EqualFold(n, "VAULT.md") ||
+						strings.EqualFold(n, "space.md") ||
+						strings.EqualFold(n, "AGENTS.md") ||
+						strings.EqualFold(n, "README.md") {
 						continue
 					}
 					candPath := filepath.Join(p, n)

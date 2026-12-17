@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "schemaVersion": "3.0.0",
+  "schemaVersion": "3.1.0",
   "hubFolder": "500.Hub",
   "theme": {
     "id": "warm-obsidian-bento",
