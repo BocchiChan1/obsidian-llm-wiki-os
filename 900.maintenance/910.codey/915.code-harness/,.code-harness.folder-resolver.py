@@ -47,13 +47,8 @@ _SKIP = {
     "localbackup",
     "audit-wt",
     "_runtime",
-    "gods-eye-view",
-    "novel-os",
-    "openprophet",
     "914-009.onnx",
     "914-010.lance",
-    "915-006.wd-eva",
-    "915-007.kagami-24k",
     "420.source",
     "480.source",
     "490.source",
@@ -107,8 +102,8 @@ LEGACY_FOLDER_IDS = {
 }
 
 LEGACY_FOLDER_PATHS = {
-    # [[430.assets]] - 미디어 에셋 아카이브 (assets)
-    "FOLDER_ID_ASSETS_INBOX": "400.resource/430.assets/_inbox",
+    # [[420.Visuals]] - 미디어 에셋 아카이브 (assets)
+    "FOLDER_ID_ASSETS_INBOX": "400.Archive/420.Visuals/_inbox",
     # [[910.codey]] - 코드 인프라
     "FOLDER_ID_LOGS": "900.maintenance/910.codey/919.logs",
     "FOLDER_ID_MAINTENANCE": "900.maintenance",
@@ -122,13 +117,13 @@ LEGACY_FOLDER_PATHS = {
     "FOLDER_ID_ORCHESTRATION": "900.maintenance/910.codey/914.data",
     # [[910.codey]] - 코드 인프라
     "FOLDER_ID_RAG": "900.maintenance/910.codey/914.data",
-    # [[420.source]] - 원본 소스 아카이브 (source)
-    "FOLDER_ID_SOURCE": "400.resource/420.source",
-    "FOLDER_ID_RESOURCE_LOG": "400.resource/490.log",
-    # [[home|500.hub]] - 통합 허브 대시보드 (hub)
-    "FOLDER_ID_HUB": "500.hub",
-    "FOLDER_ID_UI_MAP": "500.hub",
-    "FOLDER_ID_UI_HOMEPAGE": "500.hub",
+    # [[410.Library]] - 원본 소스 아카이브 (source)
+    "FOLDER_ID_SOURCE": "400.Archive/410.Library",
+    "FOLDER_ID_RESOURCE_LOG": "400.Archive/490.logs",
+    # [[home|500.Hub]] - 통합 허브 대시보드 (hub)
+    "FOLDER_ID_HUB": "500.Hub",
+    "FOLDER_ID_UI_MAP": "500.Hub",
+    "FOLDER_ID_UI_HOMEPAGE": "500.Hub",
 }
 
 
@@ -517,6 +512,91 @@ def legacy_ids(vault: Path) -> LegacyFolderIdMap:
 
 _DEFAULT_VAULT_CACHED: tuple[str, str, Path] | None = None
 _FAST_REL_CACHE: dict[tuple[Path, str], tuple[str, float]] = {}
+_PROFILE_DOMAINS_CACHE: dict[Path, tuple[float, dict[str, str]]] = {}
+
+_PROFILE_DOMAIN_SPECS: tuple[tuple[str, str | None, str], ...] = (
+    ("publish", "outbox", "400.Archive/480.Publish"),
+    ("inbox", None, "000.Inbox"),
+    ("atlas", "vault", "100.Atlas"),
+    ("docket", "plan", "200.Docket"),
+    ("field", "areas", "300.Field"),
+    ("archive", "resource", "400.Archive"),
+    ("hub", None, "500.Hub"),
+)
+
+_FID_PROFILE_SPECS: dict[str, tuple[str, str | None, str]] = {
+    "7axvmt6wzn": ("inbox", None, "000.Inbox"),
+    "dttqnjmvhe": ("atlas", "vault", "100.Atlas"),
+    "mtaxz5crmo": ("docket", "plan", "200.Docket"),
+    "sybellfmak": ("field", "areas", "300.Field"),
+    "ibfhlxj8se": ("archive", "resource", "400.Archive"),
+    "zxysyas47h": ("publish", "outbox", "400.Archive/480.Publish"),
+    "2qyjuircti": ("hub", None, "500.Hub"),
+}
+
+
+def _load_profile_domains(vault: Path) -> dict[str, str]:
+    """Load cached domain overrides from vault-profile.json if present."""
+    import json
+
+    cand: Path | None = None
+    for p in (
+        vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json",
+        vault / "vault-profile.json",
+    ):
+        if p.is_file():
+            cand = p
+            break
+    if cand is None:
+        return {}
+    try:
+        mtime = cand.stat().st_mtime
+    except OSError:
+        return {}
+    cached = _PROFILE_DOMAINS_CACHE.get(vault)
+    if cached is not None and cached[0] == mtime:
+        return cached[1]
+    domains: dict[str, str] = {}
+    try:
+        parsed = json.loads(cand.read_text(encoding="utf-8-sig"))
+        raw = parsed.get("domains") if isinstance(parsed, dict) else None
+        if isinstance(raw, dict):
+            domains = {str(k): str(v).strip().strip("/") for k, v in raw.items() if isinstance(v, str) and v.strip()}
+    except Exception:
+        domains = {}
+    _PROFILE_DOMAINS_CACHE[vault] = (mtime, domains)
+    return domains
+
+
+def _pick_profile_domain(domains: dict[str, str], primary: str, legacy: str | None, default_val: str) -> str:
+    p_val = domains.get(primary, "")
+    l_val = domains.get(legacy, "") if legacy else ""
+    if p_val and p_val != default_val:
+        return p_val
+    if l_val and l_val != default_val:
+        return l_val
+    return p_val or l_val or default_val
+
+
+def _apply_profile_fallback(vault: Path, file_id: str, fallback: str) -> str:
+    domains = _load_profile_domains(vault)
+    if not domains:
+        return fallback
+    norm = fallback.replace("\\", "/").strip("/")
+    fid_spec = _FID_PROFILE_SPECS.get(file_id)
+    if fid_spec is not None:
+        picked = _pick_profile_domain(domains, *fid_spec)
+        if "/" not in norm and "/" in picked:
+            return picked
+        if norm.lower() in {fid_spec[2].lower(), fid_spec[2].rsplit("/", 1)[-1].lower()}:
+            return picked
+    norm_low = norm.lower()
+    for primary, legacy, canonical in _PROFILE_DOMAIN_SPECS:
+        c_low = canonical.lower()
+        if norm_low == c_low or norm_low.startswith(c_low + "/"):
+            picked = _pick_profile_domain(domains, primary, legacy, canonical)
+            return picked + norm[len(canonical):]
+    return norm
 
 
 def _default_vault_root() -> Path:
@@ -571,7 +651,7 @@ def dir_by_id(file_id: str, *, fallback: str | None = None, vault: Path | str | 
     except KeyError:
         pass
     if fallback:
-        return target_vault / fallback
+        return target_vault / _apply_profile_fallback(target_vault, file_id, fallback)
     raise KeyError(f"unresolved folder file_id: {file_id} (vault={target_vault})")
 
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 file_id: "chgate0001"
-,.code-harness.test-gate.py — Strict `911.test` verification gate for `915.code-harness`, `921.skill`, and `921-700.ruskill`.
+,.code-harness.test-gate.py — Strict `911.test` verification gate for `915.code-harness`, `921.skill`, and `921-800.ruskill`.
 """
 # @spec-list:start
 # - plane: guard
@@ -79,8 +79,8 @@ VAULT = _resolve_vault_root()
 CODE_HARNESS_DIR = VAULT / _fid_rel("febnhxds", fallback="900.maintenance/910.codey/915.code-harness")
 # [[910.codey]] - 코드 인프라
 PY_TOOLS_DIR = VAULT / _fid_rel("jykjezukut", fallback="900.maintenance/910.codey/912.vein/912-001.py")
-# [[921-700.ruskill]] - SSOT 규칙
-RULE_DIR = VAULT / _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-700.ruskill")
+# [[921-800.ruskill]] - SSOT 규칙
+RULE_DIR = VAULT / _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill")
 # [[920.prompt]] - 프롬프트
 SKILL_DIR = VAULT / _fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill")
 # [[948.mistake]] - 에이전트 실수·반성 기록

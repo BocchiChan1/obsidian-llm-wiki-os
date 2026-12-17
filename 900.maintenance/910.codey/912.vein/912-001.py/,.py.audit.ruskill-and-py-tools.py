@@ -5,7 +5,7 @@ file_id: "py7967c820"
 ,.py.audit.ruskill-and-py-tools.py — 모든 옵시 ruskill 규칙(표면 볼트 + 941.raw + 942.wiki + 920.prompt) 및 py 도구 적극 사용화 유무 점검 도구.
 
 역할:
-  1. 921-700.ruskill SSOT 규칙 준수 여부 점검 (PMEST v2 파일명 규격, .note.md 기본 역할, YAML frontmatter 및 tags/category/type 무결성)
+  1. 921-800.ruskill SSOT 규칙 준수 여부 점검 (PMEST v2 파일명 규격, .note.md 기본 역할, YAML frontmatter 및 tags/category/type 무결성)
   2. 2026-11-09 이관 정본인 940.llm-wiki/941.raw/** 및 942.wiki/**, 920.prompt/** 전수 스캔 포함
   3. 대학(university) 파일의 과학 계열 태그(natural/formal/applied/social-science) 전면 금지 및 university 태그 준수 검사
   4. 실천성 arts(vocal, fashion, game guide/data)의 hobby/ 태그 및 153.hobby 카테고리 준수 검사, bare 150.occupation 차단 검사
@@ -283,17 +283,30 @@ CANONICAL_BASE_SIZE_SURF = {
     "note.modified_date": 134,
     "note.created_date": 127,
 }
-# [[400.resource]] - 외부 자원 아카이브 (resource)
-SURFACE_LEAK_GUARD_ROOTS = ("000.inbox/", "100.vault/", "200.plan/", "300.areas/", "400.resource/")
+# [[400.Archive]] - 외부 자원 아카이브 (archive/resource)
+SURFACE_LEAK_GUARD_ROOTS = (
+    "000.Inbox/",
+    "100.Atlas/",
+    "200.Docket/",
+    "300.Field/",
+    "400.Archive/",
+    "000.inbox/",
+    "100.vault/",
+    "200.plan/",
+    "300.areas/",
+    "400.resource/",
+)
+_SURFACE_LEAK_GUARD_ROOTS_LOW = tuple(r.lower() for r in SURFACE_LEAK_GUARD_ROOTS)
 
 
 def _is_surface_leak_exempt(rel_path: str) -> bool:
-    if rel_path.startswith("200.plan/"):
-        parts = rel_path.split("/")
-        if "221.workpaper" in parts:
+    rel_low = rel_path.lower()
+    if rel_low.startswith(("200.docket/", "200.plan/")):
+        parts = rel_low.split("/")
+        if "222.drafts" in parts or "221.workpaper" in parts:
             return True
-    # [[480.outbox]] - 최종 제출 정본
-    if rel_path.startswith("400.resource/480.outbox/"):
+    # [[480.Publish]] - 최종 제출 정본
+    if rel_low.startswith(("400.archive/480.publish/", "400.resource/480.outbox/")):
         return True
     return False
 
@@ -302,9 +315,9 @@ def _canonical_outbox_norm(rel_p: str) -> str:
     raw_pfx = "900.maintenance/940.llm-wiki/941.raw/"
     norm = rel_p[len(raw_pfx):] if rel_p.startswith(raw_pfx) else rel_p
     legacy_pfx = "800." + "outbox/"
-    if norm.startswith(legacy_pfx):
-        norm = "400.resource/480.outbox/" + norm[len(legacy_pfx):]
-    norm = norm.replace("/801." + "deliverables/", "/481.deliverables/")
+    if norm.lower().startswith(legacy_pfx):
+        norm = "400.Archive/480.Publish/" + norm[len(legacy_pfx):]
+    norm = norm.replace("/801." + "deliverables/", "/481.Deliverables/")
     norm = re.sub(r"/80" + r"1-(\d{3}\.)", r"/481-\1", norm)
     return norm
 
@@ -319,10 +332,17 @@ def audit_base_files() -> tuple[int, list[dict[str, Any]]]:
     violations: list[dict[str, Any]] = []
     base_candidates: list[tuple[Path, str, bool]] = []
 
-    for sr in ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource"):
+    seen_sr_low: set[str] = set()
+    for sr in (
+        "000.Inbox", "100.Atlas", "200.Docket", "300.Field", "400.Archive",
+        "000.inbox", "100.vault", "200.plan", "300.areas", "400.resource",
+    ):
+        if sr.lower() in seen_sr_low:
+            continue
         sp = VAULT / sr
         if not sp.is_dir():
             continue
+        seen_sr_low.add(sr.lower())
         for root, dirs, files in os.walk(sp):
             dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".")]
             for fn in sorted(files):
@@ -486,7 +506,9 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                 file_issues.append("malformed YAML frontmatter delimiter")
             else:
                 fids = ent["file_ids"]
-                if not fids and zone == "raw" and logical_rel.startswith(("400.resource/", "400.resource/480.outbox/")):
+                if not fids and zone == "raw" and logical_rel.lower().startswith(
+                    ("400.archive/", "400.archive/480.publish/", "400.resource/", "400.resource/480.outbox/")
+                ):
                     fids = ent["raw_source_ids"]
                 if not fids:
                     file_issues.append("missing file_id in frontmatter")
@@ -498,14 +520,15 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                     else:
                         norm_a = _canonical_outbox_norm(rel_path)
                         norm_b = _canonical_outbox_norm(prev_rel)
+                        na_low, nb_low = norm_a.lower(), norm_b.lower()
                         is_outbox_ext_mirror = (
-                            norm_a.startswith("400.resource/480.outbox/481.deliverables/")
-                            and norm_b.startswith("400.resource/480.outbox/481.deliverables/")
+                            na_low.startswith(("400.archive/480.publish/481.deliverables/", "400.resource/480.outbox/481.deliverables/"))
+                            and nb_low.startswith(("400.archive/480.publish/481.deliverables/", "400.resource/480.outbox/481.deliverables/"))
                             and Path(norm_a).name == Path(norm_b).name
                         )
                         is_workpaper_deliverable_mirror = (
-                            norm_a.startswith(("200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
-                            and norm_b.startswith(("200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
+                            na_low.startswith(("200.docket/220.work/222.drafts/", "400.archive/480.publish/", "200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
+                            and nb_low.startswith(("200.docket/220.work/222.drafts/", "400.archive/480.publish/", "200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
                             and Path(norm_a).name == Path(norm_b).name
                         )
                         is_mirror_pair = (norm_a == norm_b) or is_outbox_ext_mirror or is_workpaper_deliverable_mirror
@@ -566,13 +589,18 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                     if ent["missing_uni_parent_tag"]:
                         file_issues.append("missing parent tag 'university' in university note")
 
-                is_occ = logical_rel.startswith("100.vault/150.occupation/")
+                _lrel_low = logical_rel.lower()
+                is_occ = _lrel_low.startswith(("100.atlas/150.practice/", "100.vault/150.occupation/"))
                 if is_occ:
-                    occ_sub = logical_rel[len("100.vault/150.occupation/"):]
+                    occ_sub = (
+                        _lrel_low[len("100.atlas/150.practice/"):]
+                        if _lrel_low.startswith("100.atlas/150.practice/")
+                        else _lrel_low[len("100.vault/150.occupation/"):]
+                    )
                     if "/" not in occ_sub:
-                        file_issues.append("prohibited root placement in 150.occupation")
+                        file_issues.append("prohibited root placement in 150.Practice")
                     if f.startswith((",skill,", ",occupation;")):
-                        file_issues.append("prohibited legacy prefix ',skill,' or ',occupation;' in 150.occupation")
+                        file_issues.append("prohibited legacy prefix ',skill,' or ',occupation;' in 150.Practice")
                 elif is_knowledge and f.startswith((",skill,", ",occupation;")):
                     if zone == "surface":
                         file_issues.append("prohibited legacy prefix ',skill,' or ',occupation;' in knowledge note")
@@ -591,9 +619,9 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                     file_issues.append(f"prohibited legacy tag '{leg_tag}' in 150.occupation")
 
                 if ent["has_prohibited_heading_100_300"]:
-                    file_issues.append("prohibited H1/H2/H6 heading in 100.vault/300.areas body")
+                    file_issues.append("prohibited H1/H2/H6 heading in 100.Atlas/300.Field body")
                 if ent["has_footnote_syntax_100_300"]:
-                    file_issues.append("prohibited footnote syntax [^N] in 100.vault/300.areas body")
+                    file_issues.append("prohibited footnote syntax [^N] in 100.Atlas/300.Field body")
                 if ent["has_arts_vocal_tag"]:
                     file_issues.append("residual arts/vocal tag in vocal practice note (must be hobby/vocal)")
                 if ent["has_arts_fashion_tag"]:
@@ -632,17 +660,24 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
     surface_leak_count = 0
     all_violations: list[dict[str, Any]] = []
 
-    knowledge_roots = ("000.inbox", "100.vault", "300.areas")
-    surface_roots = ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource")
+    knowledge_roots = ("000.inbox", "100.atlas", "300.field", "100.vault", "300.areas")
+    surface_roots = (
+        "000.Inbox", "100.Atlas", "200.Docket", "300.Field", "400.Archive",
+        "000.inbox", "100.vault", "200.plan", "300.areas", "400.resource",
+    )
     raw_root = VAULT / "900.maintenance" / "940.llm-wiki" / "941.raw"
     wiki_root = VAULT / "900.maintenance" / "940.llm-wiki" / "942.wiki"
     prompt_root = VAULT / "900.maintenance" / "920.prompt"
 
     candidates: list[tuple[Path, str, str, str]] = []
+    seen_surface_low: set[str] = set()
     for sr in surface_roots:
+        if sr.lower() in seen_surface_low:
+            continue
         sp = VAULT / sr
         if not sp.is_dir():
             continue
+        seen_surface_low.add(sr.lower())
         for root, dirs, files in os.walk(sp):
             dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".")]
             for fn in sorted(files):
@@ -701,7 +736,10 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
 
         f = file_path.name
         parent_name = file_path.parent.name
-        is_folder_note = (f == f"{parent_name}.md") or (parent_name == "480.outbox" and f == "480.outbox.md")
+        is_folder_note = (
+            (f == f"{parent_name}.md")
+            or (parent_name.lower() in ("480.publish", "480.outbox") and f.lower() in ("480.publish.md", "480.outbox.md"))
+        )
         is_plain_meta = (
             f in ("AGENTS.md", "README.md")
             or f.startswith((",.base.", ",.md.,.ipynb.", ",.digest."))
@@ -756,11 +794,11 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
 
         total_checked += 1
         file_issues: list[str] = []
-        if zone == "surface" and rel_path.startswith(SURFACE_LEAK_GUARD_ROOTS) and not _is_surface_leak_exempt(rel_path):
+        if zone == "surface" and rel_path.lower().startswith(_SURFACE_LEAK_GUARD_ROOTS_LOW) and not _is_surface_leak_exempt(rel_path):
             surface_leak_count += 1
             # [[941.raw]] - 비경유 Raw 매니페스트 (raw)
             file_issues.append("visible surface .md leak (must reside in 940.llm-wiki/941.raw/)")
-        is_knowledge = logical_rel.startswith(knowledge_roots)
+        is_knowledge = logical_rel.lower().startswith(knowledge_roots)
         p = file_path
 
         if is_knowledge and p.name.startswith(",") and not p.name.startswith((",.", ",routine", ",tasknote", ",task", ",unbox")):
@@ -795,8 +833,10 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                 fm_lines = [ln.strip() for ln in fm.splitlines()]
 
                 fids = _extract_fm_values(fm, "file_id")
-                # [[400.resource]] - 외부 자원 아카이브 (resource)
-                if not fids and zone == "raw" and logical_rel.startswith(("400.resource/", "400.resource/480.outbox/")):
+                # [[400.Archive]] - 외부 자원 아카이브 (archive/resource)
+                if not fids and zone == "raw" and logical_rel.lower().startswith(
+                    ("400.archive/", "400.archive/480.publish/", "400.resource/", "400.resource/480.outbox/")
+                ):
                     fids = _extract_fm_values(fm, "raw_source_id")
                 if not fids:
                     file_issues.append("missing file_id in frontmatter")
@@ -806,18 +846,19 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                     if prev_rel is None:
                         fid_first_seen[fid] = rel_path
                     else:
-                        # Copy-mirrored 400.resource / 480.outbox / 221.workpaper deliverables intentionally share file_id with their 941.raw or 481-<ext> mirror
+                        # Copy-mirrored 400.Archive / 480.Publish / 222.Drafts deliverables intentionally share file_id with their 941.raw or 481-<ext> mirror
                         # [[940.llm-wiki]] - LLM 위키
                         norm_a = _canonical_outbox_norm(rel_path)
                         norm_b = _canonical_outbox_norm(prev_rel)
+                        na_low, nb_low = norm_a.lower(), norm_b.lower()
                         is_outbox_ext_mirror = (
-                            norm_a.startswith("400.resource/480.outbox/481.deliverables/")
-                            and norm_b.startswith("400.resource/480.outbox/481.deliverables/")
+                            na_low.startswith(("400.archive/480.publish/481.deliverables/", "400.resource/480.outbox/481.deliverables/"))
+                            and nb_low.startswith(("400.archive/480.publish/481.deliverables/", "400.resource/480.outbox/481.deliverables/"))
                             and Path(norm_a).name == Path(norm_b).name
                         )
                         is_workpaper_deliverable_mirror = (
-                            norm_a.startswith(("200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
-                            and norm_b.startswith(("200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
+                            na_low.startswith(("200.docket/220.work/222.drafts/", "400.archive/480.publish/", "200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
+                            and nb_low.startswith(("200.docket/220.work/222.drafts/", "400.archive/480.publish/", "200.plan/220.tasks/221.workpaper/", "400.resource/480.outbox/"))
                             and Path(norm_a).name == Path(norm_b).name
                         )
                         is_mirror_pair = (norm_a == norm_b) or is_outbox_ext_mirror or is_workpaper_deliverable_mirror
@@ -890,13 +931,18 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                     ):
                         file_issues.append("missing parent tag 'university' in university note")
 
-                is_occ = logical_rel.startswith("100.vault/150.occupation/")
+                _lrel_low = logical_rel.lower()
+                is_occ = _lrel_low.startswith(("100.atlas/150.practice/", "100.vault/150.occupation/"))
                 if is_occ:
-                    occ_sub = logical_rel[len("100.vault/150.occupation/"):]
+                    occ_sub = (
+                        _lrel_low[len("100.atlas/150.practice/"):]
+                        if _lrel_low.startswith("100.atlas/150.practice/")
+                        else _lrel_low[len("100.vault/150.occupation/"):]
+                    )
                     if "/" not in occ_sub:
-                        file_issues.append("prohibited root placement in 150.occupation")
+                        file_issues.append("prohibited root placement in 150.Practice")
                     if f.startswith((",skill,", ",occupation;")):
-                        file_issues.append("prohibited legacy prefix ',skill,' or ',occupation;' in 150.occupation")
+                        file_issues.append("prohibited legacy prefix ',skill,' or ',occupation;' in 150.Practice")
                 elif is_knowledge and f.startswith((",skill,", ",occupation;")):
                     if zone == "surface":
                         file_issues.append("prohibited legacy prefix ',skill,' or ',occupation;' in knowledge note")
@@ -920,22 +966,22 @@ def audit_ruskill_compliance(limit: int = 50) -> dict[str, Any]:
                         if ln.startswith("-") and _yaml_tag_label(ln).startswith("skill/"):
                             file_issues.append(f"prohibited legacy tag '{_yaml_tag_label(ln)}' in 150.occupation")
 
-                is_100_300 = logical_rel.startswith(("100.vault/", "300.areas/"))
-                is_oa_loc = "312.writing/" in logical_rel and f.endswith(".location.md")
+                is_100_300 = logical_rel.lower().startswith(("100.atlas/", "300.field/", "100.vault/", "300.areas/"))
+                is_oa_loc = "312.writing/" in logical_rel.lower() and f.endswith(".location.md")
                 # [[151-001.stock]] - stock paper 런타임 (ledger/outcomes/dashboard)
                 is_stock_rt = "151-001.stock/" in logical_rel and (
                     f == "live-dashboard.latest.md"
                     or any(seg in logical_rel for seg in ("/outcomes/", "/ledger/", "/logs/"))
                 )
-                is_novel_os = "/_novel-os-projects/" in f"/{logical_rel}"
+                is_writing_proj = "/_writing-projects/" in f"/{logical_rel}"
                 is_media_sidecar = f.startswith((",.webp.", ",.png.", ",.jpg."))
-                if is_100_300 and not (f.endswith(".excalidraw.md") or is_oa_loc or is_stock_rt or is_novel_os or is_media_sidecar):
+                if is_100_300 and not (f.endswith(".excalidraw.md") or is_oa_loc or is_stock_rt or is_writing_proj or is_media_sidecar):
                     for bl in nofence_body.splitlines():
                         if re.match(r"^#{1,2}\s+\S", bl) or re.match(r"^#{6,}\s+\S", bl):
-                            file_issues.append("prohibited H1/H2/H6 heading in 100.vault/300.areas body")
+                            file_issues.append("prohibited H1/H2/H6 heading in 100.Atlas/300.Field body")
                             break
                     if FOOTNOTE_SYNTAX_RE.search(nofence_body):
-                        file_issues.append("prohibited footnote syntax [^N] in 100.vault/300.areas body")
+                        file_issues.append("prohibited footnote syntax [^N] in 100.Atlas/300.Field body")
 
                 is_vocal = "323.practice" in logical_rel or ",vocal;" in f or ",,vocal;" in f or ",,vocal," in f
                 is_fashion = "322.hobbies" in logical_rel or ",fashion;" in f or ",,fashion;" in f or ",,fashion," in f
@@ -997,7 +1043,7 @@ def audit_py_tools_adoption() -> dict[str, Any]:
         text = py_file.read_text(encoding="utf-8", errors="replace")
         if py_file.name in (",.py.graph.color-and-map.py", ",.py.setting.graph.colors.py"):
             continue
-        if "100.vault" in text and ("write_text" in text or "open(" in text):
+        if ("100.Atlas" in text or "100.vault" in text) and ("write_text" in text or "open(" in text):
             if "gen_vault_note_from_title" in text or "gen_file" in text or "load_frame" in text:
                 compliant.append(py_file.name)
             else:

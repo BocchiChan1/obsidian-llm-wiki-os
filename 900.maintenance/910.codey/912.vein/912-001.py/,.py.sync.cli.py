@@ -1318,7 +1318,11 @@ if __name__ == "__main__":
         now_dt = datetime.now(kst)
         day_iso = now_dt.strftime("%Y-%m-%d")
         dow_en = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")[now_dt.weekday()]
-        routine_dir = _VAULT / "200.plan" / "210.routine"
+        routine_dir = _VAULT / "200.Docket" / "210.Routine"
+        if not routine_dir.is_dir():
+            legacy_routine = _VAULT / "200.plan" / "210.routine"
+            if legacy_routine.is_dir():
+                routine_dir = legacy_routine
         today_path = routine_dir / f",routine;;00-{dow_en}-today.md"
         var_path = routine_dir / ",tasks;;variable-schedule.md"
         router_py = Path(__file__).resolve().parent / ",.py.schedule.variable-router.py"

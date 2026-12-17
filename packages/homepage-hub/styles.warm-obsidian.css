@@ -1,10 +1,11 @@
 /* ==========================================================================
- * Warm Obsidian Bento — 500.hub Starter Stylesheet (v2.0.0)
+ * Warm Obsidian Bento — 500.Hub Starter Stylesheet (v3.0.0)
  * Invariants:
  *   - R-UI-01: Explicit button reset (appearance / box-shadow / background)
  *   - R-UI-04: Zero backdrop-filter (compositor-safe 60fps desktop & mobile)
  *   - Zero `transition: all` (explicit properties only)
  *   - R-VSH-SCROLL-01: Flow-preserving 0px collapse instead of display:none
+ *   - R-VSH-BLANK-GUARD-01: Scope portal-only hiding with :has(.vsh-portal-block .vsh-root)
  * ========================================================================== */
 
 .site-hub-page {
@@ -24,8 +25,8 @@
   --vsh-radius-lg: 16px;
 }
 
-/* Flow-preserving collapse for Obsidian preview chrome (R-VSH-SCROLL-01) */
-.site-hub-page .vsh-collapsed-sibling {
+/* Flow-preserving collapse for Obsidian preview chrome (R-VSH-SCROLL-01 + R-VSH-BLANK-GUARD-01) */
+.site-hub-page:has(.vsh-portal-block .vsh-root) .vsh-collapsed-sibling {
   height: 0;
   min-height: 0;
   margin: 0;

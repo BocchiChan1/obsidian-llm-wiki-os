@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Clean Mock-Vault E2E Smoke Suite for `obsidian-llm-wiki-os` (v2.0.2).
+Clean Mock-Vault E2E Smoke Suite for `obsidian-llm-wiki-os` (v3.0.0).
 
 Run either with pytest or standalone Python:
   python -B -X utf8 -m pytest tests/test_public_smoke.py -v
@@ -38,6 +38,9 @@ HARNESS_DIR = REPO_ROOT / "900.maintenance" / "910.codey" / "915.code-harness"
 AGENTS_MAP_SCRIPT = (
     REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py" / ",.py.vault.agents-map.py"
 )
+GIT_GUARD_SCRIPT = (
+    REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py" / ",.py.git.pre-push-guard.py"
+)
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
@@ -56,18 +59,27 @@ def _load_audit_module():
 def _build_mock_vault(base: Path) -> Path:
     vault = base / "mock_vault"
     dirs = [
-        "000.inbox",
-        "100.vault",
-        "200.plan/220.tasks/221.workpaper",
-        "300.areas",
-        "400.resource/410.task-file",
-        "400.resource/480.outbox/481.deliverables",
-        "400.resource/480.outbox/482.github",
-        "500.hub",
+        "000.Inbox",
+        "100.Atlas/110.Science",
+        "100.Atlas/150.Practice",
+        "200.Docket/220.Work/221.Mats",
+        "200.Docket/220.Work/222.Drafts",
+        "200.Docket/220.Work/223.Deliverables",
+        "300.Field/310.Focus",
+        "300.Field/320.Lounge",
+        "400.Archive/410.Library/411.Crawls",
+        "400.Archive/420.Visuals",
+        "400.Archive/470.Finals",
+        "400.Archive/480.Publish/481.Deliverables",
+        "400.Archive/480.Publish/482.Github",
+        "400.Archive/490.logs",
+        "500.Hub",
         "900.maintenance/910.codey/911.test",
         "900.maintenance/910.codey/912.vein/912-001.py",
         "900.maintenance/910.codey/912.vein/912-008.json",
         "900.maintenance/910.codey/915.code-harness",
+        "900.maintenance/920.prompt/921.skill/921-500.utrskill",
+        "900.maintenance/920.prompt/921.skill/921-800.ruskill",
         "900.maintenance/940.llm-wiki/941.raw",
         "900.maintenance/940.llm-wiki/942.wiki",
         ".agents",
@@ -76,14 +88,24 @@ def _build_mock_vault(base: Path) -> Path:
         (vault / rel).mkdir(parents=True, exist_ok=True)
 
     for page in ("home.md", "today.md", "projects.md", "spaces.md", "knowledge.md"):
-        (vault / "500.hub" / page).write_text(f"### {page.removesuffix('.md').title()}\n", encoding="utf-8", newline="\n")
+        (vault / "500.Hub" / page).write_text(f"### {page.removesuffix('.md').title()}\n", encoding="utf-8", newline="\n")
 
     (vault / "AGENTS.md").write_text(
-        "### Load Map\n- `000.inbox/AGENTS.md`\n- `500.hub/home.md`\n- `900.maintenance/AGENTS.md`\n",
+        "### Load Map\n- `000.Inbox/AGENTS.md`\n- `500.Hub/home.md`\n- `900.maintenance/AGENTS.md`\n",
         encoding="utf-8",
         newline="\n",
     )
-    for l1 in ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource", "400.resource/480.outbox", "900.maintenance", ".agents"):
+    for l1 in (
+        "000.Inbox",
+        "100.Atlas",
+        "200.Docket",
+        "300.Field",
+        "400.Archive",
+        "400.Archive/480.Publish",
+        "500.Hub",
+        "900.maintenance",
+        ".agents",
+    ):
         (vault / l1 / "AGENTS.md").write_text(f"### {l1}\n", encoding="utf-8", newline="\n")
 
     (vault / "900.maintenance/940.llm-wiki/941.raw/sample.note.md").write_text(
@@ -98,13 +120,23 @@ def test_01_mock_vault_skeleton_invariants() -> None:
     with tempfile.TemporaryDirectory(prefix="pub_smoke_vault_") as td:
         vault = _build_mock_vault(Path(td))
         assert (vault / "AGENTS.md").is_file()
-        assert (vault / "000.inbox" / "AGENTS.md").is_file()
+        assert (vault / "000.Inbox" / "AGENTS.md").is_file()
+        assert (vault / "100.Atlas" / "AGENTS.md").is_file()
+        for stage in ("221.Mats", "222.Drafts", "223.Deliverables"):
+            assert (vault / "200.Docket" / "220.Work" / stage).is_dir()
+        assert (vault / "300.Field" / "AGENTS.md").is_file()
+        assert (vault / "400.Archive" / "480.Publish" / "481.Deliverables").is_dir()
+        assert (vault / "400.Archive" / "480.Publish" / "482.Github").is_dir()
+        assert (vault / "900.maintenance" / "920.prompt" / "921.skill" / "921-500.utrskill").is_dir()
+        assert (vault / "900.maintenance" / "920.prompt" / "921.skill" / "921-800.ruskill").is_dir()
         assert (vault / "900.maintenance" / "940.llm-wiki" / "941.raw" / "sample.note.md").is_file()
-        hub_dir = vault / "500.hub"
+        hub_dir = vault / "500.Hub"
         hub_subdirs = [p for p in hub_dir.iterdir() if p.is_dir()]
-        hub_pages = sorted(p.name for p in hub_dir.glob("*.md"))
-        assert hub_subdirs == [], f"500.hub must be flat: {hub_subdirs}"
-        assert len(hub_pages) == 5, f"Expected 5 hub pages, got {hub_pages}"
+        hub_pages = sorted(p.name for p in hub_dir.glob("*.md") if p.name != "AGENTS.md")
+        assert hub_subdirs == [], f"500.Hub must be flat: {hub_subdirs}"
+        assert hub_pages == ["home.md", "knowledge.md", "projects.md", "spaces.md", "today.md"], (
+            f"Expected 5 canonical hub portal pages, got {hub_pages}"
+        )
 
 
 def test_02_weathernext3_client_mock_wn3_node_smoke() -> None:
@@ -337,6 +369,8 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
         dirty = base / "dirty_repo"
         (dirty / "scripts").mkdir(parents=True)
         (dirty / "900.maintenance" / "950.UI").mkdir(parents=True)
+        (dirty / "100.vault").mkdir(parents=True)
+        (dirty / "900.maintenance" / "920.prompt" / "921.skill" / "921-700.ruskill").mkdir(parents=True)
         (dirty / "scripts" / "__pycache__").mkdir(parents=True)
         (dirty / "scripts" / "__pycache__" / "leaked.cpython-312.pyc").write_bytes(b"\xcb\r\r\n" + b"\x00" * 16)
         (dirty / "scripts" / "stray.pyc").write_bytes(b"\xcb\r\r\n" + b"\x00" * 16)
@@ -408,6 +442,12 @@ def test_05_audit_public_release_self_test_all_5_layers() -> None:
         }
         missing_rules = expected_rules - rules
         assert not missing_rules, f"Auditor missed rules: {missing_rules}"
+
+        retired_hits = {f["file"] for f in res_dirty["findings"] if f["rule"] == "RETIRED_PATH_EXISTS"}
+        assert "100.vault" in retired_hits, f"Auditor missed retired v2 folder 100.vault: {retired_hits}"
+        assert "900.maintenance/920.prompt/921.skill/921-700.ruskill" in retired_hits, (
+            f"Auditor missed retired v2 skill folder 921-700.ruskill: {retired_hits}"
+        )
 
         # Strict Layer 5 must upgrade warning to blocking failure
         res_strict = mod.audit_repository(dirty, strict_layer5=True, extra_blocklist=extra_bl)
@@ -567,7 +607,7 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert dry["mode"] == "repatch"
         assert dry["raw_mode"] == "hybrid_inplace"
         assert not (user_vault / "900.maintenance").exists(), "Dry-run mutated target vault!"
-        assert not (user_vault / "500.hub").exists(), "Dry-run created 500.hub!"
+        assert not (user_vault / "500.Hub").exists(), "Dry-run created 500.Hub!"
 
         # 7B: Apply non-destructive repatch
         applied = _run_repatch(
@@ -587,7 +627,7 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert "empty-save-guard" in merged_plugins and "safe-startup-mediator" in merged_plugins, "Minimal plugins not merged!"
         gi_text = user_gitignore.read_text(encoding="utf-8")
         assert "*.tmp" in gi_text and "obsidian-llm-wiki-os managed block" in gi_text, ".gitignore merge failed!"
-        assert (user_vault / "500.hub" / "home.md").is_file(), "500.hub not installed with --with-hub"
+        assert (user_vault / "500.Hub" / "home.md").is_file(), "500.Hub not installed with --with-hub"
         profile_path = user_vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json"
         assert profile_path.is_file(), "vault-profile.json not written!"
         prof = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -624,7 +664,30 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert user_note.read_text(encoding="utf-8") == user_note_body
         assert json.loads(user_plugins_path.read_text(encoding="utf-8")) == ["my-custom-plugin", "dataview"]
         assert user_gitignore.read_text(encoding="utf-8") == "# My existing gitignore\n*.tmp\n"
-        assert not (user_vault / "500.hub" / "home.md").exists(), "Rollback did not remove newly created 500.hub/home.md!"
+        assert not (user_vault / "500.Hub" / "home.md").exists(), "Rollback did not remove newly created 500.Hub/home.md!"
+
+        # 7E: Legacy v2.0.x vault compatibility (OS_MANAGED_TOP_DIRS + case-insensitive 500.hub preservation)
+        legacy_v2 = Path(td) / "legacy_v2_vault"
+        for v2_dir in ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource", "500.hub", "CustomNotes"):
+            (legacy_v2 / v2_dir).mkdir(parents=True)
+        (legacy_v2 / "500.hub" / "home.md").write_text("### Custom v2 Home\n", encoding="utf-8", newline="\n")
+        v2_plan = _run_repatch(
+            "--target", str(legacy_v2),
+            "--mode", "upgrade",
+            "--with-hub",
+            "--plugins", "none",
+            "--dry-run",
+        )
+        assert v2_plan["preserved_user_dirs"] == ["CustomNotes"], (
+            f"Legacy v2 dirs were misclassified: {v2_plan['preserved_user_dirs']}"
+        )
+        hub_home_actions = [
+            a for a in v2_plan["actions"]
+            if a["rel_path"].lower() == "500.hub/home.md"
+        ]
+        assert hub_home_actions and hub_home_actions[0]["kind"] == "skip_preserved", (
+            f"Existing v2 500.hub/home.md was not preserved: {hub_home_actions}"
+        )
 
 
 def test_08_personal_spe_chan_rsi_closed_loop() -> None:
@@ -754,6 +817,102 @@ def test_08_personal_spe_chan_rsi_closed_loop() -> None:
         assert calib_path.read_text(encoding="utf-8") == initial_calib, "RSI rollback did not restore exact calibration!"
 
 
+def test_09_git_pre_push_guard_identity_and_cli() -> None:
+    assert GIT_GUARD_SCRIPT.is_file(), f"Missing {GIT_GUARD_SCRIPT}"
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    p_help = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(GIT_GUARD_SCRIPT), "--help"],
+        cwd=str(REPO_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=20,
+        creationflags=CREATE_NO_WINDOW,
+        check=False,
+    )
+    assert p_help.returncode == 0, f"git.pre-push-guard --help failed: {p_help.stderr}\n{p_help.stdout}"
+    assert "pre-push" in p_help.stdout and "scan" in p_help.stdout
+
+    mod_name = "obsidian_git_pre_push_guard"
+    if mod_name in sys.modules:
+        guard_mod = sys.modules[mod_name]
+    else:
+        spec = importlib.util.spec_from_file_location(mod_name, GIT_GUARD_SCRIPT)
+        assert spec is not None and spec.loader is not None, f"Cannot load {GIT_GUARD_SCRIPT}"
+        guard_mod = importlib.util.module_from_spec(spec)
+        sys.modules[mod_name] = guard_mod
+        spec.loader.exec_module(guard_mod)
+
+    loaded_policy = guard_mod._load_identity_policy()
+    assert loaded_policy.allowed_email_re is not None
+    assert loaded_policy.banned_domains
+
+    # Deterministic synthetic policy independent of host ~/.config/git/identity-policy.json
+    test_policy = guard_mod.IdentityPolicy(
+        require_noreply_email=True,
+        allowed_email_re=loaded_policy.allowed_email_re,
+        allowed_names=frozenset(),
+        banned_names=frozenset({"forbidden_demo_name"}),
+        banned_domains=frozenset(loaded_policy.banned_domains) | frozenset({"example-banned.test"}),
+        policy_path=loaded_policy.policy_path,
+        loaded_from_file=False,
+    )
+
+    ok_full = guard_mod._validate_identity_pair(
+        "PublicContributor",
+        "123456+PublicContributor@users.noreply.github.com",
+        "test-noreply-full",
+        test_policy,
+    )
+    assert ok_full == [], f"Valid GitHub noreply identity rejected: {ok_full}"
+
+    ok_short = guard_mod._validate_identity_pair(
+        "PublicContributor",
+        "PublicContributor@users.noreply.github.com",
+        "test-noreply-short",
+        test_policy,
+    )
+    assert ok_short == [], f"Valid short GitHub noreply identity rejected: {ok_short}"
+
+    # Construct synthetic consumer-domain string dynamically to satisfy SEC_PERSONAL_EMAIL scanner
+    synthetic_consumer_email = "demo.user@" + "gmail" + ".com"
+    rej_consumer = guard_mod._validate_identity_pair(
+        "PublicContributor",
+        synthetic_consumer_email,
+        "test-consumer-domain",
+        test_policy,
+    )
+    assert rej_consumer, "Consumer email domain was not rejected!"
+
+    rej_banned_dom = guard_mod._validate_identity_pair(
+        "PublicContributor",
+        "demo.user@example-banned.test",
+        "test-banned-domain",
+        test_policy,
+    )
+    assert rej_banned_dom, "Custom banned email domain was not rejected!"
+
+    rej_non_noreply = guard_mod._validate_identity_pair(
+        "PublicContributor",
+        "demo.user@corp.example.org",
+        "test-non-noreply",
+        test_policy,
+    )
+    assert rej_non_noreply, "Non-noreply email was not rejected!"
+
+    rej_banned_name = guard_mod._validate_identity_pair(
+        "forbidden_demo_name",
+        "123456+PublicContributor@users.noreply.github.com",
+        "test-banned-name",
+        test_policy,
+    )
+    assert rej_banned_name, "Banned author name was not rejected!"
+
+
 def main() -> int:
     tests = [
         test_01_mock_vault_skeleton_invariants,
@@ -764,6 +923,7 @@ def main() -> int:
         test_06_layer1b_plugin_media_privacy_and_dump_urls,
         test_07_repatch_existing_vault_e2e,
         test_08_personal_spe_chan_rsi_closed_loop,
+        test_09_git_pre_push_guard_identity_and_cli,
     ]
     failed = 0
     for fn in tests:

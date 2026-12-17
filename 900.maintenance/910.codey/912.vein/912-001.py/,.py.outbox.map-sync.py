@@ -4,12 +4,12 @@
 file_id: "py6d5740be"
 ,.py.outbox.map-sync.py
 ────────────────────────────────────────────────────────────────────────────
-400.resource/480.outbox 및 200.plan 과제 산출물 → 950.UI/951.map 아티팩트 아웃링크 표 동기화.
+400.Archive/480.Publish 및 200.Docket 과제 산출물 → 500.Hub 아티팩트 아웃링크 표 동기화.
 
 ## 기능
-1. 200.plan/220.tasks/221.workpaper 및 400.resource/480.outbox/481.deliverables 내
+1. 200.Docket/220.Work/222.Drafts 및 400.Archive/480.Publish/481.Deliverables 내
    프로젝트 최종 결과물·산출물 파일을 검사하여 프로젝트 슬러그별로 매핑 (임시/아카이브 파일 제외).
-2. 500.hub/ 또는 지정된 맵 폴더 내 해당 프로젝트 맵(,.map.project.{slug}.md)의
+2. 500.Hub/ 또는 지정된 맵 폴더 내 해당 프로젝트 맵(,.map.project.{slug}.md)의
    '### 5. 🏆 과제·워크페이퍼 및 최종 산출물' 섹션과 상단 수량 요약 표/헤더 총계를 일관되게 업데이트.
 3. --open 이 있을 때만 ,.py.plugin.obsidian-uri.py 로 옵시디언 새 탭을 연다.
 4. --sync-tasknotes 가 있을 때만 TaskNote status 를 done 으로 바꾼다.
@@ -91,8 +91,8 @@ def find_vault_root() -> Path:
 
 
 VAULT_ROOT = find_vault_root()
-OUTBOX_DIR = VAULT_ROOT / _fid_rel("zxysyas47h", fallback="400.resource/480.outbox")
-MAP_DIR = VAULT_ROOT / "500.hub"
+OUTBOX_DIR = VAULT_ROOT / _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish")
+MAP_DIR = VAULT_ROOT / _fid_rel("2qyjuircti", fallback="500.Hub")
 URI_SCRIPT = VAULT_ROOT / _fid_rel("jykjezukut", fallback="900.maintenance/910.codey/912.vein/912-001.py") / ",.py.plugin.obsidian-uri.py"
 
 PROJECT_KEYWORDS: dict[str, list[str]] = {
@@ -181,7 +181,7 @@ def _detect_project_from_path(f: Path) -> str:
         return slug
     parts = list(f.parts[:-1])
     for idx, part in enumerate(parts):
-        if part in ("221.workpaper", "481.deliverables") and idx + 1 < len(parts):
+        if part.lower() in ("222.drafts", "221.workpaper", "481.deliverables") and idx + 1 < len(parts):
             cand = parts[idx + 1]
             if cand and not cand.startswith((".", "_")):
                 return cand
@@ -192,14 +192,24 @@ def _detect_project_from_path(f: Path) -> str:
 
 
 def scan_outbox_artifacts() -> dict[str, list[dict]]:
-    """Scan 221.workpaper and 400.resource/480.outbox/481.deliverables and group artifacts by project."""
+    """Scan 222.Drafts and 400.Archive/480.Publish/481.Deliverables and group artifacts by project."""
     results: dict[str, list[dict]] = {slug: [] for slug in PROJECT_KEYWORDS}
     results["general"] = []
     classify_fn = _load_deliverable_classifier()
 
+    drafts_dir = VAULT_ROOT / _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts")
+    if not drafts_dir.is_dir():
+        legacy_wp = VAULT_ROOT / "200.plan" / "220.tasks" / "221.workpaper"
+        if legacy_wp.is_dir():
+            drafts_dir = legacy_wp
+    deliv_dir = OUTBOX_DIR / "481.Deliverables"
+    if not deliv_dir.is_dir():
+        legacy_deliv = OUTBOX_DIR / "481.deliverables"
+        if legacy_deliv.is_dir():
+            deliv_dir = legacy_deliv
     project_dirs = [
-        VAULT_ROOT / _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper"),
-        OUTBOX_DIR / "481.deliverables",
+        drafts_dir,
+        deliv_dir,
     ]
     scanned = set()
     by_slug_name: dict[tuple[str, str], dict] = {}
@@ -222,12 +232,18 @@ def scan_outbox_artifacts() -> dict[str, list[dict]]:
             mtime_str = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M")
             rel_path = f.relative_to(VAULT_ROOT).as_posix()
 
+            outbox_rel_low = _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish").lower()
+            wp_name_low = _fid_name("9dtpca1c1d", fallback="222.Drafts").lower()
+            rel_low = rel_path.lower()
+            in_outbox = outbox_rel_low in rel_low or "400.resource/480.outbox" in rel_low
+            in_wp = wp_name_low in rel_low or "221.workpaper" in rel_low
+
             if role == "workpaper":
-                stage = "초안/보조도면(Workpaper)"
+                stage = "초안/보조도면(Drafts)"
             elif role == "deliverable":
-                stage = "정본(Outbox)" if _fid_rel("zxysyas47h", fallback="400.resource/480.outbox") in rel_path else "초안(Workpaper)"
+                stage = "정본(Publish)" if in_outbox else "초안(Drafts)"
             else:
-                stage = "정본(Outbox)" if _fid_rel("zxysyas47h", fallback="400.resource/480.outbox") in rel_path else "초안(Workpaper)"
+                stage = "정본(Publish)" if in_outbox else "초안(Drafts)"
 
             entry = {
                 "name": f.name,
@@ -246,10 +262,11 @@ def scan_outbox_artifacts() -> dict[str, list[dict]]:
             if prev is None:
                 by_slug_name[key] = entry
             else:
-                # Prefer 221.workpaper canonical path for workpapers, and 400.resource/480.outbox canonical path for deliverables
-                if role == "workpaper" and _fid_name("9dtpca1c1d", fallback="221.workpaper") in rel_path and _fid_name("9dtpca1c1d", fallback="221.workpaper") not in prev["rel_path"]:
+                prev_low = prev["rel_path"].lower()
+                # Prefer 222.Drafts canonical path for drafts, and 400.Archive/480.Publish canonical path for deliverables
+                if role == "workpaper" and in_wp and not (wp_name_low in prev_low or "221.workpaper" in prev_low):
                     by_slug_name[key] = entry
-                elif role == "deliverable" and _fid_rel("zxysyas47h", fallback="400.resource/480.outbox") in rel_path and _fid_rel("zxysyas47h", fallback="400.resource/480.outbox") not in prev["rel_path"]:
+                elif role == "deliverable" and in_outbox and not (outbox_rel_low in prev_low or "400.resource/480.outbox" in prev_low):
                     by_slug_name[key] = entry
 
     for (slug, _), entry in by_slug_name.items():
@@ -384,12 +401,12 @@ def open_in_obsidian(md_path: Path):
 def sync_tasknotes_status(today_str: str | None = None) -> list:
     """
     outbox 산출물 존재 및 과거 마감일(due <= today) 기준으로
-    200.plan/230.timeline/ 내 과제 TaskNote status를 done으로 동기화.
+    200.Docket/230.Timeline/ 내 과제 TaskNote status를 done으로 동기화.
     """
     if today_str is None:
         today_str = datetime.now().strftime("%Y-%m-%d")
-    raw_tn_dir = VAULT_ROOT / _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") / _fid_rel("0zt7zez7qr", fallback="200.plan/230.timeline")
-    legacy_tn_dir = VAULT_ROOT / _fid_rel("0zt7zez7qr", fallback="200.plan/230.timeline")
+    raw_tn_dir = VAULT_ROOT / _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") / _fid_rel("0zt7zez7qr", fallback="200.Docket/230.Timeline")
+    legacy_tn_dir = VAULT_ROOT / _fid_rel("0zt7zez7qr", fallback="200.Docket/230.Timeline")
     tn_dirs = [d for d in (raw_tn_dir, legacy_tn_dir) if d.is_dir()]
     if not tn_dirs:
         return []
@@ -497,7 +514,7 @@ def test_should_skip_archive_tmp_preview_and_detect_nested_project(tmp_path: Pat
     tmp_f = tmp_path / ".report_merged.pdf.tmp.29680"
     prev_f = tmp_path / "_preview_sheet.png"
     lock_f = tmp_path / ",.pptx.analytics_~$foo.pptx"
-    nested = tmp_path / "221.workpaper" / "engineering" / "01.milestone" / "final_deck_v03.pdf"
+    nested = tmp_path / "222.Drafts" / "engineering" / "01.milestone" / "final_deck_v03.pdf"
     assert _should_skip_artifact_path(arch) is True
     assert _should_skip_artifact_path(tmp_f) is True
     assert _should_skip_artifact_path(prev_f) is True

@@ -1513,7 +1513,7 @@ fn evaluate_relation_ids(
     let mut rows = Vec::new();
 
     // Matches Python `roots = [RULE_YAML_DIR, SKILL_DIR]` in exact order
-    // (including visiting `921-700.ruskill` under both roots as Python does).
+    // (including visiting `921-800.ruskill` under both roots as Python does).
     for pass in 0..2 {
         for file in scanned {
             let selected = if pass == 0 {
@@ -2018,7 +2018,7 @@ mod tests {
         let cskill_rel = rel_by_id(v, "jyu0e5spbk", "");
         let caller_rel = format!("{cskill_rel}/,.cskill.caller.md");
 
-        // Target rule note under 921-700.ruskill
+        // Target rule note under 921-800.ruskill
         write_fixture(
             v,
             &format!("{ruskill_rel}/,.ruskill.target.md"),

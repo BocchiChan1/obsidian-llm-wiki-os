@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-bootstrap-ai-stack.py — Windows-First Local AI Stack & Vault Blueprint Verifier (v2.0.0)
+bootstrap-ai-stack.py — Windows-First Local AI Stack & Vault Blueprint Verifier (v3.0.0)
 
 Checks (read-only):
   1. Python runtime version (>= 3.12) & UTF-8 environment
-  2. Installed AI & 10-Layer tcheck Python packages
-  3. Canonical vault directory layout (500.hub, 912.vein, 914-010.lance, 941.raw, 480.outbox)
+  2. Installed AI & 10-Layer tcheck Python packages (including Turbo Hybrid BM25s+PPR+3-Way RRF)
+  3. Canonical v3.0.0 vault directory layout (100.Atlas, 200.Docket, 300.Field, 400.Archive, 500.Hub,
+     912.vein, 914-010.lance, 921-500.utrskill, 921-800.ruskill, 941.raw, 480.Publish)
   4. Optional local loopback services (Ollama :11434, OpenDecider :8000, Windows Go vault-hub :17940, Wiki Chat :18793)
-  5. Optional Ollama model manifest parity & airq 8GB VRAM profile (`imajev-2b-gguf-cpu` num_gpu=0 + Qwen/Spark keep_alive=0)
+  5. Optional Ollama model manifest parity, airq 8GB VRAM profile, & `gscan` pre-push release guard
 """
 
 from __future__ import annotations
@@ -31,13 +32,13 @@ CORE_PACKAGES = ("lancedb", "onnxruntime", "pyarrow", "numpy", "httpx", "pydanti
 GATE_PACKAGES = ("ruff", "pyflakes", "mypy", "bandit", "vulture", "pytest", "radon", "hypothesis")
 
 CANONICAL_DIRS = (
-    "000.inbox",
-    "100.vault",
-    "200.plan/220.tasks/221.workpaper",
-    "300.areas",
-    "400.resource/480.outbox/481.deliverables",
-    "400.resource/480.outbox/482.github",
-    "500.hub",
+    "000.Inbox",
+    "100.Atlas",
+    "200.Docket/220.Work/222.Drafts",
+    "300.Field",
+    "400.Archive/480.Publish/481.Deliverables",
+    "400.Archive/480.Publish/482.Github",
+    "500.Hub",
     "900.maintenance/910.codey/911.test",
     "900.maintenance/910.codey/912.vein/912-001.py",
     "900.maintenance/910.codey/912.vein/912-002.rs",
@@ -45,7 +46,8 @@ CANONICAL_DIRS = (
     "900.maintenance/910.codey/914.data/914-010.lance",
     "900.maintenance/910.codey/914.data/mobile-plugins",
     "900.maintenance/920.prompt/921.skill/921-300.corskill",
-    "900.maintenance/920.prompt/921.skill/921-700.ruskill",
+    "900.maintenance/920.prompt/921.skill/921-500.utrskill",
+    "900.maintenance/920.prompt/921.skill/921-800.ruskill",
     "900.maintenance/940.llm-wiki/941.raw",
     "900.maintenance/940.llm-wiki/942.wiki",
 )
@@ -185,14 +187,21 @@ def collect_report(vault_root: Path, manifest_path: Path) -> dict[str, Any]:
     }
 
     missing_dirs = [k for k, v in dir_checks.items() if not v]
+    audit_script_present = (vault_root / "scripts" / "audit_public_release.py").is_file()
     return {
         "ok": bool(py_ok and not missing_dirs),
-        "version": "2.0.0",
+        "version": "3.0.0",
         "vault_root": str(vault_root),
         "platform": platform.platform(),
         "python_ok": py_ok,
         "python_312_ok": py_ok,
         "runtimes": runtimes,
+        "retrieval_engine": "turbo_hybrid_bm25s_ppr_3way_rrf",
+        "pre_push_guard": {
+            "command": "gscan",
+            "audit_script": "scripts/audit_public_release.py",
+            "present": audit_script_present,
+        },
         "airq_profile": airq_profile,
         "packages": {"core": core_pkgs, "tcheck_10layer": gate_pkgs},
         "canonical_directories": {
@@ -215,7 +224,7 @@ def collect_report(vault_root: Path, manifest_path: Path) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Obsidian LLM-Wiki AI Stack & Blueprint Bootstrap Verifier (v2.0.0)")
+    parser = argparse.ArgumentParser(description="Obsidian LLM-Wiki AI Stack & Blueprint Bootstrap Verifier (v3.0.0)")
     parser.add_argument("--vault-root", type=Path, default=None, help="Explicit vault root directory")
     parser.add_argument(
         "--check",

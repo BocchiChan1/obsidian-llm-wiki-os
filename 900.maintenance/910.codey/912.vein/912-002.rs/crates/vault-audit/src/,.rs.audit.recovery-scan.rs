@@ -40,11 +40,11 @@ fn resolved_raw_rel(vault: &Path) -> String {
 
 fn resolved_surface_domains(vault: &Path) -> [String; 5] {
     [
-        rel_by_id(vault, "7axvmt6wzn", "000.inbox"),
-        rel_by_id(vault, "dttqnjmvhe", "100.vault"),
-        rel_by_id(vault, "mtaxz5crmo", "200.plan"),
-        rel_by_id(vault, "sybellfmak", "300.areas"),
-        rel_by_id(vault, "ibfhlxj8se", "400.resource"),
+        rel_by_id(vault, "7axvmt6wzn", "000.Inbox"),
+        rel_by_id(vault, "dttqnjmvhe", "100.Atlas"),
+        rel_by_id(vault, "mtaxz5crmo", "200.Docket"),
+        rel_by_id(vault, "sybellfmak", "300.Field"),
+        rel_by_id(vault, "ibfhlxj8se", "400.Archive"),
     ]
 }
 
@@ -712,9 +712,9 @@ mod tests {
         let tv = TempVault::new("surface");
         let v = tv.path();
         let raw = resolved_raw_rel(v);
-        let task_rel = rel_by_id(v, "z1ryouqrtj", "400.resource/410.task-file");
-        let img_rel = rel_by_id(v, "bism7egfyn", "400.resource/430.image");
-        let plan_rel = rel_by_id(v, "mtaxz5crmo", "200.plan");
+        let task_rel = rel_by_id(v, "z1ryouqrtj", "400.Archive/410.Library");
+        let img_rel = rel_by_id(v, "bism7egfyn", "400.Archive/420.Visuals");
+        let plan_rel = rel_by_id(v, "mtaxz5crmo", "200.Docket");
 
         // 1a. Missing raw stub (surface binary absent)
         tv.write(&format!("{raw}/{task_rel}/hw1.pdf.md"), "# stub\n");
@@ -777,7 +777,7 @@ mod tests {
             ]
         );
 
-        // Domain-scoped scan (`200.plan`) returns ONLY 200.plan findings
+        // Domain-scoped scan (`200.Docket`) returns ONLY 200.Docket findings
         let scoped = scan_recovery_surface_assets(v, &format!("{plan_rel}/"));
         assert!(scoped.missing_from_raw_stubs.is_empty());
         assert!(scoped.misrouted_raw_binaries.is_empty());
@@ -795,9 +795,9 @@ mod tests {
         let tv = TempVault::new("annots");
         let v = tv.path();
         let raw = resolved_raw_rel(v);
-        let task_rel = rel_by_id(v, "z1ryouqrtj", "400.resource/410.task-file");
-        let areas_rel = rel_by_id(v, "sybellfmak", "300.areas");
-        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.resource");
+        let task_rel = rel_by_id(v, "z1ryouqrtj", "400.Archive/410.Library");
+        let areas_rel = rel_by_id(v, "sybellfmak", "300.Field");
+        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.Archive");
 
         // 1. Stranded raw sidecar (missing on surface)
         tv.write(
@@ -889,16 +889,16 @@ mod tests {
     fn test_scan_bases_needing_repair_folded_and_blocks() {
         let tv = TempVault::new("bases");
         let v = tv.path();
-        let v100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
-        let plan_rel = rel_by_id(v, "mtaxz5crmo", "200.plan");
-        let areas_rel = rel_by_id(v, "sybellfmak", "300.areas");
-        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.resource");
+        let v100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
+        let plan_rel = rel_by_id(v, "mtaxz5crmo", "200.Docket");
+        let areas_rel = rel_by_id(v, "sybellfmak", "300.Field");
+        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.Archive");
         let base_extra = rel_by_id(v, "base400000", "");
 
         // 1. Folded filter inside `and:` block under surface domain -> dirty
         tv.write(
             &format!("{plan_rel}/tasks.base"),
-            "filters:\n  and:\n    - file.inFolder(\"200.plan\") - status != \"done\"\nviews:\n  - type: table\n",
+            "filters:\n  and:\n    - file.inFolder(\"200.Docket\") - status != \"done\"\nviews:\n  - type: table\n",
         );
 
         // 2. Folded filter inside `912-009.base` -> dirty
@@ -910,7 +910,7 @@ mod tests {
         // 3. Properly unfolded `and:` block -> clean
         tv.write(
             &format!("{areas_rel}/clean.base"),
-            "filters:\n  and:\n    - file.inFolder(\"300.areas\")\n    - status != \"archived\"\n",
+            "filters:\n  and:\n    - file.inFolder(\"300.Field\")\n    - status != \"archived\"\n",
         );
 
         // 4. Folded-looking line OUTSIDE `and:` block (after key resets `in_filters_and`) -> clean

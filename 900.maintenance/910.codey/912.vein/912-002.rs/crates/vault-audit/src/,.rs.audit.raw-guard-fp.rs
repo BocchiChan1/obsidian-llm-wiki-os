@@ -7,26 +7,26 @@ use std::time::UNIX_EPOCH;
 use crate::RawGuardFingerprint;
 
 pub const GUARDED_DOMAINS: &[&str] = &[
-    "000.inbox",
-    "100.vault",
-    "200.plan",
-    "300.areas",
-    "400.resource",
+    "000.Inbox",
+    "100.Atlas",
+    "200.Docket",
+    "300.Field",
+    "400.Archive",
 ];
 
 pub const MAP_AND_BASE_DOMAINS: &[&str] = &[
-    "000.inbox",
-    "100.vault",
-    "200.plan",
-    "300.areas",
-    "400.resource",
+    "000.Inbox",
+    "100.Atlas",
+    "200.Docket",
+    "300.Field",
+    "400.Archive",
 ];
 
-pub const OUTBOX_REL_ROOT: &str = "400.resource/480.outbox";
+pub const OUTBOX_REL_ROOT: &str = "400.Archive/480.Publish";
 
 pub const RAW_EXEMPT_PREFIXES: &[&str] = &[
-    "200.plan/220.tasks/221.workpaper",
-    "400.resource/480.outbox/482.github",
+    "200.Docket/220.Work/222.Drafts",
+    "400.Archive/480.Publish/482.Github",
 ];
 
 pub const SKIP_DIRS: &[&str] = &[
@@ -70,6 +70,16 @@ fn ends_with_ascii_ci(s: &str, suffix: &str) -> bool {
     sb.len() >= suffb.len() && sb[sb.len() - suffb.len()..].eq_ignore_ascii_case(suffb)
 }
 
+fn starts_with_path_prefix_ci(norm: &str, pfx: &str) -> bool {
+    if norm.eq_ignore_ascii_case(pfx) {
+        return true;
+    }
+    norm.len() > pfx.len()
+        && norm.is_char_boundary(pfx.len())
+        && norm[..pfx.len()].eq_ignore_ascii_case(pfx)
+        && norm.as_bytes().get(pfx.len()) == Some(&b'/')
+}
+
 pub(crate) fn is_skipped_dir_name(name: &str) -> bool {
     SKIP_DIRS.contains(&name) || name.starts_with('.') || name.ends_with("_files")
 }
@@ -77,19 +87,21 @@ pub(crate) fn is_skipped_dir_name(name: &str) -> bool {
 pub(crate) fn is_outbox_rel(rel_str: &str) -> bool {
     let norm = rel_str.replace('\\', "/");
     let norm = norm.trim_matches('/');
-    norm == OUTBOX_REL_ROOT
-        || (norm.starts_with(OUTBOX_REL_ROOT)
-            && norm.as_bytes().get(OUTBOX_REL_ROOT.len()) == Some(&b'/'))
+    starts_with_path_prefix_ci(norm, OUTBOX_REL_ROOT)
 }
 
 pub(crate) fn is_exempt_rel_dir(rel_dir: &str) -> bool {
     let norm = rel_dir.replace('\\', "/");
     let norm = norm.trim_matches('/');
-    if EXEMPT_DIR_SUBSTRINGS.iter().any(|seg| norm.contains(seg)) {
+    let norm_low = norm.to_ascii_lowercase();
+    if EXEMPT_DIR_SUBSTRINGS
+        .iter()
+        .any(|seg| norm_low.contains(&seg.to_ascii_lowercase()))
+    {
         return true;
     }
     for &pfx in RAW_EXEMPT_PREFIXES {
-        if norm == pfx || (norm.starts_with(pfx) && norm.as_bytes().get(pfx.len()) == Some(&b'/')) {
+        if starts_with_path_prefix_ci(norm, pfx) {
             return true;
         }
     }
@@ -107,7 +119,11 @@ pub(crate) fn is_surface_allowed_file(dir_name: &str, file_name: &str) -> bool {
     if ends_with_ascii_ci(file_name, ".annot.json") {
         return true;
     }
-    if file_name.strip_suffix(".md") == Some(dir_name) {
+    if file_name
+        .strip_suffix(".md")
+        .or_else(|| file_name.strip_suffix(".MD"))
+        .is_some_and(|stem| stem.eq_ignore_ascii_case(dir_name))
+    {
         return true;
     }
     if file_name.starts_with(",.map.")
@@ -321,11 +337,11 @@ pub fn compute_raw_guard_fingerprint(vault: &Path) -> RawGuardFingerprint {
                 }
             }
 
-            if top_folder == "400.resource" {
+            if top_folder.eq_ignore_ascii_case("400.Archive") {
                 let outbox_fp_top = vault.join(OUTBOX_REL_ROOT);
                 if outbox_fp_top.is_dir() {
                     for (rel_dir, (s_cnt, s_mt)) in
-                        walk_outbox_surface_fp(&outbox_fp_top, OUTBOX_REL_ROOT, "480.outbox")
+                        walk_outbox_surface_fp(&outbox_fp_top, OUTBOX_REL_ROOT, "480.Publish")
                     {
                         let (prev_cnt, prev_mt) = local_fp.get(&rel_dir).copied().unwrap_or((0, 0));
                         local_fp.insert(rel_dir, (prev_cnt + s_cnt, prev_mt.max(s_mt)));
@@ -389,30 +405,33 @@ mod tests {
 
     #[test]
     fn test_surface_allowed_and_exempt_rules() {
-        assert!(is_surface_allowed_file("110.science", "110.science.md"));
-        assert!(is_surface_allowed_file("110.science", ",.map.science.md"));
+        assert!(is_surface_allowed_file("110.Science", "110.Science.md"));
+        assert!(is_surface_allowed_file("110.Science", "110.science.md"));
+        assert!(is_surface_allowed_file("110.Science", ",.map.science.md"));
         assert!(is_surface_allowed_file(
-            "110.science",
+            "110.Science",
             ",.base.science.base"
         ));
-        assert!(is_surface_allowed_file("110.science", "custom.BASE"));
-        assert!(is_surface_allowed_file("110.science", "AGENTS.md"));
-        assert!(is_surface_allowed_file("110.science", "photo.png"));
-        assert!(is_surface_allowed_file("110.science", "note.annot.json"));
+        assert!(is_surface_allowed_file("110.Science", "custom.BASE"));
+        assert!(is_surface_allowed_file("110.Science", "AGENTS.md"));
+        assert!(is_surface_allowed_file("110.Science", "photo.png"));
+        assert!(is_surface_allowed_file("110.Science", "note.annot.json"));
         assert!(!is_surface_allowed_file(
-            "110.science",
+            "110.Science",
             ",n_sci,,phys;leak.note.md"
         ));
-        assert!(!is_surface_allowed_file("110.science", "random.md"));
+        assert!(!is_surface_allowed_file("110.Science", "random.md"));
 
-        assert!(is_exempt_rel_dir("200.plan/220.tasks/221.workpaper"));
-        assert!(is_exempt_rel_dir("200.plan/220.tasks/221.workpaper/sub"));
-        assert!(!is_exempt_rel_dir("200.plan/220.tasks/222.output"));
-        assert!(is_exempt_rel_dir("400.resource/410.legacy-archive/foo"));
-        assert!(is_exempt_rel_dir("400.resource/470.private/keys"));
-        assert!(!is_exempt_rel_dir("100.vault/110.science"));
-        assert!(is_outbox_rel("400.resource/480.outbox"));
-        assert!(is_outbox_rel("400.resource/480.outbox/481.deliverables"));
+        assert!(is_exempt_rel_dir("200.Docket/220.Work/222.Drafts"));
+        assert!(is_exempt_rel_dir("200.Docket/220.Work/222.Drafts/sub"));
+        assert!(is_exempt_rel_dir("200.docket/220.work/222.drafts/sub"));
+        assert!(!is_exempt_rel_dir("200.Docket/220.Work/223.Deliverables"));
+        assert!(is_exempt_rel_dir("400.Archive/410.legacy-archive/foo"));
+        assert!(is_exempt_rel_dir("400.Archive/470.private/keys"));
+        assert!(!is_exempt_rel_dir("100.Atlas/110.Science"));
+        assert!(is_outbox_rel("400.Archive/480.Publish"));
+        assert!(is_outbox_rel("400.Archive/480.Publish/481.Deliverables"));
+        assert!(is_outbox_rel("400.archive/480.publish/481.deliverables"));
         assert!(is_skipped_dir_name(".obsidian"));
         assert!(is_skipped_dir_name("page_files"));
         assert!(is_skipped_dir_name("_superseded"));
@@ -423,41 +442,41 @@ mod tests {
         let tv = TempVault::new("full");
         let v = tv.path();
 
-        // Surface dirs: one clean, one stray, one exempt workpaper, one skipped _files.
-        let s_clean = v.join("100.vault/110.science");
-        let s_stray = v.join("100.vault/120.humanity");
-        let s_exempt = v.join("200.plan/220.tasks/221.workpaper/sub");
-        let s_skipped = v.join("100.vault/saved_files");
+        // Surface dirs: one clean, one stray, one exempt drafts workpaper, one skipped _files.
+        let s_clean = v.join("100.Atlas/110.Science");
+        let s_stray = v.join("100.Atlas/120.Humanities");
+        let s_exempt = v.join("200.Docket/220.Work/222.Drafts/sub");
+        let s_skipped = v.join("100.Atlas/saved_files");
         fs::create_dir_all(&s_clean).unwrap();
         fs::create_dir_all(&s_stray).unwrap();
         fs::create_dir_all(&s_exempt).unwrap();
         fs::create_dir_all(&s_skipped).unwrap();
 
-        fs::write(s_clean.join("110.science.md"), "folder note").unwrap();
+        fs::write(s_clean.join("110.Science.md"), "folder note").unwrap();
         fs::write(s_clean.join(",.map.sci.md"), "map").unwrap();
         fs::write(s_clean.join("diagram.png"), "binary").unwrap();
         fs::write(s_stray.join("stray.md"), "stray note").unwrap();
-        fs::write(s_exempt.join("draft.md"), "exempt workpaper").unwrap();
+        fs::write(s_exempt.join("draft.md"), "exempt drafts").unwrap();
         fs::write(s_skipped.join("ignored.md"), "skipped dir").unwrap();
 
-        // Raw dirs: include empty dir (must appear as (0, 0)), populated dir, and outbox raw mirror.
+        // Raw dirs: include empty dir (must appear as (0, 0)), populated dir, and publish raw mirror.
         let raw_root = v.join("900.maintenance/940.llm-wiki/941.raw");
-        let raw_empty = raw_root.join("100.vault/empty_sub");
-        let raw_sci = raw_root.join("100.vault/110.science");
-        let raw_outbox = raw_root.join("400.resource/480.outbox/481.deliverables");
+        let raw_empty = raw_root.join("100.Atlas/empty_sub");
+        let raw_sci = raw_root.join("100.Atlas/110.Science");
+        let raw_outbox = raw_root.join("400.Archive/480.Publish/481.Deliverables");
         fs::create_dir_all(&raw_empty).unwrap();
         fs::create_dir_all(&raw_sci).unwrap();
         fs::create_dir_all(&raw_outbox).unwrap();
 
         fs::write(raw_sci.join("a.md"), "note a").unwrap();
         fs::write(raw_sci.join("ignored.txt"), "non-md").unwrap();
-        fs::write(raw_outbox.join("summary.md"), "raw outbox md").unwrap();
+        fs::write(raw_outbox.join("summary.md"), "raw publish md").unwrap();
 
-        // Surface outbox: should merge count & max mtime into folder_fp (and NOT be flagged as stray).
-        let surf_outbox = v.join("400.resource/480.outbox/481.deliverables");
+        // Surface publish: should merge count & max mtime into folder_fp (and NOT be flagged as stray).
+        let surf_outbox = v.join("400.Archive/480.Publish/481.Deliverables");
         fs::create_dir_all(&surf_outbox).unwrap();
         fs::write(
-            surf_outbox.join("481.deliverables.md"),
+            surf_outbox.join("481.Deliverables.md"),
             "folder note excluded",
         )
         .unwrap();
@@ -467,25 +486,25 @@ mod tests {
 
         let fp = compute_raw_guard_fingerprint(v);
 
-        assert_eq!(fp.stray_dirs, vec!["100.vault/120.humanity".to_string()]);
+        assert_eq!(fp.stray_dirs, vec!["100.Atlas/120.Humanities".to_string()]);
 
         // Every visited raw directory must exist in folder_fp, including empty dirs with (0, 0).
-        assert_eq!(fp.folder_fp.get("100.vault"), Some(&(0, 0)));
-        assert_eq!(fp.folder_fp.get("100.vault/empty_sub"), Some(&(0, 0)));
+        assert_eq!(fp.folder_fp.get("100.Atlas"), Some(&(0, 0)));
+        assert_eq!(fp.folder_fp.get("100.Atlas/empty_sub"), Some(&(0, 0)));
 
-        let sci_fp = fp.folder_fp.get("100.vault/110.science").expect("sci fp");
+        let sci_fp = fp.folder_fp.get("100.Atlas/110.Science").expect("sci fp");
         assert_eq!(sci_fp.0, 1);
         assert!(sci_fp.1 > 0);
 
-        // Outbox merged: 1 raw md + 2 surface deliverables (pdf + pptx) = 3.
+        // Publish merged: 1 raw md + 2 surface deliverables (pdf + pptx) = 3.
         let outbox_fp = fp
             .folder_fp
-            .get("400.resource/480.outbox/481.deliverables")
+            .get("400.Archive/480.Publish/481.Deliverables")
             .expect("outbox fp");
         assert_eq!(outbox_fp.0, 3);
         assert!(outbox_fp.1 > 0);
 
-        // Parent outbox dir was also visited (0 files).
-        assert_eq!(fp.folder_fp.get("400.resource/480.outbox"), Some(&(0, 0)));
+        // Parent publish dir was also visited (0 files).
+        assert_eq!(fp.folder_fp.get("400.Archive/480.Publish"), Some(&(0, 0)));
     }
 }

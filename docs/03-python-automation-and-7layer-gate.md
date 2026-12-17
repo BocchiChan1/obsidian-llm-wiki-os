@@ -1,10 +1,10 @@
-# 03. 보편 폴리글롯·Python 자동화 도메인 · `VaultCli` 치트시트 · 10-Layer `tcheck` & 13-Rail Blunder Guard (v2.0.0)
+# 03. 보편 폴리글롯·Python 자동화 도메인 · `VaultCli` 치트시트 · 10-Layer `tcheck` · 13-Rail Blunder Guard & `gscan` (v3.0.0)
 
-> 본 문서는 클라우드 토큰을 85~95% 절감하는 **`VaultCli` 17종 + 폴리글롯 커널 심(`tpoly`, `vhub`, `truskill`, `tfastgrep`)**, 불량 코드의 본진 유입을 원천 차단하는 **`911.test` 10-Layer 오픈소스 코드 승격 게이트(`tcheck`)**, 실시간 **`13-Rail` Blunder Guard (`blunder-guard.py` + `sentinel.py`) & OSK(Obsidian Space Kernel)**, **`tpoly` + 12-Test Adversarial Shadow Diff Oracle**, 그리고 `912-001.py/`의 **보편 26대 자동화 도메인 아키텍처**(`221.workpaper` 9-Kind 모듈라이저 · Lean-Math 원자 `.canvas` 분해기 포함) 명세서입니다.
+> 본 문서는 클라우드 토큰을 85~95% 절감하는 **`VaultCli` 17종 + 폴리글롯/보안/플릿 심(`tpoly`, `vhub`, `truskill`, `tfastgrep`, `gscan`, `tfleet`)**, 불량 코드의 본진 유입을 원천 차단하는 **`911.test` 10-Layer 오픈소스 코드 승격 게이트(`tcheck`)**, 실시간 **`13-Rail` Blunder Guard (`blunder-guard.py` + `sentinel.py` + Rail 9 Anti-Bypass) & OSK**, **`gscan` 5-Layer Git Pre-Push 보안 게이트**, **`tpoly` + 12-Test Adversarial Shadow Diff Oracle**, 그리고 `912-001.py/`의 **보편 27대 자동화 도메인 아키텍처**(`220.Work/222.Drafts` 9-Kind 모듈라이저 · Lean-Math 원자 `.canvas` 분해기 · Turbo Hybrid 검색 포함) 명세서입니다. (`v3.0.0` 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
 
 ---
 
-## 1. `VaultCli` 17종 핵심 단축 명령어 + 4종 폴리글롯/커널 심 완전 레퍼런스
+## 1. `VaultCli` 17종 핵심 단축 명령어 + 6종 폴리글롯·보안·플릿 심 완전 레퍼런스
 
 `VaultCli` 래퍼, `912-001.py/,.py.cli.token-tools.py`, Rust `vault-rs.exe`, Go `vault-hub.exe`로 즉시 실행되는 표준 CLI 도구군입니다.
 
@@ -12,7 +12,7 @@
 |:---|:---|:---|:---|
 | **로컬 AI 검색·결심 (6종)** | `twiki "<질의>" [--top 6]` | 로컬 **3-Model CoT** + `942.wiki` | 클라우드 토큰 `0원`으로 온톨로지 위키 허브 + 1-hop 아웃링크 요약 브리핑 |
 | 로컬 AI 검색·결심 | `tgrep "<질의\|심볼>" [--top 6]` | 로컬 3-Model CoT + Python AST + `LanceDB` | 무차별 `grep` 대신 정확한 함수·섹션 줄 번호(`Lstart-Lend`)와 `tslice` 명령 반환 |
-| 로컬 AI 검색·결심 | `hsearch "<질의>" [--table auto]` | `Harrier-OSS-v1-0.6B` + `LanceDB` + `Jina-Reranker-v3.5` | 위키·스킬·헌법·문서 노드 하이브리드 시맨틱 검색 |
+| 로컬 AI 검색·결심 | `hsearch "<질의>" [--table auto]` | `Turbo Hybrid` (`bm25s`+PPR+RRF) + `Harrier-OSS-v1-0.6B` + `LanceDB` + `Jina-Reranker-v3.5` | 위키·스킬·헌법·문서 노드 하이브리드 시맨틱·그래프 검색 (`VAULT_NO_TURBO_HYBRID=1` 즉시 롤백) |
 | 로컬 AI 검색·결심 | `hsolve "<질의>" [--execute]` | 임베딩 + `OpenDecider-small` (`P>=0.85`) | 신뢰도 85% 이상(`sharp`) 시 LLM 개입 없이 매칭된 `.py` 스크립트 즉시 자동 실행 |
 | 로컬 AI 검색·결심 | `hskill "<질의>" [--top 5]` | `skills_compact.lance` | 현재 작업에 필요한 `921.skill` 매뉴얼과 `code_id` 연결 스크립트 선별 |
 | 로컬 AI 검색·결심 | `hroute "<질의>" [--fast]` | `OpenDecider` + `922.baking` | 작업 성격에 맞는 상위 베이킹 프롬프트 및 실행 모드(`sharp`/`split`) 라우팅 |
@@ -29,8 +29,10 @@
 | 구조 슬라이스·검수 | **`tcheck <파일> [--autofix] [--promote]`** | `test.protocol-gate.py` | **10-Layer 오픈소스 정적·동적·복잡도·퍼징 검수 및 4언어 `912.vein/` 승격 게이트** |
 | **폴리글롯·커널 심 (4종)** | **`tpoly build-all --prune-debug`** | `polyglot.build-and-prune.py` | Rust(`%TEMP%\vault-rs-target`) + Go 통합 린트·테스트·릴리스 빌드·디버그 정리 |
 | 폴리글롯·커널 심 | **`vhub <query\|daemons>`** | Go `vault-hub.exe` (`:17940`) | `<2ms` 인메모리 캐시 조회(`/id`, `/health`, `/home-stats`) 및 상주 데몬 RAM 감사(`/daemons`) |
-| 폴리글롯·커널 심 | **`truskill [--json\|--limit 50]`** | Rust `vault-audit` Coarse-FFI | 15편 분자 헌법(`921-700.ruskill`) 4-존 + `.base` 전수 감사 (`~470ms`, `21.9x–38.6x` 가속) |
+| 폴리글롯·커널 심 | **`truskill [--json\|--limit 50]`** | Rust `vault-audit` Coarse-FFI | 15편 분자 헌법(`921-800.ruskill`) 4-존 + `.base` 전수 감사 (`~470ms`, `21.9x–38.6x` 가속) |
 | 폴리글롯·커널 심 | **`tfastgrep "<패턴>" [--scope ...]`** | Rust `vault-cli` Rayon 스캐너 | 멀티코어 고속 텍스트·정규식 스캔 (계약 일치 Python 자동 폴백) |
+| **보안·플릿 심 (2종)** | **`gscan [status\|scan .\|--deep]`** | `,.py.git.pre-push-guard.py` | **5-Layer Global Git Pre-Push 보안 게이트** (Vault Kill-Switch · `noreply` 강제 · Gitleaks v8 · TruffleHog v3 · `audit_public_release.py` 자동 체인) |
+| 보안·플릿 심 | **`tfleet` / `tmaster`** | Unified Domain Supervisor Fleet | 멀티 테마 도메인 슈퍼바이저 플릿 상태 집계 및 Mission Control(`:17945`) 연동 |
 
 ---
 
@@ -62,7 +64,7 @@
 | **구조·콘텐츠 보호** | **Rail 1** (H1/H2 차단) · **Rail 2** (경계/퇴역 폴더 재생성 차단) · **Rail 3** (GUARDIAN `>=65%` 축소·모지바케 차단) | 볼트 노트 H1/H2 위반, 퇴역 경로 재생성, 불변 감사 로그 변조, 대량 요약 삭제 원천 봉쇄 |
 | **OS·경로 안전** | **Rail 4a** (실물 마우스·위험 셸 차단) · **Rail 4b** (영구 폴더 `file_id` 강제) | `SetCursorPos`/`pyautogui`/`rm -rf`/`git reset --hard`/브라우저 `taskkill` 및 하드코딩 경로 차단 |
 | **루프·편집 규율** | **Rail 5** (Doom-Loop 서킷브레이커) · **Rail 6** (Read-Before-Edit) · **Rail 7** (Post-Edit AST/JSON + SHA-256 해시체인) | 반복 핑퐁 루프 중단, 핵심 SSOT 선열람 강제, 편집 직후 구문 검증 및 변조 불가 감사 체인 기록 |
-| **도구·토큰·자기보호** | **Rail 8a-c** (도구 우선 / 무차별 `grep` 차단 / `>64KB` 블라인드 리드 차단) · **Rail 9** (하네스 자기보호) | `tskeleton`/`tslice` 강제, `hooks.json` 무력화·필수 훅 제거 시도 즉시 차단 |
+| **도구·토큰·자기보호** | **Rail 8a-c** (도구 우선 / 무차별 `grep` 차단 / `>64KB` 블라인드 리드 차단) · **Rail 9** (하네스 자기보호 & `gscan` Anti-Bypass) | `tskeleton`/`tslice` 강제, `hooks.json` 무력화·`--no-verify`·`core.hooksPath` 우회·개인 이메일 `git config` 덮어쓰기 즉시 차단 |
 | **동적 규칙·회고** | **Rail 10a-b** (동적 T1 코드·시크릿 푸시 차단 & `R-SAFE-20`) · **Rail 11** (Active Post-Reflexion + `node --check`) · **Soft 2종** | `git push` 시크릿 유출 차단, 표면 `.md` 오염 방지, JS 구문 검사 및 `921-300.corskill` 블런더 미기록 시 `sentinel.py` `COMPLIANCE_BLOCKED` 집행 |
 
 ### 2.3. `tpoly` 통합 폴리글롯 빌드 · 12-Test Adversarial Shadow Diff Oracle · 즉시 롤백
@@ -97,7 +99,7 @@ ignore = ["F401", "B007", "B904", "B905"]
 
 ---
 
-## 3. `912-001.py/` 보편 26대 자동화 도메인 아키텍처 카탈로그
+## 3. `912-001.py/` 보편 27대 자동화 도메인 아키텍처 카탈로그
 
 모든 파이썬 스크립트는 **` ,.py.<domain>.<action>.py `** 명명 규약과 `@spec-list` 메타데이터 계약을 따릅니다.
 
@@ -105,7 +107,7 @@ ignore = ["F401", "B007", "B904", "B905"]
 |:---:|:---|:---|:---|
 | `01` | **`llm-wiki`** | `,.py.llm-wiki.engine.py`, `,.py.plugin.llm-wiki-readonly-chat.py` | `941.raw` 스캔, `942.wiki` 허브 컴파일, `:18793` Read-Only 3-Model CoT 챗봇 데몬 |
 | `02` | **`embedding`** | `,.py.embedding.auto-sync.py`, `,.py.embedding.lancedb-sync.py`, `,.py.embedding.memory.py` | 증분 벡터 임베딩 갱신, `LanceDB` 동기화, 768d NPZ 통합 블런더 검색 |
-| `03` | **`rag`** | `,.py.rag.chunker.py`, `,.py.rag.cli.py`, `,.py.rag.actions.py` | 마크다운 헤딩 기반 의미 청킹 및 하이브리드 RAG 검색 액션 |
+| `03` | **`rag`** | `,.py.rag.chunker.py`, `,.py.rag.cli.py`, `,.py.rag.actions.py` | 마크다운 헤딩 기반 의미 청킹 및 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) RAG 검색 액션 |
 | `04` | **`outlink`** | `,.py.outlink.by-embedding.py`, `,.py.outlink.common.py`, `,.py.outlink.code-wikilink.purge.py` | 임베딩 기반 `ids_outlink` 자동 추천 및 코드 블록 오탐 위키링크 정리 |
 | `05` | **`registry`** | `,.py.registry.register-path.py`, `,.py.registry.fast-rebuild.py`, `,.py.registry.ghost-outlink-healer.py` | 10자리 불변 `file_id` 발급, 인덱스 재빌드, 끊어진 아웃링크 자동 치유 |
 | `06` | **`yaml`** | `,.py.yaml.mistake.py`, `,.py.yaml.bulk.update.py`, `,.py.yaml.required-check.py` | YAML 프론트매터 일괄 검증·갱신 및 `921-300.corskill` 통합 블런더 표준 기록 |
@@ -115,17 +117,18 @@ ignore = ["F401", "B007", "B904", "B905"]
 | `10` | **`rule`** | `,.py.rule.fix.encoding-bulk.py`, `,.py.rule.fix.clean-yaml-v2.py` | `UTF-8 no BOM + LF` 일괄 교정 및 15편 헌법 위반 자동 수정 |
 | `11` | **`test`** | `,.py.test.protocol-gate.py`, `,.py.test.smoke-runner.py` | `911.test` **10-Layer** 정적·동적·복잡도·퍼징 승격 게이트(`tcheck`) 및 스모크 테스트 |
 | `12` | **`polyglot` / `rust`** | `,.py.polyglot.build-and-prune.py`, `,.py.rust.shadow-diff-oracle.py` | **`tpoly` Rust+Go 통합 빌드·디버그 정리** 및 **12-Test Adversarial Shadow Diff Oracle** |
-| `13` | **`skill`** | `,.py.skill.ai-standardizer.py`, `,.py.skill.code-freshness.py`, `,.py.skill.body-links.fill.py` | 6종 스킬 메타데이터 표준화, 연결 `.py` 신선도 검증, 본문 참조 링크 자동 연결 |
+| `13` | **`skill`** | `,.py.skill.ai-standardizer.py`, `,.py.skill.code-freshness.py`, `,.py.skill.body-links.fill.py` | 8계층 스킬(`921-000`~`921-500.utrskill`~`921-800.ruskill`) 메타데이터 표준화, 연결 `.py` 신선도 검증, 본문 참조 링크 자동 연결 |
 | `14` | **`baking`** | `,.py.baking.decider.py`, `,.py.baking.create.py` | `OpenDecider` 기반 작업 목적별 진입 프롬프트(`922.baking`) 자동 라우팅 |
 | `15` | **`memory`** | `,.py.memory.harness.py`, `,.py.memory.checkpoint.py` | `921-300.corskill/*-blunders.md` + `921.skill` 이중 자동 캡처(`auto-capture`) 및 체크포인트 롤백 |
-| `16` | **`sync`** | `,.py.sync.cli.py`, `,.py.sync.git.py`, `,.py.home.sync-dashboard.py` | `921.skill` → 멀티 CLI 미러 동기화, 싱글톤 Git 자동 동기화, **`500.hub/` KPI 동기화** |
+| `16` | **`sync`** | `,.py.sync.cli.py`, `,.py.sync.git.py`, `,.py.home.sync-dashboard.py` | `921.skill` → 멀티 CLI 미러 동기화, 싱글톤 Git 자동 동기화, **`500.Hub/` KPI 동기화** |
 | `17` | **`backup`** | `,.py.backup.snapshot.py`, `,.py.backup.archive-tar.py` | 볼트 외부 증분 중복제거 스냅샷 백업 및 병렬 `.zst` 아카이빙 |
-| `18` | **`graph`** | `,.py.graph.color-and-map.py`, `,.py.graph.semantic-note-links.py` | 도메인별 자동 아웃링크 지도(`,.map.*`) 생성 및 그래프 색상 매핑 (`500.hub` 연동) |
+| `18` | **`graph`** | `,.py.graph.color-and-map.py`, `,.py.graph.semantic-note-links.py` | 도메인별 자동 아웃링크 지도(`,.map.*`) 생성 및 그래프 색상 매핑 (`500.Hub` 연동) |
 | `19` | **`base`** | `,.py.base.generate.py` | 각 표면 폴더의 옵시디언 Bases(`.base`) 데이터베이스 뷰 자동 생성 |
-| `20` | **`workpaper`** | **` ,.py.workpaper.modularizer.py `** | **`221.workpaper` 9-Kind 모듈라이저**: `wp-hub`~`wp-archive` 분류, `_VerNN` 표준화, `.pdf.annot.json` 원자 보호 |
+| `20` | **`workpaper`** | **` ,.py.workpaper.modularizer.py `** | **`200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저**: `wp-hub`~`wp-archive` 분류, `_VerNN` 표준화, `.pdf.annot.json` 원자 보호 |
 | `21` | **`canvas`** | **` ,.py.canvas.lean-math-decomposer.py `**, `,.py.canvas.merge-modules.py` | **Lean-Math 4-엔진 원자 `.canvas` 분해기** (`pylatexenc`·`MathML`·`SRE`·`SymPy` 12-Gate 완결성 감사) |
 | `22` | **`md` / `pdf`** | `,.py.md.heading-restructure.py`, `,.py.pdf.convert.to-md.py`, `,.py.pdf.merge-annotations.py` | 마크다운 헤딩 계층 정규화, PDF 텍스트 추출 및 사이드카 필기 주석 무손실 병합 |
 | `23` | **`cli`** | `,.py.cli.token-tools.py`, `,.py.cli.install-vaultcli-shims.py` | 17종 토큰 절감 CLI + 폴리글롯/커널 심 통합 설치·관리 |
 | `24` | **`agent`** | `,.py.agent.handoff-trigger.py`, `,.py.agent.workspace-sync.py`, `,.py.agent.logger.py` | 6-패널 멀티 CLI 핸드오프, `Alt+M` live steer 스필, `932.tasks` 자동 로깅, 세션 감사 |
 | `25` | **`hook`** | `,.py.agy.hook.blunder-guard.py`, `,.py.agy.hook.enforce-hydrogen.py`, `,.py.intent.constraint-gate.py` | 네이티브 `PreToolUse`/`PostToolUse` **13-Rail Blunder Guard**, 모델 라우팅 강제, 제약 위반 차단 |
-| `26` | **`observability` / `system`** | `,.py.observability.summary.py`, `,.py.maintenance.autonomous-loop.py`, `,.py.vault.agents-map.py`, `,.py.outbox.map-sync.py` | 에이전트 원장 집계, 자율 표면 무결성 감시 루프, `AGENTS.md` 계약 검증, `400.resource/480.outbox` 출고 동기화 |
+| `26` | **`observability` / `system`** | `,.py.observability.summary.py`, `,.py.maintenance.autonomous-loop.py`, `,.py.vault.agents-map.py`, `,.py.outbox.map-sync.py` | 에이전트 원장 집계, 자율 표면 무결성 감시 루프, `AGENTS.md` 계약 검증, `400.Archive/480.Publish` 출고 동기화 |
+| `27` | **`git` (Security Gate)** | **` ,.py.git.pre-push-guard.py ` (`gscan`)** | **5-Layer Global Git Pre-Push / Pre-Commit 보안 게이트**: Private Vault Kill-Switch · `noreply` 강제 · Gitleaks v8 · TruffleHog v3 · `scripts/audit_public_release.py` 자동 체인 |

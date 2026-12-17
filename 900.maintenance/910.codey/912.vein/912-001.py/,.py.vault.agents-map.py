@@ -61,11 +61,38 @@ def _load_vault_accel() -> Any | None:
 
 def load_cfg() -> dict:
     if not CFG.is_file():
-        default_l1 = [
-            d
-            for d in ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource", "400.resource/480.outbox", "500.hub", "900.maintenance", ".agents")
-            if (VAULT / d / "AGENTS.md").is_file()
-        ]
+        canonical_l1 = (
+            "000.Inbox",
+            "100.Atlas",
+            "200.Docket",
+            "300.Field",
+            "400.Archive",
+            "400.Archive/480.Publish",
+            "500.Hub",
+            "900.maintenance",
+            ".agents",
+        )
+        legacy_aliases: dict[str, tuple[str, ...]] = {
+            "000.Inbox": ("000.inbox",),
+            "100.Atlas": ("100.vault",),
+            "200.Docket": ("200.plan",),
+            "300.Field": ("300.areas",),
+            "400.Archive": ("400.resource",),
+            "400.Archive/480.Publish": ("400.resource/480.outbox",),
+            "500.Hub": ("500.hub",),
+        }
+        default_l1: list[str] = []
+        seen_low: set[str] = set()
+        for d in canonical_l1:
+            if (VAULT / d / "AGENTS.md").is_file():
+                default_l1.append(d)
+                seen_low.add(d.lower())
+                continue
+            for alt in legacy_aliases.get(d, ()):
+                if alt.lower() not in seen_low and (VAULT / alt / "AGENTS.md").is_file():
+                    default_l1.append(alt)
+                    seen_low.add(alt.lower())
+                    break
         return {
             "max_lines": 80,
             "root_needles": [],
@@ -103,6 +130,11 @@ def check(cfg: dict) -> list[str]:
     for row in cfg.get("l1") or []:
         name = str(row.get("name") or "")
         path = VAULT / name / "AGENTS.md"
+        if not path.is_file() and name.lower() == "500.hub":
+            alt_name = "500.hub" if name == "500.Hub" else "500.Hub"
+            alt_path = VAULT / alt_name / "AGENTS.md"
+            if alt_path.is_file():
+                path = alt_path
         if not path.is_file():
             errors.append(f"missing {name}/AGENTS.md")
             continue

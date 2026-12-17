@@ -76,8 +76,8 @@ func TestLookupID(t *testing.T) {
 	cache := NewHubCache(nil)
 	cache.SetIDs(map[string]string{
 		"gh2tj6tq7o": "AGENTS.md",
-		"abc1234567": "900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.name.file.vault.symbol.md",
-		"xyz9876543": "900.maintenance/940.llm-wiki/941.raw/300.areas/320.spaces/,f_sci,,cs{graph_theory};spanning-tree-notes.note.md",
+		"abc1234567": "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.file.vault.symbol.md",
+		"xyz9876543": "900.maintenance/940.llm-wiki/941.raw/300.Field/320.Lounge/,f_sci,,cs{graph_theory};spanning-tree-notes.note.md",
 	}, time.Now())
 
 	// 1. Exact file_id lookup.
@@ -122,7 +122,7 @@ func TestLookupID(t *testing.T) {
 }
 
 func TestCacheRefreshAllPreservesSnapshotOnError(t *testing.T) {
-	vault100 := NameByID("", "dttqnjmvhe", "100.vault")
+	vault100 := NameByID("", "dttqnjmvhe", "100.Atlas")
 	var fail atomic.Bool
 	runner := func(ctx context.Context, args ...string) ([]byte, error) {
 		if fail.Load() {
@@ -167,7 +167,7 @@ func TestCacheRefreshAllPreservesSnapshotOnError(t *testing.T) {
 }
 
 func TestHTTPHandlers(t *testing.T) {
-	vault100 := NameByID("", "dttqnjmvhe", "100.vault")
+	vault100 := NameByID("", "dttqnjmvhe", "100.Atlas")
 	var (
 		agentsCalls atomic.Int32
 		homeCalls   atomic.Int32
@@ -322,7 +322,7 @@ func TestHTTPHandlers(t *testing.T) {
 	}
 
 	// GET /grep valid + traversal rejection
-	rGrep, err := http.Get(srv.URL + "/grep?q=gh2tj6tq7o&top=10&scope=100.vault&ext=.md,.py&regex=1")
+	rGrep, err := http.Get(srv.URL + "/grep?q=gh2tj6tq7o&top=10&scope=100.Atlas&ext=.md,.py&regex=1")
 	if err != nil {
 		t.Fatalf("GET /grep: %v", err)
 	}
@@ -331,7 +331,7 @@ func TestHTTPHandlers(t *testing.T) {
 		t.Fatalf("/grep status = %d", rGrep.StatusCode)
 	}
 	joinedGrep := strings.Join(lastGrep, " ")
-	for _, want := range []string{"search-text", "--top 10", "--scope 100.vault", "--ext .md,.py", "--regex", "-- gh2tj6tq7o"} {
+	for _, want := range []string{"search-text", "--top 10", "--scope 100.Atlas", "--ext .md,.py", "--regex", "-- gh2tj6tq7o"} {
 		if !strings.Contains(joinedGrep, want) {
 			t.Fatalf("grep args %q missing %q", joinedGrep, want)
 		}
@@ -937,7 +937,7 @@ func TestRouteEndpoint(t *testing.T) {
 }
 
 func TestRawGuardFingerprintInt64Precision(t *testing.T) {
-	vaultDir := NameByID("", "dttqnjmvhe", "100.vault")
+	vaultDir := NameByID("", "dttqnjmvhe", "100.Atlas")
 	rawA := []byte(fmt.Sprintf(`{"folder_fp":{%q:[10,1795709675903264400]},"stray_dirs":[]}`, vaultDir))
 	rawB := []byte(fmt.Sprintf(`{"folder_fp":{%q:[10,1795709675903264401]},"stray_dirs":[]}`, vaultDir))
 
@@ -962,9 +962,9 @@ func TestRawGuardWatcherLifecycleAndActivityRing(t *testing.T) {
 	cfg.EnableSyncthing = false
 
 	wm := NewWatcherManager(t.TempDir(), nil, cfg)
-	vaultDir := NameByID("", "dttqnjmvhe", "100.vault")
-	planDir := NameByID("", "mtaxz5crmo", "200.plan")
-	areasDir := NameByID("", "sybellfmak", "300.areas")
+	vaultDir := NameByID("", "dttqnjmvhe", "100.Atlas")
+	planDir := NameByID("", "mtaxz5crmo", "200.Docket")
+	areasDir := NameByID("", "sybellfmak", "300.Field")
 
 	var (
 		mu        sync.Mutex
@@ -1232,7 +1232,7 @@ func TestWatchersHTTPEndpointsAndHealthBackwardsCompat(t *testing.T) {
 		syncStartedCh = make(chan struct{}, 4)
 		syncCount     atomic.Int32
 	)
-	vaultDir := NameByID(tmpVault, "dttqnjmvhe", "100.vault")
+	vaultDir := NameByID(tmpVault, "dttqnjmvhe", "100.Atlas")
 	wm.runRawGuardFP = func(ctx context.Context) (*RawGuardFingerprint, error) {
 		return &RawGuardFingerprint{
 			FolderFP: map[string][2]any{
@@ -1418,7 +1418,7 @@ func TestWatcherManagerStartAndGracefulStop(t *testing.T) {
 		SyncthingInterval:  25 * time.Millisecond,
 		SyncthingHealthURL: stSrv.URL + "/rest/noauth/health",
 	}
-	vaultDir := NameByID("", "dttqnjmvhe", "100.vault")
+	vaultDir := NameByID("", "dttqnjmvhe", "100.Atlas")
 	wm := NewWatcherManager(t.TempDir(), nil, cfg)
 	wm.runRawGuardFP = func(ctx context.Context) (*RawGuardFingerprint, error) {
 		return &RawGuardFingerprint{

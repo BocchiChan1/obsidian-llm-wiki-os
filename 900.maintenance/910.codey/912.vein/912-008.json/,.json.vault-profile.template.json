@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "os_version": "2.0.2",
+  "os_version": "3.0.0",
   "mode": "repatch",
   "raw_mode": "hybrid_inplace",
   "created_at": "",
@@ -13,13 +13,18 @@
     "preserved_user_dirs": []
   },
   "domains": {
-    "inbox": "000.inbox",
-    "vault": "100.vault",
-    "plan": "200.plan",
-    "areas": "300.areas",
-    "resource": "400.resource",
-    "outbox": "400.resource/480.outbox",
-    "hub": "500.hub",
+    "inbox": "000.Inbox",
+    "atlas": "100.Atlas",
+    "vault": "100.Atlas",
+    "docket": "200.Docket",
+    "plan": "200.Docket",
+    "field": "300.Field",
+    "areas": "300.Field",
+    "archive": "400.Archive",
+    "resource": "400.Archive",
+    "publish": "400.Archive/480.Publish",
+    "outbox": "400.Archive/480.Publish",
+    "hub": "500.Hub",
     "maintenance": "900.maintenance",
     "raw": "900.maintenance/940.llm-wiki/941.raw",
     "wiki": "900.maintenance/940.llm-wiki/942.wiki"
@@ -35,6 +40,7 @@
     "ollama": 11434,
     "opendecider": 8000,
     "vault_hub": 17940,
+    "mission_control": 17945,
     "llm_wiki_chat": 18793,
     "ghost_bridge": 27129
   },

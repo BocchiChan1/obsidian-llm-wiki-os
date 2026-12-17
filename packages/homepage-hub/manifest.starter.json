@@ -1,9 +1,9 @@
 {
   "id": "vault-site-hub",
-  "name": "Vault Site Hub — 500.hub Warm Obsidian Bento Portals",
-  "version": "2.0.0",
+  "name": "Vault Site Hub — 500.Hub Warm Obsidian Bento Portals",
+  "version": "3.0.0",
   "minAppVersion": "1.5.0",
-  "description": "Renders 500.hub flat 5-portal homepages and per-folder portals with Warm Obsidian Bento UI, live KPIs, free Google DeepMind WeatherNext 3 weather strip, and zero-lag compositor discipline.",
+  "description": "Renders 500.Hub flat 5-portal homepages and per-folder portals with Warm Obsidian Bento UI, live KPIs, free Google DeepMind WeatherNext 3 weather strip, blank-page root guard, and zero-lag compositor discipline.",
   "author": "Obsidian LLM-Wiki Blueprint",
   "isDesktopOnly": false
 }

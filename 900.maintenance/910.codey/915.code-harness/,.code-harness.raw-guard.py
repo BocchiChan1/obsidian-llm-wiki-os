@@ -5,7 +5,7 @@ file_id: "chrawguard"
 ,.code-harness.raw-guard.py — 상시 941.raw 강제 이관 및 ,.map / ,.base 실시간 자동 갱신 코드 하네스.
 
 역할:
-  1. 100.vault, 200.plan(221.workpaper 제외), 300.areas, 400.resource 폴더에서
+  1. 100.Atlas, 200.Docket(222.Drafts 제외), 300.Field, 400.Archive 폴더에서
      폴더노트(<folder>.md), ,.map.*.md, ,.base.*.base(*.base), ,.ui.*, AGENTS.md 외의
      일반 .md 노트(또는 비허용 파일)가 생성되면 즉시 900.maintenance/940.llm-wiki/941.raw/<상대경로>로 자동 이동시킨다.
   2. 941.raw/<상대경로> 내 파일이 추가·수정·이관될 때마다 해당 폴더 및 상위 폴더의
@@ -71,16 +71,77 @@ FILE_ID_CACHE = LOG_DIR / ".file-id-index.cache.json"
 
 KST = timezone(timedelta(hours=9))
 
-GUARDED_DOMAINS = ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource")
-MAP_AND_BASE_DOMAINS = ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource")
-OUTBOX_REL_ROOT = "400.resource/480.outbox"
+def _load_profile_domains_rg(vault_root: Path) -> dict[str, str]:
+    for cand in (
+        vault_root / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json",
+        vault_root / "vault-profile.json",
+    ):
+        if not cand.is_file():
+            continue
+        try:
+            parsed = json.loads(cand.read_text(encoding="utf-8-sig"))
+            dom = parsed.get("domains") if isinstance(parsed, dict) else None
+            if isinstance(dom, dict):
+                return {str(k): str(v).strip().strip("/") for k, v in dom.items() if isinstance(v, str) and v.strip()}
+        except Exception:
+            continue
+    return {}
+
+
+def _pick_rg_domain(doms: dict[str, str], primary: str, legacy: str | None, default_val: str) -> str:
+    p_val = doms.get(primary, "")
+    l_val = doms.get(legacy, "") if legacy else ""
+    if p_val and p_val != default_val:
+        return p_val
+    if l_val and l_val != default_val:
+        return l_val
+    return p_val or l_val or default_val
+
+
+_PROFILE_DOMS = _load_profile_domains_rg(VAULT)
+_INBOX_DOM = _pick_rg_domain(_PROFILE_DOMS, "inbox", None, "000.Inbox")
+_ATLAS_DOM = _pick_rg_domain(_PROFILE_DOMS, "atlas", "vault", "100.Atlas")
+_DOCKET_DOM = _pick_rg_domain(_PROFILE_DOMS, "docket", "plan", "200.Docket")
+_FIELD_DOM = _pick_rg_domain(_PROFILE_DOMS, "field", "areas", "300.Field")
+_ARCHIVE_DOM = _pick_rg_domain(_PROFILE_DOMS, "archive", "resource", "400.Archive")
+
+GUARDED_DOMAINS = (_INBOX_DOM, _ATLAS_DOM, _DOCKET_DOM, _FIELD_DOM, _ARCHIVE_DOM)
+MAP_AND_BASE_DOMAINS = (_INBOX_DOM, _ATLAS_DOM, _DOCKET_DOM, _FIELD_DOM, _ARCHIVE_DOM)
+_GUARDED_DOMAINS_LOW = frozenset(
+    {
+        *(d.lower() for d in GUARDED_DOMAINS),
+        "000.inbox",
+        "100.atlas",
+        "100.vault",
+        "200.docket",
+        "200.plan",
+        "300.field",
+        "300.areas",
+        "400.archive",
+        "400.resource",
+    }
+)
+OUTBOX_REL_ROOT = _pick_rg_domain(_PROFILE_DOMS, "publish", "outbox", "400.Archive/480.Publish")
+
+
+def _is_archive_domain(top_domain: str) -> bool:
+    return top_domain.lower() in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"}
 
 
 def _is_outbox_rel(rel_str: str) -> bool:
-    norm = str(rel_str).replace("\\", "/").strip("/")
-    return norm == OUTBOX_REL_ROOT or norm.startswith(OUTBOX_REL_ROOT + "/")
+    norm = str(rel_str).replace("\\", "/").strip("/").lower()
+    for pfx in (OUTBOX_REL_ROOT.lower(), "400.archive/480.publish", "400.resource/480.outbox"):
+        if norm == pfx or norm.startswith(pfx + "/"):
+            return True
+    return False
+
+
 RAW_EXEMPT_PREFIXES = (
+    f"{_DOCKET_DOM}/220.Work/222.Drafts",
+    "200.Docket/220.Work/222.Drafts",
     "200.plan/220.tasks/221.workpaper",
+    f"{OUTBOX_REL_ROOT}/482.Github",
+    "400.Archive/480.Publish/482.Github",
     "400.resource/480.outbox/482.github",
 )
 SKIP_DIRS = {
@@ -113,26 +174,26 @@ MATERIAL_PANEL_STUB_EXTS = (
 )
 
 SUB_WIKI_MAP: list[tuple[tuple[str, ...], str, str]] = [
-    (("100.vault/110.science",), "942-100.vault", "110-science"),
-    (("100.vault/120.humanity",), "942-100.vault", "120-humanity"),
-    (("100.vault/130.protoscience",), "942-100.vault", "130-protoscience"),
-    (("100.vault/140.nonacademic",), "942-100.vault", "140-nonacademic"),
-    (("100.vault/150.occupation",), "942-100.vault", "150-occupation"),
-    (("100.vault/160.calendar", "100.vault"), "942-100.vault", "160-calendar"),
-    # [[210.routine]] - 루틴 시스템
-    (("200.plan/210.routine",), "942-200.plan", "210-routine"),
-    (("200.plan/220.tasks", "200.plan"), "942-200.plan", "220-tasks"),
-    (("200.plan/230.timeline",), "942-200.plan", "230-timeline"),
-    (("300.areas/310.projects", "300.areas"), "942-300.areas", "310-projects"),
-    (("300.areas/320.domains",), "942-300.areas", "320-domains"),
-    # [[410.documents]] - 작업·문서 파일 (documents)
-    (("400.resource/410.documents",), "942-400.resource", "410-documents"),
-    # [[430.assets]] - 미디어 에셋 아카이브 (assets)
-    (("400.resource/430.assets",), "942-400.resource", "430-assets"),
-    # [[420.source]] - 원본 소스 아카이브 (source)
-    (("400.resource/420.source", "400.resource"), "942-400.resource", "420-source-log"),
-    # [[480.outbox]] - 제출 산출물 아카이브 (outbox)
-    (("400.resource/480.outbox/481.deliverables", "400.resource/480.outbox"), "942-400.resource", "481-deliverables"),
+    (("100.Atlas/110.Science", "100.vault/110.science"), "942-100.atlas", "110-science"),
+    (("100.Atlas/120.Humanities", "100.vault/120.humanity"), "942-100.atlas", "120-humanity"),
+    (("100.Atlas/130.Protoscience", "100.vault/130.protoscience"), "942-100.atlas", "130-protoscience"),
+    (("100.Atlas/140.Unproven", "100.vault/140.nonacademic"), "942-100.atlas", "140-nonacademic"),
+    (("100.Atlas/150.Practice", "100.vault/150.occupation"), "942-100.atlas", "150-occupation"),
+    (("100.Atlas/160.Calendar", "100.Atlas", "100.vault/160.calendar", "100.vault"), "942-100.atlas", "160-calendar"),
+    # [[210.Routine]] - 루틴 시스템
+    (("200.Docket/210.Routine", "200.plan/210.routine"), "942-200.docket", "210-routine"),
+    (("200.Docket/220.Work", "200.Docket", "200.plan/220.tasks", "200.plan"), "942-200.docket", "220-tasks"),
+    (("200.Docket/230.Timeline", "200.plan/230.timeline"), "942-200.docket", "230-timeline"),
+    (("300.Field/310.Focus", "300.Field", "300.areas/310.projects", "300.areas"), "942-300.field", "310-projects"),
+    (("300.Field/320.Lounge", "300.areas/320.domains"), "942-300.field", "320-domains"),
+    # [[410.Library]] - 작업·문서 파일 (library/documents)
+    (("400.Archive/410.Library", "400.resource/410.documents"), "942-400.archive", "410-documents"),
+    # [[420.Visuals]] - 미디어 에셋 아카이브 (visuals/assets)
+    (("400.Archive/420.Visuals", "400.resource/430.assets"), "942-400.archive", "430-assets"),
+    # [[400.Archive]] - 원본 소스 아카이브 (archive/source)
+    (("400.Archive/420.source", "400.Archive", "400.resource/420.source", "400.resource"), "942-400.archive", "420-source-log"),
+    # [[480.Publish]] - 제출 산출물 아카이브 (publish/outbox)
+    (("400.Archive/480.Publish/481.Deliverables", "400.Archive/480.Publish", "400.resource/480.outbox/481.deliverables", "400.resource/480.outbox"), "942-400.archive", "481-deliverables"),
 ]
 
 
@@ -194,9 +255,10 @@ def _normalize_legacy_400_rel(rel_dir: str) -> str:
     # Enforce stem-number uniqueness for any 420-001..420-005 subfolder under 420.source
     for stem_num, canon_sub in CANONICAL_420_STEM_TO_FOLDER.items():
         s = re.sub(
-            rf"(^|/)400\.resource/420\.source/{re.escape(stem_num)}\.[A-Za-z0-9_-]+(?=/|$)",
-            rf"\g<1>400.resource/420.source/{canon_sub}",
+            rf"(^|/)(400\.Archive|400\.resource)/420\.source/{re.escape(stem_num)}\.[A-Za-z0-9_-]+(?=/|$)",
+            rf"\g<1>\g<2>/420.source/{canon_sub}",
             s,
+            flags=re.IGNORECASE,
         )
     for old_sub, new_sub in MEDIA_SUBPATH_REDIRECTS:
         s = re.sub(
@@ -209,8 +271,9 @@ def _normalize_legacy_400_rel(rel_dir: str) -> str:
 
 def is_exempt_rel_dir(rel_dir: str) -> bool:
     norm = rel_dir.replace("\\", "/").strip("/")
+    norm_low = norm.lower()
     if any(
-        seg in norm
+        seg in norm_low
         for seg in (
             "obsidian-llm-wiki-architecture",
             "obsidian-llm-wiki-os",
@@ -218,14 +281,15 @@ def is_exempt_rel_dir(rel_dir: str) -> bool:
     ):
         return True
     for pfx in RAW_EXEMPT_PREFIXES:
-        if norm == pfx or norm.startswith(pfx + "/"):
+        pfx_low = pfx.lower()
+        if norm_low == pfx_low or norm_low.startswith(pfx_low + "/"):
             return True
     return False
 
 
 def is_surface_allowed_file(dp: Path, fp: Path, top_domain: str) -> bool:
     """
-    기존 폴더(100.vault, 200.plan, 300.areas, 400.resource, 400.resource/480.outbox) 표면에 남아 있을 수 있는 파일인지 판정.
+    기존 폴더(100.Atlas, 200.Docket, 300.Field, 400.Archive, 400.Archive/480.Publish) 표면에 남아 있을 수 있는 파일인지 판정.
     허용 대상:
       - 폴더노트 (<folder_name>.md)
       - ,.map.*.md / ,.base.*.base / ,.ui.* / ,.dashboard.*
@@ -246,7 +310,7 @@ def is_surface_allowed_file(dp: Path, fp: Path, top_domain: str) -> bool:
     if fp.suffix.lower() == ".base":
         return True
     # Strict invariant: 941.raw is exclusively for genuine .md notes.
-    # All non-.md files across ALL domains (100.vault, 200.plan, 300.areas, 400.resource, 400.resource/480.outbox) stay on surface!
+    # All non-.md files across ALL domains (100.Atlas, 200.Docket, 300.Field, 400.Archive, 400.Archive/480.Publish) stay on surface!
     if fp.suffix.lower() != ".md":
         return True
     return False
@@ -254,7 +318,7 @@ def is_surface_allowed_file(dp: Path, fp: Path, top_domain: str) -> bool:
 
 def coerce_to_raw_vault_path(target_path: Path | str) -> Path:
     """
-    기존 폴더(100.vault, 200.plan, 300.areas, 400.resource, 400.resource/480.outbox) 경로가 들어오면
+    기존 폴더(100.Atlas, 200.Docket, 300.Field, 400.Archive, 400.Archive/480.Publish) 경로가 들어오면
     폴더노트/,.map/,.base/,.ui/AGENTS.md 및 비-마크다운 원본 자료물이 아닌 한
     무조건 941.raw/<상대경로>로 변환하여 반환한다.
     반대로 941.raw 내부의 비-마크다운 경로가 들어오면 표면 경로로 되돌린다.
@@ -276,7 +340,7 @@ def coerce_to_raw_vault_path(target_path: Path | str) -> Path:
         return p
 
     top = rel.split("/", 1)[0]
-    if top not in GUARDED_DOMAINS:
+    if top.lower() not in _GUARDED_DOMAINS_LOW:
         return p
 
     # Directory path (no suffix or existing directory)
@@ -353,9 +417,11 @@ def _parse_md_quick(md_path: Path) -> dict[str, Any]:
 
 
 def _resolve_wiki_hub(rel_dir: str) -> tuple[str, str]:
+    rel_low = rel_dir.lower()
     for prefixes, wiki_sf, sub_slug in SUB_WIKI_MAP:
         for pfx in prefixes:
-            if rel_dir == pfx or rel_dir.startswith(pfx + "/"):
+            pfx_low = pfx.lower()
+            if rel_low == pfx_low or rel_low.startswith(pfx_low + "/"):
                 # [[940.llm-wiki]] - LLM 위키
                 hub = f"900.maintenance/940.llm-wiki/942.wiki/942-400.refinery/{wiki_sf}/,.wiki.sub.{sub_slug}"
                 return hub, sub_slug
@@ -402,7 +468,7 @@ def _quarantine_path_atomic(src_path: Path, tag: str) -> None:
 
 def deduplicate_420_source_folders() -> list[dict[str, str]]:
     """
-    400.resource/420.source 및 941.raw/400.resource/420.source 내의
+    400.Archive/420.source (또는 구 400.resource/420.source) 및 941.raw 하위 내의
     1) 구 프리픽스 잔재(480-001~480-005), 폐기된 비정규 하위 폴더 중복
     2) 420-003.media/_inbox 하위 중복 서브폴더
     3) 실제 컨텐츠 파일이 0개인 빈 유령 하위폴더
@@ -412,7 +478,11 @@ def deduplicate_420_source_folders() -> list[dict[str, str]]:
     roots = [("RAW", RAW_ROOT), ("SURF", VAULT)]
 
     for label, base_root in roots:
-        src_420 = base_root / "400.resource" / "420.source"
+        src_420 = base_root / _ARCHIVE_DOM / "420.source"
+        if not src_420.is_dir():
+            legacy_420 = base_root / "400.resource" / "420.source"
+            if legacy_420.is_dir():
+                src_420 = legacy_420
         if not src_420.is_dir():
             continue
         for c_sub in CANONICAL_420_DIRECT_SUBFOLDERS:
@@ -439,16 +509,19 @@ def deduplicate_420_source_folders() -> list[dict[str, str]]:
             norm_rel = _normalize_legacy_400_rel(rel)
 
             parts = rel.split("/")
-            # Direct child of 400.resource/420.source must be in CANONICAL_420_DIRECT_SUBFOLDERS
+            parts_low = [seg.lower() for seg in parts]
+            # Direct child of 400.Archive/420.source must be in CANONICAL_420_DIRECT_SUBFOLDERS
             is_non_canonical_direct = (
                 len(parts) == 3
-                and parts[:2] == ["400.resource", "420.source"]
+                and parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"}
+                and parts_low[1] == "420.source"
                 and parts[2] not in CANONICAL_420_DIRECT_SUBFOLDERS
             )
             # Any subdirectory inside 420-003.media/_inbox is forbidden
             is_inbox_subdir = (
                 len(parts) >= 5
-                and parts[:4] == ["400.resource", "420.source", "420-003.media", "_inbox"]
+                and parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"}
+                and parts_low[1:4] == ["420.source", "420-003.media", "_inbox"]
             )
 
             if norm_rel != rel or is_non_canonical_direct or is_inbox_subdir:
@@ -522,7 +595,11 @@ def _is_panel_stub_md_name(fn: str) -> bool:
 
 def _collect_outbox_surface_binary_keys(vault_root: Path) -> set[str]:
     keys: set[str] = set()
-    outbox_root = vault_root / "400.resource" / "480.outbox"
+    outbox_root = vault_root / OUTBOX_REL_ROOT
+    if not outbox_root.is_dir():
+        legacy_outbox = vault_root / "400.resource" / "480.outbox"
+        if legacy_outbox.is_dir():
+            outbox_root = legacy_outbox
     if not outbox_root.is_dir():
         return keys
     for s_root, s_dirs, s_files in os.walk(outbox_root):
@@ -568,6 +645,8 @@ def _is_outbox_binary_shadow_note(md_p: Path, vault_root: Path, binary_keys: set
 
 
 _WORKPAPER_ACTIVE_DIRS: frozenset[str] = frozenset({
+    f"{_DOCKET_DOM}/220.Work/222.Drafts".lower(),
+    "200.docket/220.work/222.drafts",
     "200.plan/220.tasks/221.workpaper",
 })
 _WORKPAPER_CACHE_SKIP_DIRS: frozenset[str] = frozenset({
@@ -577,7 +656,8 @@ _WORKPAPER_CACHE_SKIP_DIRS: frozenset[str] = frozenset({
 
 
 def _is_workpaper_map_base_dir(norm_rel: str) -> bool:
-    return norm_rel in _WORKPAPER_ACTIVE_DIRS or norm_rel.startswith("200.plan/220.tasks/221.workpaper/")
+    low = norm_rel.lower()
+    return low in _WORKPAPER_ACTIVE_DIRS or any(low.startswith(p + "/") for p in _WORKPAPER_ACTIVE_DIRS)
 
 
 def _count_folder_deliverables(
@@ -588,7 +668,7 @@ def _count_folder_deliverables(
 ) -> int:
     c_raw = RAW_ROOT / c_rel
     seen: set[tuple[str, str]] = set()
-    is_wp = c_rel in _WORKPAPER_ACTIVE_DIRS or c_rel.startswith("200.plan/220.tasks/221.workpaper/")
+    is_wp = _is_workpaper_map_base_dir(c_rel)
     if _phys_is_dir(c_raw):
         for r_root, r_dirs, c_files in os.walk(c_raw):
             r_dirs[:] = [d for d in r_dirs if not _is_skipped_dir_name(d)]
@@ -604,7 +684,7 @@ def _count_folder_deliverables(
                 if _is_outbox_rel(sub_rel) and _is_outbox_binary_shadow_note(rp / f, VAULT, outbox_binary_keys):
                     continue
                 seen.add((sub_rel, f))
-    if (top_domain == "400.resource" or is_wp) and _phys_is_dir(child_d):
+    if (_is_archive_domain(top_domain) or is_wp) and _phys_is_dir(child_d):
         for s_root, s_dirs, s_files in os.walk(child_d):
             s_dirs[:] = [
                 d
@@ -630,7 +710,7 @@ def _count_folder_deliverables(
 def _build_standard_base_text(fname: str, norm_rel: str, raw_rel_dir: str, top_domain: str) -> str:
     is_wp_dir = _is_workpaper_map_base_dir(norm_rel)
     is_outbox = _is_outbox_rel(norm_rel)
-    if top_domain == "400.resource" or is_outbox or is_wp_dir:
+    if _is_archive_domain(top_domain) or is_outbox or is_wp_dir:
         ext_filter_lines = [
             '    - file.name != ".gitkeep"',
             '    - file.name != "desktop.ini"',
@@ -767,16 +847,17 @@ def refresh_single_folder_map_and_base(rel_dir: str) -> dict[str, Any]:
     norm_rel = _normalize_legacy_400_rel(rel_dir.replace("\\", "/").strip("/"))
     top_domain = norm_rel.split("/", 1)[0]
     is_wp_dir = _is_workpaper_map_base_dir(norm_rel)
-    if top_domain not in MAP_AND_BASE_DOMAINS or (is_exempt_rel_dir(norm_rel) and not is_wp_dir):
+    if top_domain.lower() not in _GUARDED_DOMAINS_LOW or (is_exempt_rel_dir(norm_rel) and not is_wp_dir):
         return {"ok": False, "rel_dir": norm_rel, "reason": "not_in_map_base_domains"}
 
     norm_parts = norm_rel.split("/")
+    norm_parts_low = [seg.lower() for seg in norm_parts]
     if any(_is_skipped_dir_name(seg) for seg in norm_parts if seg):
         return {"ok": False, "rel_dir": norm_rel, "reason": "skipped_dir"}
-    if len(norm_parts) >= 3 and norm_parts[:2] == ["400.resource", "420.source"]:
+    if len(norm_parts) >= 3 and norm_parts_low[0] in {_ARCHIVE_DOM.lower(), "400.archive", "400.resource"} and norm_parts_low[1] == "420.source":
         if norm_parts[2] not in CANONICAL_420_DIRECT_SUBFOLDERS:
             return {"ok": False, "rel_dir": norm_rel, "reason": "non_canonical_420_subfolder"}
-        if len(norm_parts) >= 5 and norm_parts[:4] == ["400.resource", "420.source", "420-003.media", "_inbox"]:
+        if len(norm_parts) >= 5 and norm_parts_low[1:4] == ["420.source", "420-003.media", "_inbox"]:
             return {"ok": False, "rel_dir": norm_rel, "reason": "forbidden_media_inbox_subdir"}
         if len(norm_parts) >= 4 and not (norm_parts[2] == "420-003.media" and norm_parts[3] in ("_inbox", "versions")):
             if not _has_real_content_files(RAW_ROOT / norm_rel) and not _has_real_content_files(VAULT / norm_rel):
@@ -806,12 +887,12 @@ def refresh_single_folder_map_and_base(rel_dir: str) -> dict[str, Any]:
         base_path.write_text(new_base_txt, encoding="utf-8", newline="\n")
         base_updated = True
 
-    # 2. Scan direct & descendant .md files in RAW_ROOT / norm_rel (and surface deliverables for 400.resource / 400.resource/480.outbox)
+    # 2. Scan direct & descendant .md files in RAW_ROOT / norm_rel (and surface deliverables for 400.Archive / 400.Archive/480.Publish)
     direct_docs: list[dict[str, Any]] = []
     desc_docs: list[dict[str, Any]] = []
     seen_logical_files: set[tuple[str, str]] = set()
     is_outbox_dir = _is_outbox_rel(norm_rel)
-    outbox_binary_keys = _collect_outbox_surface_binary_keys(VAULT) if (is_outbox_dir or norm_rel == "400.resource") else set()
+    outbox_binary_keys = _collect_outbox_surface_binary_keys(VAULT) if (is_outbox_dir or _is_archive_domain(norm_rel)) else set()
 
     if _phys_is_dir(raw_dp):
         for r_root, r_dirs, r_files in os.walk(raw_dp):
@@ -844,7 +925,7 @@ def refresh_single_folder_map_and_base(rel_dir: str) -> dict[str, Any]:
                 else:
                     desc_docs.append(meta)
 
-    if (top_domain == "400.resource" or is_outbox_dir or is_wp_dir) and _phys_is_dir(dp):
+    if (_is_archive_domain(top_domain) or is_outbox_dir or is_wp_dir) and _phys_is_dir(dp):
         for s_root, s_dirs, s_files in os.walk(dp):
             s_dirs[:] = sorted(
                 d
@@ -1099,7 +1180,7 @@ def refresh_folder_and_ancestors(rel_dir: str) -> list[dict[str, Any]]:
 
 def refresh_all_maps_and_bases() -> dict[str, Any]:
     """
-    100.vault, 200.plan, 300.areas, 400.resource, 400.resource/480.outbox 전역의 모든 폴더에 대해
+    100.Atlas, 200.Docket, 300.Field, 400.Archive, 400.Archive/480.Publish 전역의 모든 폴더에 대해
     ,.base.<fname>.base (및 ,.map.<fname>.md)를 표준 스키마로 일괄 갱신한다.
     (커스텀 *.base 파일 및 일반 .md 노트는 절대 이동·삭제·수정하지 않는다.)
     """
@@ -1142,7 +1223,7 @@ def refresh_all_maps_and_bases() -> dict[str, Any]:
             if r.get("map_updated"):
                 map_updated_count += 1
 
-    # Also upgrade pre-existing ,.base.<fname>.base files in exempt/aux folders (e.g. 221.workpaper)
+    # Also upgrade pre-existing ,.base.<fname>.base files in exempt/aux folders (e.g. 222.Drafts)
     exempt_upgraded = 0
     for bpath, rel_dir, top_folder in existing_std_bases:
         norm_rel = _normalize_legacy_400_rel(rel_dir.replace("\\", "/").strip("/"))
@@ -1323,7 +1404,7 @@ def _tick_syncthing_governor_queue() -> None:
 
 
 def _copy_outbox_md_to_raw(fp: Path, dst: Path) -> None:
-    """Copy surface 400.resource/480.outbox .md to 941.raw/400.resource/480.outbox rewriting file_id -> raw_source_id and preserving dst frontmatter if fp lacks one."""
+    """Copy surface 400.Archive/480.Publish .md to 941.raw/400.Archive/480.Publish rewriting file_id -> raw_source_id and preserving dst frontmatter if fp lacks one."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     src_txt = fp.read_text(encoding="utf-8", errors="ignore").replace("\r\n", "\n")
     dst_fm = ""
@@ -1418,9 +1499,9 @@ def evict_raw_workpaper_md_to_surface(
     register: bool = True,
 ) -> list[dict[str, str]]:
     """
-    `200.plan/220.tasks/221.workpaper`는 `941.raw` 이관 면제(표면 직접 보관) 영역이므로,
-    실수로 `941.raw/200.plan/220.tasks/221.workpaper/<course>/`에 들어간 학습·과제 `.md` 노트를
-    즉시 표면 `200.plan/220.tasks/221.workpaper/<course>/`로 역복원하고, 불필요한 `,.md.outbox.*` 스텁은 격리한다.
+    `200.Docket/220.Work/222.Drafts` (및 구 `200.plan/220.tasks/221.workpaper`)는 `941.raw` 이관 면제(표면 직접 보관) 영역이므로,
+    실수로 `941.raw/200.Docket/220.Work/222.Drafts/<project>/`에 들어간 학습·과제 `.md` 노트를
+    즉시 표면 `200.Docket/220.Work/222.Drafts/<project>/`로 역복원하고, 불필요한 `,.md.outbox.*` 스텁은 격리한다.
     """
     v_root = vault_root or VAULT
     r_root = raw_root or RAW_ROOT
@@ -1431,12 +1512,12 @@ def evict_raw_workpaper_md_to_surface(
         raw_wp_top = r_root / pfx
         if not raw_wp_top.is_dir():
             continue
-        # Only restore course subdirectories (`221.workpaper/<course>`), leaving legacy top-level archived notes untouched
+        # Only restore project subdirectories (`222.Drafts/<project>`), leaving legacy top-level archived notes untouched
         for dirpath, dirnames, filenames in os.walk(raw_wp_top):
             dirnames[:] = sorted(d for d in dirnames if not _is_skipped_dir_name(d))
             rp = Path(dirpath)
             rel_sub = rp.resolve().relative_to(r_root.resolve()).as_posix()
-            if rel_sub == "200.plan/220.tasks/221.workpaper":
+            if rel_sub.lower() in _WORKPAPER_ACTIVE_DIRS:
                 continue
             surf_dp = v_root / rel_sub
             for fn in sorted(filenames):
@@ -1462,7 +1543,7 @@ def evict_raw_workpaper_md_to_surface(
 def relocate_and_refresh_folder(rel_dir: str | Path) -> dict[str, Any]:
     """
     단일 폴더(rel_dir)에 대해서만 표면 일반 .md → 941.raw/<rel_dir> 즉시 이관(100~400) 또는
-    복사(400.resource/480.outbox) 및 해당 폴더·상위 폴더의 ,.base / ,.map / 폴더노트만 정밀 갱신한다 (<25ms).
+    복사(400.Archive/480.Publish) 및 해당 폴더·상위 폴더의 ,.base / ,.map / 폴더노트만 정밀 갱신한다 (<25ms).
     """
     norm_rel = _normalize_legacy_400_rel(_coerce_rel_dir_str(rel_dir))
     if is_exempt_rel_dir(norm_rel):
@@ -1478,7 +1559,7 @@ def relocate_and_refresh_folder(rel_dir: str | Path) -> dict[str, Any]:
         dp.is_dir()
         and not is_exempt_rel_dir(norm_rel)
         and not any(_is_skipped_dir_name(seg) for seg in norm_parts)
-        and (top_folder in GUARDED_DOMAINS or is_outbox_dir)
+        and (top_folder.lower() in _GUARDED_DOMAINS_LOW or is_outbox_dir)
     ):
         for fp in sorted(dp.iterdir()):
             if not fp.is_file():
@@ -1506,7 +1587,7 @@ def relocate_and_refresh_folder(rel_dir: str | Path) -> dict[str, Any]:
                             _register_moved_md(fp)
                     except OSError:
                         continue
-            elif top_folder in GUARDED_DOMAINS:
+            elif top_folder.lower() in _GUARDED_DOMAINS_LOW:
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 try:
                     act = _resolve_surface_to_raw_collision(fp, dst)
@@ -1590,7 +1671,7 @@ def _write_state_atomic(state: dict[str, Any]) -> None:
 
 def relocate_and_refresh_all(extra_refresh_dirs: list[str] | None = None) -> dict[str, Any]:
     """
-    100.vault, 200.plan, 300.areas, 400.resource 전체를 스캔하여
+    100.Atlas, 200.Docket, 300.Field, 400.Archive 전체를 스캔하여
     표면에 잘못 생성된 일반 .md 파일을 즉시 941.raw/<상대경로>로 이동시키고,
     이동이 발생한 폴더 및 extra_refresh_dirs의 ,.base / ,.map / 폴더노트를 즉시 코드로 갱신한다.
     """
@@ -1605,11 +1686,11 @@ def relocate_and_refresh_all(extra_refresh_dirs: list[str] | None = None) -> dic
 
     dedup_actions = deduplicate_420_source_folders()
     if dedup_actions:
-        # [[420.source]] - 원본 소스 아카이브 (source)
-        affected_rel_dirs.add("400.resource/420.source")
+        # [[400.Archive]] - 원본 소스 아카이브 (source)
+        affected_rel_dirs.add(f"{_ARCHIVE_DOM}/420.source")
         for sub in CANONICAL_420_DIRECT_SUBFOLDERS:
-            # [[420.source]] - 원본 소스 아카이브 (source)
-            affected_rel_dirs.add(f"400.resource/420.source/{sub}")
+            # [[400.Archive]] - 원본 소스 아카이브 (source)
+            affected_rel_dirs.add(f"{_ARCHIVE_DOM}/420.source/{sub}")
         for act in dedup_actions:
             if act.get("to"):
                 affected_rel_dirs.add(act["to"])
@@ -1704,9 +1785,13 @@ def relocate_and_refresh_all(extra_refresh_dirs: list[str] | None = None) -> dic
                 except OSError:
                     continue
 
-    # 400.resource/480.outbox copy semantics + missing map/base bootstrap:
+    # 400.Archive/480.Publish copy semantics + missing map/base bootstrap:
     # Surface deliverables (including .md in 481-010.md) stay on surface; regular .md files are copied to 941.raw if missing/newer.
     outbox_top = VAULT / OUTBOX_REL_ROOT
+    if not outbox_top.is_dir():
+        legacy_ob = VAULT / "400.resource" / "480.outbox"
+        if legacy_ob.is_dir():
+            outbox_top = legacy_ob
     copied_outbox_files: list[dict[str, str]] = []
     if outbox_top.is_dir():
         force_outbox_subtrees = [
@@ -1730,7 +1815,7 @@ def relocate_and_refresh_all(extra_refresh_dirs: list[str] | None = None) -> dic
                 fp = dp / fn
                 if not fp.is_file():
                     continue
-                if is_surface_allowed_file(dp, fp, "400.resource"):
+                if is_surface_allowed_file(dp, fp, _ARCHIVE_DOM):
                     continue
                 if _is_panel_stub_md_name(fn):
                     _quarantine_path_atomic(fp, "surf_panel_stub")
@@ -1756,7 +1841,7 @@ def relocate_and_refresh_all(extra_refresh_dirs: list[str] | None = None) -> dic
 
     # Enforce strict rule: 941.raw across ALL domains must NEVER contain non-MD material files,
     # raw-asset panel stub .md files, or surface-only ,.map.*/,.base.* files!
-    for raw_clean_dom in ("000.inbox", "100.vault", "200.plan", "300.areas", "400.resource"):
+    for raw_clean_dom in GUARDED_DOMAINS:
         raw_dom_p = RAW_ROOT / raw_clean_dom
         if not _phys_is_dir(raw_dom_p):
             continue
@@ -1898,7 +1983,7 @@ def _compute_raw_and_surface_fingerprint() -> tuple[dict[str, tuple[int, int]], 
                         continue
                 folder_fp[rel_dir] = (md_count, max_mt)
 
-        if top_folder == "400.resource":
+        if _is_archive_domain(top_folder):
             outbox_fp_top = VAULT / OUTBOX_REL_ROOT
             if outbox_fp_top.is_dir():
                 for dirpath, dirnames, filenames in os.walk(outbox_fp_top):
@@ -2020,7 +2105,7 @@ def _map_fs_path_to_target_rel_dir(raw_fs_path: str) -> str | None:
     if not rel_dir or rel_dir == ".":
         return None
     parts = [s for s in rel_dir.split("/") if s]
-    if not parts or parts[0] not in MAP_AND_BASE_DOMAINS:
+    if not parts or parts[0].lower() not in _GUARDED_DOMAINS_LOW:
         return None
     if any(_is_skipped_dir_name(seg) for seg in parts):
         return None

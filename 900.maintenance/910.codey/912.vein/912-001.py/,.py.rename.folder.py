@@ -117,9 +117,9 @@ def build_pattern(old: str) -> str:
     """번호 앵커 기반 정규식 패턴 생성.
     @? — 주석·헤딩의 @ 기호 유무 모두 매칭 (경로 문자열은 @ 없음, 주석은 @ 있음).
     BUG FIX (2026-04-26): 이전 `@?{num}\\.[A-Za-z0-9-]+` 패턴은 너무 넓어
-    `old=400.resource/520.image` 시 첫 segment `500` 만 anchor 로 잡고
-    `400.resource` 전체를 매치 → `new=400.resource/430.assets` 통째로 삽입하여
-    `"400.resource"` → `"400.resource/430.assets"` 같이 path 중복 사고 발생.
+    `old=400.Archive/520.image` 시 첫 segment `500` 만 anchor 로 잡고
+    `400.Archive` 전체를 매치 → `new=400.Archive/420.Visuals` 통째로 삽입하여
+    `"400.Archive"` → `"400.Archive/420.Visuals"` 같이 path 중복 사고 발생.
     수정: old 의 LAST segment 의 number anchor 만 사용, 그리고 old 자체를 exact 로 match.
     """
     # 다중 segment (`/` 포함) 면 exact literal match 만 허용 — 번호 앵커 휴리스틱 적용 금지

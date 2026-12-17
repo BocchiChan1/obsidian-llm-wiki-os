@@ -264,14 +264,15 @@ def resolve_vault_or_raw_path(target: str | Path) -> Path | None:
             if not cached_rel.endswith(".md") and (base_root / f"{cached_rel}.md").is_file():
                 return (base_root / f"{cached_rel}.md").resolve()
 
-    # Fast bounded check ONLY in 921.skill, 500.hub, and 000.inbox (small flat/2-level dirs; never walk full VAULT)
-    if stem_only == _fid_rel("2qyjuircti", fallback="500.hub") and (VAULT / (_fid_rel("2qyjuircti", fallback="500.hub") + "/home.md")).is_file():
-        return (VAULT / (_fid_rel("2qyjuircti", fallback="500.hub") + "/home.md")).resolve()
+    # Fast bounded check ONLY in 921.skill, 500.Hub, and 000.Inbox (small flat/2-level dirs; never walk full VAULT)
+    _hub_rel = _fid_rel("2qyjuircti", fallback="500.Hub")
+    if stem_only.lower() in {_hub_rel.lower(), "500.hub"} and (VAULT / (_hub_rel + "/home.md")).is_file():
+        return (VAULT / (_hub_rel + "/home.md")).resolve()
     want_names = {f"{stem_only}.md", base_name}
     if fid and fid in id_to_stem:
         want_names.add(f"{id_to_stem[fid]}.md")
     # [[920.prompt]] - 프롬프트
-    for sroot in (VAULT / _fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill"), VAULT / _fid_rel("2qyjuircti", fallback="500.hub"), VAULT / _fid_rel("7axvmt6wzn", fallback="000.inbox")):
+    for sroot in (VAULT / _fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill"), VAULT / _hub_rel, VAULT / _fid_rel("7axvmt6wzn", fallback="000.Inbox")):
         if not sroot.is_dir():
             continue
         for cur_dir, dirs, files in os.walk(sroot):
@@ -298,13 +299,14 @@ def resolve_fid_and_stem(target: str) -> tuple[str, str] | None:
         if cand in stem_to_id:
             fid = stem_to_id[cand]
             return fid, id_to_stem.get(fid, base)
-    # Check frontmatter if file exists on disk (including 500.hub surface dashboards & 941.raw migrated notes, R-ARCH-04)
-    if base == _fid_rel("2qyjuircti", fallback="500.hub") and (VAULT / (_fid_rel("2qyjuircti", fallback="500.hub") + "/home.md")).is_file():
+    # Check frontmatter if file exists on disk (including 500.Hub surface dashboards & 941.raw migrated notes, R-ARCH-04)
+    _hub_rel = _fid_rel("2qyjuircti", fallback="500.Hub")
+    if base.lower() in {_hub_rel.lower(), "500.hub"} and (VAULT / (_hub_rel + "/home.md")).is_file():
         return "2qyjuircti", "home"
     for p_cand in (
         VAULT / target,
         VAULT / (target + ".md"),
-        VAULT / _fid_rel("2qyjuircti", fallback="500.hub") / f"{base}.md",
+        VAULT / _hub_rel / f"{base}.md",
         RAW_ROOT / target.replace("\\", "/").lstrip("/"),
         RAW_ROOT / (target.replace("\\", "/").lstrip("/") + ".md"),
     ):
@@ -427,8 +429,8 @@ def load_harrier_lance_index() -> dict[str, Any]:
 def _classify_row_group(rel_path: str) -> str:
     p = rel_path.replace("\\", "/")
     name = p.split("/")[-1]
-    # [[921-700.ruskill]] - 규칙 스킬
-    if "/921-700.ruskill/" in p or name.startswith(",.ruskill."):
+    # [[921-800.ruskill]] - 규칙 스킬
+    if "/921-800.ruskill/" in p.lower() or "/921-700.ruskill/" in p.lower() or name.startswith(",.ruskill."):
         return "rule"
     # [[921.skill]] - 스킬 프롬프트
     if ("/" + _fid_name("vxfigvmar0", fallback="921.skill") + "/") in p or name.startswith((",.cskill.", ",.taskill.", ",.txskill.", ",.corskill.", ",.wfskill.")):
@@ -460,11 +462,11 @@ _HARNESS_KO_EN_MAP: dict[str, tuple[str, ...]] = {
     "규칙": ("ruskill", "rule", "ssot"),
     "스킬": ("skill", "cskill", "taskill", "corskill", "wfskill", "ruskill"),
     "아웃링크": ("outlink", "ids_outlink", "houtlink", "graph"),
-    "그래프": ("graph", "color-and-map", "outlink", _fid_rel("2qyjuircti", fallback="500.hub")),
-    "맵": ("map", "color-and-map", _fid_rel("2qyjuircti", fallback="500.hub")),
-    "홈페이지": (_fid_rel("2qyjuircti", fallback="500.hub"), "home", "sync-dashboard", "hub"),
-    "대시보드": (_fid_rel("2qyjuircti", fallback="500.hub"), "home", "today", "sync-dashboard"),
-    "허브": (_fid_rel("2qyjuircti", fallback="500.hub"), "home", "today", "projects", "domains", "knowledge"),
+    "그래프": ("graph", "color-and-map", "outlink", _fid_rel("2qyjuircti", fallback="500.Hub")),
+    "맵": ("map", "color-and-map", _fid_rel("2qyjuircti", fallback="500.Hub")),
+    "홈페이지": (_fid_rel("2qyjuircti", fallback="500.Hub"), "home", "sync-dashboard", "hub"),
+    "대시보드": (_fid_rel("2qyjuircti", fallback="500.Hub"), "home", "today", "sync-dashboard"),
+    "허브": (_fid_rel("2qyjuircti", fallback="500.Hub"), "home", "today", "projects", "domains", "knowledge"),
     "일정": ("schedule", "calendar", "plan", "routine"),
     "위키": ("llm-wiki", "wiki", _fid_name("sg9mc0ekak", fallback="940.llm-wiki"), _fid_name("llmwikikb1", fallback="942.wiki"), "twiki"),
     "벡터": ("lancedb", "harrier", "embedding", "vector", "npz"),
@@ -840,7 +842,11 @@ def infer_spec_for_file(target_path: Path, text: str | None = None, use_decider:
     if text is None:
         text = target_path.read_text(encoding="utf-8", errors="ignore") if target_path.is_file() else ""
     name = target_path.name
-    is_rule = "921-700.ruskill" in target_path.parts or name.startswith(",.ruskill.")
+    is_rule = (
+        "921-800.ruskill" in target_path.parts
+        or "921-700.ruskill" in target_path.parts
+        or name.startswith(",.ruskill.")
+    )
 
     rels = infer_relations_for_file(target_path, text=text, use_decider=use_decider)
     code_entries = [c.split("#")[0].strip().strip('"') for c in rels["code_id"][:3]]
@@ -1038,7 +1044,8 @@ def classify_vault_note(title_or_path: str, body: str = "", use_decider: bool = 
             "target_folder": folder,
             "raw_target_folder": (
                 folder
-                if folder == _fid_rel("2qyjuircti", fallback="500.hub") or folder.startswith((_fid_rel("2qyjuircti", fallback="500.hub") + "/"))
+                if folder.lower() in {_fid_rel("2qyjuircti", fallback="500.Hub").lower(), "500.hub"}
+                or folder.lower().startswith((_fid_rel("2qyjuircti", fallback="500.Hub").lower() + "/", "500.hub/"))
                 else (tax_res.get("raw_target_folder") or (f"{_fid_rel('llmwikiraw', fallback='900.maintenance/940.llm-wiki/941.raw')}/{folder}" if folder else ""))
             ),
             "confidence": tax_res.get("confidence", 0.0),
@@ -1061,8 +1068,8 @@ def classify_vault_note(title_or_path: str, body: str = "", use_decider: bool = 
         "personality": ["s_sci", "soc"],
         "category": ["114.social-science"],
         "tags": ["social-science/sociology"],
-        "target_folder": _fid_rel("114-007soc", fallback="100.vault/110.science/114.social-science/114-018.soc"),
-        "raw_target_folder": (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("114-007soc", fallback="100.vault/110.science/114.social-science/114-018.soc"))),
+        "target_folder": _fid_rel("114-007soc", fallback="100.Atlas/110.Science/114.Social-science/114-018.soc"),
+        "raw_target_folder": (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("114-007soc", fallback="100.Atlas/110.Science/114.Social-science/114-018.soc"))),
         "ids_outlink": outlinks,
         "top_harrier_matches": [
             {"stem": r["stem"], "hybrid_score": r["hybrid_score"], "decider_prob": r.get("decider_prob")}
@@ -1203,10 +1210,10 @@ def autofill_file(target: str, apply: bool = False, use_decider: bool = True) ->
 
 def scan_and_autofill_inbox(apply: bool = False, use_decider: bool = False) -> dict[str, Any]:
     """
-    Scan `000.inbox/*.md` and `921.skill/**/*.md` (when `ids_outlink` is empty)
+    Scan `000.Inbox/*.md` and `921.skill/**/*.md` (when `ids_outlink` is empty)
     and automatically populate `ids_outlink` (`- "<file_id>"  # <stem>`) and classify inbox notes.
     """
-    inbox_dir = VAULT / _fid_rel("7axvmt6wzn", fallback="000.inbox")
+    inbox_dir = VAULT / _fid_rel("7axvmt6wzn", fallback="000.Inbox")
     updated_files: list[str] = []
     classified_inbox: list[dict[str, Any]] = []
 
@@ -1264,7 +1271,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ol.add_argument("--fast", action="store_true", help="Skip HTTP OpenDecider call (use Harrier+LanceDB hybrid only)")
 
     # [[921.skill]] - 스킬 프롬프트
-    p_ia = sub.add_parser("inbox-auto", help="Auto-classify 000.inbox/*.md and autofill missing ids_outlink across inbox & 921.skill")
+    p_ia = sub.add_parser("inbox-auto", help="Auto-classify 000.Inbox/*.md and autofill missing ids_outlink across inbox & 921.skill")
     p_ia.add_argument("--apply", action="store_true")
     p_ia.add_argument("--fast", action="store_true", help="Use fast Harrier+LanceDB hybrid mode")
 

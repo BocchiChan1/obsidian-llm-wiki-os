@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "schemaVersion": "2.0.0",
-  "hubFolder": "500.hub",
+  "schemaVersion": "3.0.0",
+  "hubFolder": "500.Hub",
   "theme": {
     "id": "warm-obsidian-bento",
     "mode": "dark",
@@ -24,11 +24,11 @@
     }
   },
   "portals": [
-    { "id": "home", "file": "500.hub/home.md", "label": "Home" },
-    { "id": "today", "file": "500.hub/today.md", "label": "Today" },
-    { "id": "projects", "file": "500.hub/projects.md", "label": "Projects" },
-    { "id": "spaces", "file": "500.hub/spaces.md", "label": "Spaces" },
-    { "id": "knowledge", "file": "500.hub/knowledge.md", "label": "Knowledge" }
+    { "id": "home", "file": "500.Hub/home.md", "label": "Home" },
+    { "id": "today", "file": "500.Hub/today.md", "label": "Today" },
+    { "id": "projects", "file": "500.Hub/projects.md", "label": "Projects" },
+    { "id": "spaces", "file": "500.Hub/spaces.md", "label": "Spaces" },
+    { "id": "knowledge", "file": "500.Hub/knowledge.md", "label": "Knowledge" }
   ],
   "homeLayoutOrder": [
     {
@@ -99,11 +99,11 @@
       "component": "vsh-domain-grid",
       "columns": 6,
       "domains": [
-        { "code": "000", "folder": "000.inbox", "title": "Inbox" },
-        { "code": "100", "folder": "100.vault", "title": "Knowledge Library" },
-        { "code": "200", "folder": "200.plan", "title": "Plan & Workpaper" },
-        { "code": "300", "folder": "300.areas", "title": "Projects & Domains" },
-        { "code": "400", "folder": "400.resource", "title": "Resources & Outbox" },
+        { "code": "000", "folder": "000.Inbox", "title": "Inbox" },
+        { "code": "100", "folder": "100.Atlas", "title": "Atlas Knowledge Library" },
+        { "code": "200", "folder": "200.Docket", "title": "Docket & Drafts" },
+        { "code": "300", "folder": "300.Field", "title": "Field & Spaces" },
+        { "code": "400", "folder": "400.Archive", "title": "Archive & Publish" },
         { "code": "900", "folder": "900.maintenance", "title": "Kernel & LLM-Wiki" }
       ]
     },
@@ -123,6 +123,7 @@
     "R-UI-01": "Explicit button appearance/box-shadow/background reset for every interactive button.",
     "R-UI-04": "Zero backdrop-filter across desktop and mobile stylesheets.",
     "R-VSH-SCROLL-01": "Never apply display:none !important to preview siblings; use flow-preserving 0px collapse.",
-    "R-VSH-STARTUP-01": "Never force rerender(true) on an already-mounted .vsh-root container."
+    "R-VSH-STARTUP-01": "Never force rerender(true) on an already-mounted .vsh-root container.",
+    "R-VSH-BLANK-GUARD-01": "Scope portal-only hiding CSS with :has(.vsh-portal-block .vsh-root) and wrap render() in try/catch so non-portal notes never render blank."
   }
 }

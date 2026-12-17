@@ -134,11 +134,12 @@ OSS_INSTALL_RE = re.compile(
     re.I,
 )
 L1_AGENTS = (
-    _fid_rel("7axvmt6wzn", fallback="000.inbox"),
-    _fid_rel("dttqnjmvhe", fallback="100.vault"),
-    _fid_rel("mtaxz5crmo", fallback="200.plan"),
-    _fid_rel("sybellfmak", fallback="300.areas"),
-    _fid_rel("ibfhlxj8se", fallback="400.resource"),
+    _fid_rel("7axvmt6wzn", fallback="000.Inbox"),
+    _fid_rel("dttqnjmvhe", fallback="100.Atlas"),
+    _fid_rel("mtaxz5crmo", fallback="200.Docket"),
+    _fid_rel("sybellfmak", fallback="300.Field"),
+    _fid_rel("ibfhlxj8se", fallback="400.Archive"),
+    _fid_rel("2qyjuircti", fallback="500.Hub"),
     _fid_rel("q0xak1fez2", fallback="900.maintenance"),
     ".agents",
 )
@@ -305,7 +306,7 @@ def _chat_intercept_hit(path: str, content: str, command: str) -> str | None:
 
 def _is_skill_or_baking(path: str) -> bool:
     low = (path or "").replace("\\", "/").lower()
-    if any(tok in low for tok in ("921-300.corskill", "921-700.ruskill", "921-900.log", "blunders", "mistake")):
+    if any(tok in low for tok in ("921-300.corskill", "921-500.utrskill", "921-800.ruskill", "921-700.ruskill", "921-900.log", "blunders", "mistake")):
         return False
     # [[921.skill]] - 스킬 프롬프트
     return ("/" + _fid_name("vxfigvmar0", fallback="921.skill") + "/") in low or ("/" + _fid_name("bakingfldr", fallback="922.baking") + "/") in low

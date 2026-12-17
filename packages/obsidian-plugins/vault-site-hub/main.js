@@ -8,6 +8,55 @@ function _folderNoteFromRel(rel) {
   return rel + '/' + name + '.md';
 }
 
+function vshPathStartsWithCi(pathStr, ...prefixes) {
+  const low = String(pathStr || '').replace(/\\/g, '/').toLowerCase();
+  for (let i = 0; i < prefixes.length; i += 1) {
+    const pfx = String(prefixes[i] || '').replace(/\\/g, '/').toLowerCase();
+    if (!pfx) continue;
+    if (pfx.endsWith('/')) {
+      if (low.startsWith(pfx)) return true;
+    } else if (low === pfx || low.startsWith(pfx + '/')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function vshPathIncludesCi(pathStr, needle) {
+  const low = String(pathStr || '').replace(/\\/g, '/').toLowerCase();
+  const n = String(needle || '').replace(/\\/g, '/').toLowerCase();
+  return Boolean(n && low.includes(n));
+}
+
+function vshGetDomainCountCi(domainCounts, rel) {
+  if (!domainCounts || !rel) return 0;
+  if (typeof domainCounts[rel] === 'number') return domainCounts[rel];
+  const low = String(rel).toLowerCase();
+  if (typeof domainCounts[low] === 'number') return domainCounts[low];
+  let total = 0;
+  for (const [k, v] of Object.entries(domainCounts)) {
+    if (String(k).toLowerCase() === low && typeof v === 'number') total += v;
+  }
+  return total;
+}
+
+function vshGetAbstractFileByPathCi(vault, relPath) {
+  if (!vault || !relPath) return null;
+  const direct = typeof vault.getAbstractFileByPath === 'function' ? vault.getAbstractFileByPath(relPath) : null;
+  if (direct) return direct;
+  const targetLow = String(relPath).replace(/\\/g, '/').toLowerCase();
+  if (typeof vault.getFiles === 'function') {
+    const files = vault.getFiles() || [];
+    for (let i = 0; i < files.length; i += 1) {
+      const f = files[i];
+      if (f && f.path && String(f.path).replace(/\\/g, '/').toLowerCase() === targetLow) {
+        return f;
+      }
+    }
+  }
+  return null;
+}
+
 const RAW_PREFIX = '900.maintenance/940.llm-wiki/941.raw' + '/';
 const SEMESTER_START_MS = Date.UTC(2026, 8, 1); // 2026-09-01
 const KST_OFFSET_MS = 9 * 3600000;
@@ -86,12 +135,12 @@ const FALLBACK_ICON_SVG =
   '</svg>';
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: 'layout-dashboard', path: '500.hub' + '/home.md' },
-  { id: 'today', label: 'Today', icon: 'zap', path: '500.hub' + '/today.md' },
-  { id: 'projects', label: 'Projects', icon: 'graduation-cap', path: '500.hub' + '/projects.md' },
-  { id: 'spaces', label: 'Spaces', icon: 'compass', path: '500.hub' + '/spaces.md' },
-  { id: 'knowledge', label: 'Knowledge', icon: 'layers', path: '500.hub' + '/knowledge.md' },
-  { id: 'outbox', label: 'Outbox', icon: 'package-check', path: _folderNoteFromRel('400.resource/480.outbox') },
+  { id: 'home', label: 'Home', icon: 'layout-dashboard', path: '500.Hub' + '/home.md' },
+  { id: 'today', label: 'Today', icon: 'zap', path: '500.Hub' + '/today.md' },
+  { id: 'projects', label: 'Projects', icon: 'graduation-cap', path: '500.Hub' + '/projects.md' },
+  { id: 'spaces', label: 'Spaces', icon: 'compass', path: '500.Hub' + '/spaces.md' },
+  { id: 'knowledge', label: 'Knowledge', icon: 'layers', path: '500.Hub' + '/knowledge.md' },
+  { id: 'outbox', label: 'Publish', icon: 'package-check', path: _folderNoteFromRel('400.Archive/480.Publish') },
   { id: 'system', label: 'System', icon: 'sliders-horizontal', path: _folderNoteFromRel('900.maintenance') },
 ];
 
@@ -1272,7 +1321,7 @@ function filterHomeRecentFeed(recentContentFiles, nowMs = Date.now()) {
     const logical = String(it.logical || it.path || '');
     const name = String(it.name || '');
     const isTimelineTasknote =
-      logical.startsWith('200.plan/230.timeline/') &&
+      vshPathStartsWithCi(logical, '200.Docket/230.Timeline/') &&
       (name.startsWith(',tasknote;') || logical.includes('/,tasknote;'));
     if (isTimelineTasknote) {
       const expMs = extractVshCanonicalFileDateMs(it);
@@ -1844,9 +1893,9 @@ function vshIsModuleEligible(mode, logicalFolder, policy, phi) {
   const logical = vshToLogicalRel(logicalFolder || '');
   const pid = (policy && policy.id) || '';
   const [rhoPmest, , rhoCode, rhoSkill, rhoTemporal, rhoAudio, rhoVisual, , rhoSub] = phi;
-  const isPureKnowledge = logical.startsWith('100.vault') || pid === 'knowledge-ref';
-  const isMaint = logical.startsWith('900.maintenance') || pid === 'system-maint';
-  const isTimelineOrRoutine = /^200\.plan\/(?:210\.routine|230\.timeline)(?:\/|$)/.test(logical);
+  const isPureKnowledge = vshPathStartsWithCi(logical, '100.Atlas') || pid === 'knowledge-ref';
+  const isMaint = vshPathStartsWithCi(logical, '900.maintenance') || pid === 'system-maint';
+  const isTimelineOrRoutine = /^200\.docket\/(?:210\.routine|230\.timeline)(?:\/|$)/i.test(logical);
 
   if (mode === 'course' || mode === 'week') {
     if (isPureKnowledge || isMaint) return false;
@@ -1862,8 +1911,8 @@ function vshIsModuleEligible(mode, logicalFolder, policy, phi) {
   if (mode === 'matter-topic' || mode === 'energy-action') return rhoPmest >= 0.40;
   if (mode === 'method-role') return rhoPmest >= 0.40 || logical.includes('410-004.md');
   if (mode === 'time-period') return rhoTemporal >= 0.40 || rhoAudio >= 0.50 || rhoVisual >= 0.50 || logical.includes('logs');
-  if (mode === 'plan-kind') return logical.startsWith('200.plan') || pid === 'plan-hub' || pid === 'routine-daily';
-  if (mode === 'recency') return logical.startsWith('000.inbox') || pid === 'inbox-gateway';
+  if (mode === 'plan-kind') return vshPathStartsWithCi(logical, '200.Docket') || pid === 'plan-hub' || pid === 'routine-daily';
+  if (mode === 'recency') return vshPathStartsWithCi(logical, '000.Inbox') || pid === 'inbox-gateway';
   if (mode === 'ext') return true;
   return false;
 }
@@ -1926,7 +1975,7 @@ function vshExtractFacetKey(it, mode, ctx) {
     return tok;
   }
   if (mode === 'discipline') {
-    if (logical.startsWith('100.vault/')) {
+    if (vshPathStartsWithCi(logical, '100.Atlas/')) {
       const fk = extractVaultDiscipline(logical);
       const slug = fk.replace(/^\d+(?:-\d+)?\./, '').toLowerCase();
       if (slug && slug !== 'general') return slug;
@@ -3357,7 +3406,7 @@ function isHubOrFolderPortalFile(fileOrPath, app) {
   const p = String(file.path).replace(/\\/g, '/');
   const ext = String(file.extension || (p.includes('.') ? p.split('.').pop() : '')).toLowerCase();
   if (ext !== 'md') return false;
-  if (p.startsWith('500.hub/')) return true;
+  if (vshPathStartsWithCi(p, '500.Hub/')) return true;
 
   const parts = p.split('/');
   const fileName = file.name || parts[parts.length - 1] || '';
@@ -3388,7 +3437,7 @@ function isViewTrackablePath(filePath, fileName, ext, structural, size) {
   if (!filePath || ext !== 'md' || structural) return false;
   if (typeof size === 'number' && size <= 0) return false;
   if (isIgnoredChurnPath(filePath)) return false;
-  if (filePath.startsWith('500.hub/')) return false;
+  if (vshPathStartsWithCi(filePath, '500.Hub/')) return false;
   if (filePath.startsWith('900.maintenance/')) {
     if (!filePath.startsWith(RAW_PREFIX)) return false;
   }
@@ -3398,7 +3447,7 @@ function isViewTrackablePath(filePath, fileName, ext, structural, size) {
 
 function isCorePlanLogicalPath(logical, fileName) {
   if (!logical) return false;
-  if (logical.startsWith('200.plan/220.tasks/221.workpaper/')) return true;
+  if (vshPathStartsWithCi(logical, '200.Docket/220.Work/222.Drafts/')) return true;
   const low = (fileName || '').toLowerCase();
   if (
     low === ',tasks;;daily.md' ||
@@ -3414,11 +3463,11 @@ function isCorePlanLogicalPath(logical, fileName) {
 
 function isBulkAutoMd(logical, fileName, fm, todayUtcMs) {
   if (!logical || !fileName || !fileName.toLowerCase().endsWith('.md')) return false;
-  if (logical.includes('321.media/') || fileName.toLowerCase().endsWith('.recommend.md')) {
+  if (vshPathIncludesCi(logical, '321.Media/') || fileName.toLowerCase().endsWith('.recommend.md')) {
     return true;
   }
   const low = fileName.toLowerCase();
-  if (low.startsWith(',tasknote;') && logical.startsWith('200.plan/230.timeline/')) {
+  if (low.startsWith(',tasknote;') && vshPathStartsWithCi(logical, '200.Docket/230.Timeline/')) {
     const status = fm && fm.status ? String(fm.status).toLowerCase() : 'open';
     const archived = fm && fm.archived ? String(fm.archived).toLowerCase() : 'false';
     if (['cancelled', 'done', 'closed'].includes(status) || archived === 'true' || low.endsWith('.cancelled.md')) {
@@ -3855,17 +3904,20 @@ function scoreVshSpeChanNoise(item, folderStats, modelOverride, nowMs) {
 
 function detectFolderNatureContext(logical) {
   const low = String(logical || '').toLowerCase();
-  if (/(?:^|\/)(?:430\.assets|images|gallery)(?:\/|$)/.test(low)) {
+  if (/(?:^|\/)(?:420\.visuals|423\.gallery|430\.assets|images|gallery)(?:\/|$)/.test(low)) {
     return 'image-gallery';
   }
   if (/(?:^|\/)(?:420-003\.media|410-005\.audio|audio|recordings)(?:\/|$)/.test(low)) {
     return 'audio';
   }
   if (
-    low.startsWith('200.plan/220.tasks/221.workpaper/') ||
-    low.startsWith('400.resource/480.outbox/') ||
-    low.startsWith('400.resource/410.documents/') ||
-    low.startsWith('300.areas/310.projects/')
+    vshPathStartsWithCi(
+      low,
+      '200.Docket/220.Work/222.Drafts/',
+      '400.Archive/480.Publish/',
+      '400.Archive/410.Library/',
+      '300.Field/310.Focus/311.Projects/'
+    )
   ) {
     return 'work';
   }
@@ -4397,7 +4449,7 @@ function sortFileItems(list, sortBy, sortDir = 'desc', shortenPmest = false, sor
 }
 
 /* ============================================================================
-   100.VAULT HYBRID AI RANDOM DISCOVERY ENGINE (LAYER 1 INSTANT + LAYER 2 OLLAMA)
+   100.ATLAS HYBRID AI RANDOM DISCOVERY ENGINE (LAYER 1 INSTANT + LAYER 2 OLLAMA)
    ============================================================================ */
 const VAULT_DISCIPLINE_LABELS = {
   astro: '천문학',
@@ -4477,7 +4529,7 @@ function extractVaultDiscipline(logical) {
   const rel = String(logical || '').replace(/^\/+/, '');
   const segs = rel.split('/');
   const dirs = segs.length > 1 ? segs.slice(0, -1) : [];
-  if (dirs[0] === '100.vault') {
+  if (dirs[0] && dirs[0].toLowerCase() === '100.atlas') {
     if (dirs.length >= 4 && /^11[1-4]\./.test(dirs[2])) {
       return dirs[3];
     }
@@ -4746,7 +4798,7 @@ async function runLocalOllamaCuration(candidates, topViewedItems) {
     .join('\n');
 
   const prompt =
-    `당신은 옵시디언 지식 아카이브(100.vault) 학습 큐레이터입니다.\n` +
+    `당신은 옵시디언 지식 아카이브(100.Atlas) 학습 큐레이터입니다.\n` +
     `사용자가 자주 본 주제: ${viewedSummary}\n` +
     `아래 저조회(잘 안 본) 노트 후보 중 서로 다른 분야가 골고루 섞이도록 6~8개를 고르고, 각 노트를 오늘 읽어보면 좋은 이유를 한국어 한 줄(22자 이내)로 작성하세요.\n` +
     `반드시 순수 JSON 형식으로만 답하세요: {"picks":[{"idx":1,"reason":"짧은 한국어 추천 이유"}]}\n\n` +
@@ -5088,16 +5140,16 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       newLeaf = this.shouldOpenInNewTab(evOrNewLeaf, isFileAction);
     }
 
-    let f = app.vault.getAbstractFileByPath(targetPath);
+    let f = vshGetAbstractFileByPathCi(app.vault, targetPath);
     if (!f && !targetPath.startsWith(RAW_PREFIX)) {
-      f = app.vault.getAbstractFileByPath(RAW_PREFIX + targetPath);
+      f = vshGetAbstractFileByPathCi(app.vault, RAW_PREFIX + targetPath);
     }
     if (!f) {
       const clean = targetPath.replace(/\/+$/, '');
       const seg = clean.split('/').pop();
       f =
-        app.vault.getAbstractFileByPath(`${clean}/${seg}.md`) ||
-        app.vault.getAbstractFileByPath(`${RAW_PREFIX}${clean}/${seg}.md`);
+        vshGetAbstractFileByPathCi(app.vault, `${clean}/${seg}.md`) ||
+        vshGetAbstractFileByPathCi(app.vault, `${RAW_PREFIX}${clean}/${seg}.md`);
     }
 
     const leafArg = splitRight ? 'split' : newLeaf ? 'tab' : false;
@@ -5194,21 +5246,68 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     }
   }
 
+  _releaseHostClassesOnError() {
+    try {
+      if (this._portalBlockEl) {
+        const hasLivePortalRoot =
+          typeof this._portalBlockEl.querySelector === 'function' &&
+          Boolean(this._portalBlockEl.querySelector('.vsh-root'));
+        if (!hasLivePortalRoot && this._portalBlockEl.classList) {
+          this._portalBlockEl.classList.remove('vsh-portal-block');
+        }
+      }
+      if (this._hostView && (!this._hostView.querySelector || !this._hostView.querySelector('.vsh-root'))) {
+        if (typeof this._hostView.removeClass === 'function') {
+          this._hostView.removeClass('vsh-hosted-page');
+        } else if (this._hostView.classList) {
+          this._hostView.classList.remove('vsh-hosted-page');
+        }
+      }
+    } catch (_e) { /* ignore */ }
+  }
+
   render() {
     const root = this.containerEl;
-    root.empty();
-    const wrap = root.createDiv({ cls: 'vsh-root' });
+    if (!root) return;
+    // Blank-Page Root Guard (R-VSH-BLANK-GUARD-01): wrap portal render() in try/catch
+    // so an unexpected runtime error NEVER traps the note behind a blank hidden view.
+    try {
+      root.empty();
+      const wrap = root.createDiv({ cls: 'vsh-root' });
 
-    const portal = this.portal;
-    const folderRel = this.folderRel;
+      const portal = this.portal;
+      const folderRel = this.folderRel;
 
-    this.renderNavbar(wrap, portal, folderRel);
-    if (!portal && folderRel) {
-      this.renderBreadcrumbs(wrap, folderRel);
+      this.renderNavbar(wrap, portal, folderRel);
+      if (!portal && folderRel) {
+        this.renderBreadcrumbs(wrap, folderRel);
+      }
+
+      const bodyHost = wrap.createDiv({ cls: 'vsh-body-host' });
+      this.renderBody(bodyHost, portal, folderRel);
+    } catch (err) {
+      try {
+        if (typeof console !== 'undefined' && typeof console.error === 'function') {
+          console.error('[vault-site-hub] portal render error:', err);
+        }
+        root.empty();
+        this._releaseHostClassesOnError();
+        const fb = root.createDiv({ cls: 'vsh-render-fallback' });
+        const head = fb.createDiv({ cls: 'vsh-render-fallback-head' });
+        head.createSpan({ text: 'Vault Site Hub — Portal render fallback (underlying note preserved)' });
+        const retryBtn = head.createEl('button', { cls: 'vsh-btn', text: 'Retry' });
+        retryBtn.addEventListener('click', () => {
+          this.render();
+          this._attachHostClasses();
+        });
+        fb.createDiv({
+          cls: 'vsh-render-fallback-msg',
+          text: String(err && err.message ? err.message : err || 'Unknown render error'),
+        });
+      } catch (_fallbackErr) {
+        this._releaseHostClassesOnError();
+      }
     }
-
-    const bodyHost = wrap.createDiv({ cls: 'vsh-body-host' });
-    this.renderBody(bodyHost, portal, folderRel);
   }
 
   triggerFilterRefresh(wrap, portal, folderRel) {
@@ -5232,13 +5331,13 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     mark.innerHTML = BRAND_MARK_SVG;
     brand.createSpan({ cls: 'vsh-brand-text', text: 'SPACE' });
     brand.createSpan({ cls: 'vsh-brand-tag', text: 'HUB' });
-    this.bindClickOpen(brand, '500.hub' + '/home.md', false);
+    this.bindClickOpen(brand, '500.Hub' + '/home.md', false);
 
     for (const item of NAV_ITEMS) {
       const isAct =
         (portal && (portal === item.id || (item.id === 'projects' && portal === 'university'))) ||
-        (!portal && item.id === 'outbox' && folderRel.startsWith('400.resource/480.outbox')) ||
-        (!portal && item.id === 'system' && folderRel.startsWith('900.maintenance'));
+        (!portal && item.id === 'outbox' && vshPathStartsWithCi(folderRel, '400.Archive/480.Publish')) ||
+        (!portal && item.id === 'system' && vshPathStartsWithCi(folderRel, '900.maintenance'));
       const btn = left.createEl('button', {
         cls: 'vsh-nav-item' + (isAct ? ' is-active' : ''),
       });
@@ -5354,7 +5453,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     const bar = wrap.createDiv({ cls: 'vsh-breadcrumbs' });
     const homeCrumb = bar.createSpan({ cls: 'vsh-crumb' });
     renderIcon(homeCrumb, 'home', 'is-xs');
-    const hubRel = '500.hub';
+    const hubRel = '500.Hub';
     homeCrumb.createSpan({ text: hubRel });
     this.bindClickOpen(homeCrumb, hubRel + '/home.md', false);
 
@@ -5392,7 +5491,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
   }
 
   /* ========================================================================
-     PORTAL 1: 500.hub/home.md (Architectural Command Center)
+     PORTAL 1: 500.Hub/home.md (Architectural Command Center)
      ======================================================================== */
   renderHomePortal(host, snap) {
     const k = kstNowParts();
@@ -5417,14 +5516,14 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     tRow.createEl('h2', { cls: 'vsh-hero-title', text: `${greet}` });
     hLeft.createEl('p', {
       cls: 'vsh-hero-sub',
-      text: '전체 볼트 지식 · 핵심 프로젝트 타임라인 · 검증 산출물(480.outbox) · 관심 스페이스를 단일 Bento 인터페이스로 제어합니다.',
+      text: '전체 볼트 지식(100.Atlas) · 핵심 프로젝트 타임라인(200.Docket) · 검증 산출물(480.Publish) · 관심 스페이스(300.Field)를 단일 Bento 인터페이스로 제어합니다.',
     });
 
     const hRight = hero.createDiv({ cls: 'vsh-hero-actions' });
     const btnToday = hRight.createEl('button', { cls: 'vsh-btn is-primary' });
     renderIcon(btnToday, 'zap');
     btnToday.createSpan({ text: '오늘 루틴 실행기' });
-    const hubRel = '500.hub';
+    const hubRel = '500.Hub';
     this.bindClickOpen(btnToday, snap.todayRoutinePath || (hubRel + '/today.md'), true);
 
     const btnWiki = hRight.createEl('button', { cls: 'vsh-btn' });
@@ -5477,23 +5576,23 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
         isFile: false,
       },
       {
-        label: '활성 작업지 (221)',
+        label: '활성 작업지 (222)',
         val: snap.workpaperCount.toLocaleString(),
-        foot: '진행 중 프로젝트 작업지',
+        foot: '222.Drafts 진행 중 작업지',
         icon: 'hammer',
         color: '#fbbf24',
         hairline: true,
-        go: _folderNoteFromRel('200.plan/220.tasks/221.workpaper'),
+        go: _folderNoteFromRel('200.Docket/220.Work/222.Drafts'),
         isFile: false,
       },
       {
         label: '최종 산출물 (480)',
         val: snap.outboxDeliverableCount.toLocaleString(),
-        foot: '480.outbox 검증 완료',
+        foot: '480.Publish 검증 완료',
         icon: 'package-check',
         color: '#34d399',
         hairline: true,
-        go: _folderNoteFromRel('400.resource/480.outbox'),
+        go: _folderNoteFromRel('400.Archive/480.Publish'),
         isFile: false,
       },
       {
@@ -5619,21 +5718,21 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     ticks.createSpan({ text: '23:40 SLEEP' });
 
 
-    const inboxRel = '000.inbox';
-    const vaultRel = '100.vault';
-    const planRel = '200.plan';
-    const areasRel = '300.areas';
-    const resRel = '400.resource';
+    const inboxRel = '000.Inbox';
+    const vaultRel = '100.Atlas';
+    const planRel = '200.Docket';
+    const areasRel = '300.Field';
+    const resRel = '400.Archive';
     const maintRel = '900.maintenance';
-    const wpRel = '200.plan/220.tasks/221.workpaper';
-    const outboxRel = '400.resource/480.outbox';
+    const wpRel = '200.Docket/220.Work/222.Drafts';
+    const outboxRel = '400.Archive/480.Publish';
     const wikiRel = '900.maintenance/940.llm-wiki/942.wiki';
 
     const qGrid = rightPanel.createDiv({ cls: 'vsh-quick-grid' });
     const quickItems = [
       { label: '000 · 수집함', icon: 'inbox', go: _folderNoteFromRel(inboxRel), isFile: false },
-      { label: '221 · 작업지', icon: 'hammer', go: _folderNoteFromRel(wpRel), isFile: false },
-      { label: '480 · 제출 정본', icon: 'package-check', go: _folderNoteFromRel(outboxRel), isFile: false },
+      { label: '222 · 작업지', icon: 'hammer', go: _folderNoteFromRel(wpRel), isFile: false },
+      { label: '480 · 출고 정본', icon: 'package-check', go: _folderNoteFromRel(outboxRel), isFile: false },
       { label: '942 · 위키 허브', icon: 'git-branch', go: _folderNoteFromRel(wikiRel), isFile: false },
     ];
     for (const qi of quickItems) {
@@ -5653,12 +5752,12 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
 
     const dGrid = host.createDiv({ cls: 'vsh-card-grid' });
     const domains = [
-      { idx: '01', icon: 'inbox', accent: '#e5be6a', title: '000.inbox · 수집 게이트웨이', desc: '외부 인박스 · 초기 수집 및 분류 대기열', count: snap.domainCounts[inboxRel] || 0, path: _folderNoteFromRel(inboxRel), badge: 'INBOX', art: '', scene: '' },
-      { idx: '02', icon: 'flask-conical', accent: '#818cf8', title: '100.vault · 영구 지식 아카이브', desc: '자연·형식·응용·사회과학 및 인문·전문직 영구 지식고', count: snap.domainCounts[vaultRel] || 0, path: _folderNoteFromRel(vaultRel), badge: 'VAULT', art: '', scene: '' },
-      { idx: '03', icon: 'calendar-clock', accent: '#34d399', title: '200.plan · 루틴 & 221.workpaper', desc: '데일리 루틴 · 건강/휴식 · TaskNote 타임라인 · 작업지', count: snap.domainCounts[planRel] || 0, path: _folderNoteFromRel(planRel), badge: 'PLAN', art: '', scene: '' },
-      { idx: '04', icon: 'compass', accent: '#fb7185', title: '300.areas · 프로젝트 & 도메인 스페이스', desc: '핵심 프로젝트(310.projects) · 도메인·실천 스페이스(320.domains)', count: snap.domainCounts[areasRel] || 0, path: _folderNoteFromRel(areasRel), badge: 'AREAS', art: '', scene: '' },
-      { idx: '05', icon: 'archive', accent: '#fbbf24', title: '400.resource & 480.outbox', desc: '참고 자료(410) · 원천 소스(420) · 에셋(430) · 최종 산출물(480)', count: snap.domainCounts[resRel] || 0, path: _folderNoteFromRel(resRel), badge: 'OUTBOX', art: '', scene: '' },
-      { idx: '06', icon: 'cpu', accent: '#d8b56c', title: '900.maintenance · 엔진 & 스킬', desc: '자동화 스크립트 · 프롬프트 스킬 · LLM-Wiki 엔진', count: snap.domainCounts[maintRel] || 0, path: _folderNoteFromRel(maintRel), badge: 'SYSTEM', art: '', scene: '' },
+      { idx: '01', icon: 'inbox', accent: '#e5be6a', title: '000.Inbox · 수집 게이트웨이', desc: '외부 인박스 · 초기 수집 및 분류 대기열', count: vshGetDomainCountCi(snap.domainCounts, inboxRel), path: _folderNoteFromRel(inboxRel), badge: 'INBOX', art: '', scene: '' },
+      { idx: '02', icon: 'flask-conical', accent: '#818cf8', title: '100.Atlas · 영구 지식 아카이브', desc: '자연·형식·응용·사회과학 및 인문·실천 영구 지식고', count: vshGetDomainCountCi(snap.domainCounts, vaultRel), path: _folderNoteFromRel(vaultRel), badge: 'ATLAS', art: '', scene: '' },
+      { idx: '03', icon: 'calendar-clock', accent: '#34d399', title: '200.Docket · 루틴 & 222.Drafts', desc: '데일리 루틴 · 건강/휴식 · TaskNote 타임라인 · 작업지', count: vshGetDomainCountCi(snap.domainCounts, planRel), path: _folderNoteFromRel(planRel), badge: 'DOCKET', art: '', scene: '' },
+      { idx: '04', icon: 'compass', accent: '#fb7185', title: '300.Field · 프로젝트 & 라운지 스페이스', desc: '핵심 프로젝트(310.Focus) · 미디어·문화·취미·실천(320.Lounge)', count: vshGetDomainCountCi(snap.domainCounts, areasRel), path: _folderNoteFromRel(areasRel), badge: 'FIELD', art: '', scene: '' },
+      { idx: '05', icon: 'archive', accent: '#fbbf24', title: '400.Archive & 480.Publish', desc: '라이브러리(410) · 비주얼(420) · 최종본(470) · 공개 출고(480)', count: vshGetDomainCountCi(snap.domainCounts, resRel), path: _folderNoteFromRel(resRel), badge: 'PUBLISH', art: '', scene: '' },
+      { idx: '06', icon: 'cpu', accent: '#d8b56c', title: '900.maintenance · 엔진 & 스킬', desc: '자동화 스크립트 · 프롬프트 스킬 · LLM-Wiki 엔진', count: vshGetDomainCountCi(snap.domainCounts, maintRel), path: _folderNoteFromRel(maintRel), badge: 'SYSTEM', art: '', scene: '' },
     ];
     for (const dm of domains) {
       const card = dGrid.createDiv({ cls: 'vsh-card' });
@@ -5704,13 +5803,13 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       if (this.activeTab === 'workpaper') {
         feed = curSnap.allFiles.filter(
           (it) =>
-            it.logical.startsWith('200.plan/220.tasks/221.workpaper/') &&
-            !it.logical.includes('/_superseded/') &&
+            vshPathStartsWithCi(it.logical, '200.Docket/220.Work/222.Drafts/') &&
+            !vshPathIncludesCi(it.logical, '/_superseded/') &&
             !it.structural
         );
       } else if (this.activeTab === 'outbox') {
         feed = curSnap.allFiles.filter(
-          (it) => it.logical.startsWith('400.resource/480.outbox/') && !it.structural
+          (it) => vshPathStartsWithCi(it.logical, '400.Archive/480.Publish/') && !it.structural
         );
       } else if (this.activeTab === 'topviews') {
         feed = curSnap.recentContentFiles.filter((it) => it.viewCount > 0);
@@ -5724,8 +5823,8 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
 
     for (const [tid, tlabel, ticon] of [
       ['all', '최근 수정 노트', 'file-text'],
-      ['workpaper', '활성 작업지 (221)', 'hammer'],
-      ['outbox', '최종 산출물 (480)', 'package-check'],
+      ['workpaper', '활성 작업지 (222)', 'hammer'],
+      ['outbox', '최종 출고 (480)', 'package-check'],
       ['topviews', '자주 본 노트', 'eye'],
     ]) {
       const b = tabs.createEl('button', {
@@ -6220,7 +6319,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
   }
 
   /* ========================================================================
-     PORTAL 2: 500.hub/today.md (Daily Time-Block & Routine Runner)
+     PORTAL 2: 500.Hub/today.md (Daily Time-Block & Routine Runner)
      ======================================================================== */
   renderTodayPortal(host, snap) {
     const k = kstNowParts();
@@ -6243,12 +6342,12 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     const b1 = hRight.createEl('button', { cls: 'vsh-btn is-primary' });
     renderIcon(b1, 'play');
     b1.createSpan({ text: '오늘 루틴 문서 열기' });
-    this.bindClickOpen(b1, snap.todayRoutinePath || _folderNoteFromRel('200.plan/210.routine/211.daily'), true);
+    this.bindClickOpen(b1, snap.todayRoutinePath || _folderNoteFromRel('200.Docket/210.Routine/211.Rest'), true);
 
     const b2 = hRight.createEl('button', { cls: 'vsh-btn' });
     renderIcon(b2, 'calendar');
     b2.createSpan({ text: '루틴 허브 열기' });
-    this.bindClickOpen(b2, _folderNoteFromRel('200.plan/210.routine'), false);
+    this.bindClickOpen(b2, _folderNoteFromRel('200.Docket/210.Routine'), false);
 
     const progPanel = host.createDiv({ cls: 'vsh-panel' });
     const pHead = progPanel.createDiv({ attr: { style: 'display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;' } });
@@ -6275,17 +6374,17 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     ticks.createSpan({ text: '23:40' });
 
     // 3-Card Daily Routine & Vitality Visual Strip
-    const healthRel = '200.plan/210.routine/213.health';
-    const dailyRel = '200.plan/210.routine/211.daily';
-    const wpRel = '200.plan/220.tasks/221.workpaper';
+    const healthRel = '200.Docket/210.Routine/213.Health';
+    const dailyRel = '200.Docket/210.Routine/211.Rest';
+    const wpRel = '200.Docket/220.Work/222.Drafts';
     const vitGrid = host.createDiv({ cls: 'vsh-card-grid' });
     const vitCards = [
-      { idx: '01', badge: 'HEALTH', scene: '', icon: 'heart-pulse', accent: '#34d399', title: '213.health · 식단 & 건강 관리', desc: '식사 · 영양 · 운동 · 스트레칭 · 수면위생 루틴 허브', art: '', path: _folderNoteFromRel(healthRel), prefix: healthRel + '/' },
-      { idx: '02', badge: 'DAILY', scene: '', icon: 'sun', accent: '#60a5fa', title: '211.daily · 일간 집중 루틴', desc: '핵심 일간 루틴 · 데일리 실행 체크리스트 아카이브', art: '', path: _folderNoteFromRel(dailyRel), prefix: dailyRel + '/' },
-      { idx: '03', badge: 'FOCUS', scene: '', icon: 'hammer', accent: '#fbbf24', title: '221.workpaper · 집중 작업지', desc: '진행 중 핵심 프로젝트 작업지 및 산출물 스튜디오', art: '', path: _folderNoteFromRel(wpRel), prefix: wpRel + '/' },
+      { idx: '01', badge: 'HEALTH', scene: '', icon: 'heart-pulse', accent: '#34d399', title: '213.Health · 식단 & 건강 관리', desc: '식사 · 영양 · 운동 · 스트레칭 · 수면위생 루틴 허브', art: '', path: _folderNoteFromRel(healthRel), prefix: healthRel + '/' },
+      { idx: '02', badge: 'ROUTINE', scene: '', icon: 'sun', accent: '#60a5fa', title: '211.Rest · 일간 휴식 & 루틴', desc: '핵심 일간 루틴 · 데일리 실행 체크리스트 아카이브', art: '', path: _folderNoteFromRel(dailyRel), prefix: dailyRel + '/' },
+      { idx: '03', badge: 'FOCUS', scene: '', icon: 'hammer', accent: '#fbbf24', title: '222.Drafts · 집중 작업지', desc: '진행 중 핵심 프로젝트 작업지 및 산출물 스튜디오', art: '', path: _folderNoteFromRel(wpRel), prefix: wpRel + '/' },
     ];
     for (const vc of vitCards) {
-      const cnt = snap.allFiles.filter((f) => !f.structural && f.logical.startsWith(vc.prefix)).length;
+      const cnt = snap.allFiles.filter((f) => !f.structural && vshPathStartsWithCi(f.logical, vc.prefix)).length;
       const card = vitGrid.createDiv({ cls: 'vsh-card' });
       const artUrl = this.plugin.getHubAssetUrl(vc.art);
       if (artUrl) {
@@ -6344,9 +6443,9 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     crTitle.createSpan({ text: '핵심 플래너 & 주기별 루틴 매트릭스' });
 
     const rawDir = '900.maintenance/940.llm-wiki/941.raw';
-    const tasksRel = '200.plan/220.tasks';
-    const timelineRel = '200.plan/230.timeline';
-    const routineRel = '200.plan/210.routine';
+    const tasksRel = '200.Docket/220.Work';
+    const timelineRel = '200.Docket/230.Timeline';
+    const routineRel = '200.Docket/210.Routine';
     const quickLinks = [
       ['repeat', '일간 반복 업무 (Daily Tasks)', `${rawDir}/${tasksRel}/,tasks;;daily.md`],
       ['calendar-days', '주간 동기화 업무 (Weekly Review)', `${rawDir}/${tasksRel}/,tasks;;weekly.md`],
@@ -6384,7 +6483,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
   }
 
   /* ========================================================================
-     PORTAL 3: 500.hub/projects.md (6-Track Projects & Study Command Portal)
+     PORTAL 3: 500.Hub/projects.md (6-Track Projects & Study Command Portal)
      ======================================================================== */
   renderUniversityPortal(host, snap) {
     const hero = host.createDiv({ cls: 'vsh-hero' });
@@ -6396,12 +6495,12 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     hLeft.createEl('h2', { cls: 'vsh-hero-title', text: '핵심 프로젝트 · 학습 트랙 커맨드 센터' });
     hLeft.createEl('p', {
       cls: 'vsh-hero-sub',
-      text: '원본 참고자료(410) · 진행 중 작업지(221.workpaper) · 검증 최종 산출물(480.outbox) 3-Tier 생애주기를 통합 제어합니다.',
+      text: '원본 참고자료(410.Library) · 진행 중 작업지(222.Drafts) · 검증 최종 출고(480.Publish) 3-Tier 생애주기를 통합 제어합니다.',
     });
-    const timelineRel = '200.plan/230.timeline';
-    const outboxRel = '400.resource/480.outbox';
-    const wpRel = '200.plan/220.tasks/221.workpaper';
-    const projRel = '300.areas/310.projects';
+    const timelineRel = '200.Docket/230.Timeline';
+    const outboxRel = '400.Archive/480.Publish';
+    const wpRel = '200.Docket/220.Work/222.Drafts';
+    const projRel = '300.Field/310.Focus/311.Projects';
     const hRight = hero.createDiv({ cls: 'vsh-hero-actions' });
     const bExam = hRight.createEl('button', { cls: 'vsh-btn is-primary' });
     renderIcon(bExam, 'calendar-clock');
@@ -6410,7 +6509,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
 
     const bOut = hRight.createEl('button', { cls: 'vsh-btn' });
     renderIcon(bOut, 'package-check');
-    bOut.createSpan({ text: '480.outbox 산출물' });
+    bOut.createSpan({ text: '480.Publish 출고' });
     this.bindClickOpen(bOut, _folderNoteFromRel(outboxRel), false);
 
     this.renderTaskCountdownSection(host, snap.upcomingTasks.slice(0, 8), '핵심 마일스톤 · 마감 실시간 카운트다운', 'timer');
@@ -6436,7 +6535,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       fTitle.empty();
       renderIcon(fTitle, 'folder-search');
       fTitle.createSpan({
-        text: selCourse ? `[${selCourse.name}] 활성 작업지 & 최종 산출물` : '전체 활성 작업지 (221.workpaper) & 최근 산출물',
+        text: selCourse ? `[${selCourse.name}] 활성 작업지 & 최종 출고` : '전체 활성 작업지 (222.Drafts) & 최근 출고',
       });
 
       resetMount.empty();
@@ -6455,14 +6554,12 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       let uniPool = curSnap.allFiles.filter(
         (f) =>
           !f.structural &&
-          (f.logical.startsWith(wpRel + '/') ||
-            f.logical.startsWith(outboxRel + '/') ||
-            f.logical.startsWith(projRel + '/'))
+          vshPathStartsWithCi(f.logical, wpRel + '/', outboxRel + '/', projRel + '/')
       );
       if (selCourse) {
         uniPool = uniPool.filter(
           (f) =>
-            f.logical.includes(`/${selCourse.slug}/`) ||
+            vshPathIncludesCi(f.logical, `/${selCourse.slug}/`) ||
             selCourse.tokens.some((tk) => f.nameLow.includes(tk) || f.nameLow.includes(selCourse.name.toLowerCase()))
         );
       }
@@ -6473,10 +6570,10 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     };
 
     for (const c of COURSES) {
-      const wpFiles = snap.allFiles.filter((f) => f.logical.startsWith(`${wpRel}/${c.slug}/`) && !f.structural);
+      const wpFiles = snap.allFiles.filter((f) => vshPathStartsWithCi(f.logical, `${wpRel}/${c.slug}/`) && !f.structural);
       const outFiles = snap.allFiles.filter(
         (f) =>
-          f.logical.startsWith(outboxRel + '/') &&
+          vshPathStartsWithCi(f.logical, outboxRel + '/') &&
           !f.structural &&
           c.tokens.some((tk) => f.nameLow.includes(tk) || f.nameLow.includes(c.name.toLowerCase()))
       );
@@ -6522,7 +6619,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
   }
 
   /* ========================================================================
-     PORTAL 4: 500.hub/spaces.md (Areas & Creative Spaces Lounge)
+     PORTAL 4: 500.Hub/spaces.md (Field & Creative Spaces Lounge)
      ======================================================================== */
   renderSpacesPortal(host, snap) {
     const hero = host.createDiv({ cls: 'vsh-hero' });
@@ -6531,28 +6628,28 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     const hLeft = hero.createDiv();
     const eye = hLeft.createDiv({ cls: 'vsh-hero-eyebrow' });
     eye.createSpan({ cls: 'vsh-status-dot' });
-    eye.createSpan({ text: 'AREAS · CREATIVE · HOBBIES · LIFE SPACES' });
+    eye.createSpan({ text: 'FIELD · CREATIVE · HOBBIES · LIFE SPACES' });
     hLeft.createEl('h2', { cls: 'vsh-hero-title', text: '관심 영역 · 창작 · 라이프 스페이스 라운지' });
     hLeft.createEl('p', {
       cls: 'vsh-hero-sub',
-      text: '300.areas 하위 프로젝트(310.projects)와 미디어·취미·실천 도메인(320.domains)을 단일 허브에서 탐색합니다.',
+      text: '300.Field 하위 포커스 프로젝트(310.Focus)와 미디어·문화·취미·실천 라운지(320.Lounge)를 단일 허브에서 탐색합니다.',
     });
-    const domainsRel = '300.areas/320.domains';
-    const projectsRel = '300.areas/310.projects';
-    const healthRel = '200.plan/210.routine/213.health';
-    const mediaRel = '300.areas/320.domains/321.media';
-    const hobbiesRel = '300.areas/320.domains/322.hobbies';
-    const practiceRel = '300.areas/320.domains/323.practice';
+    const domainsRel = '300.Field/320.Lounge';
+    const projectsRel = '300.Field/310.Focus/311.Projects';
+    const healthRel = '200.Docket/210.Routine/213.Health';
+    const mediaRel = '300.Field/320.Lounge/321.Media';
+    const hobbiesRel = '300.Field/320.Lounge/323.Hobbies';
+    const practiceRel = '300.Field/320.Lounge/324.Practice';
 
     const hRight = hero.createDiv({ cls: 'vsh-hero-actions' });
     const bProj = hRight.createEl('button', { cls: 'vsh-btn is-primary' });
     renderIcon(bProj, 'compass');
-    bProj.createSpan({ text: '310.projects 허브' });
+    bProj.createSpan({ text: '311.Projects 허브' });
     this.bindClickOpen(bProj, _folderNoteFromRel(projectsRel), false);
 
     const bSp = hRight.createEl('button', { cls: 'vsh-btn' });
     renderIcon(bSp, 'sparkles');
-    bSp.createSpan({ text: '320.domains 전체' });
+    bSp.createSpan({ text: '320.Lounge 전체' });
     this.bindClickOpen(bSp, _folderNoteFromRel(domainsRel), false);
 
     const spHead = host.createDiv({ cls: 'vsh-sec-head' });
@@ -6562,15 +6659,15 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
 
     const spGrid = host.createDiv({ cls: 'vsh-card-grid' });
     const spaceShowcase = [
-      { idx: '01', badge: 'PROJECTS', icon: 'rocket', accent: '#818cf8', title: '310.projects · 핵심 프로젝트', desc: '장기 목표, 사이드 프로젝트, 실천 트래킹 아카이브', path: _folderNoteFromRel(projectsRel), prefix: projectsRel + '/' },
-      { idx: '02', badge: 'HEALTH', icon: 'heart-pulse', accent: '#34d399', title: '213.health · 건강 & 루틴', desc: '식단 · 영양 · 운동 · 수면위생 및 컨디션 관리', path: _folderNoteFromRel(healthRel), prefix: healthRel + '/' },
-      { idx: '03', badge: 'MEDIA', icon: 'film', accent: '#fb7185', title: '321.media · 미디어 & 큐레이션', desc: '영상 · 아티클 · 다큐멘터리 · 여가 큐레이션 아카이브', path: _folderNoteFromRel(mediaRel), prefix: mediaRel + '/' },
-      { idx: '04', badge: 'HOBBIES', icon: 'palette', accent: '#a78bfa', title: '322.hobbies · 취미 & 관심사', desc: '음악, 독서, 크리에이티브 취미 및 개인 컬렉션', path: _folderNoteFromRel(hobbiesRel), prefix: hobbiesRel + '/' },
-      { idx: '05', badge: 'PRACTICE', icon: 'flame', accent: '#60a5fa', title: '323.practice · 실천 & 로그', desc: '데일리 실천 로그, 회고, 기술 연마 트래킹', path: _folderNoteFromRel(practiceRel), prefix: practiceRel + '/' },
-      { idx: '06', badge: 'DOMAINS', icon: 'layers', accent: '#fbbf24', title: '320.domains · 전체 도메인', desc: '모든 관심사 및 지속 도메인 노트를 한눈에 탐색', path: _folderNoteFromRel(domainsRel), prefix: domainsRel + '/' },
+      { idx: '01', badge: 'PROJECTS', icon: 'rocket', accent: '#818cf8', title: '311.Projects · 핵심 프로젝트', desc: '장기 목표, 사이드 프로젝트, 실천 트래킹 아카이브', path: _folderNoteFromRel(projectsRel), prefix: projectsRel + '/' },
+      { idx: '02', badge: 'HEALTH', icon: 'heart-pulse', accent: '#34d399', title: '213.Health · 건강 & 루틴', desc: '식단 · 영양 · 운동 · 수면위생 및 컨디션 관리', path: _folderNoteFromRel(healthRel), prefix: healthRel + '/' },
+      { idx: '03', badge: 'MEDIA', icon: 'film', accent: '#fb7185', title: '321.Media · 미디어 & 큐레이션', desc: '영상 · 아티클 · 다큐멘터리 · 여가 큐레이션 아카이브', path: _folderNoteFromRel(mediaRel), prefix: mediaRel + '/' },
+      { idx: '04', badge: 'HOBBIES', icon: 'palette', accent: '#a78bfa', title: '323.Hobbies · 취미 & 관심사', desc: '음악, 독서, 크리에이티브 취미 및 개인 컬렉션', path: _folderNoteFromRel(hobbiesRel), prefix: hobbiesRel + '/' },
+      { idx: '05', badge: 'PRACTICE', icon: 'flame', accent: '#60a5fa', title: '324.Practice · 실천 & 로그', desc: '데일리 실천 로그, 회고, 기술 연마 트래킹', path: _folderNoteFromRel(practiceRel), prefix: practiceRel + '/' },
+      { idx: '06', badge: 'LOUNGE', icon: 'layers', accent: '#fbbf24', title: '320.Lounge · 전체 라운지', desc: '모든 관심사 및 지속 라운지 노트를 한눈에 탐색', path: _folderNoteFromRel(domainsRel), prefix: domainsRel + '/' },
     ];
     for (const sc of spaceShowcase) {
-      const cnt = snap.allFiles.filter((f) => !f.structural && f.logical.startsWith(sc.prefix)).length;
+      const cnt = snap.allFiles.filter((f) => !f.structural && vshPathStartsWithCi(f.logical, sc.prefix)).length;
       const card = spGrid.createDiv({ cls: 'vsh-card' });
       const top = card.createDiv({ cls: 'vsh-card-top' });
       const left = top.createDiv({ cls: 'vsh-card-head-left' });
@@ -6594,9 +6691,9 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
 
     const tabs = sHead.createDiv({ cls: 'vsh-tabs' });
     const spaceCats = [
-      ['all', '전체 Areas', 'layout-grid'],
-      ['310.projects', 'Projects', 'rocket'],
-      ['320.domains', 'Domains', 'sparkles'],
+      ['all', '전체 Field', 'layout-grid'],
+      ['310.Focus', 'Focus', 'rocket'],
+      ['320.Lounge', 'Lounge', 'sparkles'],
     ];
 
     const tabBtns = [];
@@ -6606,10 +6703,10 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       resultsMount.empty();
       const curSnap = this.plugin.getSnapshot();
       let pool = curSnap.allFiles.filter(
-        (f) => !f.structural && f.logical.startsWith('300.areas/')
+        (f) => !f.structural && vshPathStartsWithCi(f.logical, '300.Field/')
       );
       if (this.activeTab !== 'all') {
-        pool = pool.filter((f) => f.logical.includes(`/${this.activeTab}/`));
+        pool = pool.filter((f) => vshPathIncludesCi(f.logical, `/${this.activeTab}/`));
       }
       this.renderFileTable(resultsMount, pool, {
         onControlChange: renderSpacesTable,
@@ -6636,7 +6733,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
   }
 
   /* ========================================================================
-     PORTAL 5: 500.hub/knowledge.md (46-Leaf Science & Knowledge Explorer)
+     PORTAL 5: 500.Hub/knowledge.md (46-Leaf Science & Knowledge Explorer)
      ======================================================================== */
   renderKnowledgePortal(host, snap) {
     const hero = host.createDiv({ cls: 'vsh-hero' });
@@ -6644,20 +6741,20 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     const hLeft = hero.createDiv();
     const eye = hLeft.createDiv({ cls: 'vsh-hero-eyebrow' });
     eye.createSpan({ cls: 'vsh-status-dot' });
-    eye.createSpan({ text: '100.VAULT · PMEST V2 + UDC ACADEMIC TAXONOMY' });
+    eye.createSpan({ text: '100.ATLAS · PMEST V2 + UDC ACADEMIC TAXONOMY' });
     hLeft.createEl('h2', { cls: 'vsh-hero-title', text: '학문 · 지식 아카이브 탐색기 (46개 정규 과학 리프)' });
     hLeft.createEl('p', {
       cls: 'vsh-hero-sub',
-      text: '110.과학(자연·형식·응용·사회) · 120.인문 · 130.원형과학 · 140.비학문 · 150.직업/전문기술 전 영역을 패싯별로 조회합니다.',
+      text: '110.Science(자연·형식·응용·사회) · 120.Humanities · 130.Protoscience · 140.Unproven · 150.Practice 전 영역을 패싯별로 조회합니다.',
     });
 
-    const natSciRel = '100.vault/110.science/111.natural-science';
-    const formSciRel = '100.vault/110.science/112.formal-science';
-    const appSciRel = '100.vault/110.science/113.applied-science';
-    const socSciRel = '100.vault/110.science/114.social-science';
-    const humRel = '100.vault/120.humanity';
-    const occRel = '100.vault/150.occupation';
-    const vaultRootRel = '100.vault';
+    const natSciRel = '100.Atlas/110.Science/111.Natural-science';
+    const formSciRel = '100.Atlas/110.Science/112.Formal-science';
+    const appSciRel = '100.Atlas/110.Science/113.Applied-science';
+    const socSciRel = '100.Atlas/110.Science/114.Social-science';
+    const humRel = '100.Atlas/120.Humanities';
+    const occRel = '100.Atlas/150.Practice';
+    const vaultRootRel = '100.Atlas';
     const _baseOf = (rel) => (rel ? rel.split('/').pop() : '');
 
     const pillars = [
@@ -6666,7 +6763,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       { idx: '03', id: _baseOf(appSciRel), icon: 'wrench', accent: '#34d399', title: '113. 응용과학 (13분과)', desc: '공학 · 의학 · 시스템공학 · 경영과학 · 건축', path: _folderNoteFromRel(appSciRel) },
       { idx: '04', id: _baseOf(socSciRel), icon: 'landmark', accent: '#fbbf24', title: '114. 사회과학 (19분과)', desc: '경제 · 심리 · 사회 · 법학 · 정치 · 교육학', path: _folderNoteFromRel(socSciRel) },
       { idx: '05', id: _baseOf(humRel), icon: 'scroll-text', accent: '#fb7185', title: '120. 인문학', desc: '철학 · 역사 · 언어 · 문학 · 예술학', path: _folderNoteFromRel(humRel) },
-      { idx: '06', id: _baseOf(occRel), icon: 'briefcase', accent: '#c084fc', title: '150. 직업 · 전문기술', desc: '151.specialized(공학·CLI·Obsidian·연구) · 152.work · 153.learning', path: _folderNoteFromRel(occRel) },
+      { idx: '06', id: _baseOf(occRel), icon: 'briefcase', accent: '#c084fc', title: '150. 실천 · 전문기술', desc: '151.Expertise(공학·CLI·Obsidian·연구) · 152.Career · 153.Living · 154.Peers', path: _folderNoteFromRel(occRel) },
     ];
 
     const cGrid = host.createDiv({ cls: 'vsh-card-grid' });
@@ -6686,7 +6783,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       nTitle.empty();
       renderIcon(nTitle, 'book-open');
       nTitle.createSpan({
-        text: this.activeTab === 'all' ? '100.vault 전체 지식 노트' : `[${this.activeTab}] 수록 노트`,
+        text: this.activeTab === 'all' ? '100.Atlas 전체 지식 노트' : `[${this.activeTab}] 수록 노트`,
       });
       rstMount.empty();
       if (this.activeTab !== 'all') {
@@ -6700,9 +6797,9 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
       }
       resultsMount.empty();
       const curSnap = this.plugin.getSnapshot();
-      let kPool = curSnap.allFiles.filter((f) => !f.structural && f.logical.startsWith(vaultRootRel + '/'));
+      let kPool = curSnap.allFiles.filter((f) => !f.structural && vshPathStartsWithCi(f.logical, vaultRootRel + '/'));
       if (this.activeTab !== 'all') {
-        kPool = kPool.filter((f) => f.logical.includes(`/${this.activeTab}/`));
+        kPool = kPool.filter((f) => vshPathIncludesCi(f.logical, `/${this.activeTab}/`));
       }
       this.renderFileTable(resultsMount, kPool, {
         onControlChange: renderKnowResults,
@@ -6711,7 +6808,7 @@ class SiteHubRenderChild extends obsidian.MarkdownRenderChild {
     };
 
     for (const p of pillars) {
-      const cnt = snap.allFiles.filter((f) => !f.structural && f.logical.includes(`/${p.id}/`)).length;
+      const cnt = snap.allFiles.filter((f) => !f.structural && vshPathIncludesCi(f.logical, `/${p.id}/`)).length;
       const card = cGrid.createDiv({ cls: 'vsh-card has-accent-bar' });
       card.style.setProperty('--card-accent', p.accent);
 
@@ -8309,7 +8406,7 @@ class VaultSiteHubSettingTab extends obsidian.PluginSettingTab {
 
     new obsidian.Setting(containerEl)
       .setName('파일 클릭 시 기본 새 탭으로 열기')
-      .setDesc('500.hub 및 폴더 포털에서 파일/노트를 누르면 현재 허브 탭을 유지한 채 새 탭으로 엽니다. (Alt+클릭은 현재 탭, Ctrl/휠클릭은 항상 새 탭)')
+      .setDesc('500.Hub 및 폴더 포털에서 파일/노트를 누르면 현재 허브 탭을 유지한 채 새 탭으로 엽니다. (Alt+클릭은 현재 탭, Ctrl/휠클릭은 항상 새 탭)')
       .addToggle((t) =>
         t.setValue(s.openFilesInNewTab !== false).onChange((v) => {
           s.openFilesInNewTab = v;
@@ -8320,7 +8417,7 @@ class VaultSiteHubSettingTab extends obsidian.PluginSettingTab {
 
     new obsidian.Setting(containerEl)
       .setName('홈페이지 · 폴더 파일 열 때 기본 읽기 화면 (Reading View)')
-      .setDesc('500.hub 홈페이지 및 각 폴더 노트({folder}.md)를 열 때 기본적으로 읽기 화면(Preview)으로 표시합니다. 편집 버튼(Ctrl+E)으로 언제든 편집 전환 가능합니다.')
+      .setDesc('500.Hub 홈페이지 및 각 폴더 노트({folder}.md)를 열 때 기본적으로 읽기 화면(Preview)으로 표시합니다. 편집 버튼(Ctrl+E)으로 언제든 편집 전환 가능합니다.')
       .addToggle((t) =>
         t.setValue(s.autoReadingModeForHubAndFolders !== false).onChange((v) => {
           s.autoReadingModeForHubAndFolders = v;
@@ -8477,7 +8574,7 @@ class VaultSiteHubSettingTab extends obsidian.PluginSettingTab {
 
     new obsidian.Setting(containerEl)
       .setName('홈페이지 날씨 위젯 표시 (WeatherNext 3)')
-      .setDesc('500.hub/home.md 상단 KPI 스트립 아래에 Google DeepMind WeatherNext 3 무료 날씨·대기질 위젯을 표시합니다.')
+      .setDesc('500.Hub/home.md 상단 KPI 스트립 아래에 Google DeepMind WeatherNext 3 무료 날씨·대기질 위젯을 표시합니다.')
       .addToggle((t) =>
         t.setValue(s.weatherEnabled !== false).onChange((v) => {
           s.weatherEnabled = v;
@@ -8574,7 +8671,7 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
     );
     this.registerEvent(this.app.vault.on('modify', markDirtyIfRelevant));
 
-    // Obsidian Native Engine Hook: Track real note opens + enforce default Reading View for 500.hub & folder notes
+    // Obsidian Native Engine Hook: Track real note opens + enforce default Reading View for 500.Hub & folder notes
     this._unloaded = false;
     this._autoPreviewAppliedLeafKey = new WeakMap();
     this._autoPreviewInFlight = new WeakMap();
@@ -8662,7 +8759,7 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
     });
 
     const openHubInReadingMode = (relPath) => {
-      const f = this.app.vault.getAbstractFileByPath(relPath);
+      const f = vshGetAbstractFileByPathCi(this.app.vault, relPath);
       if (f instanceof obsidian.TFile) {
         const leaf = this.app.workspace.getLeaf(false);
         const autoRead = !this.settings || this.settings.autoReadingModeForHubAndFolders !== false;
@@ -8676,18 +8773,18 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
       }
     };
 
-    const hubRel = '500.hub';
+    const hubRel = '500.Hub';
     this.addCommand({
       id: 'open-space-site-home',
-      name: 'Open Space Website Hub (500.hub/home.md)',
+      name: 'Open Space Website Hub (500.Hub/home.md)',
       callback: () => openHubInReadingMode(hubRel + '/home.md'),
     });
 
     const extraHubPages = [
-      { id: 'open-space-site-today', name: 'Open Hub: Today (500.hub/today.md)', path: hubRel + '/today.md' },
-      { id: 'open-space-site-projects', name: 'Open Hub: Projects (500.hub/projects.md)', path: hubRel + '/projects.md' },
-      { id: 'open-space-site-spaces', name: 'Open Hub: Spaces (500.hub/spaces.md)', path: hubRel + '/spaces.md' },
-      { id: 'open-space-site-knowledge', name: 'Open Hub: Knowledge (500.hub/knowledge.md)', path: hubRel + '/knowledge.md' },
+      { id: 'open-space-site-today', name: 'Open Hub: Today (500.Hub/today.md)', path: hubRel + '/today.md' },
+      { id: 'open-space-site-projects', name: 'Open Hub: Projects (500.Hub/projects.md)', path: hubRel + '/projects.md' },
+      { id: 'open-space-site-spaces', name: 'Open Hub: Spaces (500.Hub/spaces.md)', path: hubRel + '/spaces.md' },
+      { id: 'open-space-site-knowledge', name: 'Open Hub: Knowledge (500.Hub/knowledge.md)', path: hubRel + '/knowledge.md' },
     ];
     for (const hub of extraHubPages) {
       this.addCommand({
@@ -8755,6 +8852,18 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
     if (this._onSpeChanGroupingModelUpdated) {
       window.removeEventListener('vault-smart-group:model-updated', this._onSpeChanGroupingModelUpdated);
       this._onSpeChanGroupingModelUpdated = null;
+    }
+    // Blank-Page Root Guard (R-VSH-BLANK-GUARD-01): strip host/block classes on plugin unload
+    // so open notes immediately recover standard Markdown rendering without ever going blank.
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      try {
+        for (const el of document.querySelectorAll('.vsh-hosted-page')) {
+          el.classList.remove('vsh-hosted-page');
+        }
+        for (const blk of document.querySelectorAll('.vsh-portal-block')) {
+          blk.classList.remove('vsh-portal-block');
+        }
+      } catch (_e) { /* ignore */ }
     }
     // Persist any unflushed pending views to data.json synchronously/best-effort
     if (this.settings) {
@@ -9291,9 +9400,12 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
       if (lp === file.path) {
         if (isPortal) {
           if (this.ensureReadingModeForLeaf(leaf, file)) matchedAny = true;
-        } else if (this._autoPreviewAppliedLeafKey) {
-          this._autoPreviewAppliedLeafKey.delete(leaf);
-          this._clearLeafReadingTimers(leaf);
+        } else {
+          this._clearStaleHostClassesInLeaf(leaf);
+          if (this._autoPreviewAppliedLeafKey) {
+            this._autoPreviewAppliedLeafKey.delete(leaf);
+            this._clearLeafReadingTimers(leaf);
+          }
         }
       }
     }
@@ -9316,6 +9428,22 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
     return matchedAny;
   }
 
+  _clearStaleHostClassesInLeaf(leaf) {
+    // Blank-Page Root Guard (R-VSH-BLANK-GUARD-01): remove stale portal host classes on non-portal leaves.
+    try {
+      if (!leaf || !leaf.view) return;
+      const container = leaf.view.containerEl || (leaf.view.previewMode && leaf.view.previewMode.containerEl) || null;
+      if (!container || typeof container.querySelectorAll !== 'function') return;
+      if (container.querySelector('.vsh-root')) return;
+      for (const el of container.querySelectorAll('.vsh-hosted-page')) {
+        el.classList.remove('vsh-hosted-page');
+      }
+      for (const blk of container.querySelectorAll('.vsh-portal-block')) {
+        blk.classList.remove('vsh-portal-block');
+      }
+    } catch (_e) { /* ignore */ }
+  }
+
   _ensurePortalRenderedInLeaf(leaf, allowRerender) {
     try {
       if (!leaf || leaf.isDeferred || !leaf.view) return false;
@@ -9324,11 +9452,7 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
         ? container.querySelector('.markdown-preview-view .vsh-root')
         : null;
       if (mountedRoot) {
-        // Portal already mounted — self-heal host/block classes without destructive rerender(true)!
-        const pv = typeof mountedRoot.closest === 'function' ? mountedRoot.closest('.markdown-preview-view') : null;
-        if (pv && pv.classList && !pv.classList.contains('vsh-hosted-page')) {
-          pv.classList.add('vsh-hosted-page');
-        }
+        // Portal already mounted — self-heal block BEFORE host class atomically without destructive rerender(true)!
         let blk = mountedRoot;
         while (blk && blk.parentElement && !blk.parentElement.classList.contains('markdown-preview-sizer')) {
           blk = blk.parentElement;
@@ -9337,6 +9461,10 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
           if (!blk.classList.contains('vsh-portal-block')) {
             blk.classList.add('vsh-portal-block');
           }
+        }
+        const pv = typeof mountedRoot.closest === 'function' ? mountedRoot.closest('.markdown-preview-view') : null;
+        if (pv && pv.classList && !pv.classList.contains('vsh-hosted-page')) {
+          pv.classList.add('vsh-hosted-page');
         }
         return false;
       }
@@ -9365,8 +9493,11 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
           applied += 1;
         }
         this._ensurePortalRenderedInLeaf(leaf, rerenderPortal);
-      } else if (this._autoPreviewAppliedLeafKey) {
-        this._autoPreviewAppliedLeafKey.delete(leaf);
+      } else {
+        this._clearStaleHostClassesInLeaf(leaf);
+        if (this._autoPreviewAppliedLeafKey) {
+          this._autoPreviewAppliedLeafKey.delete(leaf);
+        }
       }
     }
     return applied;
@@ -9691,10 +9822,10 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
 
   getHubAssetUrl(fileName) {
     if (!fileName) return '';
-    const rel = `400.resource/430.assets/${fileName}`;
-    const af = this.app.vault.getAbstractFileByPath(rel);
+    const rel = `400.Archive/420.Visuals/422.Ui-assets/${fileName}`;
+    const af = vshGetAbstractFileByPathCi(this.app.vault, rel);
     if (af) {
-      const base = this.app.vault.adapter.getResourcePath(rel);
+      const base = this.app.vault.adapter.getResourcePath(af.path || rel);
       const ver = (af.stat && af.stat.mtime) || 1;
       return base + (base.includes('?') ? '&' : '?') + 'v=' + ver;
     }
@@ -9760,8 +9891,8 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
         domainCounts[topDom] = (domainCounts[topDom] || 0) + 1;
       }
 
-      if (p.includes('210.routine/,routine;;00-') && p.endsWith('-today.md')) {
-        if (p.includes(`00-${todayDowToken}-today.md`)) {
+      if (vshPathIncludesCi(p, '210.Routine/,routine;;00-') && p.toLowerCase().endsWith('-today.md')) {
+        if (p.toLowerCase().includes(`00-${todayDowToken}-today.md`)) {
           todayRoutinePath = p;
           todayRoutineExact = true;
         } else if (!todayRoutineExact) {
@@ -9769,16 +9900,16 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
         }
       }
       if (ext === 'md' && !structural) {
-        if (p.startsWith('900.maintenance/920.prompt/921.skill/921-700.ruskill/')) {
+        if (vshPathStartsWithCi(p, '900.maintenance/920.prompt/921.skill/921-800.ruskill/')) {
           ruskillCount += 1;
-        } else if (p.startsWith('900.maintenance/920.prompt/921.skill/921-300.corskill/')) {
+        } else if (vshPathStartsWithCi(p, '900.maintenance/920.prompt/921.skill/921-300.corskill/')) {
           corskillCount += 1;
         }
       }
       if (!structural) {
-        if (logical.startsWith('200.plan/220.tasks/221.workpaper/') && !logical.includes('/_superseded/')) {
+        if (vshPathStartsWithCi(logical, '200.Docket/220.Work/222.Drafts/') && !vshPathIncludesCi(logical, '/_superseded/')) {
           workpaperCount += 1;
-        } else if (logical.startsWith('400.resource/480.outbox/')) {
+        } else if (vshPathStartsWithCi(logical, '400.Archive/480.Publish/')) {
           outboxDeliverableCount += 1;
         }
       }
@@ -9925,7 +10056,7 @@ class VaultSiteHubPlugin extends obsidian.Plugin {
       allFiles.push(itemObj);
       byPath.set(p, itemObj);
 
-      if (ext === 'md' && f.name.startsWith(',tasknote;') && logical.startsWith('200.plan/230.timeline/')) {
+      if (ext === 'md' && f.name.startsWith(',tasknote;') && vshPathStartsWithCi(logical, '200.Docket/230.Timeline/')) {
         const status = fm && fm.status ? String(fm.status).toLowerCase() : 'open';
         const archived = fm && fm.archived ? String(fm.archived).toLowerCase() : 'false';
         const lowN = f.name.toLowerCase();

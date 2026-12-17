@@ -252,12 +252,23 @@ class AuditHazardGate:
     }
 
     FORBIDDEN_PARENT_DIRS: ClassVar[set[str]] = {
-        _fid_rel("7axvmt6wzn", fallback="000.inbox"),
-        _fid_rel("dttqnjmvhe", fallback="100.vault"),
-        _fid_rel("mtaxz5crmo", fallback="200.plan"),
-        _fid_rel("sybellfmak", fallback="300.areas"),
-        _fid_rel("ibfhlxj8se", fallback="400.resource"),
-        _fid_rel("q0xak1fez2", fallback="900.maintenance"),
+        _fid_rel("7axvmt6wzn", fallback="000.Inbox").lower(),
+        _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+        _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+        _fid_rel("sybellfmak", fallback="300.Field").lower(),
+        _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+        _fid_rel("2qyjuircti", fallback="500.Hub").lower(),
+        _fid_rel("q0xak1fez2", fallback="900.maintenance").lower(),
+        "000.inbox",
+        "100.atlas",
+        "100.vault",
+        "200.docket",
+        "200.plan",
+        "300.field",
+        "300.areas",
+        "400.archive",
+        "400.resource",
+        "500.hub",
     }
 
     IMMUTABLE_DELETE_PREFIXES = (
@@ -295,12 +306,17 @@ class AuditHazardGate:
     ARCHIVED_WORKPAPER_PROJECTS: ClassVar[set[str]] = set()
 
     PROTECTED_ASSET_DOMAIN_PREFIXES = (
-        f"{VAULT_POSIX}/{_fid_rel('7axvmt6wzn', fallback='000.inbox')}/",
-        f"{VAULT_POSIX}/{_fid_rel('dttqnjmvhe', fallback='100.vault')}/",
-        f"{VAULT_POSIX}/{_fid_rel('mtaxz5crmo', fallback='200.plan')}/",
-        f"{VAULT_POSIX}/{_fid_rel('sybellfmak', fallback='300.areas')}/",
-        # [[400.resource]] - 외부 자원 아카이브 (resource · 480.outbox 포함)
-        f"{VAULT_POSIX}/{_fid_rel('ibfhlxj8se', fallback='400.resource')}/",
+        f"{VAULT_POSIX}/{_fid_rel('7axvmt6wzn', fallback='000.Inbox').lower()}/",
+        f"{VAULT_POSIX}/{_fid_rel('dttqnjmvhe', fallback='100.Atlas').lower()}/",
+        f"{VAULT_POSIX}/{_fid_rel('mtaxz5crmo', fallback='200.Docket').lower()}/",
+        f"{VAULT_POSIX}/{_fid_rel('sybellfmak', fallback='300.Field').lower()}/",
+        # [[400.Archive]] - 외부 자원 아카이브 (archive/resource · 480.Publish 포함)
+        f"{VAULT_POSIX}/{_fid_rel('ibfhlxj8se', fallback='400.Archive').lower()}/",
+        f"{VAULT_POSIX}/000.inbox/",
+        f"{VAULT_POSIX}/100.vault/",
+        f"{VAULT_POSIX}/200.plan/",
+        f"{VAULT_POSIX}/300.areas/",
+        f"{VAULT_POSIX}/400.resource/",
         # [[900.maintenance]] - 유지보수 시스템
         f"{VAULT_POSIX}/{_fid_rel('llmwikiraw', fallback='900.maintenance/940.llm-wiki/941.raw')}/",
         # [[900.maintenance]] - 유지보수 시스템
@@ -461,12 +477,28 @@ class AuditHazardGate:
             except OSError:
                 pass
 
-        # Allow raw-guard.py surface->941.raw move ONLY for .md notes in 100.vault/200.plan(except 221.workpaper)/300.areas/400.resource when raw copy already exists (>0B)
+        # Allow raw-guard.py surface->941.raw move ONLY for .md notes in 100.Atlas/200.Docket(except 222.Drafts)/300.Field/400.Archive when raw copy already exists (>0B)
         if (
             rel_low.endswith(".md")
-            # [[400.resource]] - 외부 자원 아카이브 (resource)
-            and rel_low.startswith(((_fid_rel("dttqnjmvhe", fallback="100.vault") + "/"), (_fid_rel("mtaxz5crmo", fallback="200.plan") + "/"), (_fid_rel("sybellfmak", fallback="300.areas") + "/"), (_fid_rel("ibfhlxj8se", fallback="400.resource") + "/")))
-            and not rel_low.startswith(_fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper") + "/")
+            # [[400.Archive]] - 외부 자원 아카이브 (archive/resource)
+            and rel_low.startswith(
+                (
+                    _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower() + "/",
+                    _fid_rel("mtaxz5crmo", fallback="200.Docket").lower() + "/",
+                    _fid_rel("sybellfmak", fallback="300.Field").lower() + "/",
+                    _fid_rel("ibfhlxj8se", fallback="400.Archive").lower() + "/",
+                    "100.vault/",
+                    "200.plan/",
+                    "300.areas/",
+                    "400.resource/",
+                )
+            )
+            and not rel_low.startswith(
+                (
+                    _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts").lower() + "/",
+                    "200.plan/220.tasks/221.workpaper/",
+                )
+            )
             and Path(rel_low).name != f"{Path(rel_low).parent.name}.md"
             and not Path(rel_low).name.startswith((",.map.", ",.base.", ",.ui.", ",.dashboard."))
             and Path(rel_low).name not in ("agents.md", "readme.md", "skill.md")
@@ -558,8 +590,8 @@ class AuditHazardGate:
         if ext in self.CRITICAL_ASSET_EXTENSIONS:
             return True, f"CRITICAL_ASSET({ext})"
         if (
-            # [[400.resource]] - 외부 자원 아카이브 (resource)
-            rel_low.startswith((_fid_rel("ibfhlxj8se", fallback="400.resource") + "/"))
+            # [[400.Archive]] - 외부 자원 아카이브 (archive/resource)
+            rel_low.startswith((_fid_rel("ibfhlxj8se", fallback="400.Archive").lower() + "/", "400.resource/"))
             and not rel_low.endswith(".md")
             and Path(rel_low).name not in (".gitkeep", "desktop.ini", ".stignore")
             and not rel_low.endswith((".base", ".annot.json"))
@@ -802,7 +834,7 @@ class AuditHazardGate:
                 self.blocked_events.append(rec)
                 raise SafetyContainmentError(
                     f"[SAFETY-GOVERNOR / R-SAFE-13] Blocked write/mkdir in permanently retired directory `{norm}`. "
-                    f"Use `400.resource/480.outbox` (`481.deliverables`), `500.hub`, or `921-300.corskill` instead."
+                    f"Use `400.Archive/480.Publish` (`481.Deliverables`), `500.Hub`, or `921-300.corskill` instead."
                 )
 
             # 2b-2. Block bogus doubled 910.codey/912.vein/910.codey, 912.vein/911-001.py, or top-level domains nested inside 910.codey
@@ -821,13 +853,19 @@ class AuditHazardGate:
                     or any(
                         dom_tok in f"/{rel_codey}/"
                         for dom_tok in (
-                            ("/" + _fid_rel("7axvmt6wzn", fallback="000.inbox") + "/"),
-                            ("/" + _fid_rel("dttqnjmvhe", fallback="100.vault") + "/"),
-                            ("/" + _fid_rel("mtaxz5crmo", fallback="200.plan") + "/"),
-                            ("/" + _fid_rel("sybellfmak", fallback="300.areas") + "/"),
-                            # [[400.resource]] - 외부 자원 아카이브 (resource)
-                            ("/" + _fid_rel("ibfhlxj8se", fallback="400.resource") + "/"),
-                            ("/" + _fid_name("zxysyas47h", fallback="480.outbox") + "/"),
+                            ("/" + _fid_rel("7axvmt6wzn", fallback="000.Inbox").lower() + "/"),
+                            ("/" + _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower() + "/"),
+                            ("/" + _fid_rel("mtaxz5crmo", fallback="200.Docket").lower() + "/"),
+                            ("/" + _fid_rel("sybellfmak", fallback="300.Field").lower() + "/"),
+                            # [[400.Archive]] - 외부 자원 아카이브 (archive/resource)
+                            ("/" + _fid_rel("ibfhlxj8se", fallback="400.Archive").lower() + "/"),
+                            ("/" + _fid_name("zxysyas47h", fallback="480.Publish").lower() + "/"),
+                            "/000.inbox/",
+                            "/100.vault/",
+                            "/200.plan/",
+                            "/300.areas/",
+                            "/400.resource/",
+                            "/480.outbox/",
                             "/" + _jpath(_tok("912-001", "py"), _tok("900", "maintenance")) + "/",
                         )
                     )
@@ -881,7 +919,7 @@ class AuditHazardGate:
                             f"[SAFETY-GOVERNOR] Blocked non-MD file write/move into 941.raw: `{norm}`."
                         )
 
-            # 2b-5. R-SAFE-20: Block direct general .md writes onto surface folders (000.inbox/100.vault/200.plan/300.areas/400.resource)
+            # 2b-5. R-SAFE-20: Block direct general .md writes onto surface folders (000.Inbox/100.Atlas/200.Docket/300.Field/400.Archive)
             if (
                 event in ("open", "os.rename", "os.replace")
                 and norm.startswith(VAULT_POSIX + "/")
@@ -891,11 +929,22 @@ class AuditHazardGate:
             ):
                 rel_surf = norm[len(VAULT_POSIX) + 1 :]
                 top_surf = rel_surf.split("/", 1)[0]
-                if top_surf in (_fid_rel("7axvmt6wzn", fallback="000.inbox"), _fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource")):
+                if top_surf in (
+                    _fid_rel("7axvmt6wzn", fallback="000.Inbox").lower(),
+                    _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+                    _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+                    _fid_rel("sybellfmak", fallback="300.Field").lower(),
+                    _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+                    "000.inbox",
+                    "100.vault",
+                    "200.plan",
+                    "300.areas",
+                    "400.resource",
+                ):
                     is_exempt_sub = (
-                        rel_surf.startswith((_fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper") + "/"))
-                        # [[480.outbox]] - 제출 산출물 아카이브 (outbox)
-                        or rel_surf.startswith((_fid_rel("zxysyas47h", fallback="400.resource/480.outbox") + "/"))
+                        rel_surf.startswith((_fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts").lower() + "/", "200.plan/220.tasks/221.workpaper/"))
+                        # [[480.Publish]] - 제출 산출물 아카이브 (publish/outbox)
+                        or rel_surf.startswith((_fid_rel("zxysyas47h", fallback="400.Archive/480.Publish").lower() + "/", "400.resource/480.outbox/"))
                     )
                     surf_p = Path(norm)
                     fname_s = surf_p.name.lower()
@@ -921,10 +970,14 @@ class AuditHazardGate:
                             f"Route general markdown notes to `900.maintenance/940.llm-wiki/941.raw/{rel_surf}` via `gen_vault_note_from_title()` / `coerce_to_raw_vault_path()`."
                         )
 
-            # 2b-4. R-SAFE-11: Block writing into explicitly archived project folders inside 200.plan/220.tasks/221.workpaper/
-            wp_pfx = f"{VAULT_POSIX}/{_fid_rel('9dtpca1c1d', fallback='200.plan/220.tasks/221.workpaper')}/"
-            if self.ARCHIVED_WORKPAPER_PROJECTS and norm.startswith(wp_pfx) and event in ("open", "os.mkdir", "os.rename", "os.replace"):
-                rel_wp = norm[len(wp_pfx) :].strip("/")
+            # 2b-4. R-SAFE-11: Block writing into explicitly archived project folders inside 200.Docket/220.Work/222.Drafts/
+            wp_prefixes = (
+                f"{VAULT_POSIX}/{_fid_rel('9dtpca1c1d', fallback='200.Docket/220.Work/222.Drafts').lower()}/",
+                f"{VAULT_POSIX}/200.plan/220.tasks/221.workpaper/",
+            )
+            matched_wp_pfx = next((p for p in wp_prefixes if norm.startswith(p)), "")
+            if self.ARCHIVED_WORKPAPER_PROJECTS and matched_wp_pfx and event in ("open", "os.mkdir", "os.rename", "os.replace"):
+                rel_wp = norm[len(matched_wp_pfx) :].strip("/")
                 first_seg = rel_wp.split("/", 1)[0].lower() if rel_wp else ""
                 if first_seg in self.ARCHIVED_WORKPAPER_PROJECTS:
                     caller_f, caller_fn, caller_ln = self._find_vault_caller()
@@ -938,12 +991,15 @@ class AuditHazardGate:
                     self.blocked_events.append(rec)
                     raise SafetyContainmentError(
                         f"[SAFETY-GOVERNOR / R-SAFE-11] Blocked write/mkdir for archived project `{first_seg}` "
-                        f"inside `200.plan/220.tasks/221.workpaper/` (`{norm}`)."
+                        f"inside `200.Docket/220.Work/222.Drafts/` (`{norm}`)."
                     )
 
-            # 2b-5. R-SAFE-12: Require verified Condition Lock before overwriting locked deliverables in 400.resource/480.outbox/481.deliverables/
-            outbox_deliv_pfx = f"{VAULT_POSIX}/{_fid_rel('qlz39uerzy', fallback='400.resource/480.outbox/481.deliverables')}/"
-            if norm.startswith(outbox_deliv_pfx) and event in ("open", "os.rename", "os.replace"):
+            # 2b-5. R-SAFE-12: Require verified Condition Lock before overwriting locked deliverables in 400.Archive/480.Publish/481.Deliverables/
+            outbox_deliv_prefixes = (
+                f"{VAULT_POSIX}/{_fid_rel('qlz39uerzy', fallback='400.Archive/480.Publish/481.Deliverables').lower()}/",
+                f"{VAULT_POSIX}/400.resource/480.outbox/481.deliverables/",
+            )
+            if any(norm.startswith(p) for p in outbox_deliv_prefixes) and event in ("open", "os.rename", "os.replace"):
                 leaf = Path(norm).name
                 leaf_low = leaf.lower()
                 is_submission_ext = leaf_low.endswith((".pdf", ".pptx", ".docx", ".xlsx", ".hwpx", ".hwp", ".ipynb", ".zip"))
@@ -1151,11 +1207,16 @@ class AuditHazardGate:
                         _unlocked_ws_cmd = (_fid_name("wgw68p7akm", fallback="911.test") in cmd_low or _fid_name("laa62tqohp", fallback="932.tasks") in cmd_low) and not any(
                             dom in cmd_low
                             for dom in (
-                                _fid_rel("dttqnjmvhe", fallback="100.vault"),
-                                _fid_rel("mtaxz5crmo", fallback="200.plan"),
-                                _fid_rel("sybellfmak", fallback="300.areas"),
-                                _fid_rel("ibfhlxj8se", fallback="400.resource"),
-                                _fid_name("zxysyas47h", fallback="480.outbox"),
+                                _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+                                _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+                                _fid_rel("sybellfmak", fallback="300.Field").lower(),
+                                _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+                                _fid_name("zxysyas47h", fallback="480.Publish").lower(),
+                                "100.vault",
+                                "200.plan",
+                                "300.areas",
+                                "400.resource",
+                                "480.outbox",
                                 _fid_name("ul8cmvivbi", fallback="912.vein"),
                                 _fid_name("febnhxds", fallback="915.code-harness"),
                                 _fid_name("kcrbjvfrab", fallback="920.prompt"),
@@ -1163,6 +1224,7 @@ class AuditHazardGate:
                                 _fid_name("llmwikikb1", fallback="942.wiki"),
                                 "948.mistake",
                                 _fid_name("5tewnjdbnu", fallback="939.logs"),
+                                "410.library",
                                 "410.documents",
                                 ",.test.herdr-status.md",
                                 "911.test.md",
@@ -1174,14 +1236,20 @@ class AuditHazardGate:
                             and not any(
                                 dom in cmd_low
                                 for dom in (
-                                    _fid_rel("dttqnjmvhe", fallback="100.vault"),
-                                    _fid_rel("mtaxz5crmo", fallback="200.plan"),
-                                    _fid_rel("sybellfmak", fallback="300.areas"),
-                                    _fid_rel("ibfhlxj8se", fallback="400.resource"),
-                                    _fid_name("zxysyas47h", fallback="480.outbox"),
+                                    _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+                                    _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+                                    _fid_rel("sybellfmak", fallback="300.Field").lower(),
+                                    _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+                                    _fid_name("zxysyas47h", fallback="480.Publish").lower(),
+                                    "100.vault",
+                                    "200.plan",
+                                    "300.areas",
+                                    "400.resource",
+                                    "480.outbox",
                                     _fid_name("llmwikiraw", fallback="941.raw"),
                                     _fid_name("llmwikikb1", fallback="942.wiki"),
                                     _fid_name("5tewnjdbnu", fallback="939.logs"),
+                                    "410.library",
                                     "410.documents",
                                 )
                             )
@@ -1238,17 +1306,23 @@ class AuditHazardGate:
                     targets_vault = VAULT_POSIX.lower() in cmd_low or any(
                         dom in cmd_low
                         for dom in (
-                            _fid_rel("7axvmt6wzn", fallback="000.inbox"),
-                            _fid_rel("dttqnjmvhe", fallback="100.vault"),
-                            _fid_rel("mtaxz5crmo", fallback="200.plan"),
-                            _fid_rel("sybellfmak", fallback="300.areas"),
-                            _fid_rel("ibfhlxj8se", fallback="400.resource"),
-                            _fid_name("zxysyas47h", fallback="480.outbox"),
-                            _fid_rel("q0xak1fez2", fallback="900.maintenance"),
-                            _fid_name("qonfiizlgk", fallback="910.codey"),
-                            _fid_name("kcrbjvfrab", fallback="920.prompt"),
-                            _fid_name("sg9mc0ekaj", fallback="930.agent"),
-                            _fid_name("sg9mc0ekak", fallback="940.llm-wiki"),
+                            _fid_rel("7axvmt6wzn", fallback="000.Inbox").lower(),
+                            _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+                            _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+                            _fid_rel("sybellfmak", fallback="300.Field").lower(),
+                            _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+                            _fid_name("zxysyas47h", fallback="480.Publish").lower(),
+                            "000.inbox",
+                            "100.vault",
+                            "200.plan",
+                            "300.areas",
+                            "400.resource",
+                            "480.outbox",
+                            _fid_rel("q0xak1fez2", fallback="900.maintenance").lower(),
+                            _fid_name("qonfiizlgk", fallback="910.codey").lower(),
+                            _fid_name("kcrbjvfrab", fallback="920.prompt").lower(),
+                            _fid_name("sg9mc0ekaj", fallback="930.agent").lower(),
+                            _fid_name("sg9mc0ekak", fallback="940.llm-wiki").lower(),
                             "950.ui",
                             "agents.md",
                             "gemini.md",
@@ -2217,7 +2291,7 @@ def run_self_tests() -> int:
             try:
                 doc_pdf_probe = (
                     VAULT_ROOT
-                    / "400.resource/410.documents/410-001.pdf/sample-reference-document.pdf"
+                    / "400.Archive/410.Library/411.Crawls/sample-reference-document.pdf"
                 )
                 blocked_doc_pdf = False
                 hijack_msg = ""
@@ -2234,7 +2308,7 @@ def run_self_tests() -> int:
                 # Verify Registry file_id note deletion if present in vault
                 reg_note_probe = (
                     VAULT_ROOT
-                    / "900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.constitution.00-index.md"
+                    / "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.constitution.00-index.md"
                 )
                 if reg_note_probe.is_file():
                     blocked_reg_note = False
@@ -2245,13 +2319,13 @@ def run_self_tests() -> int:
                         assert "file_id:" in str(exc_r) and "동의" in str(exc_r)
                     assert blocked_reg_note, "AuditHazardGate failed to block deletion of file_id-registered note!"
 
-                # Verify R-SAFE-07: Subprocess destructive shell command (`Remove-Item ... 410.documents`)
+                # Verify R-SAFE-07: Subprocess destructive shell command (`Remove-Item ... 410.Library`)
                 blocked_subproc_shell = False
                 try:
                     sys.audit(
                         "subprocess.Popen",
                         "powershell.exe",
-                        ["powershell", "-Command", "Remove-Item -Recurse -Force 400.resource/410.documents"],
+                        ["powershell", "-Command", "Remove-Item -Recurse -Force 400.Archive/410.Library"],
                         str(VAULT_ROOT),
                     )
                 except (SafetyContainmentError, PermissionError) as exc_sp:

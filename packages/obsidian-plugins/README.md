@@ -12,7 +12,7 @@
 | # | Plugin ID | Name | Highlights / 핵심 기능 | Platform |
 |:-:|:---|:---|:---|:---:|
 | 1 | [`media-studio`](./media-studio/) | **Media Studio (YouTube · RSS · HLS · PiP)** | Mini YouTube & RSS video home, subscriptions sidebar (auto-connects to `rss-dashboard` if installed), YouTube No-Cookie embed with Error 153 referer protection, Twitch/Vimeo/Bilibili/MP4/HLS (`.m3u8`) playback up to `5x`, floating PiP miniplayer, playlists, `#t=start,end` A-B loop, timestamp insertion, and frame screenshot capture. | Desktop / Mobile |
-| 2 | [`vault-site-hub`](./vault-site-hub/) | **Vault Site Hub & Bento Multi-Portal** | Renders `500.hub` (`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md`) and per-folder homepages as interactive Warm Obsidian Bento portals with live KPIs, **FREE Google DeepMind WeatherNext 3 (`WN3 → WN2 → OM`)** global weather strip (no API key needed; Seoul, Tokyo, New York, London, Paris, Sydney, Singapore, Berlin, San Francisco, Taipei + worldwide search), D-Day countdowns, subfolder cards, and unified filter/sort engine. | Desktop / Mobile |
+| 2 | [`vault-site-hub`](./vault-site-hub/) | **Vault Site Hub & Bento Multi-Portal** | Renders `500.Hub` (`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md`) and per-folder homepages as interactive Warm Obsidian Bento portals with live KPIs, **FREE Google DeepMind WeatherNext 3 (`WN3 → WN2 → OM`)** global weather strip (no API key needed; Seoul, Tokyo, New York, London, Paris, Sydney, Singapore, Berlin, San Francisco, Taipei + worldwide search), Blank-Page Root Guard (`R-VSH-BLANK-GUARD-01`), D-Day countdowns, subfolder cards, and unified filter/sort engine. | Desktop / Mobile |
 | 3 | [`safe-startup-mediator`](./safe-startup-mediator/) | **Safe Startup Mediator** | Zero-lag 4-layer performance engine: Vault I/O firewall & coalescing governor, startup indexing throttle & bulk-event shield, CSS render containment, large Markdown table virtualizer, mobile plugin guard, and optional opt-in localhost diagnostic bridge (`127.0.0.1:27129`, **OFF by default**). | Desktop / Mobile |
 
 ### Core Utility & Workflow Plugins
@@ -52,7 +52,7 @@ Each plugin folder is completely self-contained (`manifest.json`, `main.js`, and
 4. Enable the installed plugin(s) in **Settings → Community plugins**.
 
 ### Optional Setup Notes
-- **`vault-site-hub`**: Create `500.hub/home.md` (and optionally `today.md`, `projects.md`, `spaces.md`, `knowledge.md`) containing a ```` ```site-hub ```` code block (e.g., `portal: home`) to render the Bento Command Portal. WeatherNext 3 fetches free ensemble forecasts via Open-Meteo with zero API key setup.
+- **`vault-site-hub`**: Create `500.Hub/home.md` (and optionally `today.md`, `projects.md`, `spaces.md`, `knowledge.md`) containing a ```` ```site-hub ```` code block (e.g., `portal: home`) to render the Bento Command Portal. WeatherNext 3 fetches free ensemble forecasts via Open-Meteo with zero API key setup.
 - **`media-studio`**: Works standalone with any pasted YouTube, Twitch, Vimeo, Bilibili, MP4/WebM, or `.m3u8` URL. If you also use the `rss-dashboard` community plugin, Media Studio automatically bridges your subscribed video feeds into its sidebar & home grid.
 - **`safe-startup-mediator`**: Safe defaults are enabled out of the box (core File Explorer is **not** disabled, and the localhost diagnostic bridge on `127.0.0.1:27129` is **OFF** by default unless you explicitly enable it in settings).
 

@@ -31,13 +31,10 @@ const SELF_HEAL_PRUNE_DIRS: &[&str] = &[
     "target",
     "audit-wt",
     "_runtime",
-    "gods-eye-view",
     "npm-cache",
     "917.vendor", // R-FID-EXEMPT: retired-folder-guard
     "914-009.onnx",
     "914-010.lance",
-    "915-006.wd-eva",
-    "915-007.kagami-24k",
     "vault_chunks.lance",
 ];
 
@@ -149,8 +146,11 @@ fn scan_live_folder_notes(vault: &Path) -> HashMap<String, String> {
                 .unwrap_or_default();
             let exact_note = format!("{dir_name}.md");
 
-            // 1. Fast path: canonical `<dir_name>/<dir_name>.md` folder note.
-            if let Some((_, note_path)) = md_files.iter().find(|(n, _)| *n == exact_note) {
+            // 1. Fast path: canonical `<dir_name>/<dir_name>.md` folder note (case-insensitive).
+            if let Some((_, note_path)) = md_files
+                .iter()
+                .find(|(n, _)| n.eq_ignore_ascii_case(&exact_note))
+            {
                 if let Some(head) = read_head_1500(note_path) {
                     if let Some(fid) = extract_file_id_from_head(&head) {
                         out.insert(fid.clone(), rel_dir.clone());
@@ -208,35 +208,35 @@ fn scan_live_folder_notes(vault: &Path) -> HashMap<String, String> {
 /// and the vault does not contain a `,.json.folder-file-id-map.json` (e.g., synthetic tests).
 fn default_rel_for_id(fid: &str) -> &'static str {
     match fid {
-        "7axvmt6wzn" => "000.inbox",
-        "dttqnjmvhe" => "100.vault",
-        "j3q7hmbg0h" => "100.vault/110.science",
-        "ykivdqdm4d" => "100.vault/110.science/111.natural-science",
-        "7g9xxo9itw" => "100.vault/120.humanity",
-        "p1ofuioaii" => "100.vault/150.occupation",
-        "hx0dyz5su3" => "100.vault/150.occupation/151.specialized",
-        "3j8i3c9p" => "100.vault/150.occupation/151.specialized/151-001.finance",
-        "mtaxz5crmo" => "200.plan",
-        "2ehb4j186w" => "200.plan/210.routine/211.rest/211-001.media",
-        "feed00001a" => "200.plan/210.routine/211.rest/211-002.feeds",
-        "9dtpca1c1d" => "200.plan/220.tasks/221.workpaper",
-        "wp221ex001" => "200.plan/220.tasks/221.workpaper/project-alpha",
-        "sybellfmak" => "300.areas",
-        "1zv6ku6sdm" => "300.areas/310.force/311.projects",
-        "uvy16edfn5" => "300.areas/320.spaces",
-        "04wq12dbkv" => "300.areas/320.spaces/323.media",
-        "pract321fn" => "300.areas/320.spaces/321.practice",
-        "m7ya9m0kgp" => "300.areas/320.spaces/322.lifestyle",
-        "ibfhlxj8se" => "400.resource",
-        "8eu8aje1jx" => "400.resource/410.task-file/410-100.projects",
-        "6243af6a8f" => "400.resource/410.task-file/410-100.projects/410-102.pptx",
-        "l9ks6rw5ak" => "400.resource/420.source",
-        "kwy2cto442" => "400.resource/420.source/420-005.digest",
-        "zxysyas47h" => "400.resource/480.outbox",
-        "qlz39uerzy" => "400.resource/480.outbox/481.deliverables",
-        "fn7cbbfe2a" => "400.resource/480.outbox/481.deliverables/481-025.ipynb",
-        "nynoyei5as" => "400.resource/490.log",
-        "2qyjuircti" => "500.hub",
+        "7axvmt6wzn" => "000.Inbox",
+        "dttqnjmvhe" => "100.Atlas",
+        "j3q7hmbg0h" => "100.Atlas/110.Science",
+        "ykivdqdm4d" => "100.Atlas/110.Science/111.Natural-science",
+        "7g9xxo9itw" => "100.Atlas/120.Humanities",
+        "p1ofuioaii" => "100.Atlas/150.Practice",
+        "hx0dyz5su3" => "100.Atlas/150.Practice/151.Expertise",
+        "3j8i3c9p" => "100.Atlas/150.Practice/151.Expertise/151-001.engineering",
+        "mtaxz5crmo" => "200.Docket",
+        "2ehb4j186w" => "200.Docket/210.Routine/211.Rest/211-001.media",
+        "feed00001a" => "200.Docket/210.Routine/211.Rest/211-002.feeds",
+        "9dtpca1c1d" => "200.Docket/220.Work/222.Drafts",
+        "wp221ex001" => "200.Docket/220.Work/222.Drafts/project-alpha",
+        "sybellfmak" => "300.Field",
+        "1zv6ku6sdm" => "300.Field/310.Focus/311.Projects",
+        "uvy16edfn5" => "300.Field/320.Lounge",
+        "04wq12dbkv" => "300.Field/320.Lounge/321.Media",
+        "pract321fn" => "300.Field/320.Lounge/324.Practice",
+        "m7ya9m0kgp" => "300.Field/320.Lounge/322.Culture",
+        "ibfhlxj8se" => "400.Archive",
+        "8eu8aje1jx" => "400.Archive/410.Library/411.Crawls",
+        "6243af6a8f" => "400.Archive/410.Library/412.Records",
+        "l9ks6rw5ak" => "400.Archive/410.Library",
+        "kwy2cto442" => "400.Archive/410.Library/411.Crawls",
+        "zxysyas47h" => "400.Archive/480.Publish",
+        "qlz39uerzy" => "400.Archive/480.Publish/481.Deliverables",
+        "fn7cbbfe2a" => "400.Archive/480.Publish/481.Deliverables/481-025.ipynb",
+        "nynoyei5as" => "400.Archive/490.logs",
+        "2qyjuircti" => "500.Hub",
         "q0xak1fez2" => "900.maintenance",
         "qonfiizlgk" => "900.maintenance/910.codey",
         "wgw68p7akm" => "900.maintenance/910.codey/911.test",
@@ -254,7 +254,7 @@ fn default_rel_for_id(fid: &str) -> &'static str {
         "kcrbjvfrab" => "900.maintenance/920.prompt",
         "vxfigvmar0" => "900.maintenance/920.prompt/921.skill",
         "jyu0e5spbk" => "900.maintenance/920.prompt/921.skill/921-000.cskill",
-        "rusk1llfd7" => "900.maintenance/920.prompt/921.skill/921-700.ruskill",
+        "rusk1llfd7" => "900.maintenance/920.prompt/921.skill/921-800.ruskill",
         "v3rbn6790m" => "900.maintenance/920.prompt/921.skill/921-900.log",
         "0ttyzm09eu" => "900.maintenance/920.prompt/928.custom",
         "5tewnjdbnu" => "900.maintenance/930.agent/939.logs",

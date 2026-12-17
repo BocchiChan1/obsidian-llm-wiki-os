@@ -51,12 +51,9 @@ var folderRescanSkipDirs = map[string]struct{}{
 	"audit-wt":           {},
 	"_runtime":           {},
 	"localbackup":        {},
-	"gods-eye-view":      {},
 	"vault_chunks.lance": {},
 	"914-009.onnx":       {},
 	"914-010.lance":      {},
-	"915-006.wd-eva":     {},
-	"915-007.kagami-24k": {},
 }
 
 // folderMapPath returns the canonical cross-language folder file_id map path.

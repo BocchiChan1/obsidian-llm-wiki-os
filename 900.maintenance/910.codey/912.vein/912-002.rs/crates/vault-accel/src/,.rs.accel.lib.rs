@@ -478,7 +478,7 @@ fn run_rename_vault_one(
     rename_result_to_pydict(py, res)
 }
 
-/// Phase 2: Parallel 500.hub KPI counters, practice scores, and daily mtime heatmap scan.
+/// Phase 2: Parallel 500.Hub KPI counters, practice scores, and daily mtime heatmap scan.
 #[pyfunction]
 #[pyo3(signature = (vault_root, today_str, activity_days = 182, now_epoch_secs = 0.0, tz_offset_secs = 32400))]
 fn collect_home_dashboard_stats(

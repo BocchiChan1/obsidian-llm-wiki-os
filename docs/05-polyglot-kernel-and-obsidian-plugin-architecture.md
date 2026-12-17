@@ -1,6 +1,6 @@
-# 05. 4-언어 폴리글롯 가속 · OSK 커널 · Zero-Lag 하드포크 옵시디언 플러그인 아키텍처 (v2.0.0)
+# 05. 4-언어 폴리글롯 가속 · OSK 커널 · Turbo Hybrid · Zero-Lag 하드포크 옵시디언 플러그인 아키텍처 (v3.0.0)
 
-> 본 문서는 대규모 옵시디언 LLM-Wiki 볼트에서 **수천~수만 개 문서의 스캔·감사·검색을 밀리초 단위로 가속하는 4언어 폴리글롯 엔진(`Rust` · `Go` · `Node.js ESM` · `Python`)**, **영구 폴더 `file_id` 해석과 OSK(Obsidian Space Kernel)**, **221.workpaper 9-Kind 모듈라이저 & Lean-Math 원자 `.canvas` 분해기**, 그리고 **Zero-Lag 하드포크 옵시디언 플러그인 생태계(`vault-site-hub` + 무료 WeatherNext 3 · `vault-file-tree` v2 + 모바일 34KB 분리 · `safe-startup-mediator` 4계층 컴포지터)**의 심층 설계 명세서입니다.
+> 본 문서는 대규모 옵시디언 LLM-Wiki 볼트 **`v3.0.0`**에서 **수천~수만 개 문서의 스캔·감사·검색을 밀리초 단위로 가속하는 4언어 폴리글롯 엔진(`Rust` · `Go` · `Node.js ESM` · `Python`)**, **영구 폴더 `file_id` 해석과 OSK(Obsidian Space Kernel) · Turbo Hybrid (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**, **`200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저 & Lean-Math 원자 `.canvas` 분해기**, 그리고 **Zero-Lag 하드포크 옵시디언 플러그인 생태계(`vault-site-hub` + 무료 WeatherNext 3 + `R-VSH-BLANK-GUARD-01` · `vault-file-tree` v2 + 모바일 34KB 분리 · `safe-startup-mediator` 4계층 컴포지터 · `vault-control-center` / Mission Control `:17945`)**의 심층 설계 명세서입니다. (`v3.0.0` 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
 
 ---
 
@@ -75,7 +75,7 @@ flowchart LR
 ## 2. 영구 폴더 `file_id` 해석 · OSK 커널 · Workpaper 9-Kind & Lean-Math `.canvas`
 
 ### 2.1. 영구 폴더 `file_id` 해석 (`folder-resolver.py` — `100%` O(1) 무하드코딩)
-볼트가 성장하면서 폴더 번호나 이름을 리팩터링할 때 스크립트 속 경로 리터럴(`"100.vault/110.science/..."`)이 깨지는 고질적 문제를 근본 해결합니다.
+볼트가 성장하면서 폴더 번호나 이름을 리팩터링할 때 스크립트 속 경로 리터럴(`"100.Atlas/110.Science/..."`)이 깨지는 고질적 문제를 근본 해결합니다.
 - **단일 정본 매핑**: `912-008.json/,.json.folder-file-id-map.json`이 볼트 내 모든 폴더 노트의 10자리 불변 `file_id` ↔ 상대 경로를 보관합니다.
 - **4언어 + 플러그인 공용 해석 API**:
   - Python: `915.code-harness/,.code-harness.folder-resolver.py` (`dir_by_id` / `path_by_id` / `rel_dir_by_id` / `folder_name_by_id`, 핫패스 캐시 `~1.6µs/call` + 실시간 리네임 자가 치유)
@@ -100,16 +100,17 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 | **Step 2** | 외부 `%LOCALAPPDATA%` SQLite BM25 사이드카 | 콜드 쿼리 `1.11~3.52 ms` (약 `25×` 가속), 1파일 증분 갱신 `8.39 ms` | `VAULT_NO_LEXICAL_SQLITE=1` |
 | **Step 3** | OSK Fusion + Harrier 실측 코사인 하한 `0.624` | `Hit@1` `20→22/30`, `MRR` `0.7242→0.7589`, 음성대조 기권 `10/10` | `VAULT_NO_OSK_FUSION=1` |
 | **Step 4** | SHA-256 규범 노후화 추적기 (`recheck-tracker`) | 규범 연결 `1,434`개 엣지 추적, 오탐 `0`건 | `VAULT_NO_STALENESS_LINT=1` |
+| **v3 Turbo** | **Turbo Hybrid (`bm25s` mmap + SciPy CSR Hub-Damped PPR + 3-Way RRF `k=30`)** | 어휘·시맨틱·그래프 3중 융합 + mtime 캐시 (허브 편향 감쇠) | `VAULT_NO_TURBO_HYBRID=1` |
 
-### 2.3. `221.workpaper` 9-Kind 모듈라이저 (`workpaper.modularizer.py`)
-`200.plan/220.tasks/221.workpaper/`는 볼트에서 유일하게 표면 폴더 실시간 작업을 허용하는 작업장입니다. 파일이 급증해도 혼란이 생기지 않도록 다음 **9대 역할 버킷(`workpaper-kind`)**과 버전 규격을 자동 표준화합니다:
+### 2.3. `200.Docket/220.Work/222.Drafts` 9-Kind 모듈라이저 (`workpaper.modularizer.py`)
+`200.Docket/220.Work/` 3단계 파이프라인(`221.Mats → 222.Drafts → 223.Deliverables`) 중 **`222.Drafts/`**는 실시간 표면 작업을 허용하는 작업장(`941.raw` 이관 예외)입니다. 파일이 급증해도 혼란이 생기지 않도록 다음 **9대 역할 버킷(`workpaper-kind`)**과 버전 규격을 자동 표준화합니다:
 
 | 버킷 코드 | 역할 분류 | 자동 규칙 및 보호 장치 |
 |:---|:---|:---|
 | `wp-hub` | 프로젝트·주제 총괄 허브 노트 | 최상단 고정, 하위 모듈 인덱스 연결 |
 | `wp-canvas` | 개념도·아키텍처·수식 `.canvas` 맵 | 자연 숫자 정렬(`00→01→ALL`) 및 스마트 표시명 단축 |
 | `wp-mnemonic` | 기억술·암기·복습 연결 노트 | FSRS/RPG 복습 메타데이터 연동 |
-| `wp-final` | 출고 직전 최종 후보본 | 검증 후 `400.resource/480.outbox/` 단일 정본 승격 대상 |
+| `wp-final` | 출고 직전 최종 후보본 | 검증 후 `223.Deliverables/` 및 `400.Archive/480.Publish/` 단일 정본 승격 대상 |
 | `wp-hw` | 실습·분석·실행 작업 시트 | `_VerNN` 2자리 제로패딩 버전 표준화 |
 | `wp-ref` | 참고 자료·추출 요약·명세서 | 원본 Read-Only 참조 연결 |
 | `wp-symbol` | 원자 기호·용어·정의 시트 | Lean-Math 수식 분해기 심볼 환경(`01.atoms/*.md`) 연계 |
@@ -138,21 +139,22 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 
 ### 3.2. 핵심 플러그인별 아키텍처 명세
 
-#### ① `vault-site-hub` — `500.hub/` Warm Obsidian Bento & 무료 Google DeepMind WeatherNext 3 위젯
-- **5종 플랫 포털 렌더링**: `500.hub/{home,today,projects,spaces,knowledge}.md`의 `site-hub` 코드 블록을 7-Section Bento 대시보드(`Navbar → Hero → 6-KPI → WeatherNext 3 115px Strip → Command Bento → 6-Domain Cards → Recent Stream`)로 렌더링합니다.
+#### ① `vault-site-hub` — `500.Hub/` Warm Obsidian Bento & 무료 Google DeepMind WeatherNext 3 위젯
+- **5종 플랫 포털 렌더링**: `500.Hub/{home,today,projects,spaces,knowledge}.md`의 `site-hub` 코드 블록을 7-Section Bento 대시보드(`Navbar → Hero → 6-KPI → WeatherNext 3 115px Strip → Command Bento → 6-Domain Cards → Recent Stream`)로 렌더링합니다 (`500.Hub`/`500.hub` 대소문자 무관 인식 및 `v3.0.0` 도메인 경로 호환).
 - **무료 WeatherNext 3 슬림 날씨 스트립 (API 키 `0개` · CORS 안전 `obsidian.requestUrl`)**:
   - **3단계 자동 폴백 체인**: `ensemble-api.open-meteo.com` **`google_weathernext3_ensemble_mean` (`WN3`)** → **`google_weathernext2_ensemble_mean` (`WN2`)** → **`api.open-meteo.com/v1/forecast` (`OM`)**.
   - **대기질 & 도시 스왑**: `air-quality-api.open-meteo.com`(`PM2.5`/`PM10` 4등급 AQI 배지) + `geocoding-api.open-meteo.com`(다국어 도시 검색) + 국제 도시 가로 스왑 덱(`Seoul`, `Tokyo`, `New York`, `London`, `Paris`, `Sydney` 등 최대 6개 핀 고정) + `utc_offset_seconds` 기반 정확한 현지 시각 슬라이싱.
   - **`0ms` SWR 디스크 캐시**: `data.json` 20분 TTL LRU 캐시(최대 14개 도시)로 포털 진입 즉시 `0ms` 페인트 후 백그라운드 부분 갱신(`.vsh-weather-body`).
   - 스타터 패키지는 [`packages/homepage-hub/`](../packages/homepage-hub/README.md)에 즉시 재사용 가능한 형태로 패키징되어 있습니다.
-- **4대 Zero-Lag UI 불변 규칙**:
+- **5대 Zero-Lag UI 불변 규칙**:
   - `R-UI-01`: 모든 인터랙티브 버튼에 명시적 `appearance`/`box-shadow`/`background` 리셋 강제.
   - `R-UI-04`: 데스크톱·모바일 전역 `backdrop-filter` `0건` 및 `transition: all` `0건` (유니코드 이모지 대신 Lucide SVG 전용).
   - `R-VSH-SCROLL-01`: Obsidian 프리뷰 형제 요소에 `display: none !important` 금지(음수 `offsetTop` → `scrollTop=0` 스냅 유발) — 플로우 보존 `0px` collapse + `ResizeObserver` 사용.
   - `R-VSH-STARTUP-01`: 이미 마운트된 `.vsh-root`에 불필요한 강제 `rerender(true)` 금지.
+  - `R-VSH-BLANK-GUARD-01` (`v3.0.0` NEW): 포털 CSS 가시성 규칙을 `:has(.vsh-portal-block .vsh-root)`로 범위 한정하고 렌더링을 `try/catch` 폴백으로 감싸 일반 노트나 오류 시에도 빈 화면이 발생하지 않도록 물리 차단.
 
 #### ② `vault-file-tree` v2 & 모바일 34KB 전용 분리 아키텍처 (`R-MOBILE-PLUGIN-OVERLAY-01`)
-- **데스크톱 엔진 (`vault-file-tree`)**: $O(\text{Folders})$ 바텀업 집계(`<0.4ms`), rAF vsync 병합, PMEST v2 4계층 중복 패싯 표시 생략, `221.workpaper` 9-Kind 버킷 분류(`wp-hub`~`wp-archive`), 시맨틱 보존 시각폭 가드(`<=29.5` ASCII 등가폭, 오버플로우 `0.00%`), 자연 숫자 정렬(`00→01→ALL`), `941.raw` 스마트 미러 드래그 통합.
+- **데스크톱 엔진 (`vault-file-tree`)**: $O(\text{Folders})$ 바텀업 집계(`<0.4ms`), rAF vsync 병합, PMEST v2 4계층 중복 패싯 표시 생략, `220.Work/222.Drafts` 9-Kind 버킷 분류(`wp-hub`~`wp-archive`), 시맨틱 보존 시각폭 가드(`<=29.5` ASCII 등가폭, 오버플로우 `0.00%`), 자연 숫자 정렬(`00→01→ALL`), `941.raw` 스마트 미러 드래그 통합.
 - **Android WebView 모바일 네이티브 34KB 분리 (`914.data/mobile-plugins/`)**:
   - 데스크톱 풀 번들(`~950KB`)을 모바일 WebView에 그대로 동기화하면 기동 지연과 메모리 스파이크가 발생합니다.
   - **`R-MOBILE-PLUGIN-OVERLAY-01`** 규정에 따라 `914.data/mobile-plugins/vault-file-tree/main.js`는 **Node/Electron/Buffer 의존성 `0건`의 순수 경량 `~34KB` 모바일 네이티브 빌드**로 영구 분리 보존하며, 자동 회귀 테스트 게이트(`mobile-plugins.build-and-test.mjs`)가 데스크톱 번들의 오덮어쓰기를 원천 차단합니다.
@@ -173,3 +175,4 @@ OSK는 볼트의 운영체제 커널 역할을 수행하는 4대 축의 총합�
 | **`memory-palace-3d`** | Tier A | `.glb` 3D 건축 공간 안에 기억술 오브젝트와 표면 텍스트 각인을 배치하는 네이티브 3D 지식의 궁전 |
 | **`media-studio`** | Tier A | RSS 기반 비디오·HLS VOD 통합 플레이어, Live Preview 인라인 시크, `#t=시작,끝` 구간반복, 타임스탬프·스크린샷 노트 삽입 |
 | **`rpg-spaced-repetition`** | Tier A | PMEST v2 노트 타입 연동 FSRS 간격 반복, 로컬 AI 답변/난이도 자동 채점, 3D 기억의 궁전 연동 |
+| **`vault-control-center`** *(v3.0.0 Blueprint)* | Tier A | Native Desktop Mission Control(`127.0.0.1:17945`, `X-VMC-Token` CSRF 보호) · Unified Domain Supervisor Fleet · 1.0x 네이티브 2D Flowboard 옵시디언 내장 관제 표면 |

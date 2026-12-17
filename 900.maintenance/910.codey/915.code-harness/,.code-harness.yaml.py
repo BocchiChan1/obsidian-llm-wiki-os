@@ -159,7 +159,7 @@ EMBED_NPZ = EMBED_DIR / ",.npz.embedding.data.npz"
 # [[910.codey]] - 코드 인프라
 EMBED_PATHS = VAULT / "900.maintenance/910.codey/912.vein/912-008.json/,.json.embedding.data.paths.json"
 SKILL_DIR_REL = _fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill") + "/"
-RULE_DIR_REL = _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-700.ruskill") + "/"
+RULE_DIR_REL = _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill") + "/"
 CODE_DIR_REL = _fid_rel("qonfiizlgk", fallback="900.maintenance/910.codey") + "/"
 
 _EMBED_SYNC_CACHE = None
@@ -291,7 +291,7 @@ CANONICAL_TYPES: frozenset[str] = frozenset({
     "report",
     "test",
     "tasks",
-    # 3. 시스템·아카이브·산출물·암기카드 계열 (200.plan · 400.resource · 400.resource/480.outbox · Anki · OA)
+    # 3. 시스템·아카이브·산출물·암기카드 계열 (200.Docket · 400.Archive · 400.Archive/480.Publish · Anki · OA)
     "source",
     "reference",
     "digest",
@@ -2092,7 +2092,7 @@ def _is_skill_path(rel: str) -> bool:
 
 def _is_rule_path(rel: str) -> bool:
     return (
-        # @921-700.ruskill — SSOT 규칙
+        # @921-800.ruskill — SSOT 규칙
         rel.startswith(RULE_DIR_REL)
         and Path(rel).name.startswith(",.ruskill.")
         and rel.endswith(".md")
@@ -2822,7 +2822,7 @@ def parse_vault_filename(stem: str) -> dict:
     파일명(확장자 제외)을 파싱하여 PMEST v2 6-패싯(category, subfield, target, space, matter, energy, method) + type, tags 추출.
     - PMEST v2 정본: `,{상위P},,{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][@{방법론_또는_정보성종류}].{역할type}`
     - 레거시 SPME(`;;;`) 및 구 `,category;,filmo;personality;;matter.{type}` 도 자동 직교 분해 지원.
-    SSOT: 921-700.ruskill/,.ruskill.name.file.vault.symbol.md, ,.ruskill.yaml.vault.prop.tags.md
+    SSOT: 921-800.ruskill/,.ruskill.name.file.vault.symbol.md, ,.ruskill.yaml.vault.prop.tags.md
     """
     if stem.endswith(".md"):
         stem = stem[:-3]
@@ -3340,85 +3340,85 @@ def expand_atomic_facet_tags(axis: str, slug: str, *, is_routine: bool = False) 
     return tags_out
 
 SUBFIELD_SUBDIR_MAP = {
-    # 111.natural-science (5)
-    "astro": _fid_rel("hflcdbpxxs", fallback="100.vault/110.science/111.natural-science/111-001.astro"),
-    "biol": _fid_rel("111-001bio", fallback="100.vault/110.science/111.natural-science/111-002.biol"),
-    "chem": _fid_rel("vwrxiaqxp2", fallback="100.vault/110.science/111.natural-science/111-003.chem"),
-    "earth": _fid_rel("4vly7uoucn", fallback="100.vault/110.science/111.natural-science/111-004.earth"),
-    "phys": _fid_rel("111-002phy", fallback="100.vault/110.science/111.natural-science/111-005.phys"),
-    # 112.formal-science (9)
-    "cs": _fid_rel("112-001cs", fallback="100.vault/110.science/112.formal-science/112-001.cs"),
-    "dec": _fid_rel("rl9tkvikwg", fallback="100.vault/110.science/112.formal-science/112-002.dec"),
-    "decis": _fid_rel("rl9tkvikwg", fallback="100.vault/110.science/112.formal-science/112-002.dec"),
-    "dsci": _fid_rel("xstei0fhra", fallback="100.vault/110.science/112.formal-science/112-003.dsci"),
-    "data": _fid_rel("xstei0fhra", fallback="100.vault/110.science/112.formal-science/112-003.dsci"),
-    "gt": _fid_rel("oreimdfol4", fallback="100.vault/110.science/112.formal-science/112-004.gt"),
-    "info": _fid_rel("sh2vdy9vdl", fallback="100.vault/110.science/112.formal-science/112-005.info"),
-    "logic": _fid_rel("jedzlopgyd", fallback="100.vault/110.science/112.formal-science/112-006.logic"),
-    "log": _fid_rel("jedzlopgyd", fallback="100.vault/110.science/112.formal-science/112-006.logic"),
-    "math": _fid_rel("112-002mat", fallback="100.vault/110.science/112.formal-science/112-007.math"),
-    "stat": _fid_rel("112-003sta", fallback="100.vault/110.science/112.formal-science/112-008.stat"),
-    "syst": _fid_rel("fu8d1juwbg", fallback="100.vault/110.science/112.formal-science/112-009.syst"),
-    # 113.applied-science (13)
-    "actuar": _fid_rel("lkfxqbikt3", fallback="100.vault/110.science/113.applied-science/113-001.actuar"),
-    "agri": _fid_rel("ato4trif0m", fallback="100.vault/110.science/113.applied-science/113-002.agri"),
-    "agr": _fid_rel("ato4trif0m", fallback="100.vault/110.science/113.applied-science/113-002.agri"),
-    "arch": _fid_rel("113-001arc", fallback="100.vault/110.science/113.applied-science/113-003.arch"),
-    "dent": _fid_rel("t3fdiukuuz", fallback="100.vault/110.science/113.applied-science/113-004.dent"),
-    "eng": _fid_rel("113-002eng", fallback="100.vault/110.science/113.applied-science/113-005.eng"),
-    "envsci": _fid_rel("bkecbpyotr", fallback="100.vault/110.science/113.applied-science/113-006.envsci"),
-    "ergon": _fid_rel("nwqjvvfenc", fallback="100.vault/110.science/113.applied-science/113-007.ergon"),
-    "foodsci": _fid_rel("s4wzvlzz9w", fallback="100.vault/110.science/113.applied-science/113-008.foodsci"),
-    "forens": _fid_rel("cxxgqefep5", fallback="100.vault/110.science/113.applied-science/113-009.forens"),
-    "foren": _fid_rel("cxxgqefep5", fallback="100.vault/110.science/113.applied-science/113-009.forens"),
-    "hsci": _fid_rel("6prn08t2go", fallback="100.vault/110.science/113.applied-science/113-010.hsci"),
-    "hlth": _fid_rel("6prn08t2go", fallback="100.vault/110.science/113.applied-science/113-010.hsci"),
-    "lis": _fid_rel("lyx6gua6gy", fallback="100.vault/110.science/113.applied-science/113-011.lis"),
-    "med": _fid_rel("3bbumd9aik", fallback="100.vault/110.science/113.applied-science/113-012.med"),
-    "mil": _fid_rel("msinuf7ixk", fallback="100.vault/110.science/113.applied-science/113-013.mil"),
-    # 114.social-science (19)
-    "anthro": _fid_rel("3o8mb2rcv5", fallback="100.vault/110.science/114.social-science/114-001.anthro"),
-    "archaeo": _fid_rel("mxayfzx10g", fallback="100.vault/110.science/114.social-science/114-002.archaeo"),
-    "busadm": _fid_rel("114-001bus", fallback="100.vault/110.science/114.social-science/114-003.busadm"),
-    "bus": _fid_rel("114-001bus", fallback="100.vault/110.science/114.social-science/114-003.busadm"),
-    "bizadm": _fid_rel("114-001bus", fallback="100.vault/110.science/114.social-science/114-003.busadm"),
-    "biz-adm": _fid_rel("114-001bus", fallback="100.vault/110.science/114.social-science/114-003.busadm"),
-    "comm": _fid_rel("futaoniq4j", fallback="100.vault/110.science/114.social-science/114-004.comm"),
-    "crim": _fid_rel("arntfhwckh", fallback="100.vault/110.science/114.social-science/114-005.crim"),
-    "cultst": _fid_rel("1ljunfwzfa", fallback="100.vault/110.science/114.social-science/114-006.cultst"),
-    "demo": _fid_rel("boay0k8ioq", fallback="100.vault/110.science/114.social-science/114-007.demo"),
-    "devst": _fid_rel("4usyzrlxzq", fallback="100.vault/110.science/114.social-science/114-008.devst"),
-    "econ": _fid_rel("114-002eco", fallback="100.vault/110.science/114.social-science/114-009.econ"),
-    "edsci": _fid_rel("lbmpudetke", fallback="100.vault/110.science/114.social-science/114-010.edsci"),
-    "educ": _fid_rel("lbmpudetke", fallback="100.vault/110.science/114.social-science/114-010.edsci"),
-    "geog": _fid_rel("tn1ijbeg37", fallback="100.vault/110.science/114.social-science/114-011.geog"),
-    "hist": _fid_rel("mc529bs2sx", fallback="100.vault/110.science/114.social-science/114-012.hist"),
-    "juris": _fid_rel("114-003jur", fallback="100.vault/110.science/114.social-science/114-013.juris"),
-    "law": _fid_rel("114-003jur", fallback="100.vault/110.science/114.social-science/114-013.juris"),
-    "ling": _fid_rel("wusfsznr5g", fallback="100.vault/110.science/114.social-science/114-014.ling"),
-    "mgmt": _fid_rel("114-004mgm", fallback="100.vault/110.science/114.social-science/114-015.mgmt"),
-    "polisci": _fid_rel("114-005pol", fallback="100.vault/110.science/114.social-science/114-016.polisci"),
-    "pol": _fid_rel("114-005pol", fallback="100.vault/110.science/114.social-science/114-016.polisci"),
-    "psych": _fid_rel("114-006psy", fallback="100.vault/110.science/114.social-science/114-017.psych"),
-    "soc": _fid_rel("114-007soc", fallback="100.vault/110.science/114.social-science/114-018.soc"),
-    "socwk": _fid_rel("bseigrvdmw", fallback="100.vault/110.science/114.social-science/114-019.socwk"),
-    # 151.specialized
-    "stock": _fid_rel("3j8i3c9p", fallback="100.vault/150.occupation/151.specialized/151-001.stock"),
-    "cli": _fid_rel("clispec151", fallback="100.vault/150.occupation/151.specialized/151-002.cli"),
-    "fintech": _fid_rel("fntch1513", fallback="100.vault/150.occupation/151.specialized/151-003.fintech"),
-    "mnemonic": _fid_rel("mnem151004", fallback="100.vault/150.occupation/151.specialized/151-004.mnemonic"),
-    "mnem": _fid_rel("mnem151004", fallback="100.vault/150.occupation/151.specialized/151-004.mnemonic"),
-    "kdata-cert": _fid_rel("k5foldnote", fallback="100.vault/150.occupation/151.specialized/151-005.kdata-cert"),
-    "kdata_cert": _fid_rel("k5foldnote", fallback="100.vault/150.occupation/151.specialized/151-005.kdata-cert"),
-    "kdata": _fid_rel("k5foldnote", fallback="100.vault/150.occupation/151.specialized/151-005.kdata-cert"),
-    "obsidian": _fid_rel("issytbq5wr", fallback="100.vault/150.occupation/151.specialized/151-006.obsidian"),
-    # 310.projects & 320.domains
-    "fict": _fid_rel("6lxskssgdj", fallback="300.areas/310.projects/312.writing"),
-    "fiction": _fid_rel("6lxskssgdj", fallback="300.areas/310.projects/312.writing"),
-    "media": _fid_rel("yy5tajilib", fallback="300.areas/320.domains/321.media"),
-    "game": _fid_rel("04wq12dbkv", fallback="300.areas/320.domains/322.hobbies"),
-    "hobby": _fid_rel("04wq12dbkv", fallback="300.areas/320.domains/322.hobbies"),
-    "practice": _fid_rel("vocal325fn", fallback="300.areas/320.domains/323.practice"),
+    # 111.Natural-science (5)
+    "astro": _fid_rel("hflcdbpxxs", fallback="100.Atlas/110.Science/111.Natural-science/111-001.astro"),
+    "biol": _fid_rel("111-001bio", fallback="100.Atlas/110.Science/111.Natural-science/111-002.biol"),
+    "chem": _fid_rel("vwrxiaqxp2", fallback="100.Atlas/110.Science/111.Natural-science/111-003.chem"),
+    "earth": _fid_rel("4vly7uoucn", fallback="100.Atlas/110.Science/111.Natural-science/111-004.earth"),
+    "phys": _fid_rel("111-002phy", fallback="100.Atlas/110.Science/111.Natural-science/111-005.phys"),
+    # 112.Formal-science (9)
+    "cs": _fid_rel("112-001cs", fallback="100.Atlas/110.Science/112.Formal-science/112-001.cs"),
+    "dec": _fid_rel("rl9tkvikwg", fallback="100.Atlas/110.Science/112.Formal-science/112-002.dec"),
+    "decis": _fid_rel("rl9tkvikwg", fallback="100.Atlas/110.Science/112.Formal-science/112-002.dec"),
+    "dsci": _fid_rel("xstei0fhra", fallback="100.Atlas/110.Science/112.Formal-science/112-003.dsci"),
+    "data": _fid_rel("xstei0fhra", fallback="100.Atlas/110.Science/112.Formal-science/112-003.dsci"),
+    "gt": _fid_rel("oreimdfol4", fallback="100.Atlas/110.Science/112.Formal-science/112-004.gt"),
+    "info": _fid_rel("sh2vdy9vdl", fallback="100.Atlas/110.Science/112.Formal-science/112-005.info"),
+    "logic": _fid_rel("jedzlopgyd", fallback="100.Atlas/110.Science/112.Formal-science/112-006.logic"),
+    "log": _fid_rel("jedzlopgyd", fallback="100.Atlas/110.Science/112.Formal-science/112-006.logic"),
+    "math": _fid_rel("112-002mat", fallback="100.Atlas/110.Science/112.Formal-science/112-007.math"),
+    "stat": _fid_rel("112-003sta", fallback="100.Atlas/110.Science/112.Formal-science/112-008.stat"),
+    "syst": _fid_rel("fu8d1juwbg", fallback="100.Atlas/110.Science/112.Formal-science/112-009.syst"),
+    # 113.Applied-science (13)
+    "actuar": _fid_rel("lkfxqbikt3", fallback="100.Atlas/110.Science/113.Applied-science/113-001.actuar"),
+    "agri": _fid_rel("ato4trif0m", fallback="100.Atlas/110.Science/113.Applied-science/113-002.agri"),
+    "agr": _fid_rel("ato4trif0m", fallback="100.Atlas/110.Science/113.Applied-science/113-002.agri"),
+    "arch": _fid_rel("113-001arc", fallback="100.Atlas/110.Science/113.Applied-science/113-003.arch"),
+    "dent": _fid_rel("t3fdiukuuz", fallback="100.Atlas/110.Science/113.Applied-science/113-004.dent"),
+    "eng": _fid_rel("113-002eng", fallback="100.Atlas/110.Science/113.Applied-science/113-005.eng"),
+    "envsci": _fid_rel("bkecbpyotr", fallback="100.Atlas/110.Science/113.Applied-science/113-006.envsci"),
+    "ergon": _fid_rel("nwqjvvfenc", fallback="100.Atlas/110.Science/113.Applied-science/113-007.ergon"),
+    "foodsci": _fid_rel("s4wzvlzz9w", fallback="100.Atlas/110.Science/113.Applied-science/113-008.foodsci"),
+    "forens": _fid_rel("cxxgqefep5", fallback="100.Atlas/110.Science/113.Applied-science/113-009.forens"),
+    "foren": _fid_rel("cxxgqefep5", fallback="100.Atlas/110.Science/113.Applied-science/113-009.forens"),
+    "hsci": _fid_rel("6prn08t2go", fallback="100.Atlas/110.Science/113.Applied-science/113-010.hsci"),
+    "hlth": _fid_rel("6prn08t2go", fallback="100.Atlas/110.Science/113.Applied-science/113-010.hsci"),
+    "lis": _fid_rel("lyx6gua6gy", fallback="100.Atlas/110.Science/113.Applied-science/113-011.lis"),
+    "med": _fid_rel("3bbumd9aik", fallback="100.Atlas/110.Science/113.Applied-science/113-012.med"),
+    "mil": _fid_rel("msinuf7ixk", fallback="100.Atlas/110.Science/113.Applied-science/113-013.mil"),
+    # 114.Social-science (19)
+    "anthro": _fid_rel("3o8mb2rcv5", fallback="100.Atlas/110.Science/114.Social-science/114-001.anthro"),
+    "archaeo": _fid_rel("mxayfzx10g", fallback="100.Atlas/110.Science/114.Social-science/114-002.archaeo"),
+    "busadm": _fid_rel("114-001bus", fallback="100.Atlas/110.Science/114.Social-science/114-003.busadm"),
+    "bus": _fid_rel("114-001bus", fallback="100.Atlas/110.Science/114.Social-science/114-003.busadm"),
+    "bizadm": _fid_rel("114-001bus", fallback="100.Atlas/110.Science/114.Social-science/114-003.busadm"),
+    "biz-adm": _fid_rel("114-001bus", fallback="100.Atlas/110.Science/114.Social-science/114-003.busadm"),
+    "comm": _fid_rel("futaoniq4j", fallback="100.Atlas/110.Science/114.Social-science/114-004.comm"),
+    "crim": _fid_rel("arntfhwckh", fallback="100.Atlas/110.Science/114.Social-science/114-005.crim"),
+    "cultst": _fid_rel("1ljunfwzfa", fallback="100.Atlas/110.Science/114.Social-science/114-006.cultst"),
+    "demo": _fid_rel("boay0k8ioq", fallback="100.Atlas/110.Science/114.Social-science/114-007.demo"),
+    "devst": _fid_rel("4usyzrlxzq", fallback="100.Atlas/110.Science/114.Social-science/114-008.devst"),
+    "econ": _fid_rel("114-002eco", fallback="100.Atlas/110.Science/114.Social-science/114-009.econ"),
+    "edsci": _fid_rel("lbmpudetke", fallback="100.Atlas/110.Science/114.Social-science/114-010.edsci"),
+    "educ": _fid_rel("lbmpudetke", fallback="100.Atlas/110.Science/114.Social-science/114-010.edsci"),
+    "geog": _fid_rel("tn1ijbeg37", fallback="100.Atlas/110.Science/114.Social-science/114-011.geog"),
+    "hist": _fid_rel("mc529bs2sx", fallback="100.Atlas/110.Science/114.Social-science/114-012.hist"),
+    "juris": _fid_rel("114-003jur", fallback="100.Atlas/110.Science/114.Social-science/114-013.juris"),
+    "law": _fid_rel("114-003jur", fallback="100.Atlas/110.Science/114.Social-science/114-013.juris"),
+    "ling": _fid_rel("wusfsznr5g", fallback="100.Atlas/110.Science/114.Social-science/114-014.ling"),
+    "mgmt": _fid_rel("114-004mgm", fallback="100.Atlas/110.Science/114.Social-science/114-015.mgmt"),
+    "polisci": _fid_rel("114-005pol", fallback="100.Atlas/110.Science/114.Social-science/114-016.polisci"),
+    "pol": _fid_rel("114-005pol", fallback="100.Atlas/110.Science/114.Social-science/114-016.polisci"),
+    "psych": _fid_rel("114-006psy", fallback="100.Atlas/110.Science/114.Social-science/114-017.psych"),
+    "soc": _fid_rel("114-007soc", fallback="100.Atlas/110.Science/114.Social-science/114-018.soc"),
+    "socwk": _fid_rel("bseigrvdmw", fallback="100.Atlas/110.Science/114.Social-science/114-019.socwk"),
+    # 151.Expertise
+    "stock": _fid_rel("3j8i3c9p", fallback="100.Atlas/150.Practice/151.Expertise/151-001.stock"),
+    "cli": _fid_rel("clispec151", fallback="100.Atlas/150.Practice/151.Expertise/151-002.cli"),
+    "fintech": _fid_rel("fntch1513", fallback="100.Atlas/150.Practice/151.Expertise/151-003.fintech"),
+    "mnemonic": _fid_rel("mnem151004", fallback="100.Atlas/150.Practice/151.Expertise/151-004.mnemonic"),
+    "mnem": _fid_rel("mnem151004", fallback="100.Atlas/150.Practice/151.Expertise/151-004.mnemonic"),
+    "kdata-cert": _fid_rel("k5foldnote", fallback="100.Atlas/150.Practice/151.Expertise/151-005.kdata-cert"),
+    "kdata_cert": _fid_rel("k5foldnote", fallback="100.Atlas/150.Practice/151.Expertise/151-005.kdata-cert"),
+    "kdata": _fid_rel("k5foldnote", fallback="100.Atlas/150.Practice/151.Expertise/151-005.kdata-cert"),
+    "obsidian": _fid_rel("issytbq5wr", fallback="100.Atlas/150.Practice/151.Expertise/151-003.obsidian"),
+    # 310.Focus & 320.Lounge
+    "fict": _fid_rel("6lxskssgdj", fallback="300.Field/310.Focus/312.Writing"),
+    "fiction": _fid_rel("6lxskssgdj", fallback="300.Field/310.Focus/312.Writing"),
+    "media": _fid_rel("yy5tajilib", fallback="300.Field/320.Lounge/321.Media"),
+    "game": _fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/323.Hobbies"),
+    "hobby": _fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/323.Hobbies"),
+    "practice": _fid_rel("vocal325fn", fallback="300.Field/320.Lounge/324.Practice"),
 }
 
 GAME_FILMO_SUBDIR_MAP: dict[str, str] = {}
@@ -3426,19 +3426,29 @@ GAME_FILMO_SUBDIR_MAP: dict[str, str] = {}
 
 # [[940.llm-wiki]] - LLM 위키
 RAW_VAULT_ROOT = VAULT / _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw")
-_RAW_GUARDED_DOMAINS = (_fid_rel("7axvmt6wzn", fallback="000.inbox"), _fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource"))
+_RAW_GUARDED_DOMAINS = (
+    _fid_rel("7axvmt6wzn", fallback="000.Inbox"),
+    _fid_rel("dttqnjmvhe", fallback="100.Atlas"),
+    _fid_rel("mtaxz5crmo", fallback="200.Docket"),
+    _fid_rel("sybellfmak", fallback="300.Field"),
+    _fid_rel("ibfhlxj8se", fallback="400.Archive"),
+)
+_RAW_GUARDED_DOMAINS_LOW = frozenset(
+    {*(d.lower() for d in _RAW_GUARDED_DOMAINS), "000.inbox", "100.atlas", "100.vault", "200.docket", "200.plan", "300.field", "300.areas", "400.archive", "400.resource"}
+)
 _RAW_EXEMPT_PREFIXES = (
-    _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper"),
+    _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts"),
+    "200.plan/220.tasks/221.workpaper",
 )
 
 
 def coerce_to_raw_vault_path(target_path: Path | str) -> Path:
     """
-    기존 폴더(100.vault, 200.plan, 300.areas, 400.resource, 400.resource/480.outbox)에 일반 .md 노트를 생성하려 할 때
+    기존 폴더(100.Atlas, 200.Docket, 300.Field, 400.Archive, 400.Archive/480.Publish)에 일반 .md 노트를 생성하려 할 때
     폴더노트(<folder>.md), ,.map.*, ,.base.*, ,.ui.*, AGENTS.md가 아니면
     무조건 900.maintenance/940.llm-wiki/941.raw/<상대경로>로 강제 라우팅한다.
-    단, 400.resource(480.outbox 포함)의 비-마크다운 원본 자료물(PDF, PPTX, M4A, PNG 등)은
-    절대 941.raw에 넣지 않고 항상 표면(400.resource / 400.resource/480.outbox)으로 고정한다.
+    단, 400.Archive(480.Publish 포함)의 비-마크다운 원본 자료물(PDF, PPTX, M4A, PNG 등)은
+    절대 941.raw에 넣지 않고 항상 표면(400.Archive / 400.Archive/480.Publish)으로 고정한다.
     """
     p = Path(target_path)
     if not p.is_absolute():
@@ -3448,21 +3458,26 @@ def coerce_to_raw_vault_path(target_path: Path | str) -> Path:
     except ValueError:
         return p
     # [[940.llm-wiki]] - LLM 위키
-    if rel.startswith((_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + "/")):
+    _raw_pfx = _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + "/"
+    if rel.lower().startswith(_raw_pfx.lower()):
         # [[940.llm-wiki]] - LLM 위키
-        raw_sub = rel[len((_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + "/")):]
+        raw_sub = rel[len(_raw_pfx):]
+        raw_sub_low = raw_sub.lower()
         for ex in _RAW_EXEMPT_PREFIXES:
-            if raw_sub == ex or raw_sub.startswith(ex + "/"):
+            ex_l = ex.lower()
+            if raw_sub_low == ex_l or raw_sub_low.startswith(ex_l + "/"):
                 return VAULT / raw_sub
-        raw_top = raw_sub.split("/", 1)[0]
-        if raw_top == _fid_rel("ibfhlxj8se", fallback="400.resource") and p.suffix and p.suffix.lower() != ".md":
+        raw_top = raw_sub.split("/", 1)[0].lower()
+        if raw_top in {_fid_rel("ibfhlxj8se", fallback="400.Archive").lower(), "400.archive", "400.resource"} and p.suffix and p.suffix.lower() != ".md":
             return VAULT / raw_sub
         return p
+    rel_low = rel.lower()
     for ex in _RAW_EXEMPT_PREFIXES:
-        if rel == ex or rel.startswith(ex + "/"):
+        ex_l = ex.lower()
+        if rel_low == ex_l or rel_low.startswith(ex_l + "/"):
             return p
-    top = rel.split("/", 1)[0]
-    if top not in _RAW_GUARDED_DOMAINS:
+    top = rel.split("/", 1)[0].lower()
+    if top not in _RAW_GUARDED_DOMAINS_LOW:
         return p
 
     # Directory path
@@ -3482,7 +3497,7 @@ def coerce_to_raw_vault_path(target_path: Path | str) -> Path:
 
 
 def _trigger_raw_guard_refresh(written_path: Path) -> None:
-    """941.raw 또는 221.workpaper 표면에 노트가 생성·갱신되면 해당 폴더의 ,.map.* 및 ,.base.*를 즉시 코드로 갱신."""
+    """941.raw 또는 222.Drafts 표면에 노트가 생성·갱신되면 해당 폴더의 ,.map.* 및 ,.base.*를 즉시 코드로 갱신."""
     logical_dir = ""
     try:
         rel = written_path.resolve().relative_to(RAW_VAULT_ROOT.resolve()).as_posix()
@@ -3529,7 +3544,7 @@ _UNI_WORKPAPER_NOTE_RE = re.compile(
 
 
 def _resolve_university_note_target_dir(parsed: dict) -> Path:
-    """Route active project workpaper notes to `221.workpaper/<slug>`, and general notes to `941.raw/300.areas/310.projects/311.active`."""
+    """Route active project workpaper notes to `222.Drafts/<slug>`, and general notes to `941.raw/300.Field/310.Focus/311.Projects`."""
     stem = str(parsed.get("title") or "")
     dom_pers = [str(x).lower() for x in (parsed.get("domain_personalities") or parsed.get("personality") or [])]
     course_slug = ""
@@ -3546,13 +3561,13 @@ def _resolve_university_note_target_dir(parsed: dict) -> Path:
                 break
 
     if course_slug and _UNI_WORKPAPER_NOTE_RE.search(stem):
-        return VAULT / _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper") / course_slug
+        return VAULT / _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts") / course_slug
 
-    return RAW_VAULT_ROOT / _fid_rel("1zv6ku6sdm", fallback="300.areas/310.projects/311.active")
+    return RAW_VAULT_ROOT / _fid_rel("1zv6ku6sdm", fallback="300.Field/310.Focus/311.Projects")
 
 
 def resolve_vault_target_dir(parsed: dict) -> Path:
-    """Resolve the canonical Vault directory (`221.workpaper/<slug>` for active workpapers, else `941.raw/*`) from parsed filename tokens."""
+    """Resolve the canonical Vault directory (`222.Drafts/<slug>` for active workpapers, else `941.raw/*`) from parsed filename tokens."""
     top_cat = str(parsed.get("top_cat") or "").lower()
     dom_pers = [str(x).lower() for x in (parsed.get("domain_personalities") or parsed.get("personality") or [])]
     if top_cat == "university" or "university" in dom_pers:
@@ -3560,7 +3575,7 @@ def resolve_vault_target_dir(parsed: dict) -> Path:
 
     cat_folder = str(parsed.get("cat_folder") or (parsed["category"][0] if parsed.get("category") else "")).strip("[]")
     if not cat_folder:
-        return RAW_VAULT_ROOT / _fid_rel("1zv6ku6sdm", fallback="300.areas/310.projects/311.active")
+        return RAW_VAULT_ROOT / _fid_rel("1zv6ku6sdm", fallback="300.Field/310.Focus/311.Projects")
 
     subfields = parsed.get("subfields") or []
     targets = parsed.get("target") or []
@@ -3576,7 +3591,7 @@ def resolve_vault_target_dir(parsed: dict) -> Path:
                     return RAW_VAULT_ROOT / GAME_FILMO_SUBDIR_MAP[part_g]
                 if part_g.replace("_", "-") in GAME_FILMO_SUBDIR_MAP:
                     return RAW_VAULT_ROOT / GAME_FILMO_SUBDIR_MAP[part_g.replace("_", "-")]
-        return RAW_VAULT_ROOT / _fid_rel("04wq12dbkv", fallback="300.areas/320.domains/321.media")
+        return RAW_VAULT_ROOT / _fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/321.Media")
 
     # Check subfield / top_cat / target / space / filmo against SUBFIELD_SUBDIR_MAP
     for token in list(subfields) + ([top_cat] if top_cat else []) + list(targets) + list(spaces) + list(filmos):
@@ -3585,12 +3600,12 @@ def resolve_vault_target_dir(parsed: dict) -> Path:
                 return RAW_VAULT_ROOT / SUBFIELD_SUBDIR_MAP[cand_tok]
 
     if cat_folder.startswith(("111.", "112.", "113.", "114.")):
-        return RAW_VAULT_ROOT / _fid_rel("j3q7hmbg0h", fallback="100.vault/110.science") / cat_folder
+        return RAW_VAULT_ROOT / _fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science") / cat_folder
     if cat_folder.startswith(("121.", "122.", "123.", "124.")):
-        return RAW_VAULT_ROOT / _fid_rel("7g9xxo9itw", fallback="100.vault/120.humanity") / cat_folder
+        return RAW_VAULT_ROOT / _fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities") / cat_folder
     if cat_folder.startswith(("150.", "151.", "152.", "153.", "154.")):
-        return RAW_VAULT_ROOT / _fid_rel("p1ofuioaii", fallback="100.vault/150.occupation") / cat_folder
-    return RAW_VAULT_ROOT / _fid_rel("dttqnjmvhe", fallback="100.vault")
+        return RAW_VAULT_ROOT / _fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice") / cat_folder
+    return RAW_VAULT_ROOT / _fid_rel("dttqnjmvhe", fallback="100.Atlas")
 
 
 def gen_vault_note_from_title(
@@ -3713,9 +3728,12 @@ def _infer_fallback_types_for_note(
         if low_stem.endswith(".recommend") or ".recommend." in low_fn:
             return ["recommend"]
         return ["routine"]
-    if (_fid_name("9dtpca1c1d", fallback="221.workpaper") + "/") in logical_rel or logical_rel.endswith(("/" + _fid_name("9dtpca1c1d", fallback="221.workpaper"))):
+    _lrel_low = logical_rel.lower()
+    _wp_name_low = _fid_name("9dtpca1c1d", fallback="222.Drafts").lower()
+    if (_wp_name_low + "/") in _lrel_low or _lrel_low.endswith("/" + _wp_name_low) or "221.workpaper/" in _lrel_low or _lrel_low.endswith("/221.workpaper"):
         return ["workpaper"]
-    if (_fid_name("cknpytvscg", fallback="220.tasks") + "/") in logical_rel and fname.startswith(",task"):
+    _tasks_name_low = _fid_name("cknpytvscg", fallback="220.Work").lower()
+    if ((_tasks_name_low + "/") in _lrel_low or "220.tasks/" in _lrel_low) and fname.startswith(",task"):
         return ["tasks"]
     if fname.startswith(",.digest."):
         return ["digest"]
@@ -3744,38 +3762,41 @@ def _infer_fallback_types_for_note(
     # [[151-001.stock]] - stock paper 런타임 (ledger/outcomes/dashboard)
     if "151-001.stock/ledger" in logical_rel or "151-001.stock/outcomes" in logical_rel or "jsonl" in low_stem:
         return ["data"]
-    if logical_rel.startswith((_fid_rel("zxysyas47h", fallback="400.resource/480.outbox") + "/")):
+    if _lrel_low.startswith((_fid_rel("zxysyas47h", fallback="400.Archive/480.Publish").lower() + "/", "400.resource/480.outbox/")):
         return ["output"]
-    # [[400.resource]] - 외부 자원 아카이브 (resource)
-    if logical_rel.startswith((_fid_rel("ibfhlxj8se", fallback="400.resource") + "/")):
+    # [[400.Archive]] - 외부 자원 아카이브 (archive/resource)
+    if _lrel_low.startswith((_fid_rel("ibfhlxj8se", fallback="400.Archive").lower() + "/", "400.resource/")):
         return ["source"]
-    if "_novel-os-projects" in logical_rel:
+    if "_writing-projects" in logical_rel:
         return ["plan"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-700.ruskill") + "/")):
+    if _lrel_low.startswith((_fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill").lower() + "/", "900.maintenance/920.prompt/921.skill/921-700.ruskill/")):
         return ["rule"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("jyu0e5spbk", fallback="900.maintenance/920.prompt/921.skill/921-000.cskill") + "/")):
+    if _lrel_low.startswith((_fid_rel("jyu0e5spbk", fallback="900.maintenance/920.prompt/921.skill/921-000.cskill").lower() + "/")):
         return ["cskill"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("4yqbk2nfpz", fallback="900.maintenance/920.prompt/921.skill/921-100.txskill") + "/")):
+    if _lrel_low.startswith((_fid_rel("4yqbk2nfpz", fallback="900.maintenance/920.prompt/921.skill/921-100.txskill").lower() + "/")):
         return ["txskill"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("qvtvt3wdof", fallback="900.maintenance/920.prompt/921.skill/921-200.taskill") + "/")):
+    if _lrel_low.startswith((_fid_rel("qvtvt3wdof", fallback="900.maintenance/920.prompt/921.skill/921-200.taskill").lower() + "/")):
         return ["taskill"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill") + "/")):
+    if _lrel_low.startswith((_fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill").lower() + "/")):
         return ["corskill"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("v66arrioeo", fallback="900.maintenance/920.prompt/921.skill/921-800.wfskill") + "/")):
+    if _lrel_low.startswith((_fid_rel("v66arrioeo", fallback="900.maintenance/920.prompt/921.skill/921-400.wfskill").lower() + "/", "900.maintenance/920.prompt/921.skill/921-800.wfskill/")):
         return ["wfskill"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("bakingfldr", fallback="900.maintenance/920.prompt/922.baking") + "/")):
+    if _lrel_low.startswith((_fid_rel("utrsk1llfd", fallback="900.maintenance/920.prompt/921.skill/921-500.utrskill").lower() + "/")):
+        return ["utrskill"]
+    # [[920.prompt]] - 프롬프트
+    if _lrel_low.startswith((_fid_rel("bakingfldr", fallback="900.maintenance/920.prompt/922.baking").lower() + "/")):
         return ["baking"]
     # [[920.prompt]] - 프롬프트
-    if logical_rel.startswith((_fid_rel("0ttyzm09eu", fallback="900.maintenance/920.prompt/928.custom") + "/")):
+    if _lrel_low.startswith((_fid_rel("0ttyzm09eu", fallback="900.maintenance/920.prompt/928.custom").lower() + "/")):
         return ["custom"]
-    if logical_rel.startswith((_fid_rel("mtaxz5crmo", fallback="200.plan") + "/")):
+    if _lrel_low.startswith((_fid_rel("mtaxz5crmo", fallback="200.Docket").lower() + "/", "200.plan/")):
         return ["plan"]
     return ["note"]
 
@@ -3785,7 +3806,7 @@ def normalize_vault_note_frontmatter(
     dry_run: bool = False,
 ) -> bool:
     """
-    기존 Vault 노트(100.vault, 300.areas 등)의 YAML frontmatter를 최신 PMEST v2 ruskill 규격에 맞게 정규화하되,
+    기존 Vault 노트(100.Atlas, 300.Field 등)의 YAML frontmatter를 최신 PMEST v2 ruskill 규격에 맞게 정규화하되,
     본문(body)은 단 1글자도 변경하지 않고 그대로 보존한다 (GUARDIAN).
 
     적용 규칙:
@@ -4166,7 +4187,9 @@ def normalize_vault_note_frontmatter(
             lc_slug = lc.split(".")[-1].strip()
             if lc_slug and lc_slug != "occupation" and is_valid_personality_value(lc_slug):
                 pers_list.append(lc_slug)
-    if not pers_list and logical_rel.startswith((_fid_rel("issytbq5wr", fallback="100.vault/150.occupation/151.specialized/151-006.obsidian") + "/")):
+    if not pers_list and logical_rel.lower().startswith(
+        (_fid_rel("issytbq5wr", fallback="100.Atlas/150.Practice/151.Expertise/151-003.obsidian").lower() + "/", "100.vault/150.occupation/151.specialized/151-006.obsidian/")
+    ):
         pers_list = ["specialized", "obsidian"]
     if is_uni:
         BANNED_UNI_PERS = {"natural-science", "formal-science", "applied-science", "social-science", "science"}

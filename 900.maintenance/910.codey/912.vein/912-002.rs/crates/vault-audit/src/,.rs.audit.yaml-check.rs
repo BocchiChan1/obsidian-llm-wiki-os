@@ -528,7 +528,7 @@ mod tests {
     fn test_audit_yaml_required_valid_pmest_v2_note_and_issues() {
         let tv = TempVault::new("cases");
         let dir =
-            vault_core::folder_id::dir_by_id(tv.path(), "j3q7hmbg0h", "100.vault/110.science");
+            vault_core::folder_id::dir_by_id(tv.path(), "j3q7hmbg0h", "100.Atlas/110.Science");
         fs::create_dir_all(&dir).unwrap();
 
         // 1. Valid PMEST v2 `.note.md` with `type: ["note"]` -> ZERO issues.
@@ -541,7 +541,7 @@ mod tests {
 
         // 2. Folder note missing `aliases` -> skipped when include_folder_notes=false, flagged when true.
         let sci_rel = rel_by_id(tv.path(), "j3q7hmbg0h", "");
-        let folder_note = dir.join("110.science.md");
+        let folder_note = dir.join("110.Science.md");
         fs::write(
             &folder_note,
             format!("---\ntitle: \"Science\"\nfile_id: \"fld1234567\"\nfolder_path: \"{sci_rel}\"\ntype: \"folder\"\ncalender: 2026-11-15\ncreated_date: 2026-11-15T10:00\nmodified_date: 2026-11-15T10:00\n---\n"),
@@ -605,7 +605,7 @@ mod tests {
         assert_eq!(res_with_folders.len(), 3);
         let folder_issue = res_with_folders
             .iter()
-            .find(|i| i.name == "110.science.md")
+            .find(|i| i.name == "110.Science.md")
             .expect("folder note issue");
         assert_eq!(folder_issue.status, "miss");
         assert_eq!(folder_issue.missing, vec!["aliases"]);

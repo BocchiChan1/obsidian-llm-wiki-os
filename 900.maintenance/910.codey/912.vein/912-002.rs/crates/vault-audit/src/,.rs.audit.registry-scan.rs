@@ -416,7 +416,7 @@ mod tests {
     fn test_scan_md_modified_since() {
         let td = TempDir::new("mod_since");
         let v = td.path();
-        let v100 = vault_core::folder_id::rel_by_id(v, "dttqnjmvhe", "100.vault");
+        let v100 = vault_core::folder_id::rel_by_id(v, "dttqnjmvhe", "100.Atlas");
         let maint = vault_core::folder_id::rel_by_id(v, "q0xak1fez2", "900.maintenance");
         let logs =
             vault_core::folder_id::rel_by_id(v, "fncb0becba", "900.maintenance/910.codey/919.logs");
@@ -464,7 +464,7 @@ mod tests {
     fn test_scan_live_file_metadata() {
         let td = TempDir::new("live_meta");
         let v = td.path();
-        let v100 = vault_core::folder_id::rel_by_id(v, "dttqnjmvhe", "100.vault");
+        let v100 = vault_core::folder_id::rel_by_id(v, "dttqnjmvhe", "100.Atlas");
         let maint = vault_core::folder_id::rel_by_id(v, "q0xak1fez2", "900.maintenance");
         let test_rel =
             vault_core::folder_id::rel_by_id(v, "wgw68p7akm", "900.maintenance/910.codey/911.test");

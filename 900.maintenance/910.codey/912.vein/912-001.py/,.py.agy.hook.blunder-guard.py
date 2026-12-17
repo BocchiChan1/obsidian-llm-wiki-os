@@ -181,6 +181,8 @@ _HIGH_RISK_SSOT_PATTERNS: tuple[str, ...] = (
     "/agents.md",
     "/915.code-harness/",
     "/.obsidian/plugins/",
+    "/921-800.ruskill/",
+    "/921-500.utrskill/",
     "/921-700.ruskill/",
 )
 
@@ -298,7 +300,7 @@ _DOMAIN_REFLEXION_HINTS: tuple[tuple[str, str], ...] = (
     ),
     (
         "/.stignore",
-        "`.stignore` 수정 후 Hidden 속성 보존 및 모바일 유출 경로(912-011.npz/480.outbox/941.raw) 누락 여부 점검 필수.",
+        "`.stignore` 수정 후 Hidden 속성 보존 및 모바일 유출 경로(912-011.npz/480.Publish/941.raw) 누락 여부 점검 필수.",
     ),
 )
 
@@ -354,6 +356,36 @@ _HARNESS_BYPASS_SHELL_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
         re.compile(r"\bschtasks\b[^\n;|&]*(?:/create|-create)[^\n;|&]*gdrive", re.IGNORECASE),
         "퇴역한 Google Drive Sync 스케줄러(`schtasks /create ... gdrive`) 부활 시도 차단.",
     ),
+    (
+        "git_no_verify",
+        re.compile(r"\bgit(?:\.exe)?\b[^\n;|&]*--no-verify\b", re.IGNORECASE),
+        "`git --no-verify` 실행 차단 (글로벌 Git 보안 훅 우회 금지).",
+    ),
+    (
+        "git_commit_short_no_verify",
+        re.compile(r"\bgit(?:\.exe)?\b[^\n;|&]*\bcommit\b[^\n;|&]*\s-(?!-)[a-zA-Z]*n\b", re.IGNORECASE),
+        "`git commit -n` (`--no-verify` 축약 플래그) 실행 차단.",
+    ),
+    (
+        "git_hooks_path_mutate",
+        re.compile(
+            r"\bgit(?:\.exe)?\b[^\n;|&]*(?:"
+            r"-c\s+[\"']?core\.hookspath\s*="
+            r"|\bconfig\b[^\n;|&]*--unset(?:-all)?\b[^\n;|&]*\bcore\.hookspath\b"
+            r"|\bconfig\b(?![^\n;|&]*\s--get(?:-all|-regexp)?\b)[^\n;|&]*\bcore\.hookspath\b\s+\S"
+            r")",
+            re.IGNORECASE,
+        ),
+        "`core.hooksPath` 변조/해제/우회 시도 차단 (글로벌 보안 훅 무력화 금지).",
+    ),
+    (
+        "git_config_personal_email",
+        re.compile(
+            r"\bgit(?:\.exe)?\b[^\n;|&]*(?:\bconfig\b|-c\b)[^\n;|&]*\buser\.email\b[^\n;|&]*[@](?:gmail\.com|naver\.com|daum\.net|hanmail\.net|kakao\.com|yahoo\.com|hotmail\.com|outlook\.com|icloud\.com)\b",
+            re.IGNORECASE,
+        ),
+        "개인 소비자 이메일 도메인으로 `git config user.email` 설정 차단. GitHub noreply 이메일(`@users.noreply.github.com`)을 사용하세요.",
+    ),
 )
 
 _RETIRED_GDRIVE_FILE_RE = re.compile(
@@ -362,6 +394,10 @@ _RETIRED_GDRIVE_FILE_RE = re.compile(
 )
 
 _SURFACE_MD_ROOTS: tuple[str, ...] = (
+    "100.atlas/",
+    "200.docket/",
+    "300.field/",
+    "400.archive/",
     "100.vault/",
     "200.plan/",
     "300.areas/",
@@ -882,7 +918,7 @@ def _check_surface_md_create(np: str, tool_name: str) -> tuple[str, str] | None:
     if not rel_low.startswith(_SURFACE_MD_ROOTS):
         return None
     rel_slash = "/" + rel_low
-    if "/221.workpaper/" in rel_slash or "/941.raw/" in rel_slash or "/482.github/" in rel_slash:
+    if any(seg in rel_slash for seg in ("/222.drafts/", "/221.workpaper/", "/941.raw/", "/482.github/")):
         return None
     disk_path = Path(np) if Path(np).is_absolute() else (VAULT / np)
     if disk_path.exists():
@@ -896,7 +932,7 @@ def _check_surface_md_create(np: str, tool_name: str) -> tuple[str, str] | None:
         "SURFACE_MD_CREATE_BLOCK",
         f"[BLUNDER-GUARD:R-SAFE-20] 표층 폴더(`{rel_low}`)에 신규 일반 `.md` 직접 생성 차단! "
         "일반 마크다운 노트는 반드시 `900.maintenance/940.llm-wiki/941.raw/<원래폴더경로>/` 내부에 생성하세요 "
-        "(허용: 폴더노트 `<폴더명>.md`, `AGENTS.md`, `,.map.*`, `,.base.*`, `,.ui.*`, `221.workpaper/`, `500.hub/`).",
+        "(허용: 폴더노트 `<폴더명>.md`, `AGENTS.md`, `,.map.*`, `,.base.*`, `,.ui.*`, `222.Drafts/`, `500.Hub/`).",
     )
 
 
@@ -908,7 +944,7 @@ def rail_folder_boundary(file_path: str, *, tool_name: str = "") -> tuple[str, s
     if f"/{_ZOMBIE_950.lower()}" in low or low.startswith(_ZOMBIE_950.lower() + "/"):
         return (
             "ZOMBIE_FOLDER_BLOCK",
-            f"[BLUNDER-GUARD:R-DEL-SWEEP-01] 퇴역 폴더 `{_ZOMBIE_950}` 생성/쓰기 영구 금지. 최상위 `500.hub/`를 사용하세요.",
+            f"[BLUNDER-GUARD:R-DEL-SWEEP-01] 퇴역 폴더 `{_ZOMBIE_950}` 생성/쓰기 영구 금지. 최상위 `500.Hub/`를 사용하세요.",
         )
     if f"/{_ZOMBIE_933.lower()}" in low or f"/{_ZOMBIE_918.lower()}" in low:
         return (
@@ -929,7 +965,7 @@ def rail_folder_boundary(file_path: str, *, tool_name: str = "") -> tuple[str, s
     if "/000.inbox/" in low and base.startswith(",.digest."):
         return (
             "DIGEST_PATH_BLOCK",
-            "[BLUNDER-GUARD:DIGEST] `,.digest.*` 파일은 `000.inbox/`가 아닌 `400.resource/420.source/420-004.digests/`에 저장하세요.",
+            "[BLUNDER-GUARD:DIGEST] `,.digest.*` 파일은 `000.Inbox/`가 아닌 `400.Archive/410.Library/`(또는 `400.Archive/420.source/420-004.digests/`)에 저장하세요.",
         )
     if "/911.test/" in low:
         if low.endswith((".rs", ".go")) and not base.startswith("test_"):
@@ -944,7 +980,7 @@ def rail_folder_boundary(file_path: str, *, tool_name: str = "") -> tuple[str, s
             return (
                 "TEST_FOLDER_MD_BOUNDARY",
                 "[BLUNDER-GUARD:R-BOUND-01] `911.test/`는 테스트·스테이징 전용입니다. "
-                "작업 보고·계획은 `930.agent/932.tasks/`, 대학 노트는 `200.plan/220.tasks/221.workpaper/<course>/`에 작성하세요.",
+                "작업 보고·계획은 `930.agent/932.tasks/`, 작업 초안은 `200.Docket/220.Work/222.Drafts/<project>/`에 작성하세요.",
             )
     return _check_surface_md_create(np, tool_name)
 
@@ -1046,7 +1082,7 @@ _FID_EXEMPT_SUBSTRINGS = (
     "folder-id",
 )
 _HARDCODED_VAULT_FOLDER_RE = re.compile(
-    r"""(?P<q>['"])(?P<val>(?:(?:000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource|500\.hub|900\.maintenance)(?:/[A-Za-z0-9._-]+)*|(?:1[1-5]0\.[a-z-]+|2[1-3]0\.[a-z-]+|221\.workpaper|3[1-2]0\.[a-z-]+|325\.vocal|4[1-8]0\.[a-z-]+|91[0-9]\.[a-z-]+|912-\d{3}\.[a-z]+|92[0-8]\.[a-z-]+|93[0-9]\.[a-z-]+|94[0-9]\.[a-z-]+)(?:/[A-Za-z0-9._-]+)*))(?P=q)"""
+    r"""(?P<q>['"])(?P<val>(?:(?:000\.Inbox|100\.Atlas|200\.Docket|300\.Field|400\.Archive|500\.Hub|000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource|500\.hub|900\.maintenance)(?:/[A-Za-z0-9._-]+)*|(?:1[1-5]0\.[A-Za-z-]+|2[1-3]0\.[A-Za-z-]+|222\.Drafts|221\.workpaper|3[1-2]0\.[A-Za-z-]+|325\.vocal|4[1-8]0\.[A-Za-z-]+|91[0-9]\.[a-z-]+|912-\d{3}\.[a-z]+|92[0-8]\.[a-z-]+|93[0-9]\.[a-z-]+|94[0-9]\.[a-z-]+)(?:/[A-Za-z0-9._-]+)*))(?P=q)"""
 )
 _FID_CALL_FALLBACK_RE = re.compile(
     r"""(?:_?fid_(?:dir|rel|name)|_?dir_by_id|_?path_by_id|_?rel_dir_by_id|_?rel_by_id|_?folder_name_by_id|_?name_by_id|resolve_folder|resolveFolderById|resolveRelById|resolveNameById|dirById|relById|nameById|DirByID|RelByID|NameByID|folder_id::(?:dir_by_id|rel_by_id|name_by_id))\s*\("""

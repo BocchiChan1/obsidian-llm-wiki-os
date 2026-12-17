@@ -143,8 +143,8 @@ GUARD_REF_RE = re.compile(r"(?:R-[A-Z]+-\d+|pytest|tcheck|guard|hook|validator|\
 def default_profile_dict(vault: Path | None = None) -> dict[str, Any]:
     """Return built-in fallback profile resolved via permanent folder file_ids."""
     raw_rel = _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw", vault=vault)
-    vault_rel = _fid_rel("dttqnjmvhe", fallback="100.vault", vault=vault)
-    areas_rel = _fid_rel("sybellfmak", fallback="300.areas", vault=vault)
+    vault_rel = _fid_rel("dttqnjmvhe", fallback="100.Atlas", vault=vault)
+    areas_rel = _fid_rel("sybellfmak", fallback="300.Field", vault=vault)
     corskill_rel = _fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill", vault=vault)
     cskill_rel = _fid_rel("jyu0e5spbk", fallback="900.maintenance/920.prompt/921.skill/921-000.cskill", vault=vault)
     py_rel = _fid_rel("jykjezukut", fallback="900.maintenance/910.codey/912.vein/912-001.py", vault=vault)

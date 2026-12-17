@@ -5,8 +5,8 @@
 file_id: "pyllmwkrck"
 
 Tracks body-only SHA-256 drift STRICTLY across the normative dependency chain:
-  src: 921-000.cskill | 921-100.txskill | 921-200.taskill | 921-300.corskill | 921-800.wfskill | 922.baking
-  dst: 921-700.ruskill (SSOT rules) | 912-001.py (executable scripts)
+  src: 921-000.cskill | 921-100.txskill | 921-200.taskill | 921-300.corskill | 921-400.wfskill | 921-500.utrskill | 922.baking
+  dst: 921-800.ruskill (SSOT rules) | 912-001.py (executable scripts)
 
 Hard Guardrails (SPEC-LLM-WIKI-OSK-UPGRADE.md Step 4):
   - 100% read-only on all vault .md and .py files (NEVER auto-edits skills/rules/scripts)
@@ -118,12 +118,13 @@ def _resolve_scope_prefixes(vault_root: Path) -> dict[str, Any]:
         _fid_rel("4yqbk2nfpz", fallback="900.maintenance/920.prompt/921.skill/921-100.txskill", vault=vault_root),
         _fid_rel("qvtvt3wdof", fallback="900.maintenance/920.prompt/921.skill/921-200.taskill", vault=vault_root),
         _fid_rel("3u2ab9yc7q", fallback="900.maintenance/920.prompt/921.skill/921-300.corskill", vault=vault_root),
-        _fid_rel("v66arrioeo", fallback="900.maintenance/920.prompt/921.skill/921-800.wfskill", vault=vault_root),
+        _fid_rel("v66arrioeo", fallback="900.maintenance/920.prompt/921.skill/921-400.wfskill", vault=vault_root),
+        _fid_rel("utrsk1llfd", fallback="900.maintenance/920.prompt/921.skill/921-500.utrskill", vault=vault_root),
         _fid_rel("bakingfldr", fallback="900.maintenance/920.prompt/922.baking", vault=vault_root),
     )
     return {
         "src_prefixes": src_prefixes,
-        "ruskill_prefix": _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-700.ruskill", vault=vault_root),
+        "ruskill_prefix": _fid_rel("rusk1llfd7", fallback="900.maintenance/920.prompt/921.skill/921-800.ruskill", vault=vault_root),
         "py_prefix": _fid_rel("jykjezukut", fallback="900.maintenance/910.codey/912.vein/912-001.py", vault=vault_root),
         "wiki_hub_prefix": _fid_rel("llmwikikb1", fallback="900.maintenance/940.llm-wiki/942.wiki", vault=vault_root),
         "raw_prefix": _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw", vault=vault_root),

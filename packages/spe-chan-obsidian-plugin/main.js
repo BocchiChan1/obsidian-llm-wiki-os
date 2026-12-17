@@ -61,12 +61,30 @@ function _selfHealFolderRelFromCache(fid, app) {
   } catch (_e) {}
   return '';
 }
+function _resolveCaseInsensitiveFolder(relPath, app) {
+  if (!relPath || !app || !app.vault) return relPath;
+  if (typeof app.vault.getAbstractFileByPath === 'function' && app.vault.getAbstractFileByPath(relPath)) {
+    return relPath;
+  }
+  const targetLow = String(relPath).replace(/\\/g, '/').toLowerCase();
+  if (typeof app.vault.getAllLoadedFiles === 'function') {
+    const all = app.vault.getAllLoadedFiles() || [];
+    for (let i = 0; i < all.length; i += 1) {
+      const f = all[i];
+      if (f && f.path && String(f.path).replace(/\\/g, '/').toLowerCase() === targetLow) {
+        return f.path;
+      }
+    }
+  }
+  return relPath;
+}
 function resolveFolderById(fid, fallback, nameOnlyOrApp) {
   const nameOnly = nameOnlyOrApp === true;
-  if (!fid) {
-    return nameOnly && fallback ? fallback.split('/').pop() : fallback;
-  }
   const app = nameOnlyOrApp && typeof nameOnlyOrApp === 'object' ? nameOnlyOrApp : _vaultFolderFidApp;
+  if (!fid) {
+    const resolvedFb = _resolveCaseInsensitiveFolder(fallback, app);
+    return nameOnly && resolvedFb ? resolvedFb.split('/').pop() : resolvedFb;
+  }
   const m = _loadVaultFolderFidMap(app);
   let rel = _vaultFolderFidHealed[fid] || (m && typeof m[fid] === 'string' && m[fid] ? m[fid] : '');
   if (app && app.vault && typeof app.vault.getAbstractFileByPath === 'function') {
@@ -80,7 +98,7 @@ function resolveFolderById(fid, fallback, nameOnlyOrApp) {
       }
     }
   }
-  const out = rel || fallback;
+  const out = _resolveCaseInsensitiveFolder(rel || fallback, app);
   return nameOnly && out ? out.split('/').pop() : out;
 }
 
@@ -2523,7 +2541,7 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
       };
     }
     this.notifyFilterModelUpdated();
-    const auditFolder = ctx.folderPath || resolveFolderById('', '300.areas/310.projects', this.app);
+    const auditFolder = ctx.folderPath || resolveFolderById('', '300.Field/310.Focus/311.Projects', this.app);
     const auditRes = await this.runSpeChanFilterTrainer(['audit', '--folder', auditFolder, '--top', '8'], 25000);
 
     const lodo = (trainRes && trainRes.lodo_cv) || {};

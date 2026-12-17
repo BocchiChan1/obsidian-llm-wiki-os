@@ -182,7 +182,7 @@ enum Commands {
         json: bool,
     },
 
-    /// Collect 500.hub KPI counters & practice stats in parallel Rust
+    /// Collect 500.Hub KPI counters & practice stats in parallel Rust
     HomeStats {
         /// Days of mtime activity to scan
         #[arg(long, default_value_t = 182)]

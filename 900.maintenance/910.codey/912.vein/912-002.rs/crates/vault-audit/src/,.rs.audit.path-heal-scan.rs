@@ -32,7 +32,6 @@ pub const DEFAULT_WALK_SKIP_DIRS: &[&str] = &[
     "917.vendor", // R-FID-EXEMPT: retired-folder-guard
     "vendor",
     "_runtime",
-    "gods-eye-view",
     "npm-cache",
     "948.mistake",    // R-FID-EXEMPT: retired-folder-guard
     "410.legacy-archive", // R-FID-EXEMPT: retired-folder-guard
@@ -676,9 +675,9 @@ mod tests {
     fn test_build_vault_filename_index_parity_and_skips() {
         let tv = TempVault::new("idx");
         let v = tv.path();
-        let v100 = vault_core::folder_id::rel_by_id(v, "dttqnjmvhe", "100.vault");
-        let v200 = vault_core::folder_id::rel_by_id(v, "mtaxz5crmo", "200.plan");
-        let v300 = vault_core::folder_id::rel_by_id(v, "sybellfmak", "300.areas");
+        let v100 = vault_core::folder_id::rel_by_id(v, "dttqnjmvhe", "100.Atlas");
+        let v200 = vault_core::folder_id::rel_by_id(v, "mtaxz5crmo", "200.Docket");
+        let v300 = vault_core::folder_id::rel_by_id(v, "sybellfmak", "300.Field");
         let logs =
             vault_core::folder_id::rel_by_id(v, "fncb0becba", "900.maintenance/910.codey/919.logs");
         let py_rel = vault_core::folder_id::rel_by_id(v, "jykjezukut", "");

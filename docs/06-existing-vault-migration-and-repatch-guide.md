@@ -1,14 +1,14 @@
-# 06. Existing Obsidian Vault Migration & Non-Destructive Repatch Guide (`v2.0.1`)
+# 06. Existing Obsidian Vault Migration & Non-Destructive Repatch Guide (`v3.0.0`)
 
 > **Language / 언어**: **English (`06-existing-vault-migration-and-repatch-guide.md`, Current)** · **[한국어 (`06-existing-vault-migration-and-repatch-guide.ko.md`)](06-existing-vault-migration-and-repatch-guide.ko.md)**
 >
-> This guide shows how any existing Obsidian user — whether your vault uses **PARA**, **Zettelkasten**, **Johnny.Decimal**, **flat folders**, or a **custom layout** on **Windows, macOS, or Linux** — can non-destructively graft (**"repatch"**) **Obsidian LLM-Wiki OS v2.0.1** onto an active vault without moving a single note, breaking a single wikilink, or disabling an existing plugin.
+> This guide shows how any existing Obsidian user — whether your vault uses **PARA**, **Zettelkasten**, **Johnny.Decimal**, **flat folders**, a **`v2.0.x` obsidian-llm-wiki-os layout**, or a **custom layout** on **Windows, macOS, or Linux** — can non-destructively graft (**"repatch"**) or upgrade to **Obsidian LLM-Wiki OS v3.0.0** without moving a single note, breaking a single wikilink, or disabling an existing plugin.
 
 ---
 
 ## 1. Core Philosophy: Graft First, Never Force a Rewrite
 
-Most vault templates expect you to abandon years of notes and start from an empty folder. **Obsidian LLM-Wiki OS v2.0.1** is designed around the opposite contract via [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py) (pure Python 3.10+ standard library — **zero third-party dependencies**):
+Most vault templates expect you to abandon years of notes and start from an empty folder. **Obsidian LLM-Wiki OS v3.0.0** is designed around the opposite contract via [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py) (pure Python 3.10+ standard library — **zero third-party dependencies**):
 
 | Safety Guarantee | How It Is Enforced in `repatch_existing_vault.py` |
 |:---|:---|
@@ -16,7 +16,7 @@ Most vault templates expect you to abandon years of notes and start from an empt
 | **2. Zero User Note Relocation** | `--raw-mode hybrid_inplace` (the default for `repatch` and `upgrade`) leaves every existing top-level folder and Markdown note **exactly where it lives**. No notes are moved into `941.raw/`. |
 | **3. Zero Plugin Setting Loss** | Existing plugins in `.obsidian/community-plugins.json` are preserved and merged additively; existing `.obsidian/plugins/<id>/data.json` files are **never overwritten**. |
 | **4. Atomic Pre-Op Snapshot & SHA-256 Rollback** | Before `--apply` touches disk, every file scheduled for `update_file` or `merge_file` is backed up with its `sha256_before` digest under `900.maintenance/910.codey/919.logs/repatch-snapshots/<snapshot_id>/`. One command restores everything byte-for-byte. |
-| **5. Clean Upgrade Boundary (`v2.0.0 -> v2.0.1+`)** | `--mode upgrade` refreshes only managed kernel subtrees and plugin code bundles while strictly preserving `vault-profile.json` overrides, `data.json`, custom `921.skill/`, `941.raw/`, `942.wiki/`, local models, and personal calibration data. |
+| **5. Clean Upgrade Boundary (`v2.0.x -> v3.0.0`)** | `--mode upgrade` refreshes only managed kernel subtrees and plugin code bundles while strictly preserving `vault-profile.json` overrides, `data.json`, legacy v2 top-level folders (`000.inbox`..`500.hub`), custom `921.skill/`, `941.raw/`, `942.wiki/`, local models, and personal calibration data. |
 
 ### End-to-End Repatch & Lifecycle Decision Flow
 
@@ -113,7 +113,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
    - `merge_file` — non-destructive additive merge (`.obsidian/community-plugins.json`, `.gitignore`, `.agents/hooks.json`, or `vault-profile.json`).
    - `update_file` — only appears in `--mode upgrade` for managed kernel code and plugin code files.
    - `ensure_dir` — ensures required runtime directories exist.
-   - `skip_preserved` — existing files untouched (including any existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, plugin `data.json`, or `500.hub/` pages).
+   - `skip_preserved` — existing files untouched (including any existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, plugin `data.json`, or `500.Hub/` / `500.hub/` pages).
 
 ---
 
@@ -126,7 +126,7 @@ Once the dry-run summary matches your expectations, execute the graft with `--ap
 | Raw Mode | Default For | Where Your Notes Live | Best Fit |
 |:---|:---|:---|:---|
 | **`hybrid_inplace`** *(Recommended)* | `--mode repatch`, `--mode upgrade` | **Right where they already live** (PARA, Zettelkasten, Johnny.Decimal, flat folders, etc.). `941.raw/` is available only for newly routed automation notes if you opt in. | **All existing vaults.** Preserves 100% of existing paths, relative links, Obsidian Sync history, and Dataview queries. |
-| **`strict_941_raw`** | `--mode fresh` | Surface folders (`000`–`400`) act as views/maps while all regular Markdown notes are quarantined under `900.maintenance/940.llm-wiki/941.raw/<domain>/` (`221.workpaper/`, `500.hub/`, `482.github/` exempt). | Brand-new vaults built from scratch for maximum automated map/base rendering. |
+| **`strict_941_raw`** | `--mode fresh` | Surface folders (`000.Inbox`–`400.Archive`) act as views/maps while all regular Markdown notes are quarantined under `900.maintenance/940.llm-wiki/941.raw/<domain>/` (`220.Work/222.Drafts/`, `410.Library/411.Crawls/`, `480.Publish/482.Github/`, `500.Hub/` exempt). | Brand-new vaults built from scratch for maximum automated map/base rendering. |
 
 ### 4.2. Recommended `--apply` Commands
 
@@ -154,7 +154,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
   --apply
 ```
 
-#### Full Feature Repatch (Adds `500.hub/` 5-Portal Bento Homepage + All 11 Plugins + `.agents/hooks.json`)
+#### Full Feature Repatch (Adds `500.Hub/` 5-Portal Bento Homepage + All 11 Plugins + `.agents/hooks.json`)
 
 **Windows (PowerShell):**
 
@@ -186,7 +186,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 | Flag | Values | Behavior |
 |:---|:---|:---|
-| `--with-hub` | boolean switch (opt-in for `repatch`, auto-on for `fresh`) | Installs the flat 5-portal `500.hub/` pages (`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md`, `AGENTS.md`). Never overwrites existing files. When paired with `--plugins minimal`, automatically adds `vault-site-hub`. |
+| `--with-hub` | boolean switch (opt-in for `repatch`, auto-on for `fresh`) | Installs the flat 5-portal `500.Hub/` pages (`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md`, `AGENTS.md`), detecting existing `500.Hub` or legacy `500.hub` case-insensitively and never overwriting existing files. When paired with `--plugins minimal`, automatically adds `vault-site-hub`. |
 | `--plugins` | `minimal` (default) · `all` · `none` · `<csv>` · `installed` (`upgrade` only) | • **`minimal`**: installs `empty-save-guard`, `maintenance-filter`, `safe-startup-mediator`, `status-bar-collapse` (+ `vault-site-hub` if `--with-hub`).<br/>• **`all`**: installs all 11 bundled zero-telemetry plugins (`packages/obsidian-plugins/*` + `llm-wiki-chat`).<br/>• **`<csv>`**: pick exact IDs, e.g. `--plugins empty-save-guard,pdf-power-enhancer,vault-site-hub`.<br/>• **`none`**: installs zero plugins.<br/>Always merges into `.obsidian/community-plugins.json` **without disabling any existing plugins** and **never writes `data.json`**. |
 | `--with-hooks` | boolean switch (opt-in) | Copies `.agents/` skills/agents blueprints (preserving existing files) and non-destructively merges `.agents/hooks.json` entries by canonical JSON deduplication without dropping your custom hooks. |
 | `.gitignore` auto-merge | automatic on every `--apply` | Appends or updates only the idempotent marker block `# >>> obsidian-llm-wiki-os managed block >>>` ... `# <<< obsidian-llm-wiki-os managed block <<<`. Every line you wrote outside those markers remains untouched. |
@@ -210,7 +210,7 @@ Edit the `domains` and `ports` sections to map **your existing folders** directl
 ```json
 {
   "schema_version": "1.0.0",
-  "os_version": "2.0.1",
+  "os_version": "3.0.0",
   "mode": "repatch",
   "raw_mode": "hybrid_inplace",
   "vault": {
@@ -222,12 +222,17 @@ Edit the `domains` and `ports` sections to map **your existing folders** directl
   },
   "domains": {
     "inbox": "0_Inbox",
+    "atlas": "3_Resources/Permanent-Notes",
     "vault": "3_Resources/Permanent-Notes",
+    "docket": "1_Projects",
     "plan": "1_Projects",
+    "field": "2_Areas",
     "areas": "2_Areas",
+    "archive": "3_Resources",
     "resource": "3_Resources",
+    "publish": "4_Archives/Exports",
     "outbox": "4_Archives/Exports",
-    "hub": "500.hub",
+    "hub": "500.Hub",
     "maintenance": "900.maintenance",
     "raw": "900.maintenance/940.llm-wiki/941.raw",
     "wiki": "900.maintenance/940.llm-wiki/942.wiki"
@@ -236,6 +241,7 @@ Edit the `domains` and `ports` sections to map **your existing folders** directl
     "ollama": 11434,
     "opendecider": 8000,
     "vault_hub": 17940,
+    "mission_control": 17945,
     "llm_wiki_chat": 18793,
     "ghost_bridge": 27129
   }
@@ -311,7 +317,7 @@ vaultcli list
 
 ---
 
-## 5. Path C — Safe Version Upgrade (`v2.0.0 -> v2.0.1+`)
+## 5. Path C — Safe Version Upgrade (`v2.0.x -> v3.0.0`)
 
 When a new release of `obsidian-llm-wiki-os` lands, pull the latest source repository and run `--mode upgrade`:
 
@@ -459,7 +465,7 @@ Heavy local caches and vector indexes should **never** sync across mobile or clo
 | `[ERROR] --target must not be the same directory as --source repository.` | You pointed `--target` at the cloned `obsidian-llm-wiki-os` repo itself. | Clone `obsidian-llm-wiki-os` into a separate folder (e.g., `~/src/obsidian-llm-wiki-os`) and pass your real vault to `--target`. |
 | `900.maintenance` notes clutter Quick Switcher or Graph View | `maintenance-filter` plugin is installed but not yet enabled in Obsidian. | Open **Settings → Community plugins**, reload plugins, and enable **Maintenance Filter** (defaults to hiding `900.maintenance` and `941.raw`). |
 | Existing community plugin stopped working after repatch | Rare CSS or startup timing overlap with another performance plugin. | Toggle off `safe-startup-mediator` or disable only the conflicting plugin in **Settings → Community plugins**; your original plugin's `data.json` is untouched. To undo completely, run `--rollback <snapshot_id>`. |
-| `vault-site-hub` renders raw codeblock text on `500.hub/home.md` | `--with-hub` was used with `--plugins none`, or Obsidian hasn't reloaded plugins yet. | Re-run with `--plugins vault-site-hub --apply` (or copy `packages/obsidian-plugins/vault-site-hub/`), reload plugins in Obsidian, and enable **Vault Site Hub**. |
+| `vault-site-hub` renders raw codeblock text on `500.Hub/home.md` | `--with-hub` was used with `--plugins none`, or Obsidian hasn't reloaded plugins yet. | Re-run with `--plugins vault-site-hub --apply` (or copy `packages/obsidian-plugins/vault-site-hub/`), reload plugins in Obsidian, and enable **Vault Site Hub**. |
 | `tcheck` or `vaultcli` command not found after bootstrap | Shell `PATH` has not refreshed yet. | Restart your terminal (Windows: `%LOCALAPPDATA%\VaultCli\bin`; macOS/Linux: add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc`). |
 | Want to bypass Rust binaries immediately | Native binary mismatch or debugging Python behavior. | Set `VAULT_NO_RUST=1` (`$env:VAULT_NO_RUST="1"` on PowerShell) for instant pure-Python fallback. |
 
@@ -467,6 +473,7 @@ Heavy local caches and vector indexes should **never** sync across mobile or clo
 
 ## 8. Next Steps
 
+- **Explore `v3.0.0` architecture & `gscan` security gate**: Read **[`08. v3.0.0 Architecture & Security Gate Guide`](08-v3-architecture-and-security-gate-guide.md)** for the complete `v2.0.x → v3.0.0` folder taxonomy, `gscan` 5-layer Git pre-push gate, Turbo Hybrid retrieval, and Mission Control blueprint.
 - **Train your own local self-improving assistant**: Read **[`07. Personal Spe-chan RSI Guide`](07-personal-spe-chan-rsi-guide.md)** to wire the zero-hardcoding Personal Spe-chan RSI engine to your own vault notes and hardware.
 - **Explore the 11 bundled plugins**: See [`packages/obsidian-plugins/README.md`](../packages/obsidian-plugins/README.md) and [`packages/homepage-hub/README.md`](../packages/homepage-hub/README.md).
 - **Adopt PMEST v2 naming selectively**: See [`04. PMEST v2 Naming & Bootstrap Guide`](04-pmest-v2-naming-and-bootstrap-guide.md) (completely optional under `hybrid_inplace`).

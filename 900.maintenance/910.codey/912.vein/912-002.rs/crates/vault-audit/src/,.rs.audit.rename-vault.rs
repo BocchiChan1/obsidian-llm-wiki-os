@@ -238,11 +238,13 @@ fn rel_from_vault_or_scope(vault_canon: &Path, scope_canon: &Path, path: &Path) 
 }
 
 fn check_digest_rollback(vault: &Path, old: &str, new: &str) -> Option<String> {
-    let old_n = normalize_slash(old);
-    let new_n = normalize_slash(new);
+    let old_n = normalize_slash(old).to_ascii_lowercase();
+    let new_n = normalize_slash(new).to_ascii_lowercase();
     let digest_rel = rel_by_id(vault, "kwy2cto442", "");
     let inbox_rel = rel_by_id(vault, "7axvmt6wzn", "");
-    if old_n.contains(&digest_rel) && new_n.contains(&inbox_rel) {
+    if old_n.contains(&digest_rel.to_ascii_lowercase())
+        && new_n.contains(&inbox_rel.to_ascii_lowercase())
+    {
         return Some(format!(
             "refusing to move {digest_rel} back under {inbox_rel}"
         ));
@@ -514,8 +516,8 @@ mod tests {
     fn test_digest_rollback_refused_with_zero_writes() {
         let td = TempDir::new("rollback");
         let v = td.path();
-        let digest_rel = rel_by_id(v, "kwy2cto442", "400.resource/420.source/420-005.digest");
-        let inbox_rel = rel_by_id(v, "7axvmt6wzn", "000.inbox");
+        let digest_rel = rel_by_id(v, "kwy2cto442", "400.Archive/410.Library/411.Crawls");
+        let inbox_rel = rel_by_id(v, "7axvmt6wzn", "000.Inbox");
         write_file(v, "note.md", &format!("path: {digest_rel}/item.md\n"));
 
         let res = run_rename_vault_one(

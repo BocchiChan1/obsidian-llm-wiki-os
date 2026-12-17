@@ -1324,11 +1324,26 @@ def cmd_tgate(args: argparse.Namespace) -> int:
                 or fname.startswith(",.base.")
                 or fname.startswith(",.ui.")
                 or fname == f"{p.parent.name}.md"
-                or (_fid_name("9dtpca1c1d", fallback="221.workpaper") + "/") in rel
-                or (_fid_name("zxysyas47h", fallback="480.outbox") + "/482.github/") in rel
-                or "/482.github/" in ("/" + rel)
+                or (_fid_name("9dtpca1c1d", fallback="222.Drafts").lower() + "/") in rel.lower()
+                or "/221.workpaper/" in ("/" + rel.lower())
+                or (_fid_name("zxysyas47h", fallback="480.Publish").lower() + "/482.github/") in rel.lower()
+                or "/482.github/" in ("/" + rel.lower())
             )
-            if top_seg in (_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource")) and not is_allowed_surface:
+            _surf_tops = {
+                _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+                _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+                _fid_rel("sybellfmak", fallback="300.Field").lower(),
+                _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+                "100.atlas",
+                "200.docket",
+                "300.field",
+                "400.archive",
+                "100.vault",
+                "200.plan",
+                "300.areas",
+                "400.resource",
+            }
+            if top_seg.lower() in _surf_tops and not is_allowed_surface:
                 # [[940.llm-wiki]] - LLM 위키
                 violations.append(f"{rel}: general .md forbidden in {top_seg}; must reside under 900.maintenance/940.llm-wiki/941.raw/{rel}")
 
@@ -1415,7 +1430,7 @@ def cmd_list(_args: argparse.Namespace) -> int:
   theal     [status|pdf-annot|topology|obsidian|tasknotes|assets|bilge|playbook] [--apply]
       -> Fast shorthand alias for Unified Vault Self-Healing & Recovery Engine
   houtbox   [audit|enforce|check-file <file>] [--dry-run] [--json]
-      -> Per-Course University Deliverable (400.resource/480.outbox) vs Workpaper (221.workpaper) Semantic Classifier
+      -> Per-Course Deliverable (400.Archive/480.Publish) vs Drafts (222.Drafts) Semantic Classifier
   tcond     [inspect -c <course> | lock --spec-json <file> | verify [--all] | audit-catalogs | status]
       -> Professor 4-Source (LMS + Prof PDF + STT/NLM + Past Baseline) Condition Lock & Verification Gate
   tocr      [status | [parse] <pdf_or_image> [--pages 1-3] [--mode auto|teleocr|fast-pdf] [--to-raw] [--json]]
@@ -1638,7 +1653,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_theal = sub.add_parser("theal", help="Fast shorthand for Vault Self-Healing (status, pdf-annot, topology, obsidian, tasknotes, bilge)")
     p_theal.add_argument("heal_args", nargs=argparse.REMAINDER)
 
-    p_hout = sub.add_parser("houtbox", help="University 400.resource/480.outbox vs 221.workpaper semantic classifier & enforcer (audit, enforce)")
+    p_hout = sub.add_parser("houtbox", help="Deliverable 400.Archive/480.Publish vs 222.Drafts semantic classifier & enforcer (audit, enforce)")
     p_hout.add_argument("outbox_args", nargs=argparse.REMAINDER)
 
     p_tcond = sub.add_parser("tcond", help="Professor 4-Source Condition Verification & Lock Gate (inspect, lock, verify, audit-catalogs, status)")

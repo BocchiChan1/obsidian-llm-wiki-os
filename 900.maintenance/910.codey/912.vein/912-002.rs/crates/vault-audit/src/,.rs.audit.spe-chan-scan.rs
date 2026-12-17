@@ -2148,7 +2148,7 @@ mod tests {
     fn test_extract_yaml_values_and_bad_test_fixture() {
         let empty_v = Path::new("");
         let r_wiki = name_by_id(empty_v, "llmwikikb1", "942.wiki");
-        let r100 = rel_by_id(empty_v, "dttqnjmvhe", "100.vault");
+        let r100 = rel_by_id(empty_v, "dttqnjmvhe", "100.Atlas");
         let r_test = rel_by_id(empty_v, "wgw68p7akm", "900.maintenance/910.codey/911.test");
         // Bad test fixture checks
         assert!(!is_bad_test_fixture(
@@ -2193,7 +2193,7 @@ mod tests {
     fn test_scan_llm_wiki_vault_batch_phases_crlf_and_metadata() {
         let td = TempDir::new("wiki_batch");
         let v = td.path();
-        let r100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
+        let r100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
         let r900 = rel_by_id(v, "q0xak1fez2", "900.maintenance");
         let r_raw = resolved_raw_rel(v);
         let r_logs = name_by_id(v, "fncb0becba", "919.logs");
@@ -2214,7 +2214,7 @@ mod tests {
         write_bytes(v, &format!("{r100}/chart.png"), &[0u8; 2048]);
         write_text(v, &format!("{r100}/desktop.ini"), "[.ShellClassInfo]\n");
 
-        // Phase B: relocated note in 941.raw/100.vault with CRLF, sources, outlinks, wikilinks, py_refs
+        // Phase B: relocated note in 941.raw/100.Atlas with CRLF, sources, outlinks, wikilinks, py_refs
         write_text(
             v,
             &format!("{r_raw}/{r100}/,f_sci,,cs{{example_entity}};ai.note.md"),
@@ -2266,8 +2266,8 @@ mod tests {
             &[
                 (
                     r100.clone(),
-                    "100-vault".to_string(),
-                    "942-100.vault".to_string(), // R-FID-EXEMPT: test-fixture
+                    "100-atlas".to_string(),
+                    "942-100.Atlas".to_string(), // R-FID-EXEMPT: test-fixture
                 ),
                 (
                     r900.clone(),
@@ -2284,9 +2284,9 @@ mod tests {
             .folders
             .iter()
             .find(|f| f.rel_dir == r100)
-            .expect("100.vault folder");
+            .expect("100.Atlas folder");
         assert_eq!(f100.folder_note_id, "fld100001");
-        assert_eq!(f100.md_count, 2); // 100.vault.md + 1 relocated note
+        assert_eq!(f100.md_count, 2); // 100.Atlas.md + 1 relocated note
         assert_eq!(f100.other_count, 1); // chart.png only
         assert_eq!(
             f100.other_files_meta,
@@ -2352,7 +2352,7 @@ mod tests {
     fn test_scan_wiki_audit_files_ontology_manifests_and_conflicts() {
         let td = TempDir::new("wiki_audit");
         let v = td.path();
-        let r100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
+        let r100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
         let r_raw = resolved_raw_rel(v);
         let r_wiki = resolved_compiled_wiki_rel(v);
 
@@ -2474,7 +2474,7 @@ mod tests {
         let td = TempDir::new("rsi_raw");
         let raw = td.path();
         let r_raw_name = name_by_id(raw, "llmwikiraw", "941.raw");
-        let r100 = rel_by_id(raw, "dttqnjmvhe", "100.vault");
+        let r100 = rel_by_id(raw, "dttqnjmvhe", "100.Atlas");
 
         write_text(
             raw,

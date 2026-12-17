@@ -1,7 +1,9 @@
 {
-  "schemaVersion": "2.0.1",
+  "schemaVersion": "3.0.0",
   "profileId": "personal-default",
-  "description": "User-owned Personal Spe-chan RSI (Recursive Self-Improvement) profile. Starts with zero hardcoded personal domains and grows organically from your own vault notes, query telemetry, blunder logs, and script ASTs.",
+  "description": "User-owned Personal Spe-chan RSI (Recursive Self-Improvement) profile (v3.0.0). Starts with zero hardcoded personal domains and grows organically from your own vault notes, Turbo Hybrid BM25s+PPR+3-Way RRF query telemetry, blunder logs, and script ASTs.",
+  "retrievalEngine": "turbo_hybrid_bm25s_ppr_3way_rrf",
+  "prePushGuard": "gscan",
   "endpoints": {
     "ollama": "http://127.0.0.1:11434",
     "opendecider": "http://127.0.0.1:8000/v1/systemone",
@@ -21,8 +23,10 @@
   "paths": {
     "notesRoots": [
       "900.maintenance/940.llm-wiki/941.raw",
-      "100.vault",
-      "300.areas"
+      "100.Atlas",
+      "200.Docket",
+      "300.Field",
+      "400.Archive"
     ],
     "blunderDirs": [
       "900.maintenance/920.prompt/921.skill/921-300.corskill"
@@ -31,6 +35,8 @@
       "900.maintenance/910.codey/912.vein/912-001.py"
     ],
     "cskillDir": "900.maintenance/920.prompt/921.skill/921-000.cskill",
+    "utrskillDir": "900.maintenance/920.prompt/921.skill/921-500.utrskill",
+    "ruskillDir": "900.maintenance/920.prompt/921.skill/921-800.ruskill",
     "telemetryJsonl": "900.maintenance/910.codey/919.logs/,.jsonl.spe-chan-rsi-telemetry.jsonl",
     "calibrationJson": "900.maintenance/910.codey/912.vein/912-008.json/,.json.spe-chan-rsi-calibration.json",
     "stateJson": "900.maintenance/910.codey/912.vein/912-008.json/,.json.spe-chan-rsi-state.json",

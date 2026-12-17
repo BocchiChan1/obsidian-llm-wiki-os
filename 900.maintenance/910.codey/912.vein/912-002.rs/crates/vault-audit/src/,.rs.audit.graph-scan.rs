@@ -318,7 +318,7 @@ mod tests {
 
         // Non-.note.md and ,.raw.* files in domain dirs must be skipped.
         fs::write(sci.join(",.raw.list.science.note.md"), "[[ignored]]").unwrap();
-        fs::write(sci.join("110.science.md"), "[[ignored]]").unwrap();
+        fs::write(sci.join("110.Science.md"), "[[ignored]]").unwrap();
 
         // Files inside pruned dirs must be skipped.
         fs::write(pruned_git.join("hidden.note.md"), "[[ignored]]").unwrap();
@@ -360,7 +360,7 @@ mod tests {
         let tv = TempVault::new("dynamic");
         let custom_raw = tv
             .path()
-            .join("999.maintenance/999.llm-wiki/999.raw/100.vault");
+            .join("999.maintenance/999.llm-wiki/999.raw/100.Atlas");
         fs::create_dir_all(&custom_raw).unwrap();
         fs::write(
             custom_raw.join(",arts,,vt;test.note.md"),
@@ -370,7 +370,7 @@ mod tests {
 
         let found = scan_vault_graph(tv.path(), true);
         assert_eq!(found.len(), 1);
-        let key = "999.maintenance/999.llm-wiki/999.raw/100.vault/,arts,,vt;test.note.md";
+        let key = "999.maintenance/999.llm-wiki/999.raw/100.Atlas/,arts,,vt;test.note.md";
         assert_eq!(found[key].outlinks, vec!["LinkA".to_string()]);
     }
 }

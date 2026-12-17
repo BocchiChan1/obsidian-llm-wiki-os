@@ -12,7 +12,7 @@ Safety Guarantees:
   4. Non-destructively merges `.obsidian/community-plugins.json`, `.gitignore`, and `.agents/hooks.json`.
   5. Creates an atomic pre-operation snapshot before `--apply` (`919.logs/repatch-snapshots/<id>/`)
      so `--rollback <id>` restores every touched file byte-for-byte and removes only newly created files.
-  6. In `--mode upgrade` (e.g. v2.0.0 -> v2.0.2), refreshes managed kernel code & plugin bundles while
+  6. In `--mode upgrade` (e.g. v2.0.x -> v3.0.0), refreshes managed kernel code & plugin bundles while
      strictly preserving user `vault-profile.json`, `data.json`, `941.raw/`, `942.wiki/`, and local models.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ import secrets
 import sys
 from typing import Any
 
-ENGINE_VERSION = "2.0.2"
+ENGINE_VERSION = "3.0.0"
 SNAPSHOTS_REL = "900.maintenance/910.codey/919.logs/repatch-snapshots"
 PROFILE_REL = "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.json"
 PROFILE_TEMPLATE_REL = "900.maintenance/910.codey/912.vein/912-008.json/,.json.vault-profile.template.json"
@@ -41,12 +41,21 @@ GITIGNORE_BEGIN = "# >>> obsidian-llm-wiki-os managed block >>>"
 GITIGNORE_END = "# <<< obsidian-llm-wiki-os managed block <<<"
 
 OS_MANAGED_TOP_DIRS: frozenset[str] = frozenset({
+    # v3.0.0 canonical top-level domains
+    "000.Inbox",
+    "100.Atlas",
+    "200.Docket",
+    "300.Field",
+    "400.Archive",
+    "500.Hub",
+    # v2.0.x legacy top-level domains (preserved during v2 -> v3 upgrade)
     "000.inbox",
     "100.vault",
     "200.plan",
     "300.areas",
     "400.resource",
     "500.hub",
+    # Kernel & repository system directories
     "900.maintenance",
     ".obsidian",
     ".agents",
@@ -57,6 +66,7 @@ OS_MANAGED_TOP_DIRS: frozenset[str] = frozenset({
     "packages",
     "docs",
 })
+_OS_MANAGED_TOP_DIRS_LOWER: frozenset[str] = frozenset(d.lower() for d in OS_MANAGED_TOP_DIRS)
 
 SKIP_SOURCE_DIR_NAMES: frozenset[str] = frozenset({
     ".git",
@@ -121,11 +131,11 @@ USER_DATA_PROTECTED_PREFIXES: tuple[str, ...] = (
 )
 
 FRESH_TOP_SKELETON_DIRS: tuple[str, ...] = (
-    "000.inbox",
-    "100.vault",
-    "200.plan",
-    "300.areas",
-    "400.resource",
+    "000.Inbox",
+    "100.Atlas",
+    "200.Docket",
+    "300.Field",
+    "400.Archive",
 )
 
 ROOT_CONSTITUTION_FILES: tuple[str, ...] = (
@@ -438,13 +448,18 @@ def _load_profile_template(source_root: Path) -> dict[str, Any]:
             "preserved_user_dirs": [],
         },
         "domains": {
-            "inbox": "000.inbox",
-            "vault": "100.vault",
-            "plan": "200.plan",
-            "areas": "300.areas",
-            "resource": "400.resource",
-            "outbox": "400.resource/480.outbox",
-            "hub": "500.hub",
+            "inbox": "000.Inbox",
+            "atlas": "100.Atlas",
+            "vault": "100.Atlas",
+            "docket": "200.Docket",
+            "plan": "200.Docket",
+            "field": "300.Field",
+            "areas": "300.Field",
+            "archive": "400.Archive",
+            "resource": "400.Archive",
+            "publish": "400.Archive/480.Publish",
+            "outbox": "400.Archive/480.Publish",
+            "hub": "500.Hub",
             "maintenance": "900.maintenance",
             "raw": "900.maintenance/940.llm-wiki/941.raw",
             "wiki": "900.maintenance/940.llm-wiki/942.wiki",
@@ -460,6 +475,7 @@ def _load_profile_template(source_root: Path) -> dict[str, Any]:
             "ollama": 11434,
             "opendecider": 8000,
             "vault_hub": 17940,
+            "mission_control": 17945,
             "llm_wiki_chat": 18793,
             "ghost_bridge": 27129,
         },
@@ -620,6 +636,24 @@ def _queue_file_copy(
         actions.append(PlannedAction("create_file", rel, reason, source_path=src_path))
 
 
+def _resolve_hub_dir_names(source_root: Path, target_root: Path) -> tuple[str, str]:
+    """Return (source_hub_dir_name, target_hub_dir_name) with case-insensitive 500.Hub/500.hub detection."""
+    if (source_root / "500.Hub").is_dir():
+        src_hub = "500.Hub"
+    elif (source_root / "500.hub").is_dir():
+        src_hub = "500.hub"
+    else:
+        src_hub = "500.Hub"
+
+    dst_hub = "500.Hub"
+    if target_root.is_dir():
+        for entry in sorted(target_root.iterdir(), key=lambda p: p.name.lower()):
+            if entry.is_dir() and entry.name.lower() == "500.hub":
+                dst_hub = entry.name
+                break
+    return src_hub, dst_hub
+
+
 def build_plan(
     *,
     source_root: Path,
@@ -641,7 +675,7 @@ def build_plan(
         for entry in sorted(target_root.iterdir(), key=lambda p: p.name.lower()):
             if entry.is_dir():
                 existing_top_dirs.append(entry.name)
-                if entry.name not in OS_MANAGED_TOP_DIRS:
+                if entry.name.lower() not in _OS_MANAGED_TOP_DIRS_LOWER:
                     preserved_user_dirs.append(entry.name)
 
     existing_plugins = _read_existing_community_plugins(target_root)
@@ -740,12 +774,16 @@ def build_plan(
             if not (target_root / keep_dir).is_dir():
                 plan.actions.append(PlannedAction("ensure_dir", keep_dir, "ensure kernel runtime dir"))
 
-    # 2. Optional 500.hub Bento portals (never overwrite existing user hub pages)
+    # 2. Optional 500.Hub Bento portals (detect existing 500.Hub/500.hub case-insensitively; never overwrite)
     if effective_with_hub:
-        for rel, src_p in _iter_clean_source_files(source_root, "500.hub"):
+        src_hub_name, dst_hub_name = _resolve_hub_dir_names(source_root, target_root)
+        src_hub_prefix = f"{src_hub_name}/"
+        for src_rel, src_p in _iter_clean_source_files(source_root, src_hub_name):
+            suffix = src_rel[len(src_hub_prefix):] if src_rel.startswith(src_hub_prefix) else src_p.name
+            dst_rel = f"{dst_hub_name}/{suffix}"
             _queue_file_copy(
-                plan.actions, seen_rels, rel, src_p, target_root,
-                allow_overwrite=False, reason="500.hub Bento portal (preserve existing)",
+                plan.actions, seen_rels, dst_rel, src_p, target_root,
+                allow_overwrite=False, reason=f"{dst_hub_name} Bento portal (preserve existing)",
             )
 
     # 3. Optional .agents hooks & skills blueprint (merge hooks.json non-destructively)
@@ -1169,7 +1207,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--with-hub",
         action="store_true",
-        help="Also install 500.hub/ flat 5-portal Bento pages (never overwrites existing pages).",
+        help="Also install 500.Hub/ flat 5-portal Bento pages (detects existing 500.Hub/500.hub; never overwrites).",
     )
     parser.add_argument(
         "--plugins",

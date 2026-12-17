@@ -424,14 +424,17 @@ def classify_protection(rel_path: str) -> dict[str, float]:
 
     is_root_agent = 1.0 if (name in ROOT_PROTECTED_NAMES or "/.agents/" in low_rel) else 0.0
     is_tmpl_hub = 1.0 if (
-        rel.startswith((_fid_rel("2qyjuircti", fallback="500.hub") + "/"))
+        low_rel.startswith("/" + _fid_rel("2qyjuircti", fallback="500.Hub").lower() + "/")
+        or low_rel.startswith("/500.hub/")
         or name.startswith(",.tmpl.")
         or name.startswith(",.herdr.share")
         or name.startswith(",.test.")
         or name.startswith(",.tasks.")
     ) else 0.0
     is_const_blunder = 1.0 if (
-        "/921-700.ruskill/" in low_rel
+        "/921-800.ruskill/" in low_rel
+        or "/921-500.utrskill/" in low_rel
+        or "/921-700.ruskill/" in low_rel
         or "blunders.md" in name.lower()
     ) else 0.0
     is_oa_loc = 1.0 if ("/312.writing/" in low_rel and name.endswith(".location.md")) else 0.0
@@ -447,8 +450,9 @@ def classify_protection(rel_path: str) -> dict[str, float]:
         or "/948.mistake/" in low_rel
     ) else 0.0
     is_daily_tn = 1.0 if (
-        ("/" + _fid_name("0zt7zez7qr", fallback="230.timeline") + "/") in low_rel
-        or ("/" + _fid_name("cknpytvscg", fallback="220.tasks") + "/") in low_rel
+        ("/" + _fid_name("0zt7zez7qr", fallback="230.Timeline").lower() + "/") in low_rel
+        or ("/" + _fid_name("cknpytvscg", fallback="220.Work").lower() + "/") in low_rel
+        or "/220.tasks/" in low_rel
         or name.startswith(",.task.")
         or name.startswith(",tasks")
     ) else 0.0
@@ -1850,7 +1854,7 @@ def harvest_git_historical_records(max_commits: int = 8, max_files_per_commit: i
             p for p in ls.stdout.splitlines()
             if p.endswith(".md")
             and not any(seg in SKIP_DIRS for seg in p.split("/"))
-            and (p.startswith(((_fid_rel("dttqnjmvhe", fallback="100.vault") + "/"), (_fid_rel("mtaxz5crmo", fallback="200.plan") + "/"), (_fid_rel("sybellfmak", fallback="300.areas") + "/"), (_fid_rel("ibfhlxj8se", fallback="400.resource") + "/"), (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + "/"), (_fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill") + "/"))))
+            and (p.lower().startswith(((_fid_rel("dttqnjmvhe", fallback="100.Atlas").lower() + "/"), (_fid_rel("mtaxz5crmo", fallback="200.Docket").lower() + "/"), (_fid_rel("sybellfmak", fallback="300.Field").lower() + "/"), (_fid_rel("ibfhlxj8se", fallback="400.Archive").lower() + "/"), "100.vault/", "200.plan/", "300.areas/", "400.resource/", (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw").lower() + "/"), (_fid_rel("vxfigvmar0", fallback="900.maintenance/920.prompt/921.skill").lower() + "/"))))
         ]
         if not md_paths:
             continue
@@ -1992,7 +1996,7 @@ def train_spe_chan_model(
         head_datasets["heal_heading"].append((r["features"], y_head, sw, zone))
 
     # Leave-One-Zone-Out Cross-Validation across major zones
-    cv_zones = [_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource"), _fid_name("vxfigvmar0", fallback="921.skill")]
+    cv_zones = [_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), _fid_name("vxfigvmar0", fallback="921.skill")]
     lozo_metrics: dict[str, dict[str, Any]] = {}
     for head_name in ("safe_to_heal", "heal_yaml", "heal_heading"):
         ds = head_datasets[head_name]

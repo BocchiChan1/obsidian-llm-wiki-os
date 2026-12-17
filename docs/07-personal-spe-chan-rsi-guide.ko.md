@@ -1,4 +1,4 @@
-# 07. 개인용 스페짱(Spe-chan) RSI(재귀적 자가개선) 엔진 구축 및 안전 운영 가이드 (`v2.0.1`)
+# 07. 개인용 스페짱(Spe-chan) RSI(재귀적 자가개선) 엔진 구축 및 안전 운영 가이드 (`v3.0.0`)
 
 > **언어 / Language**: **한국어 (`07-personal-spe-chan-rsi-guide.ko.md`, 현재)** · **[English (`07-personal-spe-chan-rsi-guide.md`)](07-personal-spe-chan-rsi-guide.md)**
 >
@@ -14,7 +14,7 @@
 
 - **완전한 백지 출발 (`organicSeeds` 100% 공백)**: 템플릿([`packages/ai-stack/spe_chan_rsi_profile.template.json`](../packages/ai-stack/spe_chan_rsi_profile.template.json))은 `domainSeeds: []`, `customAliases: {}`, `queryExpansions: {}`, `extraNegativeQueries: []`로 완전히 비어 있습니다. 원작자의 개인 도메인이나 고정 엔티티 목록은 단 한 줄도 들어 있지 않습니다.
 - **오직 내 볼트에서 자라는 4대 로컬 신호**: 모든 자가개선 후보는 전적으로 **당신의 볼트 데이터**에서만 발굴됩니다:
-  1. **내 노트 코퍼스 (`paths.notesRoots`)**: YAML 프론트매터(`title`, `aliases`, `tags`, `target`, `matter`), 마크다운 헤딩, 반복 등장하는 `[[위키링크]]` (`hybrid_inplace` PARA/제텔카스텐 폴더와 표준 `941.raw`/`100.vault`/`300.areas` 모두 지원).
+  1. **내 노트 코퍼스 (`paths.notesRoots`)**: YAML 프론트매터(`title`, `aliases`, `tags`, `target`, `matter`), 마크다운 헤딩, 반복 등장하는 `[[위키링크]]` (`hybrid_inplace` PARA/제텔카스텐 폴더와 표준 `941.raw`/`100.Atlas`/`300.Field` 모두 지원).
   2. **내 검색 텔레메트리 (`paths.telemetryJsonl`)**: `twiki`, `tgrep`, `hsearch` 및 Read-Only 위키 챗 데몬(`127.0.0.1:18793`)에서 발생한 검색 미스·저점수 질의(`score < lowScoreTelemetryCutoff`, 기본 `0.62`).
   3. **내 실수·교정 원장 (`paths.blunderDirs`)**: `900.maintenance/920.prompt/921.skill/921-300.corskill/*-blunders.md`에 누적된 미해결·반복 실수 패턴.
   4. **내 로컬 스크립트·스킬 AST (`paths.scriptsDirs`, `paths.cskillDir`)**: 로컬 Python 스크립트 AST의 무음 예외 처리(`except: pass`), 누락된 `.cskill` 프로토콜 문서, 미등록 `file_id` 메타데이터 탐지.
@@ -313,6 +313,7 @@ python3 -B -X utf8 "$RSI" --vault "$VAULT_ROOT" cycle --use-llm --auto-apply
    - 우선 반영할 나만의 한영 약어는 `organicSeeds.customAliases`에, 오탐을 막고 싶은 헷갈리는 질의는 `organicSeeds.extraNegativeQueries`에 추가해 음성대조 게이트를 강화합니다.
    - 변경분이 만족스러우면 `promote --auto-apply`로 승격합니다.
 3. **1초 환경변수 긴급 롤백 스위치**: 디버깅 중 OSK·RSI 가속 없이 순수 기본 검색과 결과를 대조하고 싶다면 파일 수정 없이 환경변수 1개만 켜면 됩니다:
+   - `VAULT_NO_TURBO_HYBRID=1` — v3.0.0 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) 우회
    - `VAULT_NO_OSK_FUSION=1` — OSK 퓨전 점수 계산 비활성화
    - `VAULT_NO_LEXICAL_SQLITE=1` — 외부 SQLite BM25 사이드카 우회
    - `VAULT_NO_STALENESS_LINT=1` — SHA-256 노후화 추적 비활성화
@@ -335,6 +336,7 @@ python3 -B -X utf8 "$RSI" --vault "$VAULT_ROOT" cycle --use-llm --auto-apply
 
 ## 8. 연계 문서
 
+- **[`08. v3.0.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)** — `v2.0.x → v3.0.0` 폴더 분류 체계, `gscan` 5-Layer Git Pre-Push 게이트, Turbo Hybrid 검색 및 Mission Control 블루프린트.
 - **[`06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치 가이드`](06-existing-vault-migration-and-repatch-guide.ko.md)** — 개인용 스페짱 RSI 초기화 전 기존 볼트에 OS를 무파괴 접목하는 절차.
 - **[`packages/ai-stack/README.md`](../packages/ai-stack/README.md)** — 로컬 AI 스택 전체 설치 (`requirements-ai.txt`, `docker-compose.ai.yml`, `bootstrap-ai-stack.py`).
 - **[`packages/ai-stack/spe_chan_rsi_profile.template.json`](../packages/ai-stack/spe_chan_rsi_profile.template.json)** · **[`packages/ai-stack/ollama-models.json`](../packages/ai-stack/ollama-models.json)** — 정본 스키마 템플릿.

@@ -251,7 +251,7 @@ def setup_console_encoding():
 
 
 def get_vault_root():
-    """.obsidian 폴더 및 100.vault/900.maintenance 구조를 기준으로 Vault 루트 디렉토리를 동적 탐색"""
+    """.obsidian 폴더 및 100.Atlas/900.maintenance 구조를 기준으로 Vault 루트 디렉토리를 동적 탐색"""
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         env_root = os.environ.get(env_key, "").strip()
         if env_root:

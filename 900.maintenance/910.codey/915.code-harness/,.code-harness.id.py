@@ -1676,8 +1676,8 @@ _SEC_HEAD = re.compile(r"^###\s+(\d+)\.\s+([a-z][a-z\- ]*[a-z])\s+\((\d+)\)\s*$"
 
 def _category_for_path(path: Path) -> str:
     rel = path.resolve().relative_to(VAULT).as_posix().replace("\\", "/")
-    # [[921-700.ruskill]] - 규칙 스킬
-    if "/921-700.ruskill/" in rel:
+    # [[921-800.ruskill]] - 규칙 스킬
+    if "/921-800.ruskill/" in rel.lower() or "/921-700.ruskill/" in rel.lower():
         return "rule"
     # [[921.skill]] - 스킬 프롬프트
     if ("/" + _fid_name("vxfigvmar0", fallback="921.skill") + "/") in rel:

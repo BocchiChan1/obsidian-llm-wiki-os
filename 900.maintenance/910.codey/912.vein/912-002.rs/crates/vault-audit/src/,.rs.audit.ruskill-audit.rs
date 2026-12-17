@@ -78,18 +78,18 @@ struct RuskillPaths {
 
 impl RuskillPaths {
     fn resolve(vault: &Path) -> Self {
-        let inbox = rel_by_id(vault, "7axvmt6wzn", "000.inbox");
-        let v100 = rel_by_id(vault, "dttqnjmvhe", "100.vault");
-        let plan = rel_by_id(vault, "mtaxz5crmo", "200.plan");
-        let areas = rel_by_id(vault, "sybellfmak", "300.areas");
-        let resource = rel_by_id(vault, "ibfhlxj8se", "400.resource");
+        let inbox = rel_by_id(vault, "7axvmt6wzn", "000.Inbox");
+        let v100 = rel_by_id(vault, "dttqnjmvhe", "100.Atlas");
+        let plan = rel_by_id(vault, "mtaxz5crmo", "200.Docket");
+        let areas = rel_by_id(vault, "sybellfmak", "300.Field");
+        let resource = rel_by_id(vault, "ibfhlxj8se", "400.Archive");
         let raw_rel = rel_by_id(vault, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
         let wiki_rel = rel_by_id(vault, "llmwikikb1", "900.maintenance/940.llm-wiki/942.wiki");
         let prompt_rel = rel_by_id(vault, "kcrbjvfrab", "900.maintenance/920.prompt");
-        let workpaper_rel = rel_by_id(vault, "9dtpca1c1d", "200.plan/220.tasks/221.workpaper");
-        let outbox_rel = rel_by_id(vault, "zxysyas47h", "400.resource/480.outbox");
+        let workpaper_rel = rel_by_id(vault, "9dtpca1c1d", "200.Docket/220.Work/222.Drafts");
+        let outbox_rel = rel_by_id(vault, "zxysyas47h", "400.Archive/480.Publish");
         let outbox_uni_rel = rel_by_id(vault, "qlz39uerzy", "");
-        let occ_rel = rel_by_id(vault, "p1ofuioaii", "100.vault/150.occupation");
+        let occ_rel = rel_by_id(vault, "p1ofuioaii", "100.Atlas/150.Practice");
 
         let surface_prefixes = [
             format!("{inbox}/"),
@@ -122,20 +122,20 @@ impl RuskillPaths {
             py_dir: dir_by_id(vault, "jykjezukut", ""),
             prop_bases_dir: dir_by_id(vault, "ncunbmn3io", ""),
             workpaper_prefix: format!("{workpaper_rel}/"),
-            workpaper_name: name_by_id(vault, "9dtpca1c1d", "221.workpaper"),
+            workpaper_name: name_by_id(vault, "9dtpca1c1d", "222.Drafts"),
             outbox_prefix: format!("{outbox_rel}/"),
-            outbox_name: name_by_id(vault, "zxysyas47h", "480.outbox"),
+            outbox_name: name_by_id(vault, "zxysyas47h", "480.Publish"),
             outbox_uni_prefix: format!("{outbox_uni_rel}/"),
-            outbox_uni_name: name_by_id(vault, "qlz39uerzy", "481.deliverables"),
-            task_uni_name: name_by_id(vault, "8eu8aje1jx", "410-100.projects"),
-            areas_uni_name: name_by_id(vault, "1zv6ku6sdm", "311.projects"),
-            work_uni_name: name_by_id(vault, "unvwork001", "152-000.projects"),
+            outbox_uni_name: name_by_id(vault, "qlz39uerzy", "481.Deliverables"),
+            task_uni_name: name_by_id(vault, "8eu8aje1jx", "411.Crawls"),
+            areas_uni_name: name_by_id(vault, "1zv6ku6sdm", "311.Projects"),
+            work_uni_name: name_by_id(vault, "unvwork001", "152.Career"),
             occ_prefix: format!("{occ_rel}/"),
-            fiction_prefix: format!("{}/", name_by_id(vault, "6lxskssgdj", "311.writing")),
-            stock_prefix: format!("{}/", name_by_id(vault, "3j8i3c9p", "151-001.finance")),
-            practice_name: name_by_id(vault, "pract321fn", "321.practice"),
-            lifestyle_name: name_by_id(vault, "m7ya9m0kgp", "322.lifestyle"),
-            game_name: name_by_id(vault, "04wq12dbkv", "323.media"),
+            fiction_prefix: format!("{}/", name_by_id(vault, "6lxskssgdj", "312.Writing")),
+            stock_prefix: format!("{}/", name_by_id(vault, "3j8i3c9p", "151-001.engineering")),
+            practice_name: name_by_id(vault, "pract321fn", "324.Practice"),
+            lifestyle_name: name_by_id(vault, "m7ya9m0kgp", "322.Culture"),
+            game_name: name_by_id(vault, "04wq12dbkv", "321.Media"),
             data_name: name_by_id(vault, "8rhnifpzxq", "914.data"),
             skill_log_name: name_by_id(vault, "v3rbn6790m", "921-900.log"),
         }
@@ -2332,24 +2332,23 @@ fn canonical_vault_categories() -> &'static [String] {
     CANONICAL_VAULT_CATEGORIES.get_or_init(|| {
         let v = find_vault_root();
         let mut cats = vec![
-            name_by_id(&v, "ykivdqdm4d", "111.natural-science"),
-            name_by_id(&v, "gdhgxpyawg", "112.formal-science"),
-            name_by_id(&v, "rycvsls5mn", "113.applied-science"),
-            name_by_id(&v, "lihzrgb0sl", "114.social-science"),
-            name_by_id(&v, "zxg7kqaljn", "121.arts"),
-            name_by_id(&v, "btl9jiwjoc", "122.thought"),
-            name_by_id(&v, "jkrnprxqqr", "130.protoscience"),
-            name_by_id(&v, "5cq9suim8r", "141.pathological-science"),
-            name_by_id(&v, "tly6kksjho", "142.junk-science"),
-            name_by_id(&v, "5uzfokgign", "143.pseudoscience"),
-            name_by_id(&v, "m4eme8lyeg", "144.antiscience"),
-            name_by_id(&v, "3j8i3c9p", "151-001.finance"),
-            name_by_id(&v, "hx0dyz5su3", "151.specialized"),
-            name_by_id(&v, "152work", "152.work"),
-            name_by_id(&v, "153hobby", "153.hobby"),
-            name_by_id(&v, "154friends", "154.friends"),
+            name_by_id(&v, "ykivdqdm4d", "111.Natural-science"),
+            name_by_id(&v, "gdhgxpyawg", "112.Formal-science"),
+            name_by_id(&v, "rycvsls5mn", "113.Applied-science"),
+            name_by_id(&v, "lihzrgb0sl", "114.Social-science"),
+            name_by_id(&v, "zxg7kqaljn", "121.Arts"),
+            name_by_id(&v, "btl9jiwjoc", "122.Thought"),
+            name_by_id(&v, "jkrnprxqqr", "130.Protoscience"),
+            name_by_id(&v, "5cq9suim8r", "141.Pseudo"),
+            name_by_id(&v, "tly6kksjho", "142.Myths"),
+            name_by_id(&v, "3j8i3c9p", "151-001.engineering"),
+            name_by_id(&v, "hx0dyz5su3", "151.Expertise"),
+            name_by_id(&v, "152work", "152.Career"),
+            name_by_id(&v, "153hobby", "153.Living"),
+            name_by_id(&v, "154friends", "154.Peers"),
         ];
         cats.sort();
+        cats.dedup();
         cats
     })
 }
@@ -2636,8 +2635,8 @@ pub fn is_valid_category_value(val: &str) -> bool {
     let tok = clean_category_token(val);
     !tok.is_empty()
         && canonical_vault_categories()
-            .binary_search_by(|s| s.as_str().cmp(tok.as_str()))
-            .is_ok()
+            .iter()
+            .any(|s| s.eq_ignore_ascii_case(tok.as_str()))
 }
 
 #[inline]
@@ -4518,11 +4517,11 @@ mod tests {
         let tv = TempVault::new("all");
         let v = tv.path();
         let raw_rel = rel_by_id(v, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
-        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.vault/110.science");
-        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.science");
-        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.resource");
-        let task_uni_name = name_by_id(v, "8eu8aje1jx", "410-100.projects");
-        let wp_rel = rel_by_id(v, "9dtpca1c1d", "200.plan/220.tasks/221.workpaper");
+        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.Atlas/110.Science");
+        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.Science");
+        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.Archive");
+        let task_uni_name = name_by_id(v, "8eu8aje1jx", "411.Crawls");
+        let wp_rel = rel_by_id(v, "9dtpca1c1d", "200.Docket/220.Work/222.Drafts");
 
         let raw_sci = v.join(&raw_rel).join(&sci_rel);
         let raw_uni = v.join(&raw_rel).join(&res_rel).join(&task_uni_name);
@@ -4657,7 +4656,7 @@ tags:\n\
         // Missing directory returns empty default cleanly.
         assert_eq!(audit_py_tools_adoption(v), PyToolsAdoptionReport::default());
 
-        let v100 = name_by_id(v, "dttqnjmvhe", "100.vault");
+        let v100 = name_by_id(v, "dttqnjmvhe", "100.Atlas");
         let code_dir = dir_by_id(v, "jykjezukut", "");
         fs::create_dir_all(&code_dir).unwrap();
 
@@ -4731,9 +4730,9 @@ tags:\n\
         let tv = TempVault::new("bases");
         let v = tv.path();
 
-        let v100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
-        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.vault/110.science");
-        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.science");
+        let v100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
+        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.Atlas/110.Science");
+        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.Science");
         let prop_rel = rel_by_id(v, "ncunbmn3io", "");
         let surf_dir = v.join(&sci_rel);
         let prop_dir = v.join(&prop_rel);
@@ -4900,16 +4899,16 @@ tags:\n\
         let tv = TempVault::new("zones");
         let v = tv.path();
 
-        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.vault/110.science");
-        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.science");
-        let wp_rel = rel_by_id(v, "9dtpca1c1d", "200.plan/220.tasks/221.workpaper");
+        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.Atlas/110.Science");
+        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.Science");
+        let wp_rel = rel_by_id(v, "9dtpca1c1d", "200.Docket/220.Work/222.Drafts");
         let raw_rel = rel_by_id(v, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
-        let spec_rel = rel_by_id(v, "hx0dyz5su3", "100.vault/150.occupation/151.specialized");
-        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.resource");
-        let task_uni_name = name_by_id(v, "8eu8aje1jx", "410-100.projects");
-        let practice_rel = rel_by_id(v, "pract321fn", "300.areas/320.spaces/321.practice");
-        let lifestyle_rel = rel_by_id(v, "m7ya9m0kgp", "300.areas/320.spaces/322.lifestyle");
-        let game_rel = rel_by_id(v, "04wq12dbkv", "300.areas/320.spaces/323.media");
+        let spec_rel = rel_by_id(v, "hx0dyz5su3", "100.Atlas/150.Practice/151.Expertise");
+        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.Archive");
+        let task_uni_name = name_by_id(v, "8eu8aje1jx", "411.Crawls");
+        let practice_rel = rel_by_id(v, "pract321fn", "300.Field/320.Lounge/324.Practice");
+        let lifestyle_rel = rel_by_id(v, "m7ya9m0kgp", "300.Field/320.Lounge/322.Culture");
+        let game_rel = rel_by_id(v, "04wq12dbkv", "300.Field/320.Lounge/321.Media");
         let stock_rel = rel_by_id(v, "3j8i3c9p", "");
         let wiki_rel = rel_by_id(v, "llmwikikb1", "");
         let ruskill_rel = rel_by_id(v, "rusk1llfd7", "");
@@ -5198,14 +5197,14 @@ tags:\n\
     #[test]
     fn test_ssot_validators_and_parse_vault_filename() {
         let v = find_vault_root();
-        let nat_sci = name_by_id(&v, "ykivdqdm4d", "111.natural-science");
-        let hobby_occ = name_by_id(&v, "153hobby", "153.hobby");
-        let occ_rel = rel_by_id(&v, "p1ofuioaii", "100.vault/150.occupation");
-        let occ_name = name_by_id(&v, "p1ofuioaii", "150.occupation");
-        let stock_name = name_by_id(&v, "3j8i3c9p", "151-001.finance");
-        let areas_uni = name_by_id(&v, "1zv6ku6sdm", "311.projects");
+        let nat_sci = name_by_id(&v, "ykivdqdm4d", "111.Natural-science");
+        let hobby_occ = name_by_id(&v, "153hobby", "153.Living");
+        let occ_rel = rel_by_id(&v, "p1ofuioaii", "100.Atlas/150.Practice");
+        let occ_name = name_by_id(&v, "p1ofuioaii", "150.Practice");
+        let stock_name = name_by_id(&v, "3j8i3c9p", "151-001.engineering");
+        let areas_uni = name_by_id(&v, "1zv6ku6sdm", "311.Projects");
         let raw_rel = rel_by_id(&v, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
-        let outbox_uni_rel = rel_by_id(&v, "qlz39uerzy", "400.resource/480.outbox/481.deliverables");
+        let outbox_uni_rel = rel_by_id(&v, "qlz39uerzy", "400.Archive/480.Publish/481.Deliverables");
         let outbox_ipynb = name_by_id(&v, "fn7cbbfe2a", "481-025.ipynb");
 
         // is_valid_category_value
@@ -5327,20 +5326,20 @@ tags:\n\
         let tv = TempVault::new("complete_all");
         let v = tv.path();
 
-        let v100 = name_by_id(v, "dttqnjmvhe", "100.vault");
-        let v300 = name_by_id(v, "sybellfmak", "300.areas");
-        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.vault/110.science");
-        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.science");
-        let nat_sci = name_by_id(v, "ykivdqdm4d", "111.natural-science");
+        let v100 = name_by_id(v, "dttqnjmvhe", "100.Atlas");
+        let v300 = name_by_id(v, "sybellfmak", "300.Field");
+        let sci_rel = rel_by_id(v, "j3q7hmbg0h", "100.Atlas/110.Science");
+        let sci_name = name_by_id(v, "j3q7hmbg0h", "110.Science");
+        let nat_sci = name_by_id(v, "ykivdqdm4d", "111.Natural-science");
         let wp_sq_rel = rel_by_id(v, "wp221sq001", "");
         let outbox_uni_rel = rel_by_id(v, "qlz39uerzy", "");
         let outbox_ipynb_rel = rel_by_id(v, "fn7cbbfe2a", "");
         let raw_rel = rel_by_id(v, "llmwikiraw", "");
         let occ_rel = rel_by_id(v, "p1ofuioaii", "");
-        let occ_name = name_by_id(v, "p1ofuioaii", "150.occupation");
-        let spec_name = name_by_id(v, "hx0dyz5su3", "151.specialized");
-        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.resource");
-        let task_uni_name = name_by_id(v, "8eu8aje1jx", "410-100.projects");
+        let occ_name = name_by_id(v, "p1ofuioaii", "150.Practice");
+        let spec_name = name_by_id(v, "hx0dyz5su3", "151.Expertise");
+        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.Archive");
+        let task_uni_name = name_by_id(v, "8eu8aje1jx", "411.Crawls");
         let practice_rel = rel_by_id(v, "pract321fn", "");
         let game_rel = rel_by_id(v, "04wq12dbkv", "");
         let wiki_rel = rel_by_id(v, "llmwikikb1", "");

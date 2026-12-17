@@ -704,7 +704,7 @@ l1_headings:
   - "### 1. Do"
   - "### 2. Don't"
 l1:
-  - name: 000.inbox
+  - name: 000.Inbox
     needles: ["digest", "GUARDIAN"]
   - name: ".agents"
     needles: ["sync.cli"]
@@ -732,7 +732,7 @@ needles:
         write_file(v, "AGENTS.md", "### 0. Load map\nno letitloop allowed\n");
         write_file(
             v,
-            "000.inbox/AGENTS.md",
+            "000.Inbox/AGENTS.md",
             "### 1. Do\ndigest\n### 2. Don't\nGUARDIAN\n",
         );
         write_file(
@@ -759,13 +759,13 @@ needles:
 
         let ok_rep = check_agents_map(v);
         assert!(ok_rep.ok, "expected ok, got: {:?}", ok_rep.errors);
-        assert_eq!(ok_rep.l1, vec!["000.inbox", ".agents"]);
+        assert_eq!(ok_rep.l1, vec!["000.Inbox", ".agents"]);
         assert!(ok_rep.errors.is_empty());
 
         // Trigger multiple failures: too long, missing heading with apostrophe, missing needle, forbidden OSS
         write_file(
             v,
-            "000.inbox/AGENTS.md",
+            "000.Inbox/AGENTS.md",
             "line1\nline2\nline3\nline4\nline5\nline6\n### 1. Do\ndigest\n",
         );
         write_file(v, ".cursor/hooks.json", "{}\n");
@@ -775,13 +775,13 @@ needles:
         assert!(!fail_rep.ok);
         assert!(fail_rep
             .errors
-            .contains(&"000.inbox/AGENTS.md too long (8>5)".to_string()));
+            .contains(&"000.Inbox/AGENTS.md too long (8>5)".to_string()));
         assert!(fail_rep
             .errors
-            .contains(&"000.inbox/AGENTS.md missing \"### 2. Don't\"".to_string()));
+            .contains(&"000.Inbox/AGENTS.md missing \"### 2. Don't\"".to_string()));
         assert!(fail_rep
             .errors
-            .contains(&"000.inbox/AGENTS.md missing 'GUARDIAN'".to_string()));
+            .contains(&"000.Inbox/AGENTS.md missing 'GUARDIAN'".to_string()));
         assert!(fail_rep
             .errors
             .contains(&".cursor/hooks.json missing 'intent-constraint-gate'".to_string()));
@@ -801,12 +801,13 @@ needles:
         assert_eq!(
             rep.l1,
             vec![
-                "000.inbox",
-                "100.vault",
-                "200.plan",
-                "300.areas",
-                "400.resource",
-                "400.resource/480.outbox",
+                "000.Inbox",
+                "100.Atlas",
+                "200.Docket",
+                "300.Field",
+                "400.Archive",
+                "400.Archive/480.Publish",
+                "500.Hub",
                 "900.maintenance",
                 ".agents",
             ]

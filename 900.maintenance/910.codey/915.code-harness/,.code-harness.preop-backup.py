@@ -96,15 +96,15 @@ SEVENZIP_EXE = Path(os.environ.get("SEVENZIP_EXE") or shutil.which("7z") or r"C:
 
 DEFAULT_CRITICAL_TARGETS = [
     # [[940.llm-wiki]] - LLM 위키
-    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("zxysyas47h", fallback="400.resource/480.outbox"))),
+    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish"))),
     # [[940.llm-wiki]] - LLM 위키
-    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("dttqnjmvhe", fallback="100.vault"))),
+    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("dttqnjmvhe", fallback="100.Atlas"))),
     # [[940.llm-wiki]] - LLM 위키
-    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("mtaxz5crmo", fallback="200.plan"))),
+    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("mtaxz5crmo", fallback="200.Docket"))),
     # [[940.llm-wiki]] - LLM 위키
-    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("sybellfmak", fallback="300.areas"))),
-    _fid_rel("zxysyas47h", fallback="400.resource/480.outbox"),
-    _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper"),
+    (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("sybellfmak", fallback="300.Field"))),
+    _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish"),
+    _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts"),
 ]
 
 EXCLUDES = [

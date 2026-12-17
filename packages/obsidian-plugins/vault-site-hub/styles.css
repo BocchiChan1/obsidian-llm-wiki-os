@@ -1,8 +1,8 @@
 /* ==========================================================================
-   vault-site-hub v2.0 — Zero-Emoji Architectural Bento & Telemetry Portal UI
+   vault-site-hub v3.0.0 — Zero-Emoji Architectural Bento & Telemetry Portal UI
    Synthesized from Linear · Vercel Geist · Kepano Minimal (#97b2be) · GEV HUD
    Zero Unicode emojis · Native Lucide 1.75px vector icons · Zero GPU blur (R-UI-04)
-   Explicit button reset (R-UI-01) · Strict scope discipline · Layout containment
+   Explicit button reset (R-UI-01) · Blank-Page Root Guard (R-VSH-BLANK-GUARD-01)
    ========================================================================== */
 
 .site-hub-page,
@@ -21,28 +21,32 @@
   padding-bottom: 40px !important;
 }
 
-.markdown-preview-view.site-hub-page .inline-title,
-.markdown-source-view.site-hub-page .inline-title,
-.markdown-preview-view.site-hub-page .metadata-container,
-.markdown-source-view.site-hub-page .metadata-container,
-.markdown-preview-view.vsh-hosted-page .inline-title,
-.markdown-source-view.vsh-hosted-page .inline-title,
-.markdown-preview-view.vsh-hosted-page .metadata-container,
-.markdown-source-view.vsh-hosted-page .metadata-container,
-.markdown-preview-view.site-hub-page .internal-embed,
-.markdown-preview-view.vsh-hosted-page .internal-embed,
-.markdown-preview-view.site-hub-page details.vsh-guardian,
-.markdown-preview-view.vsh-hosted-page details.vsh-guardian {
+/* Blank-Page Root Guard (R-VSH-BLANK-GUARD-01):
+   NEVER hide titles, metadata, embeds, or prose siblings unless an active
+   `.vsh-portal-block .vsh-root` portal is genuinely mounted inside the view! */
+.markdown-preview-view.site-hub-page:has(.vsh-portal-block .vsh-root) .inline-title,
+.markdown-source-view.site-hub-page:has(.vsh-portal-block .vsh-root) .inline-title,
+.markdown-preview-view.site-hub-page:has(.vsh-portal-block .vsh-root) .metadata-container,
+.markdown-source-view.site-hub-page:has(.vsh-portal-block .vsh-root) .metadata-container,
+.markdown-preview-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .inline-title,
+.markdown-source-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .inline-title,
+.markdown-preview-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .metadata-container,
+.markdown-source-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .metadata-container,
+.markdown-preview-view.site-hub-page:has(.vsh-portal-block .vsh-root) .internal-embed,
+.markdown-preview-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .internal-embed,
+.markdown-preview-view.site-hub-page:has(.vsh-portal-block .vsh-root) details.vsh-guardian,
+.markdown-preview-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) details.vsh-guardian {
   display: none !important;
 }
 
-/* Pure Homepage Mode (R-VSH-SCROLL-01):
+/* Pure Homepage Mode (R-VSH-SCROLL-01 + R-VSH-BLANK-GUARD-01):
    NEVER apply display:none to .markdown-preview-sizer direct siblings in Reading View!
    Obsidian's MarkdownPreviewRenderer.measureSection() calculates `el.height = nextSibling.offsetTop - el.offsetTop`.
    When nextSibling (.mod-footer or prose div) has display:none, nextSibling.offsetTop === 0 -> negative height ->
    Reading View virtualizer detaches the portal at ~1200px scroll and snaps scrollTop back to 0!
-   In-flow 0px collapse keeps nextSibling.offsetTop === el.offsetTop + el.offsetHeight while hiding visually. */
-.markdown-preview-view.vsh-hosted-page .markdown-preview-sizer > :not(.vsh-portal-block):not(.markdown-preview-pusher) {
+   In-flow 0px collapse keeps nextSibling.offsetTop === el.offsetTop + el.offsetHeight while hiding visually,
+   and `:has(.vsh-portal-block .vsh-root)` guarantees non-portal notes NEVER render blank. */
+.markdown-preview-view.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .markdown-preview-sizer > :not(.vsh-portal-block):not(.markdown-preview-pusher) {
   height: 0 !important;
   min-height: 0 !important;
   max-height: 0 !important;
@@ -54,10 +58,42 @@
   pointer-events: none !important;
 }
 
-.markdown-source-view.is-live-preview.vsh-hosted-page .cm-content > :not(.vsh-portal-block),
-.markdown-source-view.is-live-preview.vsh-hosted-page .cm-sizer > .mod-header,
-.markdown-source-view.is-live-preview.site-hub-page .cm-sizer > .mod-header {
+.markdown-source-view.is-live-preview.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .cm-content > :not(.vsh-portal-block),
+.markdown-source-view.is-live-preview.vsh-hosted-page:has(.vsh-portal-block .vsh-root) .cm-sizer > .mod-header,
+.markdown-source-view.is-live-preview.site-hub-page:has(.vsh-portal-block .vsh-root) .cm-sizer > .mod-header {
   display: none !important;
+}
+
+.vsh-render-fallback {
+  margin: 8px 0 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  background: #1c1816;
+  color: #f5efe6;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.theme-light .vsh-render-fallback {
+  background: #fff7f8;
+  color: #0f172a;
+}
+
+.vsh-render-fallback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.vsh-render-fallback-msg {
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  opacity: 0.85;
+  word-break: break-word;
 }
 
 .vsh-root {
@@ -1768,7 +1804,7 @@
   gap: 6px;
 }
 
-/* 100.vault Hybrid AI Random Discovery Strip & Reason Chips */
+/* 100.Atlas Hybrid AI Random Discovery Strip & Reason Chips */
 .vsh-root button.vsh-tab.is-preset.is-ai-preset {
   color: #c4b5fd;
   border-color: rgba(167, 139, 250, 0.28);

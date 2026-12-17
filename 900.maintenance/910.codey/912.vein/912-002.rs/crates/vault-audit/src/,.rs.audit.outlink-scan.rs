@@ -215,36 +215,36 @@ fn build_outlink_folder_rules(vault: &Path) -> OutlinkFolderRules {
     immutable_skip.insert(agent_logs_name);
     immutable_skip.insert(custom_name);
 
-    let hub_rel = rel_by_id(vault, "2qyjuircti", "500.hub");
-    let source_rel = rel_by_id(vault, "l9ks6rw5ak", "400.resource/420.source");
-    let source_name = name_by_id(vault, "l9ks6rw5ak", "420.source");
-    let log_rel = rel_by_id(vault, "nynoyei5as", "400.resource/490.log");
-    let log_name = name_by_id(vault, "nynoyei5as", "490.log");
+    let hub_rel = rel_by_id(vault, "2qyjuircti", "500.Hub");
+    let source_rel = rel_by_id(vault, "l9ks6rw5ak", "400.Archive/410.Library");
+    let source_name = name_by_id(vault, "l9ks6rw5ak", "410.Library");
+    let log_rel = rel_by_id(vault, "nynoyei5as", "400.Archive/490.logs");
+    let log_name = name_by_id(vault, "nynoyei5as", "490.logs");
     let ruskill_rel = rel_by_id(vault, "rusk1llfd7", "");
     let pptx_rel = rel_by_id(vault, "6243af6a8f", "");
     let raw_rel = rel_by_id(vault, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
     let novel_name = name_by_id(vault, "dwzarin0oa", "420-001.novel");
     let audio_src_name = name_by_id(vault, "zezkevxk9y", "420-004.audio");
-    let digest_name = name_by_id(vault, "kwy2cto442", "420-005.digest");
+    let digest_name = name_by_id(vault, "kwy2cto442", "411.Crawls");
 
     let mut intentional_hubs: HashSet<String> = INTENTIONAL_HUB_TARGETS
         .iter()
         .map(|s| (*s).to_string())
         .collect();
     for h in [
-        rel_by_id(vault, "zxysyas47h", "400.resource/480.outbox"),
-        name_by_id(vault, "dttqnjmvhe", "100.vault"),
-        name_by_id(vault, "j3q7hmbg0h", "110.science"),
-        name_by_id(vault, "7g9xxo9itw", "120.humanity"),
-        name_by_id(vault, "jkrnprxqqr", "130.protoscience"),
-        name_by_id(vault, "pta3ehintn", "140.nonacademic"),
-        name_by_id(vault, "p1ofuioaii", "150.occupation"),
-        name_by_id(vault, "mtaxz5crmo", "200.plan"),
-        name_by_id(vault, "sybellfmak", "300.areas"),
-        name_by_id(vault, "ibfhlxj8se", "400.resource"),
+        rel_by_id(vault, "zxysyas47h", "400.Archive/480.Publish"),
+        name_by_id(vault, "dttqnjmvhe", "100.Atlas"),
+        name_by_id(vault, "j3q7hmbg0h", "110.Science"),
+        name_by_id(vault, "7g9xxo9itw", "120.Humanities"),
+        name_by_id(vault, "jkrnprxqqr", "130.Protoscience"),
+        name_by_id(vault, "pta3ehintn", "140.Unproven"),
+        name_by_id(vault, "p1ofuioaii", "150.Practice"),
+        name_by_id(vault, "mtaxz5crmo", "200.Docket"),
+        name_by_id(vault, "sybellfmak", "300.Field"),
+        name_by_id(vault, "ibfhlxj8se", "400.Archive"),
         hub_rel.clone(),
         name_by_id(vault, "q0xak1fez2", "900.maintenance"),
-        name_by_id(vault, "7axvmt6wzn", "000.inbox"),
+        name_by_id(vault, "7axvmt6wzn", "000.Inbox"),
         source_name.clone(),
         log_name.clone(),
     ] {
@@ -422,7 +422,7 @@ fn build_outlink_folder_rules(vault: &Path) -> OutlinkFolderRules {
     let must_rel_files = vec![
         format!("{hub_rel}/home.md"),
         format!("{hub_rel}/today.md"),
-        format!("{hub_rel}/university.md"),
+        format!("{hub_rel}/projects.md"),
         format!("{hub_rel}/spaces.md"),
         format!("{hub_rel}/knowledge.md"),
         format!("{source_rel}/{source_name}.md"),
@@ -1968,11 +1968,11 @@ mod tests {
         let td = TempDir::new("live_index");
         let v = td.path();
         let md_rel = rel_by_id(v, "iyhil0zc7n", "");
-        let v100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
-        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.resource");
-        let src_rel = rel_by_id(v, "l9ks6rw5ak", "400.resource/420.source");
-        let src_name = name_by_id(v, "l9ks6rw5ak", "420.source");
-        let dig_rel = rel_by_id(v, "kwy2cto442", "400.resource/420.source/420-005.digest");
+        let v100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
+        let res_rel = rel_by_id(v, "ibfhlxj8se", "400.Archive");
+        let src_rel = rel_by_id(v, "l9ks6rw5ak", "400.Archive/410.Library");
+        let src_name = name_by_id(v, "l9ks6rw5ak", "410.Library");
+        let dig_rel = rel_by_id(v, "kwy2cto442", "400.Archive/410.Library/411.Crawls");
         let raw_rel = rel_by_id(v, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
         let logs_rel = rel_by_id(v, "fncb0becba", "900.maintenance/910.codey/919.logs");
         let logs_name = name_by_id(v, "fncb0becba", "919.logs");
@@ -2032,7 +2032,7 @@ mod tests {
 
         let idx = build_live_vault_index(v);
 
-        // Archive priority: non-archive `100.vault/alpha_note.md` wins over `410.legacy-archive`.
+        // Archive priority: non-archive `100.Atlas/alpha_note.md` wins over `410.legacy-archive`.
         assert_eq!(
             idx.md_stems.get("alpha_note").map(String::as_str),
             Some(format!("{v100}/alpha_note.md").as_str())
@@ -2087,7 +2087,7 @@ mod tests {
     fn test_code_blocks_and_inline_code_ignored_and_ghost_detection() {
         let td = TempDir::new("code_and_ghosts");
         let v = td.path();
-        let v100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
+        let v100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
 
         write_file(
             v,
@@ -2155,7 +2155,7 @@ mod tests {
     fn test_ids_outlink_missing_stale_comment_and_folder_note_parity() {
         let td = TempDir::new("ids_outlink");
         let v = td.path();
-        let v100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
+        let v100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
 
         write_file(
             v,
@@ -2224,7 +2224,7 @@ mod tests {
 
         let rep = scan_vault_outlinks(v, None, None);
         assert_eq!(rep.scanned_md_files, 5);
-        assert_eq!(rep.clean_files, 3); // target_a, target_b, folder note 100.vault.md
+        assert_eq!(rep.clean_files, 3); // target_a, target_b, folder note 100.Atlas.md
         assert_eq!(rep.dirty_files_count, 2);
 
         let f1 = rep
@@ -2273,12 +2273,12 @@ mod tests {
     fn test_immutable_exclusions_target_path_incremental_and_combined_api() {
         let td = TempDir::new("filters_and_inc");
         let v = td.path();
-        let v100 = rel_by_id(v, "dttqnjmvhe", "100.vault");
-        let v200 = rel_by_id(v, "mtaxz5crmo", "200.plan");
+        let v100 = rel_by_id(v, "dttqnjmvhe", "100.Atlas");
+        let v200 = rel_by_id(v, "mtaxz5crmo", "200.Docket");
         let llm_wiki_rel = rel_by_id(v, "sg9mc0ekak", "900.maintenance/940.llm-wiki");
         let mistake_rel = format!("{llm_wiki_rel}/948.mistake/m1.md"); // R-FID-EXEMPT: retired-folder-guard
 
-        // Root immutable AGENTS.md MUST be skipped; nested 100.vault/AGENTS.md MUST be scanned!
+        // Root immutable AGENTS.md MUST be skipped; nested 100.Atlas/AGENTS.md MUST be scanned!
         write_file(v, "AGENTS.md", "Root [[ghost_root_ignored]]\n");
         write_file(
             v,

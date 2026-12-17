@@ -1,6 +1,6 @@
-# 04. PMEST v2 + UDC 파일 명명법 · 영구 `file_id` 해석 · 원자적 리네임 & 4단계 부트스트랩 가이드 (v2.0.0)
+# 04. PMEST v2 + UDC 파일 명명법 · 영구 `file_id` 해석 · 원자적 리네임 & 4단계 부트스트랩 가이드 (v3.0.0)
 
-> 본 문서는 AI가 파일을 열어보지 않고도 파일명만으로 도메인·대상·공간·주제·행위·문서역할을 100% 해독하게 만드는 **랑가나단(Ranganathan) PMEST v2 + UDC 단일 기호 문법**, **노트 & 영구 폴더 `file_id` O(1) 해석(`folder-resolver.py`)과 8대상 연쇄 최신화 프로토콜**, 그리고 본 저장소(`v2.0.0`)를 클론한 뒤 **기존 인프라와 충돌(`0%`) 없이 4단계로 도입하는 실전 가이드**입니다.
+> 본 문서는 AI가 파일을 열어보지 않고도 파일명만으로 도메인·대상·공간·주제·행위·문서역할을 100% 해독하게 만드는 **랑가나단(Ranganathan) PMEST v2 + UDC 단일 기호 문법**, **`R-FOLDER-PARENT-NUM-03` 부모 주도 자동 넘버링(YAML `child_numbering` · PascalCase 부모 / 소문자 리프)**, **노트 & 영구 폴더 `file_id` O(1) 해석(`folder-resolver.py`)과 8대상 연쇄 최신화 프로토콜**, 그리고 본 저장소(`v3.0.0`)를 클론한 뒤 **기존 인프라와 충돌(`0%`) 없이 4단계로 도입하는 실전 가이드**입니다. (`v3.0.0` 전체 개편 가이드: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md))
 
 ---
 
@@ -24,6 +24,9 @@
   - `_` (언더바): 단일 개념 내부의 띄어쓰기 연결 (`linear_algebra`)
   - `-` (하이픈): 동일 패싯 내 벽-그림(전체-부분) 중첩 (`attention-mechanism`)
   - `+` (플러스): 동일 패싯 내 대등한 두 대상 알파벳순 병렬 연결 (`{python+rust}`)
+- **폴더 명명 및 부모 주도 자동 넘버링 (`R-FOLDER-PARENT-NUM-03`, `v3.0.0`)**:
+  - 상위 도메인·카테고리 폴더는 **PascalCase**(`000.Inbox`, `100.Atlas`, `200.Docket`, `220.Work`, `300.Field`, `400.Archive`, `500.Hub`), 말단 번호 리프(`111-001.astro`, `151-001.engineering`)·`logs`·커널 하위(`900.maintenance/910.codey`..`940.llm-wiki`)는 **소문자(lowercase)**를 고정합니다.
+  - 부모 폴더 노트 YAML의 `child_numbering` 속성(`001` 순차 리프 vs `000+100`/`100+100` 대분류)이 하위 폴더 넘버링 규칙을 단일 진실 공급원(SSOT)으로 정의합니다.
 
 ---
 
@@ -45,28 +48,30 @@
 - ④ **`{folder}.md` / `,.map.*` / `,.base.*`** (표면 폴더 안내판·뷰 갱신)
 - ⑤ **`912.vein/` (`py`/`rs`/`go`/`mjs`) & `915.code-harness`** (폴리글롯 코드 검증 및 `tpoly` 재빌드)
 - ⑥ **루트 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` & 해당 L1 `AGENTS.md`** (Lazy Load Map 동기화)
-- ⑦ **`921.skill` & `.agents/skills` 미러** (`sync.cli.py` 동기화)
-- ⑧ **`921-700.ruskill/,.ruskill.constitution.00..14`** (15편 분자 헌법 SSOT 반영)
+- ⑦ **`921.skill` (`921-500.utrskill` 포함) & `.agents/skills` 미러** (`sync.cli.py` 동기화)
+- ⑧ **`921-800.ruskill/,.ruskill.constitution.00..14`** (15편 분자 헌법 SSOT 반영)
 
 ---
 
-## 3. 빠른 시작 (4-Step Bootstrap Quickstart — v2.0.0)
+## 3. 빠른 시작 (4-Step Bootstrap Quickstart — v3.0.0)
 
 ```bash
-# Step 1: v2.0.0 저장소 클론 (000.inbox ~ 500.hub ~ 900.maintenance 표준 골격 + packages/ 즉시 확보)
+# Step 1: v3.0.0 저장소 클론 (000.Inbox ~ 500.Hub ~ 900.maintenance 표준 골격 + packages/ 즉시 확보)
 git clone https://github.com/BocchiChan1/obsidian-llm-wiki-os.git my-vault
 cd my-vault
 
-# Step 2: 옵시디언(Obsidian)에서 my-vault/ 열기 + 500.hub/ 홈페이지 포털 활성화
-# - 500.hub/{home,today,projects,spaces,knowledge}.md 포털 확인
-# - packages/homepage-hub/ (Warm Obsidian Bento CSS + 무료 WeatherNext 3 클라이언트) 적용
-# - 표면 폴더(000~400)는 뷰 전용으로 유지하고 본문 노트는 900.maintenance/940.llm-wiki/941.raw/ 하위에 격리
+# Step 2: 옵시디언(Obsidian)에서 my-vault/ 열기 + 500.Hub/ 홈페이지 포털 활성화
+# - 500.Hub/{home,today,projects,spaces,knowledge}.md 포털 확인
+# - packages/homepage-hub/ (Warm Obsidian Bento CSS + 무료 WeatherNext 3 클라이언트 + R-VSH-BLANK-GUARD-01) 적용
+# - 표면 폴더(000.Inbox~400.Archive)는 뷰 전용으로 유지하고 본문 노트는 900.maintenance/940.llm-wiki/941.raw/ 하위에 격리
+#   (예외: 200.Docket/220.Work/222.Drafts, 400.Archive/410.Library/411.Crawls, 400.Archive/480.Publish/482.Github, 500.Hub)
 
-# Step 3: 로컬 AI 스택 (packages/ai-stack/) + 10-Layer tcheck + 선택형 폴리글롯(Rust/Go) 활성화
+# Step 3: 로컬 AI 스택 (packages/ai-stack/) + 10-Layer tcheck + gscan 보안 게이트 + 선택형 폴리글롯(Rust/Go) 활성화
 python -m venv .venv
 # pip install -r packages/ai-stack/requirements-ai.txt
 python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only
+python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py status
 # (선택) Rust 912-002.rs + Go 912-003.go 빌드: tpoly build-all --prune-debug (롤백: VAULT_NO_RUST=1)
 
-# Step 4: 외부 프로덕션 서버·파이프라인과는 오직 000.inbox/ <-> 400.resource/480.outbox/ 파일 드롭으로만 느슨하게 연동 (충돌 0%)
+# Step 4: 외부 프로덕션 서버·파이프라인과는 오직 000.Inbox/ <-> 400.Archive/480.Publish/ 파일 드롭으로만 느슨하게 연동 (충돌 0%)
 ```

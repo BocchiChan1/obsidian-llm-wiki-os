@@ -2306,11 +2306,12 @@ class SafeStartupMediatorPlugin extends Plugin {
         return da !== db ? da - db : a.localeCompare(b);
       });
 
-      // Prioritize active workspace/plan/timeline/routine folders first so Chronology & TaskNotes recover instantly
+      // Prioritize active workspace/docket/timeline/routine folders first so Chronology & TaskNotes recover instantly
       const priorityRank = (p) => {
-        if (p.includes('/200.plan/') || p.startsWith('200.plan/')) return 0;
-        if (p.startsWith('500.hub/') || p.startsWith('000.inbox/')) return 1;
-        if (p.includes('/941.raw/')) return 2;
+        const norm = String(p || '').replace(/\\/g, '/');
+        if (/(?:^|\/)200\.Docket\//i.test(norm)) return 0;
+        if (/^(?:500\.Hub|000\.Inbox|300\.Field)\//i.test(norm)) return 1;
+        if (/\/941\.raw\//i.test(norm)) return 2;
         return 3;
       };
       missingFiles.sort((a, b) => {

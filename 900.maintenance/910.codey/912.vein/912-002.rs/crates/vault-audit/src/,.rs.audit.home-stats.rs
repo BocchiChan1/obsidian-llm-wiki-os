@@ -63,6 +63,25 @@ fn is_skip_dir(name: &str) -> bool {
     SKIP_DIRS.contains(&name)
 }
 
+fn path_starts_with_ci(path: &Path, prefix: &Path) -> bool {
+    let p_norm = path.to_string_lossy().replace('\\', "/");
+    let pfx_norm = prefix
+        .to_string_lossy()
+        .replace('\\', "/")
+        .trim_end_matches('/')
+        .to_string();
+    if pfx_norm.is_empty() {
+        return true;
+    }
+    if p_norm.eq_ignore_ascii_case(&pfx_norm) {
+        return true;
+    }
+    p_norm.len() > pfx_norm.len()
+        && p_norm.is_char_boundary(pfx_norm.len())
+        && p_norm[..pfx_norm.len()].eq_ignore_ascii_case(&pfx_norm)
+        && p_norm.as_bytes().get(pfx_norm.len()) == Some(&b'/')
+}
+
 fn is_md_filename(name: &str) -> bool {
     let b = name.as_bytes();
     b.len() >= 3 && b[b.len() - 3..].eq_ignore_ascii_case(b".md")
@@ -264,28 +283,28 @@ pub fn collect_home_dashboard_stats(
     let mut today_digests = 0usize;
 
     for p in &raw_md_files {
-        if p.starts_with(&sub_vault_100) {
+        if path_starts_with_ci(p, &sub_vault_100) {
             vault_100 += 1;
         }
-        if p.starts_with(&sub_plan_200) {
+        if path_starts_with_ci(p, &sub_plan_200) {
             raw_plan_200 += 1;
             if media_today_dir
                 .as_ref()
-                .is_some_and(|d| p != d && p.starts_with(d))
+                .is_some_and(|d| p != d && path_starts_with_ci(p, d))
                 || feed_today_dir
                     .as_ref()
-                    .is_some_and(|d| p != d && p.starts_with(d))
+                    .is_some_and(|d| p != d && path_starts_with_ci(p, d))
             {
                 today_digests += 1;
             }
         }
-        if p.starts_with(&sub_spaces_320) {
+        if path_starts_with_ci(p, &sub_spaces_320) {
             spaces_320 += 1;
         }
-        if p.starts_with(&sub_projects_310) {
+        if path_starts_with_ci(p, &sub_projects_310) {
             raw_projects_310 += 1;
         }
-        if p.starts_with(&sub_outbox_raw) {
+        if path_starts_with_ci(p, &sub_outbox_raw) {
             raw_outbox += 1;
         }
     }
@@ -389,68 +408,68 @@ mod tests {
         let td = TempDir::new("stats");
         let v = td.path();
         let raw = rel_by_id(v, "llmwikiraw", "900.maintenance/940.llm-wiki/941.raw");
-        let wp_rel = rel_by_id(v, "9dtpca1c1d", "200.plan/220.tasks/221.workpaper");
-        let outbox_rel = rel_by_id(v, "zxysyas47h", "400.resource/480.outbox");
+        let wp_rel = rel_by_id(v, "9dtpca1c1d", "200.Docket/220.Work/222.Drafts");
+        let outbox_rel = rel_by_id(v, "zxysyas47h", "400.Archive/480.Publish");
         let wiki_rel = rel_by_id(v, "llmwikikb1", "900.maintenance/940.llm-wiki/942.wiki");
-        let hub_rel = rel_by_id(v, "2qyjuircti", "500.hub");
+        let hub_rel = rel_by_id(v, "2qyjuircti", "500.Hub");
 
-        // 100.vault (2 notes + 1 skipped in .trash + 1 Korean non-md filename for UTF-8 boundary safety)
-        write_file(v, &format!("{raw}/100.vault/a.md"), "# a\n");
-        write_file(v, &format!("{raw}/100.vault/sub/b.md"), "# b\n");
+        // 100.Atlas (2 notes + 1 skipped in .trash + 1 Korean non-md filename for UTF-8 boundary safety)
+        write_file(v, &format!("{raw}/100.Atlas/a.md"), "# a\n");
+        write_file(v, &format!("{raw}/100.Atlas/sub/b.md"), "# b\n");
         write_file(
             v,
-            &format!("{raw}/100.vault/.trash/ignored.md"),
+            &format!("{raw}/100.Atlas/.trash/ignored.md"),
             "# trash\n",
         );
-        write_file(v, &format!("{raw}/100.vault/한글노트.h"), "non-md utf8\n");
+        write_file(v, &format!("{raw}/100.Atlas/한글노트.h"), "non-md utf8\n");
 
-        // 200.plan + today digests
+        // 200.Docket + today digests
         write_file(
             v,
-            &format!("{raw}/200.plan/210.routine/211.rest/211-001.media/2026-11-26/yt1.md"),
+            &format!("{raw}/200.Docket/210.Routine/211.Rest/211-001.media/2026-11-26/yt1.md"),
             "yt\n",
         );
         write_file(
             v,
-            &format!("{raw}/200.plan/210.routine/211.rest/211-002.feeds/2026-11-26/cz1.md"),
+            &format!("{raw}/200.Docket/210.Routine/211.Rest/211-002.feeds/2026-11-26/cz1.md"),
             "cz\n",
         );
         write_file(
             v,
-            &format!("{raw}/200.plan/210.routine/211.rest/211-001.media/2026-11-25/old.md"),
+            &format!("{raw}/200.Docket/210.Routine/211.Rest/211-001.media/2026-11-25/old.md"),
             "old\n",
         );
 
-        // 320.spaces + 321.practice daily-feedback notes
+        // 320.Lounge + 324.Practice daily-feedback notes
         write_file(
             v,
-            &format!("{raw}/300.areas/320.spaces/321.practice/,hobby,,practice;daily-feedback-2026-11-24.note.md"),
+            &format!("{raw}/300.Field/320.Lounge/324.Practice/,hobby,,practice;daily-feedback-2026-11-24.note.md"),
             "bad 120/600 then real 495 / 600 and 520/600\n",
         );
         write_file(
             v,
-            &format!("{raw}/300.areas/320.spaces/321.practice/,hobby,,practice;daily-feedback-2026-11-22.note.md"),
+            &format!("{raw}/300.Field/320.Lounge/324.Practice/,hobby,,practice;daily-feedback-2026-11-22.note.md"),
             "score: 510/600\n",
         );
         write_file(
             v,
-            &format!("{raw}/300.areas/320.spaces/321.practice/,hobby,,practice;daily-feedback-2026-11-25.note.md"),
+            &format!("{raw}/300.Field/320.Lounge/324.Practice/,hobby,,practice;daily-feedback-2026-11-25.note.md"),
             "no valid score 999/600\n",
         );
 
-        // 311.projects + workpaper
+        // 311.Projects + drafts
         write_file(
             v,
-            &format!("{raw}/300.areas/310.force/311.projects/proj1.md"),
+            &format!("{raw}/300.Field/310.Focus/311.Projects/proj1.md"),
             "lec\n",
         );
         write_file(v, &format!("{wp_rel}/wp1.md"), "wp\n");
 
-        // 480.outbox (both raw + surface)
+        // 480.Publish (both raw + surface)
         write_file(v, &format!("{raw}/{outbox_rel}/o1.md"), "o1\n");
         write_file(v, &format!("{outbox_rel}/o2.md"), "o2\n");
 
-        // 942.wiki & 500.hub
+        // 942.wiki & 500.Hub
         write_file(v, &format!("{wiki_rel}/hub1.md"), "hub\n");
         write_file(v, &format!("{hub_rel}/home.md"), "home\n");
 
@@ -461,7 +480,7 @@ mod tests {
         let stats = collect_home_dashboard_stats(v, "2026-11-26", 7, now_secs + 10.0, 9 * 3600);
 
         assert_eq!(stats.vault_100, 2);
-        assert_eq!(stats.plan_200, 4); // 3 in raw/200.plan + 1 workpaper
+        assert_eq!(stats.plan_200, 4); // 3 in raw/200.Docket + 1 draft
         assert_eq!(stats.spaces_320, 3); // 3 practice md notes
         assert_eq!(stats.projects_310, 2); // 1 raw project + 1 workpaper
         assert_eq!(stats.outbox_800, 2); // 1 raw + 1 surface

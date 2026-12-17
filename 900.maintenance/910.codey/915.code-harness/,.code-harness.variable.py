@@ -6,27 +6,28 @@
 모든 상수, 경로, 메타데이터를 한곳에서 관리하여 하드코딩을 방지합니다.
 
 [참조 규칙 파일]
-  - 폴더 구조: 921-700.ruskill/,.ruskill.folder.name.space.md
-  - Vault 폴더: 921-700.ruskill/,.ruskill.folder.name.100.vault.md
-  - 카테고리: 921-700.ruskill/,.ruskill.yaml.vault.prop.category.md
-  - 파일명: 921-700.ruskill/,.ruskill.file.name.vault.md
+  - 폴더 구조: 921-800.ruskill/,.ruskill.folder.name.space.md
+  - Atlas 폴더: 921-800.ruskill/,.ruskill.folder.name.100.atlas.md
+  - 카테고리: 921-800.ruskill/,.ruskill.yaml.vault.prop.category.md
+  - 파일명: 921-800.ruskill/,.ruskill.file.name.vault.md
 
-[Vault 폴더 구조 - 921-700.ruskill 기준]
+[Vault 폴더 구조 - 921-800.ruskill v3.0.0 기준]
 
   ┌─────────────────────────────────────────────────────────┐
   │ 최상위 폴더 (Root Level)                                │
   ├─────────────────────────────────────────────────────────┤
-  │ 000.inbox       : 임시 보관소 (수집/가공/미분류)        │
-  │ 100.vault       : 영구 지식 (학문/과학/스킬)            │
-  │ 200.plan        : 계획/실행 허브 (루틴/태스크/타임라인) │
-  │ 300.areas       : 지속적 활동 (개인 관심사)             │
-  │ 400.resource    : 과거 자료/외부 리소스 보관             │
-  │ 400.resource/480.outbox/481.deliverables    : 외부 전송 자료                        │
+  │ 000.Inbox       : 임시 보관소 (수집/가공/미분류)        │
+  │ 100.Atlas       : 영구 지식 (학문/과학/스킬)            │
+  │ 200.Docket      : 계획/실행 허브 (루틴/작업/타임라인)   │
+  │ 300.Field       : 지속적 활동 (프로젝트/도메인)         │
+  │ 400.Archive     : 과거 자료/외부 리소스 보관            │
+  │ 400.Archive/480.Publish/481.Deliverables : 외부 전송 자료 │
+  │ 500.Hub         : 통합 홈·대시보드 허브                 │
   │ 900.maintenance : 시스템 관리 (코드/템플릿/규칙)        │
   └─────────────────────────────────────────────────────────┘
 
   ┌─────────────────────────────────────────────────────────┐
-  │ 100.vault (영구 지식)                                   │
+  │ 100.Atlas (영구 지식)                                   │
   ├─────────────────────────────────────────────────────────┤
   │ 110.science                                             │
   │   ├─ 111.natural-science    (n-sci: 물리/화학/생물)    │
@@ -55,19 +56,19 @@
   └─────────────────────────────────────────────────────────┘
 
   ┌─────────────────────────────────────────────────────────┐
-  │ 300.areas (지속 영역 · 프로젝트 / 도메인)               │
+  │ 300.Field (지속 영역 · 프로젝트 / 도메인)               │
   ├─────────────────────────────────────────────────────────┤
-  │ 310.projects                (진행 프로젝트)             │
-  │   ├─ 311.active             (활성 프로젝트)             │
-  │   └─ 312.writing            (집필/문서화)               │
+  │ 310.Focus                   (진행 프로젝트)             │
+  │   ├─ 311.Projects           (활성 프로젝트)             │
+  │   └─ 312.Writing            (집필/문서화)               │
   │                                                         │
-  │ 320.domains                 (지속 관심 도메인)          │
-  │   ├─ 321.media              (미디어/콘텐츠)             │
-  │   ├─ 322.hobbies            (취미/여가)                 │
-  │   └─ 323.practice           (실천/훈련)                 │
+  │ 320.Lounge                  (지속 관심 도메인)          │
+  │   ├─ 321.Media              (미디어/콘텐츠)             │
+  │   ├─ 323.Hobbies            (취미/여가)                 │
+  │   └─ 324.Practice           (실천/훈련)                 │
   └─────────────────────────────────────────────────────────┘
 
-[파일명 패턴 - 921-700.ruskill/994.file 기준]
+[파일명 패턴 - 921-800.ruskill/994.file 기준]
 
   1. 표준 패턴:
      ,category;personality;;matter.info.md
@@ -365,15 +366,20 @@ except Exception:
     else:
         _HARNESS_EXTRA = {}
 
-# --- vault-profile.json (이식성·기존 볼트 리패치 안전 폴백 프로파일, v2.0.1+) ---
+# --- vault-profile.json (이식성·기존 볼트 리패치 안전 폴백 프로파일, v3.0.0+) ---
 _DEFAULT_VAULT_DOMAINS = {
-    "inbox": "000.inbox",
-    "vault": "100.vault",
-    "plan": "200.plan",
-    "areas": "300.areas",
-    "resource": "400.resource",
-    "outbox": "400.resource/480.outbox",
-    "hub": "500.hub",
+    "inbox": "000.Inbox",
+    "atlas": "100.Atlas",
+    "vault": "100.Atlas",
+    "docket": "200.Docket",
+    "plan": "200.Docket",
+    "field": "300.Field",
+    "areas": "300.Field",
+    "archive": "400.Archive",
+    "resource": "400.Archive",
+    "publish": "400.Archive/480.Publish",
+    "outbox": "400.Archive/480.Publish",
+    "hub": "500.Hub",
     "maintenance": "900.maintenance",
     "raw": "900.maintenance/940.llm-wiki/941.raw",
     "wiki": "900.maintenance/940.llm-wiki/942.wiki",
@@ -382,6 +388,7 @@ _DEFAULT_VAULT_PORTS = {
     "ollama": 11434,
     "opendecider": 8000,
     "vault_hub": 17940,
+    "mission_control": 17945,
     "llm_wiki_chat": 18793,
     "ghost_bridge": 27129,
 }
@@ -406,13 +413,32 @@ def load_vault_profile(vault_root: _Path_he | str | None = None) -> dict:
     return {}
 
 
+def _merge_vault_domains(raw_domains: dict | None) -> dict[str, str]:
+    merged = dict(_DEFAULT_VAULT_DOMAINS)
+    if not isinstance(raw_domains, dict):
+        return merged
+    cleaned = {str(k): str(v) for k, v in raw_domains.items() if isinstance(v, str) and v.strip()}
+    merged.update(cleaned)
+    for v3_key, v2_key in (
+        ("atlas", "vault"),
+        ("docket", "plan"),
+        ("field", "areas"),
+        ("archive", "resource"),
+        ("publish", "outbox"),
+    ):
+        if v2_key in cleaned and v3_key not in cleaned:
+            merged[v3_key] = cleaned[v2_key]
+        elif v3_key in cleaned and v2_key not in cleaned:
+            merged[v2_key] = cleaned[v3_key]
+    return merged
+
+
 VAULT_PROFILE_PATH = _VAULT_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json"
 VAULT_PROFILE = load_vault_profile(_VAULT_ROOT)
 VAULT_RAW_MODE = str(VAULT_PROFILE.get("raw_mode") or "strict_941_raw")
-VAULT_DOMAINS = {
-    **_DEFAULT_VAULT_DOMAINS,
-    **(VAULT_PROFILE.get("domains") if isinstance(VAULT_PROFILE.get("domains"), dict) else {}),
-}
+VAULT_DOMAINS = _merge_vault_domains(
+    VAULT_PROFILE.get("domains") if isinstance(VAULT_PROFILE.get("domains"), dict) else None
+)
 VAULT_PORTS = {
     **_DEFAULT_VAULT_PORTS,
     **(VAULT_PROFILE.get("ports") if isinstance(VAULT_PROFILE.get("ports"), dict) else {}),
@@ -464,7 +490,9 @@ class _FallbackDiscover:
         "py": "912-001.py",
         "md": "912-006.md",
         "yaml": "912-005.yaml",
-        "ruskill": "921-700.ruskill",
+        "ruskill": "921-800.ruskill",
+        "wfskill": "921-400.wfskill",
+        "utrskill": "921-500.utrskill",
         "txskill": "921-100.txskill",
     }
 
@@ -486,8 +514,8 @@ SCRIPT_ROOT_REL = _disc.find_sub("910.codey/912.vein", "py")
 API_KEY_DIR_REL = _disc.find("910.codey", "code-harness")
 LOGS_DIR_REL = _disc.find("910.codey", "logs")
 JSON_DIR_REL = _disc.find("910.codey", "data") + "/presets"
-# 2026-10-24: 000.inbox/080.factory 단계 폴더는 없다. 라이브 수집은 000.inbox.
-# 2026-06-14: rule→ruskill 마이그레이션 — 규칙이 921.skill/921-700.ruskill flat 파일로 이동.
+# 2026-10-24: 000.Inbox/080.factory 단계 폴더는 없다. 라이브 수집은 000.Inbox.
+# v3.0.0: SSOT 규칙은 921.skill/921-800.ruskill 평탄 파일(및 921-500.utrskill).
 RULE_DIR_REL = _disc.find_sub(_disc.find("920.prompt", "skill"), "ruskill")
 SKILL_DIR_REL = _disc.find("920.prompt", "skill")
 
@@ -1028,9 +1056,9 @@ def load_file_content(path):
 # ------------------------------------------------------------------------------
 # 8. Category & Domain Mappings
 # ------------------------------------------------------------------------------
-# [참조] 921-700.ruskill/,.ruskill.yaml.vault.prop.category.md
-# [참조] 921-700.ruskill/,.ruskill.folder.name.100.vault.md
-# [참조] 921-700.ruskill/,.ruskill.folder.name.300.areas.md
+# [참조] 921-800.ruskill/,.ruskill.yaml.vault.prop.category.md
+# [참조] 921-800.ruskill/,.ruskill.folder.name.100.atlas.md
+# [참조] 921-800.ruskill/,.ruskill.folder.name.300.field.md
 
 # ── 데이터/엔진 분리: 23 dict → 912-008.json 4 json 로드 (변수 코드 상수만 유지) ─
 import json as _json
@@ -1087,14 +1115,14 @@ SCIENTIFIC_DOMAINS = _TAXONOMY.get("SCIENTIFIC_DOMAINS", {})
 # 약어 → 전체 명칭 변환 (카테고리별로 분리하여 겹침 방지)
 DISCIPLINE_ABBREVIATIONS = _TAXONOMY.get("DISCIPLINE_ABBREVIATIONS", {})
 
-# 300.areas/310.projects - 활성 프로젝트 영역
+# 300.Field/310.Focus - 활성 프로젝트 영역
 # 키 = ,arts,,{sub-field} 또는 ,projects 등 파일명의 sub-field/category
 # 088toVault에서 sub-field 기반 라우팅에 사용
 AREAS_DOMAINS = _TAXONOMY.get("AREAS_DOMAINS", {})
 
 # 파일명 category 키 → YAML category 필드 링크 변환 테이블
 # [사용처] 086to087 (_build_metadata), 085to086 (파일명 검증)
-# [참조] 921-700.ruskill/,.ruskill.yaml.vault.prop.category.md
+# [참조] 921-800.ruskill/,.ruskill.yaml.vault.prop.category.md
 #
 # 규칙:
 #   - 파일명의 첫 번째 세그먼트(,category;;...)를 YAML [[링크]]로 변환
@@ -1104,7 +1132,7 @@ CATEGORY_MAPPING = _TAXONOMY.get("CATEGORY_MAPPING", {})
 
 # category 키 → 태그 접두사 변환 테이블
 # [사용처] 086to087 (_build_metadata) — main_tag = f"{prefix}/{resolved_cat}" 형식으로 태그 생성
-# [참조] 921-700.ruskill/,.ruskill.yaml.vault.prop.tags.md
+# [참조] 921-800.ruskill/,.ruskill.yaml.vault.prop.tags.md
 #
 # 규칙:
 #   - 이 테이블에 있는 키: tags = "prefix/category" 형식 (예: arts/music)
@@ -1116,7 +1144,7 @@ CATEGORY_TO_TAG_PREFIX = _TAXONOMY.get("CATEGORY_TO_TAG_PREFIX", {})
 # ------------------------------------------------------------------------------
 # 9. Vault Category Keywords (088toVault)
 # ------------------------------------------------------------------------------
-# [참조] 921-700.ruskill/,.ruskill.folder.name.100.vault.md
+# [참조] 921-800.ruskill/,.ruskill.folder.name.100.atlas.md
 # [사용처] 088toVault 단계에서 파일명 파싱 후 폴더 분류
 #
 # 작동 방식:
@@ -1132,36 +1160,36 @@ CATEGORY_TO_TAG_PREFIX = _TAXONOMY.get("CATEGORY_TO_TAG_PREFIX", {})
 #     ↓
 #   VAULT_CATEGORY_PATHS에서 경로 조회
 #     ↓
-#   최종 경로: 100.vault\110.science\111.natural-science
+#   최종 경로: 100.Atlas\110.Science\111.Natural-science
 
 # 각 카테고리에 속하는 키워드 리스트 (학술적 분류명 포함)
 VAULT_CATEGORY_KEYWORDS = _VCATS.get("VAULT_CATEGORY_KEYWORDS", {})
 
 # 카테고리 → Vault 경로 매핑 (Windows 경로 구분자 사용)
-# [참조] 921-700.ruskill/,.ruskill.folder.name.space.md
+# [참조] 921-800.ruskill/,.ruskill.folder.name.space.md
 VAULT_CATEGORY_PATHS = _VCATS.get("VAULT_CATEGORY_PATHS", {})
 
-# 300.areas/310.projects 우선순위 태그 (파일명에 포함되면 100.vault 대신 areas로 이동)
-# [참조] 921-700.ruskill/,.ruskill.file.name.vault.md
+# 300.Field/310.Focus 우선순위 태그 (파일명에 포함되면 100.Atlas 대신 Field로 이동)
+# [참조] 921-800.ruskill/,.ruskill.file.name.vault.md
 #
 # 작동 방식:
 #   파일명: ,writing,,draft;worldbuilding.note.md
 #     ↓
 #   AREAS_PRIORITY_TAGS에서 키워드 검색
 #     ↓
-#   매칭: 300.areas/310.projects/312.writing
+#   매칭: 300.Field/310.Focus/312.Writing
 #     ↓
-#   100.vault가 아닌 300.areas/310.projects 하위 영역으로 이동 (우선순위!)
+#   100.Atlas가 아닌 300.Field/310.Focus 하위 영역으로 이동 (우선순위!)
 AREAS_PRIORITY_TAGS = _HARNESS_EXTRA.get("areas_priority_tags", {})
 
 # ------------------------------------------------------------------------------
 # 10. Tag Validation & Filtering (Spaced Repetition)
 # ------------------------------------------------------------------------------
-# [참조] 921-700.ruskill/,.ruskill.yaml.vault.prop.category.md
-# [참조] 921-700.ruskill/,.ruskill.yaml.vault.prop.tags.md
+# [참조] 921-800.ruskill/,.ruskill.yaml.vault.prop.category.md
+# [참조] 921-800.ruskill/,.ruskill.yaml.vault.prop.tags.md
 # [사용처] Spaced Repetition 플러그인의 태그 유효성 검증
 #
-# 유효한 태그 접두사 정의 (100.vault 폴더 구조 기반)
+# 유효한 태그 접두사 정의 (100.Atlas 폴더 구조 기반)
 VALID_TAG_PREFIXES = _VCATS.get("VALID_TAG_PREFIXES", [])
 
 # 파일에 없더라도 data.json에 항상 유지할 태그 목록
@@ -1183,10 +1211,10 @@ GRAPH_HUE_VARIANCE = _GCOLORS.get("GRAPH_HUE_VARIANCE", 0.0)
 # ------------------------------------------------------------------------------
 # 12. Naming Templates (네이밍 템플릿 SSOT)
 # ------------------------------------------------------------------------------
-# [참조] 921-700.ruskill/,.ruskill.file.name.vault.md
-# [참조] 921-700.ruskill/,.ruskill.file.name.maintenance.md
-# [참조] 921-700.ruskill/,.ruskill.file.name.cli.md
-# [참조] 921-700.ruskill/,.ruskill.yaml.vault.md
+# [참조] 921-800.ruskill/,.ruskill.file.name.vault.md
+# [참조] 921-800.ruskill/,.ruskill.file.name.maintenance.md
+# [참조] 921-800.ruskill/,.ruskill.file.name.cli.md
+# [참조] 921-800.ruskill/,.ruskill.yaml.vault.md
 #
 # 모든 파일명·YAML·프롬프트 템플릿을 코드에서 불러올 수 있도록 집약.
 # 사용법: config.TEMPLATES["yaml_frontmatter"].format(title=..., created_date=...)

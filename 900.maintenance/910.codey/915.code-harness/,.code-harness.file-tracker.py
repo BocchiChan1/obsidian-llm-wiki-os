@@ -81,10 +81,7 @@ EXCLUDE_DIRS = {
     ".node_modules",
     "__pycache__",
     "917.vendor",
-    "gods-eye-view",
-    "openprophet",
     "_runtime",
-    "novel-os",
     "audit-wt",
     "919.logs",
     "913-007.npz",
@@ -503,13 +500,15 @@ def dir_by_id(file_id: str, *, fallback: str | None = None, vault: Path | None =
         return resolver.resolve(target_vault, file_id)
     except KeyError:
         pass
-    # Support flat-hub anchor notes (e.g. 500.hub/home.md file_id -> parent directory)
+    # Support flat-hub anchor notes (e.g. 500.Hub/home.md file_id -> parent directory)
     if target_vault == VAULT:
         fast = _resolve_file_id_fast(file_id)
         if fast is not None:
             return fast if fast.is_dir() else fast.parent
     if fallback:
-        return target_vault / fallback
+        apply_fn = getattr(resolver, "_apply_profile_fallback", None) if resolver is not None else None
+        resolved_fb = apply_fn(target_vault, file_id, fallback) if callable(apply_fn) else fallback
+        return target_vault / resolved_fb
     raise KeyError(f"unresolved folder file_id: {file_id} (vault={target_vault})")
 
 

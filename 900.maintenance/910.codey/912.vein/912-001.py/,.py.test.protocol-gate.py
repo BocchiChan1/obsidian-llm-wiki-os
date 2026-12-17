@@ -1999,7 +1999,7 @@ HISTORICAL_FAILURE_RULES: list[tuple[str, str, str, str]] = [
         "R-PY-07",
         "stale_retired_paths_and_folders",
         # [[933.test]] - 에이전트 테스트 공간 (test)
-        "폐기·구버전 폴더 경로 하드코딩 회귀 (Stale Retired Path Regression: 930.agent/933.test / 930.llm-wiki / 938.memory / 950.UI -> 500.hub / 990.rule / 918.code-center)",
+        "폐기·구버전 폴더 경로 하드코딩 회귀 (Stale Retired Path Regression: 930.agent/933.test / 930.llm-wiki / 938.memory / 950.UI -> 500.Hub / 990.rule / 918.code-center)",
         r"(930\.agent[\\/]933\.test|930\.llm-wiki|931\.raw|933\.wiki|938\.memory|938\.mistake|940\.UI|950\.UI|918\.code-center|990\.rule|921-900\.maskill|구\s*경로|폐기\s*경로)",
     ),
     (
@@ -2054,7 +2054,7 @@ HISTORICAL_FAILURE_RULES: list[tuple[str, str, str, str]] = [
     (
         "R-PY-16",
         "hardcoded_coarse_900_maintenance_filter",
-        "옵시디언 Graph View 및 볼트 스캐너에서 900.maintenance 전체를 하드코딩 제외(-path:900.maintenance)하여 941.raw·942.wiki(및 500.hub) 노트가 증발하는 결함 (R-ARCH-01~02)",
+        "옵시디언 Graph View 및 볼트 스캐너에서 900.maintenance 전체를 하드코딩 제외(-path:900.maintenance)하여 941.raw·942.wiki(및 500.Hub) 노트가 증발하는 결함 (R-ARCH-01~02)",
         r"(-path:\"?900\.maintenance\"?|SYSTEM_EXCLUDE_FOLDERS.*900\.maintenance|EXCLUDE_PREFIXES.*900\.maintenance)",
     ),
     (
@@ -2079,8 +2079,8 @@ HISTORICAL_FAILURE_RULES: list[tuple[str, str, str, str]] = [
     (
         "R-PY-20",
         "archived_project_workpaper_or_unbounded_vault_walk",
-        "아카이브된 프로젝트(archived-proj, legacy-work) 221.workpaper 오분류 및 전 볼트 os.walk/PreOp SSD I/O 폭주 (R-SAFE-11)",
-        r"(221\.workpaper/(?:_archive|archived-proj|legacy-work)|os\.walk\(VAULT\)|preop-backup.*os\.replace)",
+        "아카이브된 프로젝트(archived-proj, legacy-work) 222.Drafts/221.workpaper 오분류 및 전 볼트 os.walk/PreOp SSD I/O 폭주 (R-SAFE-11)",
+        r"((?:222\.Drafts|221\.workpaper)/(?:_archive|archived-proj|legacy-work)|os\.walk\(VAULT\)|preop-backup.*os\.replace)",
     ),
 ]
 
@@ -2220,20 +2220,20 @@ def check_historical_failure_patterns(path: Path, autofix: bool = False) -> dict
     # R-PY-21: Outbox PDF deliverable generator must invoke condition-gate and subset_fonts()
     fn_low = path.name.lower()
     is_deliverable_pdf_gen = (
-        ("deliverable" in fn_low or "outbox" in fn_low or "report" in fn_low)
+        ("deliverable" in fn_low or "outbox" in fn_low or "publish" in fn_low or "report" in fn_low)
         and "condition-gate" not in fn_low
         and "condition_gate" not in fn_low
         and "map-sync" not in fn_low
-        and "400.resource/480.outbox" in text
-        and "481.deliverables" in text
+        and ("400.archive/480.publish" in text.lower() or "400.resource/480.outbox" in text.lower())
+        and "481.deliverables" in text.lower()
         and ("fitz" in text or "reportlab" in text)
         and ".pdf" in text.lower()
     )
     if is_deliverable_pdf_gen:
         if "condition-gate" not in text and "condition_gate" not in text:
             blocking.append(
-                "[R-PY-21] Outbox PDF generator does not reference condition-gate verification — "
-                "all deliverable generators MUST verify submission conditions before deploying to 400.resource/480.outbox/481.deliverables"
+                "[R-PY-21] Outbox/Publish PDF generator does not reference condition-gate verification — "
+                "all deliverable generators MUST verify submission conditions before deploying to 400.Archive/480.Publish/481.Deliverables"
             )
             matched_rules.append("R-PY-21")
         if "fitz" in text and "subset_fonts" not in text:
@@ -2364,12 +2364,12 @@ def check_ast_taint_and_dynamic_loader_guard(path: Path, autofix: bool = False) 
             val_str = node.value
             if re.search(r'-path:"?900\.maintenance"?(?:\s|$)', val_str):
                 blocking.append(
-                    f"[R-PY-16] Line {getattr(node, 'lineno', 0)}: Hardcoded `-path:900.maintenance` filter hides `941.raw`/`942.wiki` notes (use `500.hub` for hub UI and `compute_dynamic_graph_exclusions()` per R-ARCH-01)!"
+                    f"[R-PY-16] Line {getattr(node, 'lineno', 0)}: Hardcoded `-path:900.maintenance` filter hides `941.raw`/`942.wiki` notes (use `500.Hub` for hub UI and `compute_dynamic_graph_exclusions()` per R-ARCH-01)!"
                 )
                 matched_rules.append("R-PY-16")
-            if re.search(r"221\.workpaper[\\/](?:_archive|archived-proj|legacy-work)\b", val_str, re.IGNORECASE):
+            if re.search(r"(?:222\.Drafts|221\.workpaper)[\\/](?:_archive|archived-proj|legacy-work)\b", val_str, re.IGNORECASE):
                 blocking.append(
-                    f"[R-PY-20] Line {getattr(node, 'lineno', 0)}: Archived project routed into `221.workpaper/` (`{val_str[:80]}`); blocked by R-SAFE-11!"
+                    f"[R-PY-20] Line {getattr(node, 'lineno', 0)}: Archived project routed into `222.Drafts/` (`{val_str[:80]}`); blocked by R-SAFE-11!"
                 )
                 matched_rules.append("R-PY-20")
 
@@ -2437,8 +2437,8 @@ def check_ast_taint_and_dynamic_loader_guard(path: Path, autofix: bool = False) 
     )
     if not _r24_exempt:
         _r24_folder_re = re.compile(
-            r"^(?:(?:000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource|500\.hub|900\.maintenance)(?:/[A-Za-z0-9._-]+)*|"
-            r"(?:1[1-5]0\.[a-z-]+|2[1-3]0\.[a-z-]+|221\.workpaper|3[1-2]0\.[a-z-]+|325\.vocal|4[1-8]0\.[a-z-]+|"
+            r"^(?:(?:000\.Inbox|100\.Atlas|200\.Docket|300\.Field|400\.Archive|500\.Hub|000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource|500\.hub|900\.maintenance)(?:/[A-Za-z0-9._-]+)*|"
+            r"(?:1[1-5]0\.[A-Za-z-]+|2[1-3]0\.[A-Za-z-]+|222\.Drafts|221\.workpaper|3[1-2]0\.[A-Za-z-]+|325\.vocal|4[1-8]0\.[A-Za-z-]+|"
             r"91[0-9]\.[a-z-]+|912-\d{3}\.[a-z]+|92[0-8]\.[a-z-]+|93[0-9]\.[a-z-]+|94[0-9]\.[a-z-]+)(?:/[A-Za-z0-9._-]+)*)$"
         )
         _parent_map: dict[ast.AST, ast.AST] = {}
@@ -2645,7 +2645,7 @@ def compile_historical_failure_skill() -> dict[str, Any]:
     Bundles them into:
       1. 900.maintenance/910.codey/911.test/,.test.report.py-failure-catalog.json
       2. 900.maintenance/920.prompt/921.skill/921-300.corskill/,.corskill.cli.test-code-inspector.md
-      3. 900.maintenance/920.prompt/921.skill/921-800.wfskill/,.wfskill.test.py-failure-inspector.md
+      3. 900.maintenance/920.prompt/921.skill/921-400.wfskill/,.wfskill.test.py-failure-inspector.md
       4. 900.maintenance/920.prompt/922.baking/,.baking.custom.test-code-inspector.md
       5. .agents/skills/test-code-inspector/SKILL.md
     And atomically registers all generated skill/baking files in ,.md.registry.id.md.
@@ -2879,16 +2879,16 @@ python -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.test.protocol-
 """
     corskill_path.write_text(corskill_md, encoding="utf-8", newline="\n")
 
-    # 2) Workflow Skill: 921-800.wfskill/,.wfskill.test.py-failure-inspector.md
-    wfskill_path = VAULT / "900.maintenance" / "920.prompt" / "921.skill" / "921-800.wfskill" / ",.wfskill.test.py-failure-inspector.md"
+    # 2) Workflow Skill: 921-400.wfskill/,.wfskill.test.py-failure-inspector.md
+    wfskill_path = VAULT / "900.maintenance" / "920.prompt" / "921.skill" / "921-400.wfskill" / ",.wfskill.test.py-failure-inspector.md"
     wfskill_md = f"""---
-title: "워크플로우 스킬 — 933.test 7계층 코드 검사·911-001.py 승격·cskill 자동 생성 파이프라인"
+title: "워크플로우 스킬 — 911.test 7계층 코드 검사·912-001.py 승격·cskill 자동 생성 파이프라인"
 aliases:
   - ",.wfskill.test.py-failure-inspector"
-  - "933.test 코드 검사 워크플로우"
+  - "911.test 코드 검사 워크플로우"
 file_id: "wfspytstinsp"
 type: "skill"
-category: "921-800.wfskill"
+category: "921-400.wfskill"
 tags:
   - "skill/wfskill"
   - "test/933-test"
@@ -2998,15 +2998,15 @@ python -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.test.protocol-
 4. **`R-PY-04` (`missing_cskill_and_registry`, {cat_counts['R-PY-04']} hits)**: Every `.py` script in `911-001.py` MUST have a `file_id` and a matching `921-000.cskill/,.cskill.py.<domain>.<action>.md` registered in `,.md.registry.id.md`.
 5. **`R-PY-05` (`syntax_import_undefined_name`, {cat_counts['R-PY-05']} hits)**: Zero `SyntaxError`, `SyntaxWarning` (always use raw strings `r"..."` for Windows paths in docstrings/regexes), or undefined names (`F821`).
 6. **`R-PY-06` (`subprocess_timeout_cli_quoting`, {cat_counts['R-PY-06']} hits)**: Pass `timeout=`, `encoding="utf-8"`, `errors="replace"` to `subprocess.run()`, and invoke Python subprocesses with `-X utf8`.
-7. **`R-PY-07` (`stale_retired_paths_and_folders`, {cat_counts['R-PY-07']} hits)**: Never hardcode retired paths (`930.llm-wiki`, `938.memory`, `940.UI`, `950.UI`, `918.code-center`, `990.rule`). Use `940.llm-wiki/948.mistake`, `500.hub`, `915.code-harness`, `921-700.ruskill`.
+7. **`R-PY-07` (`stale_retired_paths_and_folders`, {cat_counts['R-PY-07']} hits)**: Never hardcode retired paths (`930.llm-wiki`, `938.memory`, `940.UI`, `950.UI`, `918.code-center`, `990.rule`). Use `940.llm-wiki/948.mistake`, `500.Hub`, `915.code-harness`, `921-800.ruskill`.
 8. **`R-PY-08` (`unbounded_vault_walk_vendor`, {cat_counts['R-PY-08']} hits)**: Always exclude `917.vendor`, `.git`, `.obsidian`, `node_modules`, and `913-010.lance` when walking the vault.
 9. **`R-PY-09` (`guardian_truncation_data_loss`, {cat_counts['R-PY-09']} hits)**: Never truncate/summarize user notes or strip `#### 보존 색인 (GUARDIAN)`. Never write directly to `939.logs/` or `948.mistake/`.
 10. **`R-PY-10` (`security_bandit_weak_hash_shell`, {cat_counts['R-PY-10']} hits)**: Pass `bandit -lll` (use `hashlib.sha256` instead of `sha1`/`md5`; avoid untrusted `shell=True`).
 
 ## 3. SSOT References
 - Vault Core Skill: `900.maintenance/920.prompt/921.skill/921-300.corskill/,.corskill.cli.test-code-inspector.md`
-- Workflow Skill: `900.maintenance/920.prompt/921.skill/921-800.wfskill/,.wfskill.test.py-failure-inspector.md`
-- Protocol Rule: `900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.protocol.test-promote-cskill.md`
+- Workflow Skill: `900.maintenance/920.prompt/921.skill/921-400.wfskill/,.wfskill.test.py-failure-inspector.md`
+- Protocol Rule: `900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.protocol.test-promote-cskill.md`
 """
     agent_skill_path.write_text(agent_skill_md, encoding="utf-8", newline="\n")
 

@@ -257,13 +257,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def refuse_digest_rollback(old: str, new: str) -> None:
-    """Digest output moved to 420-005.digest. Do not rename that path back under 000.inbox."""
-    old_n = old.replace("\\", "/")
-    new_n = new.replace("\\", "/")
-    # [[420.source]] - 원본 소스 아카이브 (source)
-    if "400.resource/420.source/420-005.digest" in old_n and "000.inbox" in new_n:
-        # [[420.source]] - 원본 소스 아카이브 (source)
-        print("[ERROR] refusing to move 400.resource/420.source/420-005.digest back under 000.inbox")
+    """Digest output moved to 420-005.digest. Do not rename that path back under 000.Inbox."""
+    old_n = old.replace("\\", "/").lower()
+    new_n = new.replace("\\", "/").lower()
+    # [[410.Library]] - 원본 소스 아카이브 (source)
+    if (
+        "400.archive/420.source/420-005.digest" in old_n
+        or "400.resource/420.source/420-005.digest" in old_n
+    ) and "000.inbox" in new_n:
+        print("[ERROR] refusing to move 400.Archive/420.source/420-005.digest back under 000.Inbox")
         sys.exit(2)
 
 

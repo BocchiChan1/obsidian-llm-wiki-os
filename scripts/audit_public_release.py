@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-5-Layer Nuclear Public Release Gate v2.1 for `obsidian-llm-wiki-os` (v2.0.0).
+5-Layer Nuclear Public Release Gate v3.0 for `obsidian-llm-wiki-os` (v3.0.0).
 
 Layers:
   Layer 1  — PII & Personal Data Scan (Zero-Leak Salted SHA-256 84-Signature Bank + Real User Path Regex)
@@ -278,6 +278,11 @@ RETIRED_REL_PATHS: tuple[str, ...] = (
     "900.maintenance/950.UI",
     "900.maintenance/940.llm-wiki/948.mistake",
     "200.plan/220.tasks/222.output",
+    "100.vault",
+    "200.plan",
+    "300.areas",
+    "400.resource",
+    "900.maintenance/920.prompt/921.skill/921-700.ruskill",
 )
 FORBIDDEN_DIR_NAMES: frozenset[str] = frozenset({
     "target",

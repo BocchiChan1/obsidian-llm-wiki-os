@@ -7,8 +7,8 @@ file_id: "chsentnl01"
 Solves 4 systemic Obsidian Vault maintenance issues by default:
   1. Path Escape Jail & Stray Parent Folder Auto-Healer:
      - Blocks and auto-heals stray folders outside your configured vault root (`VAULT_ROOT`)
-       (such as `<VAULT_PARENT>/400.resource`, `<VAULT_PARENT>/900.maintenance`,
-       `<VAULT_PARENT>/400.resource/480.outbox`) while leaving unrelated sibling directories untouched.
+       (such as `<VAULT_PARENT>/400.Archive`, `<VAULT_PARENT>/900.maintenance`,
+       `<VAULT_PARENT>/400.Archive/480.Publish`) while leaving unrelated sibling directories untouched.
      - Scans and auto-fixes `parents[N]` depth bugs in `911.test/*.py` and relative `VAULT=` in `.bat` files.
      - Installs in-process runtime hooks (`Path.mkdir`, `os.makedirs`, `builtins.open`, `sys.excepthook`)
        when imported by `915.code-harness`.
@@ -97,13 +97,24 @@ VAULT_OUTER_DIR = CANONICAL_SPACE_ROOT.parent
 OBSIDIAN_OUTER_DIR = VAULT_OUTER_DIR.parent
 
 VAULT_TOP_LEVEL_PREFIXES = (
-    "000.inbox",
-    "100.vault",
-    "200.plan",
-    "300.areas",
-    "400.resource",
-    "500.hub",
+    "000.Inbox",
+    "100.Atlas",
+    "200.Docket",
+    "300.Field",
+    "400.Archive",
+    "500.Hub",
     "900.maintenance",
+)
+_VAULT_TOP_LEVEL_PREFIXES_LOW: frozenset[str] = frozenset(
+    {
+        *(p.lower() for p in VAULT_TOP_LEVEL_PREFIXES),
+        "000.inbox",
+        "100.vault",
+        "200.plan",
+        "300.areas",
+        "400.resource",
+        "500.hub",
+    }
 )
 
 REQUIRED_HUB_500_PAGES = (
@@ -177,7 +188,7 @@ _OUTER_ESC_PREFIXES = "|".join(
 )
 _ESCAPE_PATH_RE = re.compile(
     rf"^(?P<outer>{_OUTER_ESC_PREFIXES})/"
-    r"(?P<top>000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource|800\.outbox|900\.maintenance)"
+    r"(?P<top>000\.Inbox|100\.Atlas|200\.Docket|300\.Field|400\.Archive|500\.Hub|100\.vault|200\.plan|300\.areas|400\.resource|800\.outbox|900\.maintenance)"
     r"(?P<rest>/.*)?$",
     re.IGNORECASE,
 )
@@ -196,7 +207,7 @@ _RETIRED_940_932_TASKS_RE = re.compile(
 def clamp_escaped_vault_path(raw_path: Path | str) -> tuple[Path, bool]:
     """
     If `raw_path` points to an escaped parent path like:
-      - `<VAULT_OUTER_DIR>/400.resource/...`
+      - `<VAULT_OUTER_DIR>/400.Archive/...`
       - `<VAULT_OUTER_DIR>/900.maintenance/...`
       - `.../900.maintenance/930.agent/933.test/...`
       - `.../900.maintenance/940.llm-wiki/932.tasks/...`
@@ -797,7 +808,7 @@ def check_and_heal_stray_parent_folders(
         if not base_dir.is_dir():
             continue
         for child in sorted(base_dir.iterdir()):
-            if child.name not in VAULT_TOP_LEVEL_PREFIXES:
+            if child.name.lower() not in _VAULT_TOP_LEVEL_PREFIXES_LOW:
                 continue
             if not child.is_dir():
                 continue
@@ -1433,18 +1444,22 @@ ARCHIVED_WORKPAPER_PROJECTS: set[str] = set()
 def audit_anti_incidents_invariants(auto_heal: bool = True) -> dict[str, Any]:
     """
     Verify and auto-heal core live vault invariants:
-      1. `400.resource/430.assets` surface preservation check.
-      2. `200.plan/220.tasks/221.workpaper` archived-project hygiene gate.
+      1. `400.Archive/420.Visuals` (or legacy `400.resource/430.assets`) surface preservation check.
+      2. `200.Docket/220.Work/222.Drafts` (or legacy `200.plan/220.tasks/221.workpaper`) archived-project hygiene gate.
       3. `.stignore` sync hygiene (no unanchored `*.raw`, must unignore `941.raw`).
       4. O(1) index caches (`.file-id-index.cache.json` and `.folder-id-index.cache.json`).
       5. `913-001.bat/,.bat.run.cli.tabs.bat` `EnableDelayedExpansion` check.
       6. No retired `933.test` or bogus `940.llm-wiki/932.tasks` directories.
-      7. `500.hub` flat Markdown dashboard pages & retired `950.UI` absent.
+      7. `500.Hub` flat Markdown dashboard pages & retired `950.UI` absent.
     """
     issues: list[str] = []
 
-    # 1. 430.assets surface presence check
-    assets_dir = CANONICAL_SPACE_ROOT / "400.resource" / "430.assets"
+    # 1. Visuals/assets surface presence check
+    assets_dir = CANONICAL_SPACE_ROOT / "400.Archive" / "420.Visuals"
+    if not assets_dir.is_dir():
+        legacy_assets = CANONICAL_SPACE_ROOT / "400.resource" / "430.assets"
+        if legacy_assets.is_dir():
+            assets_dir = legacy_assets
     img_exts = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp"}
     bg_photos = (
         [p for p in assets_dir.rglob("*") if p.is_file() and p.suffix.lower() in img_exts]
@@ -1452,8 +1467,12 @@ def audit_anti_incidents_invariants(auto_heal: bool = True) -> dict[str, Any]:
         else []
     )
 
-    # 2. 221.workpaper archived-project gate
-    wp_dir = CANONICAL_SPACE_ROOT / "200.plan" / "220.tasks" / "221.workpaper"
+    # 2. 222.Drafts (or legacy 221.workpaper) archived-project gate
+    wp_dir = CANONICAL_SPACE_ROOT / "200.Docket" / "220.Work" / "222.Drafts"
+    if not wp_dir.is_dir():
+        legacy_wp = CANONICAL_SPACE_ROOT / "200.plan" / "220.tasks" / "221.workpaper"
+        if legacy_wp.is_dir():
+            wp_dir = legacy_wp
     invalid_wp_courses: list[str] = []
     if wp_dir.is_dir() and ARCHIVED_WORKPAPER_PROJECTS:
         for child in sorted(wp_dir.iterdir()):
@@ -1461,7 +1480,7 @@ def audit_anti_incidents_invariants(auto_heal: bool = True) -> dict[str, Any]:
                 if child.name.lower() in ARCHIVED_WORKPAPER_PROJECTS:
                     invalid_wp_courses.append(child.name)
     if invalid_wp_courses:
-        issues.append(f"221.workpaper contains archived project folders: {invalid_wp_courses}")
+        issues.append(f"222.Drafts contains archived project folders: {invalid_wp_courses}")
 
     # 3. .stignore mobile sync hygiene check
     stignore_p = CANONICAL_SPACE_ROOT / ".stignore"
@@ -1469,11 +1488,15 @@ def audit_anti_incidents_invariants(auto_heal: bool = True) -> dict[str, Any]:
     if stignore_p.is_file():
         st_txt = _ORIG_OPEN(str(stignore_p), "r", encoding="utf-8", errors="replace").read()
         st_lines = [ln.strip() for ln in st_txt.splitlines() if ln.strip() and not ln.strip().startswith("//")]
-        has_unanchored_star_raw = "*.raw" in st_lines or "**/*.raw" in st_lines
+        st_lines_low = [ln.lower() for ln in st_lines]
+        has_unanchored_star_raw = "*.raw" in st_lines_low or "**/*.raw" in st_lines_low
         # [[900.maintenance]] - 유지보수 시스템
-        has_unignore_941_raw = "!/900.maintenance/940.llm-wiki/941.raw" in st_lines
+        has_unignore_941_raw = "!/900.maintenance/940.llm-wiki/941.raw" in st_lines_low
         # [[900.maintenance]] - 유지보수 시스템
-        has_unignore_outbox = "!/900.maintenance/940.llm-wiki/941.raw/400.resource/480.outbox" in st_lines
+        has_unignore_outbox = (
+            "!/900.maintenance/940.llm-wiki/941.raw/400.archive/480.publish" in st_lines_low
+            or "!/900.maintenance/940.llm-wiki/941.raw/400.resource/480.outbox" in st_lines_low
+        )
         has_blocked_941_raw = any(
             ln
             in (
@@ -1482,11 +1505,13 @@ def audit_anti_incidents_invariants(auto_heal: bool = True) -> dict[str, Any]:
                 # [[940.llm-wiki]] - LLM 위키
                 "900.maintenance/940.llm-wiki/941.raw/**",
                 # [[940.llm-wiki]] - LLM 위키
-                "900.maintenance/940.llm-wiki/941.raw/400.resource/480.outbox",
+                "900.maintenance/940.llm-wiki/941.raw/400.archive/480.publish",
                 # [[940.llm-wiki]] - LLM 위키
+                "900.maintenance/940.llm-wiki/941.raw/400.archive/480.publish/**",
+                "900.maintenance/940.llm-wiki/941.raw/400.resource/480.outbox",
                 "900.maintenance/940.llm-wiki/941.raw/400.resource/480.outbox/**",
             )
-            for ln in st_lines
+            for ln in st_lines_low
         )
         stignore_ok = (
             (not has_unanchored_star_raw)
@@ -1586,8 +1611,10 @@ def audit_anti_incidents_invariants(auto_heal: bool = True) -> dict[str, Any]:
     university_condition_locks_ok = True
     univ_checked_count = 0
 
-    # Invariant H (R-HUB-01): 500.hub 5 flat English .md pages, 0 subdirs, and retired 900.maintenance/950.UI absent
-    hub_dir = CANONICAL_SPACE_ROOT / "500.hub"
+    # Invariant H (R-HUB-01): 500.Hub 5 flat English .md pages, 0 subdirs, and retired 900.maintenance/950.UI absent
+    hub_dir = CANONICAL_SPACE_ROOT / "500.Hub"
+    if not hub_dir.is_dir() and (CANONICAL_SPACE_ROOT / "500.hub").is_dir():
+        hub_dir = CANONICAL_SPACE_ROOT / "500.hub"
     retired_950_ui = CANONICAL_SPACE_ROOT / "900.maintenance" / _tok("950", "UI")
     hub_pages_present: list[str] = []
     hub_subdirs: list[str] = []
@@ -2239,7 +2266,9 @@ def audit_carbon_systematic_compliance() -> dict[str, Any]:
     wk_txt = wk_path.read_text(encoding="utf-8", errors="replace") if wk_path.is_file() else ""
     wiki_pack_ok = (not wk_path.is_file()) or ("def build_context_pack(" in wk_txt)
 
-    ag_wf = CANONICAL_SPACE_ROOT / "900.maintenance" / "920.prompt" / "921.skill" / "921-800.wfskill" / ",.wfskill.skill.authoring-gate.md"
+    ag_wf = CANONICAL_SPACE_ROOT / "900.maintenance" / "920.prompt" / "921.skill" / "921-400.wfskill" / ",.wfskill.skill.authoring-gate.md"
+    if not ag_wf.is_file():
+        ag_wf = CANONICAL_SPACE_ROOT / "900.maintenance" / "920.prompt" / "921.skill" / "921-800.wfskill" / ",.wfskill.skill.authoring-gate.md"
     ag_txt = ag_wf.read_text(encoding="utf-8", errors="replace") if ag_wf.is_file() else ""
     wfskill_clean_ok = (",.py.foo.py" not in ag_txt) and (".py.foo.py" not in ag_txt)
 
@@ -2499,12 +2528,12 @@ def _run_self_test_body() -> dict[str, Any]:
     r1 = resolve_vault_space_root(TEST_DIR / "dummy.py")
     cases.append({"case": "01_resolve_root_from_933_test", "ok": r1 == CANONICAL_SPACE_ROOT, "actual": str(r1)})
 
-    # Case 2: Clamp escaped outer 400.resource path
-    c2, esc2 = clamp_escaped_vault_path(str(OBSIDIAN_OUTER_DIR / "400.resource" / "410.documents" / "test.md"))
+    # Case 2: Clamp escaped outer 400.Archive path
+    c2, esc2 = clamp_escaped_vault_path(str(OBSIDIAN_OUTER_DIR / "400.Archive" / "410.Library" / "test.md"))
     cases.append(
         {
-            "case": "02_clamp_outer_400_resource",
-            "ok": esc2 and c2 == CANONICAL_SPACE_ROOT / "400.resource" / "410.documents" / "test.md",
+            "case": "02_clamp_outer_400_archive",
+            "ok": esc2 and c2 == CANONICAL_SPACE_ROOT / "400.Archive" / "410.Library" / "test.md",
             "actual": str(c2),
         }
     )
@@ -2519,12 +2548,12 @@ def _run_self_test_body() -> dict[str, Any]:
         }
     )
 
-    # Case 4: Clamp escaped outer 400.resource/480.outbox path
-    c4, esc4 = clamp_escaped_vault_path(str(VAULT_OUTER_DIR / "400.resource" / "480.outbox" / "481.deliverables"))
+    # Case 4: Clamp escaped outer 400.Archive/480.Publish path
+    c4, esc4 = clamp_escaped_vault_path(str(VAULT_OUTER_DIR / "400.Archive" / "480.Publish" / "481.Deliverables"))
     cases.append(
         {
-            "case": "04_clamp_vault_480_outbox",
-            "ok": esc4 and c4 == CANONICAL_SPACE_ROOT / "400.resource" / "480.outbox" / "481.deliverables",
+            "case": "04_clamp_vault_480_publish",
+            "ok": esc4 and c4 == CANONICAL_SPACE_ROOT / "400.Archive" / "480.Publish" / "481.Deliverables",
             "actual": str(c4),
         }
     )

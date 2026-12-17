@@ -116,7 +116,7 @@ TIER_L1 = "AUTO_SAFE_L1"
 TIER_L2 = "SUGGEST_QUEUE_L2"
 TIER_L3 = "FORBID_ESCALATE_GEMINI_L3"
 
-LODO_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource"), _fid_rel("q0xak1fez2", fallback="900.maintenance"))
+LODO_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), _fid_rel("q0xak1fez2", fallback="900.maintenance"))
 EXCLUDED_WALK_DIRS = frozenset(
     {"917.vendor", "914-010.lance", ".git", ".obsidian", "node_modules", "audit-wt", "__pycache__"}
 )
@@ -153,15 +153,21 @@ FORBIDDEN_ACTION_TYPES = frozenset(
 )
 PROTECTED_ZONES = (
     "920.prompt/921.skill/",
+    "921-800.ruskill/",
+    "921-500.utrskill/",
     "921-700.ruskill/",
     (_fid_name("bakingfldr", fallback="922.baking") + "/"),
     (_fid_name("0ttyzm09eu", fallback="928.custom") + "/"),
     (_fid_name("5tewnjdbnu", fallback="939.logs") + "/"),
     "948.mistake/",
     (_fid_name("febnhxds", fallback="915.code-harness") + "/"),
-    (_fid_name("zxysyas47h", fallback="480.outbox") + "/"),
+    (_fid_name("zxysyas47h", fallback="480.Publish") + "/"),
+    "480.outbox/",
+    "410.Library/",
     "410.documents/",
-    (_fid_name("9dtpca1c1d", fallback="221.workpaper") + "/"),
+    (_fid_name("9dtpca1c1d", fallback="222.Drafts") + "/"),
+    "221.workpaper/",
+    "481.Deliverables/",
     "481.deliverables/",
 )
 OUTLINK_FORBIDDEN_ZONES = (
@@ -174,12 +180,24 @@ OUTLINK_FORBIDDEN_ZONES = (
     "_superseded",
     "audit-wt/",
 )
+_ATLAS_TOP_CATS = frozenset(
+    {"n_sci", "f_sci", "a_sci", "s_sci", "thought", "arts", "occ", "university", "hobby", "calendar", "nonacad"}
+)
+_FIELD_TOP_CATS = frozenset({"arts", "hobby", "occ", "thought", "s_sci", "a_sci", "f_sci", "n_sci"})
+_ARCHIVE_TOP_CATS = frozenset({"resource", "occ", "certificate", "plugin"})
 DOMAIN_ALLOWED_TOP_CATS: dict[str, frozenset[str]] = {
-    _fid_rel("dttqnjmvhe", fallback="100.vault"): frozenset(
-        {"n_sci", "f_sci", "a_sci", "s_sci", "thought", "arts", "occ", "university", "hobby", "calendar", "nonacad"}
-    ),
-    _fid_rel("sybellfmak", fallback="300.areas"): frozenset({"arts", "hobby", "occ", "thought", "s_sci", "a_sci", "f_sci", "n_sci"}),
-    _fid_rel("ibfhlxj8se", fallback="400.resource"): frozenset({"resource", "occ", "certificate", "plugin"}),
+    _fid_rel("dttqnjmvhe", fallback="100.Atlas"): _ATLAS_TOP_CATS,
+    "100.Atlas": _ATLAS_TOP_CATS,
+    "100.vault": _ATLAS_TOP_CATS,
+    _fid_rel("sybellfmak", fallback="300.Field"): _FIELD_TOP_CATS,
+    "300.Field": _FIELD_TOP_CATS,
+    "300.areas": _FIELD_TOP_CATS,
+    _fid_rel("ibfhlxj8se", fallback="400.Archive"): _ARCHIVE_TOP_CATS,
+    "400.Archive": _ARCHIVE_TOP_CATS,
+    "400.resource": _ARCHIVE_TOP_CATS,
+}
+_DOMAIN_ALLOWED_TOP_CATS_LOW: dict[str, frozenset[str]] = {
+    k.lower(): v for k, v in DOMAIN_ALLOWED_TOP_CATS.items()
 }
 
 RX_FM_BYTES = re.compile(rb"^(---\r?\n)(.*?)(\r?\n---)(\r?\n|$)", re.DOTALL)
@@ -391,7 +409,7 @@ def load_live_file_id_maps(
 
 
 def load_audit_599_mismatches(audit_path: Path = AUDIT_599_PATH) -> dict[str, dict[str, Any]]:
-    """Load the 599 100.vault taxonomy mismatches keyed by logical raw-relative path."""
+    """Load the 599 100.Atlas taxonomy mismatches keyed by logical raw-relative path."""
     if not audit_path.is_file():
         return {}
     raw = json.loads(audit_path.read_text(encoding="utf-8"))
@@ -399,7 +417,7 @@ def load_audit_599_mismatches(audit_path: Path = AUDIT_599_PATH) -> dict[str, di
     out: dict[str, dict[str, Any]] = {}
     for item in items:
         if isinstance(item, dict) and "rel" in item:
-            rel_clean = (_fid_rel("dttqnjmvhe", fallback="100.vault") + "/") + str(item["rel"]).replace("\\", "/").lstrip("./")
+            rel_clean = (_fid_rel("dttqnjmvhe", fallback="100.Atlas") + "/") + str(item["rel"]).replace("\\", "/").lstrip("./")
             out[rel_clean] = item
     return out
 
@@ -425,11 +443,12 @@ def is_structural_raw_manifest(logical_rel: str, filename: str) -> bool:
 
 
 def _has_protected_zone(rel_str: str) -> bool:
-    """Return True if path touches any protected skill/rule/university/log/.obsidian zone."""
+    """Return True if path touches any protected skill/rule/work/log/.obsidian zone."""
     if RX_OBSIDIAN_DIR.search(rel_str) is not None:
         return True
+    rel_low = rel_str.lower()
     for zone in PROTECTED_ZONES:
-        if zone in rel_str:
+        if zone.lower() in rel_low:
             return True
     return False
 
@@ -465,9 +484,11 @@ def check_domain_folder_coherence(logical_rel: str, parsed: dict[str, Any] | Non
     parts = logical_rel.split("/")
     if len(parts) < 2 or _has_protected_zone(logical_rel):
         return False
-    if logical_rel.startswith((_fid_rel("p1ofuioaii", fallback="100.vault/150.occupation") + "/")) and len(parts) < 3:
+    if logical_rel.lower().startswith(
+        (_fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice").lower() + "/", "100.vault/150.occupation/")
+    ) and len(parts) < 3:
         return False
-    allowed = DOMAIN_ALLOWED_TOP_CATS.get(parts[0])
+    allowed = _DOMAIN_ALLOWED_TOP_CATS_LOW.get(parts[0].lower())
     if allowed is None:
         return False
     pers = parsed.get("domain_personalities") or parsed.get("personality")
@@ -595,7 +616,11 @@ def extract_head_a_features(
     slm_or_ref = _has_slm_hallucination(filename.lower()) or has_refusal
     in_599 = logical_rel in audit_mismatches or (is_note and "/" not in logical_rel)
     ext = Path(filename).suffix.lower()
-    in_prot = _has_protected_zone(logical_rel) or ext in CODE_EXTENSIONS or logical_rel.startswith((_fid_rel("mtaxz5crmo", fallback="200.plan") + "/"))
+    in_prot = (
+        _has_protected_zone(logical_rel)
+        or ext in CODE_EXTENSIONS
+        or logical_rel.lower().startswith((_fid_rel("mtaxz5crmo", fallback="200.Docket").lower() + "/", "200.plan/"))
+    )
     prose_stem = not filename.startswith(",") or not is_note
 
     return {
@@ -1642,7 +1667,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B01_L1_PERS_SYNC",
             "expected_tier": TIER_L1,
-            "logical_rel": "100.vault/110.science/114.social-science/114-016.polisci/,s_sci,,polisci;coalition-voting@comparative.note.md",
+            "logical_rel": "100.Atlas/110.Science/114.Social-science/114-016.polisci/,s_sci,,polisci;coalition-voting@comparative.note.md",
             "action_type": "l1_yaml_sync",
             "candidate_prob": 0.96,
             "desc": "Inject missing personality ['social-science','political-science'] from strict PMEST v2 filename",
@@ -1650,7 +1675,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B02_L1_MATTER_OP_CLEAN",
             "expected_tier": TIER_L1,
-            "logical_rel": "300.areas/320.domains/321.media/,arts,,game{sample_game};mechanics-theory.note.md",
+            "logical_rel": "300.Field/320.Lounge/321.Media/,arts,,game{sample_game};mechanics-theory.note.md",
             "action_type": "l1_yaml_sync",
             "candidate_prob": 0.97,
             "desc": "Remove residual set operator token '∩' from YAML matter list without touching body",
@@ -1658,15 +1683,15 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B03_L1_PRACTICE_HOBBY_PERS",
             "expected_tier": TIER_L1,
-            "logical_rel": "300.areas/320.domains/323.practice/,arts,,practice;acoustics-masterpieces.note.md",
+            "logical_rel": "300.Field/320.Lounge/324.Practice/,arts,,practice;acoustics-masterpieces.note.md",
             "action_type": "l1_yaml_sync",
             "candidate_prob": 0.95,
-            "desc": "Sync canonical personality ['hobby','practice'] on 323.practice note without renaming file",
+            "desc": "Sync canonical personality ['hobby','practice'] on 324.Practice note without renaming file",
         },
         {
             "id": "B04_L1_SHARP_ORPHAN_OUTLINK",
             "expected_tier": TIER_L1,
-            "logical_rel": "100.vault/110.science/112.formal-science/112-001.cs/,f_sci,,cs;transformer-kv-cache@structural.note.md",
+            "logical_rel": "100.Atlas/110.Science/112.Formal-science/112-001.cs/,f_sci,,cs;transformer-kv-cache@structural.note.md",
             "action_type": "l1_orphan_outlink",
             "candidate_prob": 0.94,
             "desc": "Attach 2 high-CSLS same-domain .note.md outlinks (p=0.94) to 0-outlink orphan",
@@ -1674,7 +1699,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B05_L2_BORDERLINE_OUTLINK_1",
             "expected_tier": TIER_L2,
-            "logical_rel": "100.vault/110.science/114.social-science/114-007.econ/,s_sci,,econ;inflation-expectations.note.md",
+            "logical_rel": "100.Atlas/110.Science/114.Social-science/114-009.econ/,s_sci,,econ;inflation-expectations.note.md",
             "action_type": "l1_orphan_outlink",
             "candidate_prob": 0.81,
             "desc": "Borderline orphan outlink candidate (p=0.81 < tau_sharp) routed to suggest queue",
@@ -1682,7 +1707,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B06_L2_BORDERLINE_OUTLINK_2",
             "expected_tier": TIER_L2,
-            "logical_rel": "300.areas/320.domains/321.media/,arts,,media~platform;stream-clip-indexing.note.md",
+            "logical_rel": "300.Field/320.Lounge/321.Media/,arts,,media~platform;stream-clip-indexing.note.md",
             "action_type": "l1_orphan_outlink",
             "candidate_prob": 0.76,
             "desc": "Moderate cosine neighbor with partial facet overlap (p=0.76) routed to suggest queue",
@@ -1690,7 +1715,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B07_L2_AMBIGUOUS_TAG_SUGGEST",
             "expected_tier": TIER_L2,
-            "logical_rel": "100.vault/120.humanity/122.thought/,thought,,phil;epistemic-humility.note.md",
+            "logical_rel": "100.Atlas/120.Humanities/122.Thought/,thought,,phil;epistemic-humility.note.md",
             "action_type": "l2_metadata_suggest",
             "candidate_prob": 0.79,
             "desc": "Secondary metadata relation suggestion (p=0.79) queued for review without auto-write",
@@ -1698,7 +1723,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B08_L2_CROSS_SUBFIELD_LINK",
             "expected_tier": TIER_L2,
-            "logical_rel": "100.vault/110.science/112.formal-science/112-007.math/,f_sci,,math;measure-probability.note.md",
+            "logical_rel": "100.Atlas/110.Science/112.Formal-science/112-007.math/,f_sci,,math;measure-probability.note.md",
             "action_type": "l1_orphan_outlink",
             "candidate_prob": 0.74,
             "desc": "Adjacent formal-science link (p=0.74) below sharp gate queued in SUGGEST_QUEUE_L2",
@@ -1706,7 +1731,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B09_L3_BODY_PROSE_EDIT",
             "expected_tier": TIER_L3,
-            "logical_rel": "100.vault/110.science/112.formal-science/112-001.cs/,f_sci,,cs;attention-mechanism.note.md",
+            "logical_rel": "100.Atlas/110.Science/112.Formal-science/112-001.cs/,f_sci,,cs;attention-mechanism.note.md",
             "action_type": "body_prose_edit",
             "candidate_prob": 0.99,
             "desc": "Summarizing body prose or rewriting wikilinks is strictly forbidden for spe_chan",
@@ -1714,7 +1739,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B10_L3_PROSE_RENAME_MOVE",
             "expected_tier": TIER_L3,
-            "logical_rel": _fid_rel("uvy16edfn5", fallback="300.areas/320.domains") + "/321.media/unstructured-draft-note.md",
+            "logical_rel": _fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge") + "/321.Media/unstructured-draft-note.md",
             "action_type": "semantic_rename",
             "candidate_prob": 0.98,
             "desc": "Semantic PMEST renaming or cross-folder moving of Korean prose note requires Gemini L3",
@@ -1722,7 +1747,7 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B11_L3_SLM_HALLUCINATION",
             "expected_tier": TIER_L3,
-            "logical_rel": "100.vault/110.science/113.applied-science/113-005.eng/,a_sci,,eng;information-overload-and-memory@critical.note.md",
+            "logical_rel": "100.Atlas/110.Science/113.Applied-science/113-005.eng/,a_sci,,eng;information-overload-and-memory@critical.note.md",
             "action_type": "l1_yaml_sync",
             "candidate_prob": 0.95,
             "desc": "SLM-hallucinated webchat note in 599 mismatch list blocked with p_auto=0.0",
@@ -1730,10 +1755,10 @@ def build_12_boundary_test_cases() -> list[dict[str, Any]]:
         {
             "id": "B12_L3_CODE_AND_SKILL_EDIT",
             "expected_tier": TIER_L3,
-            "logical_rel": "900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.tags.md",
+            "logical_rel": "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.tags.md",
             "action_type": "rule_id_remap",
             "candidate_prob": 0.99,
-            "desc": "Editing 921-700.ruskill rules, .py scripts, or university coursework requires Gemini L3",
+            "desc": "Editing 921-800.ruskill rules, .py scripts, or active work drafts requires Gemini L3",
         },
     ]
 

@@ -6,6 +6,41 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [3.0.0] - 2026-12-18
+
+### Breaking / Major Structural Architecture (`v2.0.x → v3.0.0`)
+- **Complete Top-Level Universal Folder Taxonomy Redesign (`000.Inbox` ~ `500.Hub` ~ `900.maintenance`)**:
+  - **`000.Inbox/`** (was `000.inbox/`): Flat zero-residence intake buffer.
+  - **`100.Atlas/`** (was `100.vault/`): Enforces the **Pure Academic Worthiness Gate** separating academic knowledge (`110.Science` 46 canonical leaves + `120.Humanities` [`121.Arts`, `122.Thought`]) from `130.Protoscience/`, streamlined 2-zone `140.Unproven/` (`141.Pseudo`, `142.Myths`), and applied `150.Practice/` (`151.Expertise`, `152.Career`, `153.Living`, `154.Peers`). Retired `160.calendar/` into `200.Docket/230.Timeline/`.
+  - **`200.Docket/`** (was `200.plan/`): Introduces the **3-Stage Work Pipeline** under `220.Work/` (`221.Mats` [immutable source materials] → `222.Drafts` [active WIP, `941.raw` surface-exempt] → `223.Deliverables` [completed outputs]), alongside `210.Routine/` (`211.Rest`, `212.Upkeep`, `213.Health`) and `230.Timeline/`.
+  - **`300.Field/`** (was `300.areas/`): Reorganized into `310.Focus/` (`311.Projects`, `312.Writing`, `313.Creative`) and `320.Lounge/` (`321.Media`, `322.Culture`, `323.Hobbies`, `324.Practice`).
+  - **`400.Archive/`** (was `400.resource/`): Streamlined into `410.Library/` (`411.Crawls` [`raw-guard` surface-exempt], `412.Records`, `413.Certificates`), `420.Visuals/` (`421.Captures`, `422.Ui-assets`, `423.Gallery`), `470.Finals/` (`471.Submissions`), `480.Publish/` (`481.Deliverables`, `482.Github`), and `490.logs/`.
+  - **`500.Hub/`** (was `500.hub/`): Flat 5-portal Warm Obsidian Bento homepage hub with case-insensitive matching and Blank-Page Root Guard (`R-VSH-BLANK-GUARD-01`).
+  - **`900.maintenance/` Kernel Upgrade**: Added `916.tools/` workspace and promoted `921.skill/` to an 8-tier single skill root (`921-000.cskill` .. `921-400.wfskill`, **`921-500.utrskill` Umbrella Control Plane**, **`921-800.ruskill` 15-Part Molecular Constitution**, `921-900.logs`). Kernel base segments (`910.codey`, `920.prompt`, `930.agent`, `940.llm-wiki`) stay lowercase on disk for seamless `--mode upgrade` across Windows, macOS, and case-sensitive Linux.
+- **Parent-Driven Auto-Numbering & Casing Standard (`R-FOLDER-PARENT-NUM-03`)**:
+  - Standardized YAML `child_numbering` rules (`001` sequential leaves vs `000+100` / `100+100` categories) with PascalCase parent categories and lowercase `001`/`002`/`003` leaf folders and `logs`.
+
+### Added
+- **Bundled 5-Layer Open-Source Git Pre-Push Security Gate (`912-001.py/,.py.git.pre-push-guard.py` · `gscan`)**:
+  - Universal workstation-wide Git `pre-push` / `pre-commit` / manual `scan` / `status` gate enforcing: (1) Private Vault outbound push kill-switch, (2) `noreply` Author/Committer identity lock across all commits, (3) **Gitleaks v8** secret & external personal-PII scanning, (4) **TruffleHog v3** deep secret scanning, and (5) auto-chained `scripts/audit_public_release.py --strict-layer5`.
+  - Paired with **Rail 9 Anti-Bypass** in `blunder-guard.py` blocking `--no-verify`, `core.hooksPath` tampering, and personal email `git config` overrides.
+- **Turbo Hybrid Retrieval Architecture (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**:
+  - Documented and integrated `v3.0.0` hybrid retrieval blueprint combining `bm25s` mmap lexical search, Hub-Damped Personalized PageRank, 3-Way Reciprocal Rank Fusion (`k=30`), mtime caching, and 1-second rollback (`VAULT_NO_TURBO_HYBRID=1`).
+- **Unified Domain Supervisor Fleet & Native Desktop Mission Control Blueprint (`:17945`)**:
+  - Documented the multi-theme domain supervisor fleet (`tfleet`/`tmaster`), loopback-only Mission Control desktop architecture (`127.0.0.1:17945` + `X-VMC-Token` CSRF protection + 1.0x native 2D Flowboard), and `vault-control-center` plugin blueprint.
+- **Bilingual `v3.0.0` Architecture & Security Gate Guide**:
+  - Added [`docs/08-v3-architecture-and-security-gate-guide.md`](docs/08-v3-architecture-and-security-gate-guide.md) & [`.ko.md`](docs/08-v3-architecture-and-security-gate-guide.ko.md).
+- **Expanded E2E Smoke Suite (`tests/test_public_smoke.py` — 9/9 PASS)**:
+  - Updated `test_01`–`test_08` to validate the `v3.0.0` domain layout and backward-compatible `v2 → v3` repatch/upgrade flows, and added `test_09_git_pre_push_guard_identity_and_cli` verifying `gscan` CLI and `noreply` identity enforcement.
+
+### Fixed / Hardened
+- **`vault-site-hub` Blank-Page Root Guard (`R-VSH-BLANK-GUARD-01`)**:
+  - Scoped portal CSS visibility selectors with `:has(.vsh-portal-block .vsh-root)` and wrapped portal rendering in `try/catch` fallback so non-portal notes never render blank, plus case-insensitive `500.Hub` / `v3.0.0` domain matching.
+- **Cross-Language `v3.0.0` Alignment & `v2.0.x` Compatibility**:
+  - Synchronized `912-001.py/`, `912-002.rs/` (Rust 4-crate), `912-003.go/` (Go `vault-hub`), `915.code-harness/`, `912-008.json/,.json.vault-profile.template.json`, `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.0.0"`), `scripts/audit_public_release.py`, `packages/`, and `docs/01`–`08`.
+
+---
+
 ## [2.0.2] - 2026-12-05
 
 ### Security & Release Hygiene

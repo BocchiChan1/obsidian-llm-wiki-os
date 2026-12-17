@@ -6,8 +6,8 @@ file_id: "pyllmwkeng"
 (5-Stage Ingest -> Compile -> Lint -> Synthesis -> Hybrid RAG + Hierarchical 942-XXX Subfolder Outlink Architecture)
 
 Architecture & Rules (900.maintenance/940.llm-wiki):
-  1. 941.raw/     : Canonical relocated Markdown storage (100.vault, 200.plan except 221.workpaper, 300.areas,
-                    and crawled/mirrored 400.resource & 400.resource/480.outbox) PLUS domain file-list manifests
+  1. 941.raw/     : Canonical relocated Markdown storage (100.Atlas, 200.Docket except 222.Drafts, 300.Field,
+                    and crawled/mirrored 400.Archive & 400.Archive/480.Publish) PLUS domain file-list manifests
                     (,.raw.list.<domain>.md,.raw.folders-overview.md).
   2. 942.wiki/    : Hierarchically structured LLM-Wiki knowledge base organized into 4 numbered subfolders:
                     - 942-100.overview/    (,.wiki.index,.wiki.structure.folders,.wiki.graph.outlinks,.wiki.schema.conventions,.wiki.lint.health-report,.wiki.synthesis.cross-domain,.wiki.disagreements,.wiki.decisions)
@@ -140,9 +140,9 @@ REFINERY_WIKI_DIR = COMPILED_WIKI_DIR / "942-400.refinery"
 MISTAKE_DIR = WIKI_ROOT / "948.mistake"
 LOGS_DIR = WIKI_ROOT / _fid_name("llmwikilog", fallback="949.logs")
 
-MOVE_TO_RAW_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"))
-MAP_AND_BASE_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource"))
-COPY_TO_RAW_DOMAINS = (_fid_rel("ibfhlxj8se", fallback="400.resource"), )
+MOVE_TO_RAW_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"))
+MAP_AND_BASE_DOMAINS = (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("ibfhlxj8se", fallback="400.Archive"))
+COPY_TO_RAW_DOMAINS = (_fid_rel("ibfhlxj8se", fallback="400.Archive"), )
 
 # [[914.data]] - 데이터
 DATA_DIR = VAULT / _fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data")
@@ -180,42 +180,42 @@ OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat"
 
 # (top_folder, domain_slug, wiki_subfolder, wiki_folder_fid, description)
 TOP_DOMAINS = (
-    (_fid_rel("7axvmt6wzn", fallback="000.inbox"), "000-inbox", "942-001.inbox", "wikifld001", "Inbox · 임시 수집 및 다이제스트 대기열"),
-    (_fid_rel("dttqnjmvhe", fallback="100.vault"), "100-vault", "942-100.vault", "wikifld100", "Vault · 학문(110.science, 120.humanity) 및 직업/전문(150.occupation) 지식 본체"),
-    (_fid_rel("mtaxz5crmo", fallback="200.plan"), "200-plan", "942-200.plan", "wikifld200", "Plan · 루틴(210.routine), 작업(220.tasks), 타임라인(230.timeline)"),
-    (_fid_rel("sybellfmak", fallback="300.areas"), "300-areas", "942-300.areas", "wikifld300", "Areas · 핵심 프로젝트(310.projects) 및 관심 도메인 공간(320.domains)"),
-    (_fid_rel("ibfhlxj8se", fallback="400.resource"), "400-resource", "942-400.resource", "wikifld400", "Resource · 작업 문서(410.documents), 외부 소스(420.source), 미디어 에셋(430.assets), 제출 산출물(480.outbox/481.deliverables)"),
-    (_fid_rel("2qyjuircti", fallback="500.hub"), "500-hub", "942-500.hub", "wikifld500", "Hub · 최상위 멀티 홈페이지 포털(home, today, projects, domains, knowledge)"),
+    (_fid_rel("7axvmt6wzn", fallback="000.Inbox"), "000-inbox", "942-001.inbox", "wikifld001", "Inbox · 임시 수집 및 다이제스트 대기열"),
+    (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), "100-atlas", "942-100.atlas", "wikifld100", "Atlas · 학문(110.Science, 120.Humanities) 및 실천/전문(150.Practice) 지식 본체"),
+    (_fid_rel("mtaxz5crmo", fallback="200.Docket"), "200-docket", "942-200.docket", "wikifld200", "Docket · 루틴(210.Routine), 작업(220.Work), 타임라인(230.Timeline)"),
+    (_fid_rel("sybellfmak", fallback="300.Field"), "300-field", "942-300.field", "wikifld300", "Field · 핵심 프로젝트(310.Focus) 및 관심 도메인 공간(320.Lounge)"),
+    (_fid_rel("ibfhlxj8se", fallback="400.Archive"), "400-archive", "942-400.archive", "wikifld400", "Archive · 라이브러리(410.Library), 미디어 에셋(420.Visuals), 최종 제출 정본(480.Publish/481.Deliverables)"),
+    (_fid_rel("2qyjuircti", fallback="500.Hub"), "500-hub", "942-500.hub", "wikifld500", "Hub · 최상위 멀티 홈페이지 포털(home, today, projects, spaces, knowledge)"),
     (_fid_rel("q0xak1fez2", fallback="900.maintenance"), "900-maintenance", "942-900.maintenance", "wikifld900", "Maintenance · 코드(910), 프롬프트/스킬/규칙(920), 에이전트(930), 위키(940)"),
 )
 
 # Hierarchical L2/L3 Subfolder Wiki Specifications:
 # (sub_slug, file_id, wiki_subfolder, domain_slug, path_prefixes, title_ko, description)
 SUB_WIKI_SPECS: tuple[tuple[str, str, str, str, tuple[str, ...], str, str], ...] = (
-    ("000-inbox", "wikisub001", "942-001.inbox", "000-inbox", (_fid_rel("7axvmt6wzn", fallback="000.inbox"),), "000.inbox 인박스 및 다이제스트", "인박스 임시 노트 및 다이제스트 수집 구조체"),
-    ("110-science", "wikisub110", "942-100.vault", "100-vault", (_fid_rel("j3q7hmbg0h", fallback="100.vault/110.science"),), "110.science 과학 (자연·형식·응용·사회과학)", "물리·생물(111), CS·수학·통계(112), 건축·공학(113), 경영·경제·법·정치·심리·사회(114) 세부 폴더 아웃링크 위키"),
-    ("120-humanity", "wikisub120", "942-100.vault", "100-vault", (_fid_rel("7g9xxo9itw", fallback="100.vault/120.humanity"),), "120.humanity 인문학 (예술·사상·역사·언어)", "예술(121.arts), 사상/철학(122.thought), 역사(123.history), 언어(124.language) 세부 폴더 아웃링크 위키"),
-    ("130-protoscience", "wikisub130", "942-100.vault", "100-vault", (_fid_rel("jkrnprxqqr", fallback="100.vault/130.protoscience"),), "130.protoscience 원시과학", "패러다임 확립 이전 원시과학 개념 및 구조체 위키"),
-    ("140-nonacademic", "wikisub140", "942-100.vault", "100-vault", (_fid_rel("pta3ehintn", fallback="100.vault/140.nonacademic"),), "140.nonacademic 비학문 (병적·유사·반과학)", "병적과학(141), 정크사이언스(142), 유사과학(143), 반과학(144) 세부 폴더 아웃링크 위키"),
-    ("150-occupation", "wikisub150", "942-100.vault", "100-vault", (_fid_rel("p1ofuioaii", fallback="100.vault/150.occupation"),), "150.occupation 직업·전문·취미·교우", "전문특화(151: stock, cli, fintech, mnemonic, kdata, obsidian), 업무(152), 취미(153), 교우(154) 세부 폴더 아웃링크 위키"),
-    ("160-calendar", "wikisub160", "942-100.vault", "100-vault", (_fid_rel("t8m3q2z9la", fallback="100.vault/160.calendar"), _fid_rel("dttqnjmvhe", fallback="100.vault")), "160.calendar 및 100.vault 루트", "연간/일정 캘린더 지식 및 100.vault 루트 허브 위키"),
-    # [[210.routine]] - 루틴 시스템
-    ("210-routine", "wikisub210", "942-200.plan", "200-plan", (_fid_rel("ejncel2gzg", fallback="200.plan/210.routine"),), "210.routine 루틴 시스템 (일간·주간·건강)", "일간 루틴(211.daily), 주간 점검(212.weekly), 건강 루틴(213.health) 세부 폴더 아웃링크 위키"),
-    ("220-tasks", "wikisub220", "942-200.plan", "200-plan", (_fid_rel("cknpytvscg", fallback="200.plan/220.tasks"), _fid_rel("mtaxz5crmo", fallback="200.plan")), "220.tasks 프로젝트 작업지 (221.workpaper)", "작업지(221.workpaper) 세부 폴더 아웃링크 위키 (제출 정본은 400.resource/480.outbox 단일 SSOT)"),
-    ("230-timeline", "wikisub230", "942-200.plan", "200-plan", (_fid_rel("0zt7zez7qr", fallback="200.plan/230.timeline"),), "230.timeline 일간·주간 타임라인", "타임라인 기록 및 일간 피드백 노트 아웃링크 위키"),
-    ("310-projects", "wikisub310", "942-300.areas", "300-areas", (_fid_rel("e46smcdqwr", fallback="300.areas/310.projects"), _fid_rel("sybellfmak", fallback="300.areas")), "310.projects 핵심 프로젝트 영역 (311.active·312.writing)", "활성 프로젝트(311.active) 및 장문 집필(312.writing) 세부 폴더 아웃링크 위키"),
-    ("320-domains", "wikisub320", "942-300.areas", "300-areas", (_fid_rel("uvy16edfn5", fallback="300.areas/320.domains"),), "320.domains 관심·취미 실천 도메인 (321~323)", "미디어(321.media), 취미(322.hobbies), 실천(323.practice) 세부 폴더 아웃링크 위키"),
-    # [[410.documents]] - 작업·문서 원본 파일 (documents)
-    ("410-documents", "wikisub410", "942-400.resource", "400-resource", (_fid_rel("z1ryouqrtj", fallback="400.resource/410.documents"),), "410.documents 프로젝트 원본 자료", "원본 슬라이드·문서·실습 코드·참고 자료 세부 폴더 아웃링크 위키"),
-    # [[430.assets]] - 미디어 에셋 아카이브 (assets)
-    ("430-assets", "wikisub430", "942-400.resource", "400-resource", (_fid_rel("bism7egfyn", fallback="400.resource/430.assets"),), "430.assets 미디어 에셋 갤러리", "이미지·도표·플러그인 미디어 에셋 세부 폴더 아웃링크 위키"),
-    # [[420.source]] - 원본 소스 아카이브 (source)
-    ("420-source-log", "wikisub421", "942-400.resource", "400-resource", (_fid_rel("l9ks6rw5ak", fallback="400.resource/420.source"), _fid_rel("nynoyei5as", fallback="400.resource/490.log"), _fid_rel("ibfhlxj8se", fallback="400.resource")), "420.source 외부 수집 소스 및 490.log", "웹·아티클·도서 다이제스트 소스(420.source) 및 리소스 변경 로그(490.log) 아웃링크 위키"),
-    ("481-deliverables", "wikisub801", "942-400.resource", "400-resource", (_fid_rel("qlz39uerzy", fallback="400.resource/480.outbox/481.deliverables"), _fid_rel("zxysyas47h", fallback="400.resource/480.outbox")), "480.outbox · 481.deliverables 최종 제출 정본", "확장자별 프로젝트 최종 산출물(PDF, PPTX, DOCX, PY, MD, IPYNB) 세부 폴더 아웃링크 위키"),
+    ("000-inbox", "wikisub001", "942-001.inbox", "000-inbox", (_fid_rel("7axvmt6wzn", fallback="000.Inbox"),), "000.Inbox 인박스 및 다이제스트", "인박스 임시 노트 및 다이제스트 수집 구조체"),
+    ("110-science", "wikisub110", "942-100.atlas", "100-atlas", (_fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science"), "100.vault/110.science"), "110.Science 과학 (자연·형식·응용·사회과학)", "물리·생물(111), CS·수학·통계(112), 건축·공학(113), 경영·경제·법·정치·심리·사회(114) 세부 폴더 아웃링크 위키"),
+    ("120-humanity", "wikisub120", "942-100.atlas", "100-atlas", (_fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities"), "100.vault/120.humanity"), "120.Humanities 인문학 (예술·사상)", "예술(121.Arts), 사상/철학(122.Thought) 세부 폴더 아웃링크 위키"),
+    ("130-protoscience", "wikisub130", "942-100.atlas", "100-atlas", (_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience"), "100.vault/130.protoscience"), "130.Protoscience 원시과학", "패러다임 확립 이전 원시과학 개념 및 구조체 위키"),
+    ("140-nonacademic", "wikisub140", "942-100.atlas", "100-atlas", (_fid_rel("pta3ehintn", fallback="100.Atlas/140.Unproven"), "100.vault/140.nonacademic"), "140.Unproven 비학문 (유사·신화)", "유사과학(141.Pseudo), 신화(142.Myths) 세부 폴더 아웃링크 위키"),
+    ("150-occupation", "wikisub150", "942-100.atlas", "100-atlas", (_fid_rel("p1ofuioaii", fallback="100.Atlas/150.Practice"), "100.vault/150.occupation"), "150.Practice 실천·전문·경력·생활·교우", "전문특화(151.Expertise), 경력(152.Career), 생활(153.Living), 교우(154.Peers) 세부 폴더 아웃링크 위키"),
+    ("160-calendar", "wikisub160", "942-100.atlas", "100-atlas", (_fid_rel("t8m3q2z9la", fallback="100.Atlas/160.Calendar"), _fid_rel("dttqnjmvhe", fallback="100.Atlas"), "100.vault"), "160.Calendar 및 100.Atlas 루트", "연간/일정 캘린더 지식 및 100.Atlas 루트 허브 위키"),
+    # [[210.Routine]] - 루틴 시스템
+    ("210-routine", "wikisub210", "942-200.docket", "200-docket", (_fid_rel("ejncel2gzg", fallback="200.Docket/210.Routine"), "200.plan/210.routine"), "210.Routine 루틴 시스템 (휴식·정비·건강)", "휴식(211.Rest), 정비(212.Upkeep), 건강(213.Health) 세부 폴더 아웃링크 위키"),
+    ("220-tasks", "wikisub220", "942-200.docket", "200-docket", (_fid_rel("cknpytvscg", fallback="200.Docket/220.Work"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), "200.plan/220.tasks", "200.plan"), "220.Work 프로젝트 작업지 (222.Drafts)", "작업지(222.Drafts) 세부 폴더 아웃링크 위키 (제출 정본은 400.Archive/480.Publish 단일 SSOT)"),
+    ("230-timeline", "wikisub230", "942-200.docket", "200-docket", (_fid_rel("0zt7zez7qr", fallback="200.Docket/230.Timeline"), "200.plan/230.timeline"), "230.Timeline 일간·주간 타임라인", "타임라인 기록 및 일간 피드백 노트 아웃링크 위키"),
+    ("310-projects", "wikisub310", "942-300.field", "300-field", (_fid_rel("e46smcdqwr", fallback="300.Field/310.Focus"), _fid_rel("sybellfmak", fallback="300.Field"), "300.areas/310.projects", "300.areas"), "310.Focus 핵심 프로젝트 영역 (311.Projects·312.Writing)", "활성 프로젝트(311.Projects) 및 장문 집필(312.Writing) 세부 폴더 아웃링크 위키"),
+    ("320-domains", "wikisub320", "942-300.field", "300-field", (_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge"), "300.areas/320.domains"), "320.Lounge 관심·취미 실천 도메인 (321~324)", "미디어(321.Media), 문화(322.Culture), 취미(323.Hobbies), 실천(324.Practice) 세부 폴더 아웃링크 위키"),
+    # [[410.Library]] - 작업·문서 원본 파일 (library/documents)
+    ("410-documents", "wikisub410", "942-400.archive", "400-archive", (_fid_rel("z1ryouqrtj", fallback="400.Archive/410.Library"), "400.resource/410.documents"), "410.Library 프로젝트 원본 자료", "크롤링(411.Crawls)·기록(412.Records)·자격(413.Certificates) 세부 폴더 아웃링크 위키"),
+    # [[420.Visuals]] - 미디어 에셋 아카이브 (visuals/assets)
+    ("430-assets", "wikisub430", "942-400.archive", "400-archive", (_fid_rel("bism7egfyn", fallback="400.Archive/420.Visuals"), "400.resource/430.assets"), "420.Visuals 미디어 에셋 갤러리", "캡처·UI 에셋·갤러리 미디어 세부 폴더 아웃링크 위키"),
+    # [[400.Archive]] - 원본 소스 아카이브 (archive/source)
+    ("420-source-log", "wikisub421", "942-400.archive", "400-archive", (_fid_rel("l9ks6rw5ak", fallback="400.Archive/410.Library"), _fid_rel("nynoyei5as", fallback="400.Archive/490.logs"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), "400.resource/420.source", "400.resource"), "400.Archive 외부 수집 소스 및 490.logs", "외부 수집 라이브러리(410.Library) 및 리소스 변경 로그(490.logs) 아웃링크 위키"),
+    ("481-deliverables", "wikisub801", "942-400.archive", "400-archive", (_fid_rel("qlz39uerzy", fallback="400.Archive/480.Publish/481.Deliverables"), _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish"), "400.resource/480.outbox/481.deliverables", "400.resource/480.outbox"), "480.Publish · 481.Deliverables 최종 제출 정본", "확장자별 프로젝트 최종 산출물(PDF, PPTX, DOCX, PY, MD, IPYNB) 세부 폴더 아웃링크 위키"),
     # [[910.codey]] - 코드 인프라
     ("910-code", "wikisub910", "942-900.maintenance", "900-maintenance", (_fid_rel("qonfiizlgk", fallback="900.maintenance/910.codey"), _fid_rel("q0xak1fez2", fallback="900.maintenance")), "910.codey 자동화 코드 엔진 (912.vein·913.shell·914.data·915.code-harness·919.logs)", "Python/데이터 프레임/테스트(912.vein: 912-001.py~912-010.txt), 배치/PS1(913.shell), 벡터DB/임베딩/모델(914.data), 코드 하네스(915.code-harness), 실행/테스트 로그(919.logs) 세부 폴더 아웃링크 위키"),
     # [[920.prompt]] - 프롬프트
-    ("920-prompt", "wikisub920", "942-900.maintenance", "900-maintenance", (_fid_rel("kcrbjvfrab", fallback="900.maintenance/920.prompt"),), "920.prompt 프롬프트·스킬·규칙·베이킹 (921.skill·922.baking·928.custom)", "cskill(921-000), txskill(921-100), taskill(921-200), corskill(921-300), ruskill(921-700 SSOT), wfskill(921-800), baking(922), custom(928) 세부 폴더 아웃링크 위키"),
+    ("920-prompt", "wikisub920", "942-900.maintenance", "900-maintenance", (_fid_rel("kcrbjvfrab", fallback="900.maintenance/920.prompt"),), "920.prompt 프롬프트·스킬·규칙·베이킹 (921.skill·922.baking·928.custom)", "cskill(921-000), txskill(921-100), taskill(921-200), corskill(921-300), wfskill(921-400), utrskill(921-500), ruskill(921-800 SSOT), baking(922), custom(928) 세부 폴더 아웃링크 위키"),
     # [[930.agent]] - 에이전트 세션 및 작업 공간
     ("930-agent", "wikisub930", "942-900.maintenance", "900-maintenance", (_fid_rel("sg9mc0ekaj", fallback="900.maintenance/930.agent"),), "930.agent 에이전트 세션·작업 계획·감사 로그 (931·932·939)", "Herdr 멀티 CLI 세션(931.session), 작업 계획서(932.tasks), 세션 감사 로그(939.logs) 세부 폴더 아웃링크 위키"),
     # [[940.llm-wiki]] - LLM 위키
@@ -223,10 +223,7 @@ SUB_WIKI_SPECS: tuple[tuple[str, str, str, str, tuple[str, ...], str, str], ...]
 )
 
 SKIP_DIRS = {
-    "gods-eye-view",
-    "openprophet",
     "_runtime",
-    "novel-os",
     ".git",
     ".obsidian",
     ".claude",
@@ -304,18 +301,18 @@ HEADING_RE = re.compile(r"^(#{1,4})\s+(.+?)\s*$", re.MULTILINE)
 PY_REF_RE = re.compile(r"(,\.py\.[A-Za-z0-9_.-]+\.py)")
 
 DOMAIN_ARCHETYPES = {
-    "rule_governance": "Rule & SSOT Governance specification defining mandatory constraints and naming conventions (921-700.ruskill)",
+    "rule_governance": "Rule & SSOT Governance specification defining mandatory constraints and naming conventions (921-800.ruskill)",
     # [[922.baking]] - Baking 프롬프트
     "skill_workflow": "AI Agent Skill, workflow procedure, custom prompt, or baking entry prompt (921.skill / 922.baking)",
     # [[910.codey]] - 코드 인프라
     "python_automation": "Python automation script, CLI tool protocol (cskill.py/bat), code-harness, or data frame in 910.codey / 151-002.cli",
     "academic_project": "Active project note, document source, or deliverable material (310.projects / 410.documents / 481.deliverables)",
-    "science_humanity_knowledge": "Core academic concept, terminology, or domain analysis note in 100.vault (110~154)",
+    "science_humanity_knowledge": "Core academic concept, terminology, or domain analysis note in 100.Atlas (110~154)",
     "hobby_domains_practice": "Practical hobby, media, game strategy, or practice note in 320.domains / 312.writing",
-    "plan_routine_timeline": "Daily/weekly timeline, routine (daily/weekly/health), or task workpaper in 200.plan",
+    "plan_routine_timeline": "Daily/weekly timeline, routine (daily/weekly/health), or task workpaper in 200.Docket",
     # [[420.source]] - 원본 소스 아카이브 (source)
     "resource_archive_digest": "External documents (410.documents), web/article digest (420.source), or inbox note",
-    "agent_orchestration": "Multi-CLI Herdr session, task plan (932.tasks), test status board (911.test), or UI portal (500.hub)",
+    "agent_orchestration": "Multi-CLI Herdr session, task plan (932.tasks), test status board (911.test), or UI portal (500.Hub)",
     # [[948.mistake]] - AI 실수 기록 (mistake)
     "mistake_reflection": "AI failure/mistake post-mortem record stored in 948.mistake",
     "folder_hub": "Folder-note structural hub anchoring a directory and its outlinks",
@@ -529,7 +526,7 @@ def ensure_dirs() -> None:
         COMPILED_WIKI_DIR / "sources",
         COMPILED_WIKI_DIR / "queries",
         COMPILED_WIKI_DIR / "refinery",
-        COMPILED_WIKI_DIR / "942-400.resource",
+        COMPILED_WIKI_DIR / "942-400.archive",
         COMPILED_WIKI_DIR / ("942-" + "800." + "outbox"),
         REFINERY_WIKI_DIR / ("942-" + "800." + "outbox"),
         WIKI_ROOT / "943.entities",
@@ -555,16 +552,16 @@ def ensure_dirs() -> None:
                 shutil.move(str(item), str(dst_item))
             shutil.rmtree(old_sf, ignore_errors=True)
         new_sf.mkdir(parents=True, exist_ok=True)
-        if top_folder in (_fid_rel("7axvmt6wzn", fallback="000.inbox"), *MOVE_TO_RAW_DOMAINS, *COPY_TO_RAW_DOMAINS, _fid_rel("q0xak1fez2", fallback="900.maintenance")):
+        if top_folder in (_fid_rel("7axvmt6wzn", fallback="000.Inbox"), *MOVE_TO_RAW_DOMAINS, *COPY_TO_RAW_DOMAINS, _fid_rel("q0xak1fez2", fallback="900.maintenance")):
             (RAW_DIR / top_folder).mkdir(parents=True, exist_ok=True)
 
 
 def assert_no_originals_in_raw() -> list[str]:
-    """Verify 941.raw root only contains authorized domain folders and that 941.raw/400.resource, 400.resource/480.outbox & 900.maintenance contain ZERO non-MD material files."""
+    """Verify 941.raw root only contains authorized domain folders and that 941.raw/400.Archive, 400.Archive/480.Publish & 900.maintenance contain ZERO non-MD material files."""
     violations: list[str] = []
     if not RAW_DIR.exists():
         return violations
-    allowed_dirs = set(MOVE_TO_RAW_DOMAINS) | set(COPY_TO_RAW_DOMAINS) | {_fid_rel("7axvmt6wzn", fallback="000.inbox"), _fid_rel("q0xak1fez2", fallback="900.maintenance")}
+    allowed_dirs = set(MOVE_TO_RAW_DOMAINS) | set(COPY_TO_RAW_DOMAINS) | {_fid_rel("7axvmt6wzn", fallback="000.Inbox"), _fid_rel("q0xak1fez2", fallback="900.maintenance")}
     for p in RAW_DIR.iterdir():
         if p.is_dir():
             if p.name not in allowed_dirs and not p.name.startswith("."):
@@ -575,7 +572,7 @@ def assert_no_originals_in_raw() -> list[str]:
         if not (p.name.startswith(",.raw.") and p.name.endswith(".md")):
             violations.append(str(p.relative_to(VAULT)).replace("\\", "/"))
 
-    for raw_dom_name in (_fid_rel("ibfhlxj8se", fallback="400.resource"), _fid_rel("q0xak1fez2", fallback="900.maintenance")):
+    for raw_dom_name in (_fid_rel("ibfhlxj8se", fallback="400.Archive"), _fid_rel("q0xak1fez2", fallback="900.maintenance")):
         raw_dom = RAW_DIR / raw_dom_name
         if not raw_dom.is_dir():
             continue
@@ -595,8 +592,8 @@ TEXT_CODE_EXTS = {
 
 RAW_SKIP_SUBDIRS = {
     _fid_name("sg9mc0ekak", fallback="940.llm-wiki"), _fid_name("fncb0becba", fallback="919.logs"), _fid_name("5tewnjdbnu", fallback="939.logs"), "490.log",
-    "914-009.onnx", "914-010.lance", "915-006.wd-eva", "915-007.kagami-24k",
-    _fid_name("epnk3p2mt8", fallback="912-011.npz"), _fid_name("9dtpca1c1d", fallback="221.workpaper"),
+    "914-009.onnx", "914-010.lance",
+    _fid_name("epnk3p2mt8", fallback="912-011.npz"), _fid_name("9dtpca1c1d", fallback="222.Drafts"),
 }
 
 
@@ -608,16 +605,16 @@ def _convert_non_md_to_md(src_file: Path, dst_md: Path, rel_source: str, top_dom
 
 def process_inbox_direct_to_raw() -> dict[str, int]:
     """
-    Direct 000.inbox intake pipeline to 941.raw/ & canonical refined locations.
-    Eliminates obsolete move/rename intermediate folders (000.inbox stays flat):
-    1. Purges stray 000.inbox/rename or 000.inbox/move directories if found.
-    2. Directly processes incoming files from 000.inbox root:
+    Direct 000.Inbox intake pipeline to 941.raw/ & canonical refined locations.
+    Eliminates obsolete move/rename intermediate folders (000.Inbox stays flat):
+    1. Purges stray 000.Inbox/rename or 000.Inbox/move directories if found.
+    2. Directly processes incoming files from 000.Inbox root:
        - Normalizes names per vault rules (course slug, assignments without _w{wn}_, lectures with _w{wn}_).
        - Automatically classifies into 941.raw/<domain>/... subfolders.
-       - Dispatches primary canonical files per '400.resource & 400.resource/480.outbox 우선 소유' rule.
+       - Dispatches primary canonical files per '400.Archive & 400.Archive/480.Publish 우선 소유' rule.
        - Ensures companion .md wrappers exist in 941.raw for non-MD assets.
     """
-    inbox_root = VAULT / _fid_rel("7axvmt6wzn", fallback="000.inbox")
+    inbox_root = VAULT / _fid_rel("7axvmt6wzn", fallback="000.Inbox")
     if not inbox_root.exists():
         return {
             "intake_direct_raw": 0,
@@ -640,7 +637,7 @@ def process_inbox_direct_to_raw() -> dict[str, int]:
         "dispatched_to_raw": 0,
         "renamed_staged": 0,
     }
-    ignored = {".gitkeep", "desktop.ini", "000.inbox.md", "AGENTS.md", "README.md", "rename", "move"}
+    ignored = {".gitkeep", "desktop.ini", "000.Inbox.md", "000.inbox.md", "AGENTS.md", "README.md", "rename", "move"}
 
     for f in sorted(inbox_root.iterdir()):
         if f.name in ignored or not f.is_file():
@@ -659,17 +656,17 @@ def process_inbox_direct_to_raw() -> dict[str, int]:
         )
 
         if is_doc_asset and is_workpaper_item and not is_outbox:
-            dest_workpaper = VAULT / _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper") / "general" / target_name
+            dest_workpaper = VAULT / _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts") / "general" / target_name
             dest_workpaper.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(f), str(dest_workpaper))
             counts["dispatched_to_workpaper"] = counts.get("dispatched_to_workpaper", 0) + 1
             counts["intake_direct_raw"] += 1
             continue
 
-        # Routing: non-MD materials stay ONLY on surface (400.resource / 400.resource/480.outbox / 000.inbox); ONLY .md goes to 941.raw
+        # Routing: non-MD materials stay ONLY on surface (400.Archive / 400.Archive/480.Publish / 000.Inbox); ONLY .md goes to 941.raw
         if is_doc_asset and not is_outbox:
-            dest_struct = VAULT / _fid_rel("z1ryouqrtj", fallback="400.resource/410.documents")
-            dest_raw = RAW_DIR / _fid_rel("z1ryouqrtj", fallback="400.resource/410.documents") / target_name
+            dest_struct = VAULT / _fid_rel("z1ryouqrtj", fallback="400.Archive/410.Library")
+            dest_raw = RAW_DIR / _fid_rel("z1ryouqrtj", fallback="400.Archive/410.Library") / target_name
 
             dest_struct.mkdir(parents=True, exist_ok=True)
             if target_name.lower().endswith(".md"):
@@ -681,10 +678,10 @@ def process_inbox_direct_to_raw() -> dict[str, int]:
             counts["intake_direct_raw"] += 1
 
         elif is_outbox:
-            dest_primary = VAULT / _fid_rel("qlz39uerzy", fallback="400.resource/480.outbox/481.deliverables") / target_name
+            dest_primary = VAULT / _fid_rel("qlz39uerzy", fallback="400.Archive/480.Publish/481.Deliverables") / target_name
             dest_primary.parent.mkdir(parents=True, exist_ok=True)
             if target_name.lower().endswith(".md"):
-                dest_raw = RAW_DIR / _fid_rel("doiwxlgsbi", fallback="400.resource/480.outbox/481.deliverables/481-010.md") / target_name
+                dest_raw = RAW_DIR / _fid_rel("doiwxlgsbi", fallback="400.Archive/480.Publish/481.Deliverables/481-010.md") / target_name
                 dest_raw.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(str(f), str(dest_primary))
                 shutil.move(str(f), str(dest_raw))
@@ -694,22 +691,22 @@ def process_inbox_direct_to_raw() -> dict[str, int]:
             counts["intake_direct_raw"] += 1
 
         elif is_img:
-            dest_struct = VAULT / _fid_rel("bism7egfyn", fallback="400.resource/430.assets")
+            dest_struct = VAULT / _fid_rel("bism7egfyn", fallback="400.Archive/420.Visuals")
             dest_struct.mkdir(parents=True, exist_ok=True)
             shutil.move(str(f), str(dest_struct / target_name))
             counts["dispatched_to_400"] += 1
             counts["intake_direct_raw"] += 1
 
         elif f.suffix.lower() == ".md":
-            # Markdown notes: route to 100.vault, 200.plan, or 300.areas in 941.raw
+            # Markdown notes: route to 100.Atlas, 200.Docket, or 300.Field in 941.raw
             if any(k in fname_low for k in ("plan", "routine", "task", "timeline", "goal")):
-                dest_raw = RAW_DIR / _fid_rel("mtaxz5crmo", fallback="200.plan") / target_name
+                dest_raw = RAW_DIR / _fid_rel("mtaxz5crmo", fallback="200.Docket") / target_name
             elif any(k in fname_low for k in ("area", "space", "force", "hobby", "habit")):
-                dest_raw = RAW_DIR / _fid_rel("sybellfmak", fallback="300.areas") / target_name
+                dest_raw = RAW_DIR / _fid_rel("sybellfmak", fallback="300.Field") / target_name
             elif any(k in fname_low for k in ("vault", "science", "humanity", "academic", "theory", "concept", "term")):
-                dest_raw = RAW_DIR / _fid_rel("dttqnjmvhe", fallback="100.vault") / target_name
+                dest_raw = RAW_DIR / _fid_rel("dttqnjmvhe", fallback="100.Atlas") / target_name
             else:
-                dest_raw = RAW_DIR / _fid_rel("7axvmt6wzn", fallback="000.inbox") / target_name
+                dest_raw = RAW_DIR / _fid_rel("7axvmt6wzn", fallback="000.Inbox") / target_name
 
             dest_raw.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(f), str(dest_raw))
@@ -717,8 +714,8 @@ def process_inbox_direct_to_raw() -> dict[str, int]:
             counts["intake_direct_raw"] += 1
 
         else:
-            # Non-MD uncategorized file: keep in surface 000.inbox (NEVER move non-MD into 941.raw)
-            dest_surf = VAULT / _fid_rel("7axvmt6wzn", fallback="000.inbox") / target_name
+            # Non-MD uncategorized file: keep in surface 000.Inbox (NEVER move non-MD into 941.raw)
+            dest_surf = VAULT / _fid_rel("7axvmt6wzn", fallback="000.Inbox") / target_name
             if f.resolve() != dest_surf.resolve():
                 dest_surf.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(f), str(dest_surf))
@@ -734,12 +731,12 @@ process_inbox_staging = process_inbox_direct_to_raw
 
 def process_workpaper_output_to_outbox() -> dict[str, int]:
     """
-    Scans 200.plan/220.tasks/221.workpaper/<project>/output/.
+    Scans 200.Docket/220.Work/222.Drafts/<project>/output/.
     Automatically classifies finished deliverable files by format and copies them into
-    400.resource/480.outbox/481.deliverables/ (and matching 481-XXX.<ext> subfolders).
+    400.Archive/480.Publish/481.Deliverables/ (and matching 481-XXX.<ext> subfolders).
     """
     counts = {"dispatched_to_outbox": 0}
-    outbox_deliv = VAULT / _fid_rel("qlz39uerzy", fallback="400.resource/480.outbox/481.deliverables")
+    outbox_deliv = VAULT / _fid_rel("qlz39uerzy", fallback="400.Archive/480.Publish/481.Deliverables")
     if not outbox_deliv.exists():
         outbox_deliv.mkdir(parents=True, exist_ok=True)
 
@@ -760,9 +757,9 @@ def process_workpaper_output_to_outbox() -> dict[str, int]:
         ".ipynb": "481-025.ipynb",
     }
 
-    # Directories to scan: all 221.workpaper/<project>/output (single outbox SSOT: 400.resource/480.outbox)
+    # Directories to scan: all 222.Drafts/<project>/output (single outbox SSOT: 400.Archive/480.Publish)
     output_scan_dirs: list[tuple[Path, str]] = []
-    workpaper = VAULT / _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper")
+    workpaper = VAULT / _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts")
     if workpaper.exists():
         for sub in workpaper.iterdir():
             if sub.is_dir():
@@ -782,7 +779,7 @@ def process_workpaper_output_to_outbox() -> dict[str, int]:
             ext = f.suffix.lower()
             sub_folder = ext_map.get(ext, "")
 
-            # Dispatch primary target in 400.resource/480.outbox/481.deliverables/
+            # Dispatch primary target in 400.Archive/480.Publish/481.Deliverables/
             primary_dest = outbox_deliv / f.name
             shutil.copy2(str(f), str(primary_dest))
 
@@ -811,14 +808,14 @@ def _is_panel_stub_md(fp: Path) -> bool:
 def ingest_and_relocate_to_raw() -> dict[str, int]:
     """
     Executes the hybrid Raw architecture:
-    1. MOVE_TO_RAW_DOMAINS (100.vault, 200.plan, 300.areas):
+    1. MOVE_TO_RAW_DOMAINS (100.Atlas, 200.Docket, 300.Field):
        Moves all content files into 941.raw/<domain>/... EXCEPT .base files, folder-notes (<folder>.md),
        map files (,.map.*.md), and AGENTS.md. Also updates existing .base file.inFolder() paths.
-    2. 000.inbox direct intake pipeline:
-       Intakes directly into 941.raw subfolders -> dispatches canonical files to 400.resource / 400.resource/480.outbox per rules
+    2. 000.Inbox direct intake pipeline:
+       Intakes directly into 941.raw subfolders -> dispatches canonical files to 400.Archive / 400.Archive/480.Publish per rules
     3. Output-to-Outbox dispatch:
-       Classifies and routes deliverables from 221.workpaper/<project>/output into 400.resource/480.outbox/481.deliverables
-    4. COPY_TO_RAW_DOMAINS (400.resource, 400.resource/480.outbox) + 900.maintenance:
+       Classifies and routes deliverables from 222.Drafts/<project>/output into 400.Archive/480.Publish/481.Deliverables
+    4. COPY_TO_RAW_DOMAINS (400.Archive, 400.Archive/480.Publish) + 900.maintenance:
        Keeps originals in place and copies/converts all files as .md into 941.raw/<domain>/...
     """
     ensure_dirs()
@@ -829,7 +826,7 @@ def ingest_and_relocate_to_raw() -> dict[str, int]:
     converted_count = 0
     base_updated_count = 0
 
-    # 1. Move content files from 000.inbox, 100.vault, 200.plan, 300.areas into 941.raw/
+    # 1. Move content files from 000.Inbox, 100.Atlas, 200.Docket, 300.Field into 941.raw/
     for top_folder in MOVE_TO_RAW_DOMAINS:
         top_path = VAULT / top_folder
         if not top_path.exists():
@@ -862,7 +859,7 @@ def ingest_and_relocate_to_raw() -> dict[str, int]:
                         try:
                             btxt = fp.read_text(encoding="utf-8", errors="ignore")
                             new_btxt = btxt
-                            for m_inf in re.finditer(r'-\s+file\.inFolder\("((?:000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource)[^"]*)"\)', btxt):
+                            for m_inf in re.finditer(r'-\s+file\.inFolder\("((?:000\.Inbox|100\.Atlas|200\.Docket|300\.Field|400\.Archive|000\.inbox|100\.vault|200\.plan|300\.areas|400\.resource)[^"]*)"\)', btxt, re.IGNORECASE):
                                 surf_t = m_inf.group(1)
                                 # [[940.llm-wiki]] - LLM 위키
                                 raw_t = f"{_fid_rel('llmwikiraw', fallback='900.maintenance/940.llm-wiki/941.raw')}/{surf_t}"
@@ -912,9 +909,9 @@ def ingest_and_relocate_to_raw() -> dict[str, int]:
                     except Exception:
                         pass
 
-    # 000.inbox remains clean without deleting files (no unlink allowed by GUARDIAN)
-    _ = VAULT / _fid_rel("7axvmt6wzn", fallback="000.inbox")
-    inbox_fn = VAULT / _fid_rel("7axvmt6wzn", fallback="000.inbox") / "000.inbox.md"
+    # 000.Inbox remains clean without deleting files (no unlink allowed by GUARDIAN)
+    _ = VAULT / _fid_rel("7axvmt6wzn", fallback="000.Inbox")
+    inbox_fn = VAULT / _fid_rel("7axvmt6wzn", fallback="000.Inbox") / "000.Inbox.md"
     if inbox_fn.exists():
         try:
             ifn_txt = inbox_fn.read_text(encoding="utf-8", errors="ignore")
@@ -929,9 +926,9 @@ def ingest_and_relocate_to_raw() -> dict[str, int]:
         except Exception:
             pass
 
-    # 2. For 400.resource and 400.resource/480.outbox (COPY_TO_RAW_DOMAINS):
+    # 2. For 400.Archive and 400.Archive/480.Publish (COPY_TO_RAW_DOMAINS):
     #    - NEVER put raw material files (non-MD files) or raw-asset panel stub .md files into 941.raw!
-    #    - Only real crawled .md content files belong in 941.raw/400.resource and 941.raw/400.resource/480.outbox.
+    #    - Only real crawled .md content files belong in 941.raw/400.Archive and 941.raw/400.Archive/480.Publish.
     _protected_dot_dirs = (".extracted", ".m4a-recover", ".ipynb_converted")
     for top_folder in COPY_TO_RAW_DOMAINS:
         top_path = VAULT / top_folder
@@ -964,7 +961,7 @@ def ingest_and_relocate_to_raw() -> dict[str, int]:
                         ):
                             _safe_evac_to_trash(rfp, "raw_stub_evicted")
                         continue
-                    # Non-MD material file found in 941.raw/400.resource or 400.resource/480.outbox: ensure surface copy exists, then evict to .trash
+                    # Non-MD material file found in 941.raw/400.Archive or 400.Archive/480.Publish: ensure surface copy exists, then evict to .trash
                     vfp = VAULT / rel_from_raw / rfn
                     try:
                         if not vfp.exists() or (vfp.stat().st_size == 0 and rfp.stat().st_size > 0):
@@ -1042,9 +1039,12 @@ def ingest_and_relocate_to_raw() -> dict[str, int]:
 
 def _build_standard_base_text(fname: str, norm_rel: str, raw_rel_dir: str, top_domain: str) -> str:
     norm_clean = norm_rel.replace("\\", "/").strip("/")
-    is_outbox = norm_clean == _fid_rel("zxysyas47h", fallback="400.resource/480.outbox") or norm_clean.startswith((_fid_rel("zxysyas47h", fallback="400.resource/480.outbox") + "/"))
-    is_wp_dir = norm_clean == _fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper") or norm_clean.startswith((_fid_rel("9dtpca1c1d", fallback="200.plan/220.tasks/221.workpaper") + "/"))
-    if top_domain == _fid_rel("ibfhlxj8se", fallback="400.resource") or is_outbox or is_wp_dir:
+    norm_low = norm_clean.lower()
+    _ob_low = _fid_rel("zxysyas47h", fallback="400.Archive/480.Publish").lower()
+    _wp_low = _fid_rel("9dtpca1c1d", fallback="200.Docket/220.Work/222.Drafts").lower()
+    is_outbox = norm_low in {_ob_low, "400.archive/480.publish", "400.resource/480.outbox"} or norm_low.startswith((_ob_low + "/", "400.archive/480.publish/", "400.resource/480.outbox/"))
+    is_wp_dir = norm_low in {_wp_low, "200.docket/220.work/222.drafts", "200.plan/220.tasks/221.workpaper"} or norm_low.startswith((_wp_low + "/", "200.docket/220.work/222.drafts/", "200.plan/220.tasks/221.workpaper/"))
+    if top_domain.lower() in {_fid_rel("ibfhlxj8se", fallback="400.Archive").lower(), "400.archive", "400.resource"} or is_outbox or is_wp_dir:
         ext_filter_lines = [
             '    - file.name != ".gitkeep"',
             '    - file.name != "desktop.ini"',
@@ -1178,7 +1178,7 @@ def build_maps_and_bases_for_relocated_domains(
     md_files_map: dict[str, dict[str, Any]],
 ) -> dict[str, int]:
     """
-    For every folder in 100.vault, 200.plan, 300.areas (and 000.inbox), generates:
+    For every folder in 100.Atlas, 200.Docket, 300.Field (and 000.Inbox), generates:
       1. `<rel_dir>/,.base.<folder_name>.base`: Dynamic Obsidian Base table & cards view querying `941.raw/<rel_dir>`.
       2. `<rel_dir>/,.map.<folder_name>.md`   : Map note embedding the `.base` view + clickable table of all moved files.
       3. Updates `<rel_dir>/<folder_name>.md` : Appends/updates the Map & Base embed block while preserving GUARDIAN content.
@@ -1554,7 +1554,7 @@ def _normalize_category_token(raw_cat: str) -> str:
     # Strictly BAN non-canonical or non-JD categories
     banned = {
         _fid_name("p1ofuioaii", fallback="150.occupation"), _fid_name("j3q7hmbg0h", fallback="110.science"), "120.culture", _fid_name("7g9xxo9itw", fallback="120.humanity"), "140",
-        _fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource"), _fid_rel("q0xak1fez2", fallback="900.maintenance"),
+        _fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("mtaxz5crmo", fallback="200.Docket"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("ibfhlxj8se", fallback="400.Archive"), _fid_rel("q0xak1fez2", fallback="900.maintenance"),
         _fid_name("ejncel2gzg", fallback="210.routine"), "refinery", "university", "occupation",
     }
     if clean in banned:
@@ -1573,7 +1573,7 @@ def _get_youtube_id_blocklist() -> set[str]:
     if _YOUTUBE_ID_BLOCKLIST_CACHE is not None:
         return _YOUTUBE_ID_BLOCKLIST_CACHE
     bl: set[str] = set()
-    yt_dir = VAULT / _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") / _fid_rel("2ehb4j186w", fallback="200.plan/210.routine/211.rest/211-001.youtube")
+    yt_dir = VAULT / _fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") / _fid_rel("2ehb4j186w", fallback="200.Docket/210.Routine/211.rest/211-001.youtube")
     if yt_dir.is_dir():
         for p in yt_dir.rglob("*.md"):
             m = re.search(r";;;([A-Za-z0-9_-]{11})\.", p.name)
@@ -1945,29 +1945,29 @@ def parse_md_metadata(path: Path) -> dict[str, Any]:
                 categories.append(nc)
         if not categories:
             # Infer from path or PMEST v2 top_cat
-            if logical_rel.startswith(_fid_rel("ykivdqdm4d", fallback="100.vault/110.science/111.natural-science")):
+            if logical_rel.startswith(_fid_rel("ykivdqdm4d", fallback="100.Atlas/110.Science/111.Natural-science")):
                 categories.append("111.natural-science")
-            elif logical_rel.startswith(_fid_rel("gdhgxpyawg", fallback="100.vault/110.science/112.formal-science")):
+            elif logical_rel.startswith(_fid_rel("gdhgxpyawg", fallback="100.Atlas/110.Science/112.Formal-science")):
                 categories.append("112.formal-science")
-            elif logical_rel.startswith(_fid_rel("rycvsls5mn", fallback="100.vault/110.science/113.applied-science")):
+            elif logical_rel.startswith(_fid_rel("rycvsls5mn", fallback="100.Atlas/110.Science/113.Applied-science")):
                 categories.append("113.applied-science")
-            elif logical_rel.startswith(_fid_rel("lihzrgb0sl", fallback="100.vault/110.science/114.social-science")):
+            elif logical_rel.startswith(_fid_rel("lihzrgb0sl", fallback="100.Atlas/110.Science/114.Social-science")):
                 categories.append("114.social-science")
-            elif logical_rel.startswith(_fid_rel("zxg7kqaljn", fallback="100.vault/120.humanity/121.arts")):
+            elif logical_rel.startswith(_fid_rel("zxg7kqaljn", fallback="100.Atlas/120.Humanities/121.Arts")):
                 categories.append("121.arts")
-            elif logical_rel.startswith(_fid_rel("btl9jiwjoc", fallback="100.vault/120.humanity/122.thought")):
+            elif logical_rel.startswith(_fid_rel("btl9jiwjoc", fallback="100.Atlas/120.Humanities/122.Thought")):
                 categories.append("122.thought")
-            elif logical_rel.startswith(_fid_rel("jkrnprxqqr", fallback="100.vault/130.protoscience")):
+            elif logical_rel.startswith(_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience")):
                 categories.append(_fid_name("jkrnprxqqr", fallback="130.protoscience"))
-            elif logical_rel.startswith(_fid_rel("hx0dyz5su3", fallback="100.vault/150.occupation/151.specialized")):
+            elif logical_rel.startswith(_fid_rel("hx0dyz5su3", fallback="100.Atlas/150.Practice/151.Expertise")):
                 categories.append("151.specialized")
-            elif logical_rel.startswith(_fid_rel("152work", fallback="100.vault/150.occupation/152.work")):
+            elif logical_rel.startswith(_fid_rel("152work", fallback="100.Atlas/150.Practice/152.Career")):
                 categories.append("152.work")
-            elif logical_rel.startswith(_fid_rel("153hobby", fallback="100.vault/150.occupation/153.hobby")):
+            elif logical_rel.startswith(_fid_rel("153hobby", fallback="100.Atlas/150.Practice/153.Living")):
                 categories.append("153.hobby")
-            elif logical_rel.startswith(_fid_rel("154friends", fallback="100.vault/150.occupation/154.friends")):
+            elif logical_rel.startswith(_fid_rel("154friends", fallback="100.Atlas/150.Practice/154.Peers")):
                 categories.append("154.friends")
-            elif logical_rel.startswith(_fid_rel("uvy16edfn5", fallback="300.areas/320.domains")):
+            elif logical_rel.startswith(_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge")):
                 if any(k in path.stem for k in ("vocal", "fashion")):
                     categories.append("153.hobby")
                 elif "game" in path.stem or "/323.game/" in f"/{logical_rel}/":
@@ -2413,8 +2413,8 @@ class LightweightWikiAI:
         stem = meta.get("stem", "")
         if stem == Path(rel).parent.name or meta.get("type") == "folder":
             return "folder_hub"
-        # [[921-700.ruskill]] - 규칙 스킬
-        if "/921-700.ruskill/" in rel or meta.get("type") == "rule":
+        # [[921-800.ruskill]] - 규칙 스킬
+        if "/921-800.ruskill/" in rel.lower() or "/921-700.ruskill/" in rel.lower() or meta.get("type") == "rule":
             return "rule_governance"
         # [[910.codey]] - 코드 인프라
         if ("/" + _fid_name("qonfiizlgk", fallback="910.codey") + "/") in rel or "/921-000.cskill/" in rel or "/151-002.cli/" in rel or stem.startswith((",.cskill.py.", ",.cskill.bat.", ",.py.")):
@@ -2426,19 +2426,19 @@ class LightweightWikiAI:
         if "/948.mistake/" in rel or meta.get("type") == "mistake":
             return "mistake_reflection"
         # [[930.agent]] - 에이전트 세션 및 작업 공간
-        if ("/" + _fid_name("sg9mc0ekaj", fallback="930.agent") + "/") in rel or rel.startswith((_fid_rel("2qyjuircti", fallback="500.hub") + "/")) or ("/" + _fid_name("sg9mc0ekak", fallback="940.llm-wiki") + "/") in rel:
+        if ("/" + _fid_name("sg9mc0ekaj", fallback="930.agent") + "/") in rel or rel.startswith((_fid_rel("2qyjuircti", fallback="500.Hub") + "/")) or ("/" + _fid_name("sg9mc0ekak", fallback="940.llm-wiki") + "/") in rel:
             return "agent_orchestration"
         # [[410.documents]] - 작업·문서 원본 파일
         if "/310.projects/" in rel or "/481.deliverables/" in rel or "/410.documents/" in rel:
             return "academic_project"
         if ("/" + _fid_name("uvy16edfn5", fallback="320.domains") + "/") in rel or "/312.writing/" in rel:
             return "hobby_domains_practice"
-        if rel.startswith((_fid_rel("mtaxz5crmo", fallback="200.plan") + "/")):
+        if rel.startswith((_fid_rel("mtaxz5crmo", fallback="200.Docket") + "/")):
             return "plan_routine_timeline"
-        # [[400.resource]] - 외부 자원 아카이브 (resource)
-        if rel.startswith(((_fid_rel("ibfhlxj8se", fallback="400.resource") + "/"), (_fid_rel("7axvmt6wzn", fallback="000.inbox") + "/"))):
+        # [[400.Archive]] - 외부 자원 아카이브 (resource)
+        if rel.startswith(((_fid_rel("ibfhlxj8se", fallback="400.Archive") + "/"), (_fid_rel("7axvmt6wzn", fallback="000.Inbox") + "/"))):
             return "resource_archive_digest"
-        if rel.startswith((_fid_rel("dttqnjmvhe", fallback="100.vault") + "/")):
+        if rel.startswith((_fid_rel("dttqnjmvhe", fallback="100.Atlas") + "/")):
             return "science_humanity_knowledge"
         if np is not None and self._archetype_vecs and vec is not None and getattr(vec, "shape", None) == (EMBEDDING_DIM,):
             best_k = max(self._archetype_vecs.keys(), key=lambda k: float(np.dot(vec, self._archetype_vecs[k])))
@@ -2496,29 +2496,29 @@ def _build_md_meta_from_rust_raw(raw_rec: dict[str, Any], yssot: Any) -> dict[st
             if nc and nc in CANONICAL_L2_CATEGORIES and nc not in categories:
                 categories.append(nc)
         if not categories:
-            if logical_rel.startswith(_fid_rel("ykivdqdm4d", fallback="100.vault/110.science/111.natural-science")):
+            if logical_rel.startswith(_fid_rel("ykivdqdm4d", fallback="100.Atlas/110.Science/111.Natural-science")):
                 categories.append("111.natural-science")
-            elif logical_rel.startswith(_fid_rel("gdhgxpyawg", fallback="100.vault/110.science/112.formal-science")):
+            elif logical_rel.startswith(_fid_rel("gdhgxpyawg", fallback="100.Atlas/110.Science/112.Formal-science")):
                 categories.append("112.formal-science")
-            elif logical_rel.startswith(_fid_rel("rycvsls5mn", fallback="100.vault/110.science/113.applied-science")):
+            elif logical_rel.startswith(_fid_rel("rycvsls5mn", fallback="100.Atlas/110.Science/113.Applied-science")):
                 categories.append("113.applied-science")
-            elif logical_rel.startswith(_fid_rel("lihzrgb0sl", fallback="100.vault/110.science/114.social-science")):
+            elif logical_rel.startswith(_fid_rel("lihzrgb0sl", fallback="100.Atlas/110.Science/114.Social-science")):
                 categories.append("114.social-science")
-            elif logical_rel.startswith(_fid_rel("zxg7kqaljn", fallback="100.vault/120.humanity/121.arts")):
+            elif logical_rel.startswith(_fid_rel("zxg7kqaljn", fallback="100.Atlas/120.Humanities/121.Arts")):
                 categories.append("121.arts")
-            elif logical_rel.startswith(_fid_rel("btl9jiwjoc", fallback="100.vault/120.humanity/122.thought")):
+            elif logical_rel.startswith(_fid_rel("btl9jiwjoc", fallback="100.Atlas/120.Humanities/122.Thought")):
                 categories.append("122.thought")
-            elif logical_rel.startswith(_fid_rel("jkrnprxqqr", fallback="100.vault/130.protoscience")):
+            elif logical_rel.startswith(_fid_rel("jkrnprxqqr", fallback="100.Atlas/130.Protoscience")):
                 categories.append(_fid_name("jkrnprxqqr", fallback="130.protoscience"))
-            elif logical_rel.startswith(_fid_rel("hx0dyz5su3", fallback="100.vault/150.occupation/151.specialized")):
+            elif logical_rel.startswith(_fid_rel("hx0dyz5su3", fallback="100.Atlas/150.Practice/151.Expertise")):
                 categories.append("151.specialized")
-            elif logical_rel.startswith(_fid_rel("152work", fallback="100.vault/150.occupation/152.work")):
+            elif logical_rel.startswith(_fid_rel("152work", fallback="100.Atlas/150.Practice/152.Career")):
                 categories.append("152.work")
-            elif logical_rel.startswith(_fid_rel("153hobby", fallback="100.vault/150.occupation/153.hobby")):
+            elif logical_rel.startswith(_fid_rel("153hobby", fallback="100.Atlas/150.Practice/153.Living")):
                 categories.append("153.hobby")
-            elif logical_rel.startswith(_fid_rel("154friends", fallback="100.vault/150.occupation/154.friends")):
+            elif logical_rel.startswith(_fid_rel("154friends", fallback="100.Atlas/150.Practice/154.Peers")):
                 categories.append("154.friends")
-            elif logical_rel.startswith(_fid_rel("uvy16edfn5", fallback="300.areas/320.domains")):
+            elif logical_rel.startswith(_fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge")):
                 if any(k in stem for k in ("vocal", "fashion")):
                     categories.append("153.hobby")
                 elif "game" in stem or "/323.game/" in f"/{logical_rel}/":
@@ -2772,7 +2772,7 @@ def scan_vault_folders_and_files() -> tuple[dict[str, dict[str, Any]], dict[str,
     if _accel is not None and hasattr(_accel, "scan_llm_wiki_vault_batch"):
         try:
             top_dom_args = [(t[0], t[1], t[2]) for t in TOP_DOMAINS]
-            raw_dom_args = [_fid_rel("7axvmt6wzn", fallback="000.inbox"), *MOVE_TO_RAW_DOMAINS, *COPY_TO_RAW_DOMAINS, _fid_rel("q0xak1fez2", fallback="900.maintenance")]
+            raw_dom_args = [_fid_rel("7axvmt6wzn", fallback="000.Inbox"), *MOVE_TO_RAW_DOMAINS, *COPY_TO_RAW_DOMAINS, _fid_rel("q0xak1fez2", fallback="900.maintenance")]
             batch = _accel.scan_llm_wiki_vault_batch(
                 str(VAULT),
                 top_dom_args,
@@ -2966,7 +2966,7 @@ def _scan_vault_folders_and_files_py_fallback(
                 md_files_map[meta["rel_path"]] = meta
 
         # For domains whose content/crawled .md files live in 941.raw/<top_folder>, merge them back into logical folders
-        if top_folder in (_fid_rel("7axvmt6wzn", fallback="000.inbox"), *MOVE_TO_RAW_DOMAINS, *COPY_TO_RAW_DOMAINS, _fid_rel("q0xak1fez2", fallback="900.maintenance")):
+        if top_folder in (_fid_rel("7axvmt6wzn", fallback="000.Inbox"), *MOVE_TO_RAW_DOMAINS, *COPY_TO_RAW_DOMAINS, _fid_rel("q0xak1fez2", fallback="900.maintenance")):
             raw_top = RAW_DIR / top_folder
             if raw_top.exists():
                 for r_dp, r_dirs, r_files in os.walk(raw_top):
@@ -3309,17 +3309,26 @@ def _match_sub_wiki_spec(rel_path: str, domain_slug: str) -> str:
     """Maps a vault relative path to its SUB_WIKI_SPECS sub_slug."""
     # [[940.llm-wiki]] - LLM 위키
     raw_prefix = (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + "/")
-    if rel_path.startswith(raw_prefix):
+    if rel_path.lower().startswith(raw_prefix.lower()):
         rel_path = rel_path[len(raw_prefix):]
     if rel_path.startswith(".agents") or rel_path.startswith("-ㅤㅤ") or "/" not in rel_path:
         return "920-prompt"
-    # Check specific prefixes (longest prefix match first)
-    candidates = [s for s in SUB_WIKI_SPECS if s[3] == domain_slug]
-    best_slug = candidates[0][0] if candidates else domain_slug
+    _legacy_slug_map = {
+        "100-vault": "100-atlas",
+        "200-plan": "200-docket",
+        "300-areas": "300-field",
+        "400-resource": "400-archive",
+    }
+    canon_slug = _legacy_slug_map.get(domain_slug, domain_slug)
+    # Check specific prefixes (longest prefix match first, case-insensitive)
+    candidates = [s for s in SUB_WIKI_SPECS if s[3] == canon_slug]
+    best_slug = candidates[0][0] if candidates else canon_slug
     best_len = -1
+    rel_low = rel_path.lower()
     for sub_slug, _fid, _wsf, _dslug, prefixes, _tko, _desc in candidates:
         for pfx in prefixes:
-            if rel_path == pfx or rel_path.startswith(pfx + "/"):
+            pfx_low = pfx.lower()
+            if rel_low == pfx_low or rel_low.startswith(pfx_low + "/"):
                 if len(pfx) > best_len:
                     best_len = len(pfx)
                     best_slug = sub_slug
@@ -3354,7 +3363,7 @@ def compile_lint_report(
         if m.get("in_degree", 0) == 0
         and m.get("out_degree", 0) == 0
         and m.get("type") not in ("folder", "mistake", "log", "raw")
-        and m["top_domain"] in (_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("q0xak1fez2", fallback="900.maintenance"))
+        and m["top_domain"] in (_fid_rel("dttqnjmvhe", fallback="100.Atlas"), _fid_rel("sybellfmak", fallback="300.Field"), _fid_rel("q0xak1fez2", fallback="900.maintenance"))
         # [[948.mistake]] - AI 실수 기록 (mistake)
         and "/948.mistake/" not in m["rel_path"]
         # [[932.tasks]] - 작업 계획서 (tasks)
@@ -3722,8 +3731,8 @@ def compile_disagreements_report(
         "",
         "| 충돌 영역 | 승리 계층 (우선순위 1위 ➔ 하위) | 근거 규칙 / 스킬 아웃링크 |",
         "|:---|:---|:---|",
-        "| **프로젝트·일정·산출물 요구사항** | **최신 회의록·전사(STT) > 최신 공지 > 최신 스펙 문서 > 초기 계획서** | [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.name.folder.400.resource\\|,.ruskill.name.folder.400.resource]] |",
-        "| **볼트 규칙 및 메타데이터** | **`921-700.ruskill` (SSOT) > 루트 `AGENTS.md` / `GEMINI.md` > 개별 스킬(`921`) > 구 아카이브(`410`)** | [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.name.folder.900.maintenance\\|,.ruskill.name.folder.900.maintenance]] |",
+        "| **프로젝트·일정·산출물 요구사항** | **최신 회의록·전사(STT) > 최신 공지 > 최신 스펙 문서 > 초기 계획서** | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.400.Archive\\|,.ruskill.name.folder.400.Archive]] |",
+        "| **볼트 규칙 및 메타데이터** | **`921-800.ruskill` (SSOT) > 루트 `AGENTS.md` / `GEMINI.md` > 개별 스킬(`921`) > 구 아카이브(`410`)** | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.900.maintenance\\|,.ruskill.name.folder.900.maintenance]] |",
         "| **LLM-Wiki Raw 수집 방식** | **비경유 가상 MD화 매니페스트(`941.raw`) > 원본 물리 복사/이동 (전면 금지)** | [[900.maintenance/940.llm-wiki/941.raw/941.raw\\|941.raw]] |",
         "| **코드/볼트 검색 도구** | **`twiki` / `tgrep` / `hsearch` / `tskeleton` / `tslice` (1순위) > 무분별한 전 트리 `grep` / 통째 `Read`** | [[900.maintenance/940.llm-wiki/942.wiki/942-100.overview/,.wiki.schema.conventions\\|,.wiki.schema.conventions]] |",
         "| **웹 브라우저 자동화** | **BrowserOS neo MCP (`127.0.0.1:9210`) > 헤드리스 Playwright 단독 기동 (금지)** | [[900.maintenance/940.llm-wiki/948.mistake/,.memory.rule.browser.browseros-neo-default\\|,.memory.rule.browser.browseros-neo-default]] |",
@@ -3733,12 +3742,12 @@ def compile_disagreements_report(
         "| 구 주장 / 폐기 경로 (`CONTRADICTED / SUPERSEDED`) | 현행 정본 (`ACTIVE SSOT`) | 상태 |",
         "|:---|:---|:---|",
         "| `raw/` 폴더에 원본 PDF·이미지·노트 물리 복붙 | 원본은 제자리 보존 + [[900.maintenance/940.llm-wiki/941.raw/941.raw\\|941.raw]]에 가상 MD 매니페스트 기록 | `SUPERSEDED` |",
-        "| `921-700.ruskill` 폴더 내 규칙 분산 저장 | [[900.maintenance/920.prompt/921.skill/921-700.ruskill/921-700.ruskill\\|921-700.ruskill]] 단일 평탄 SSOT | `SUPERSEDED` |",
+        "| `921-800.ruskill` 폴더 내 규칙 분산 저장 | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/921-800.ruskill\\|921-800.ruskill]] 단일 평탄 SSOT | `SUPERSEDED` |",
         "| `948.mistake` / `922.memory` 로컬 CLI 자동 싱크 | [[900.maintenance/940.llm-wiki/948.mistake/948.mistake\\|948.mistake]] + `LLM_WIKI_SYNC_FORBIDDEN = True` | `SUPERSEDED` |",
         "| `915.code-harness` 레거시 코드 폴더 | [[900.maintenance/910.codey/915.code-harness/915.code-harness\\|915.code-harness]] + `912.vein/912-001.py` | `SUPERSEDED` |",
         "| `/scout-on` 데몬 및 Herdr `grok` CLI 탭 | `/loop` ([[900.maintenance/910.codey/911.test/911.test\\|911.test]] 7-Layer Gate) 및 Grok Bot 앱 | `SUPERSEDED` |",
         "| 레거시 `category:` 단일 분류 혼용 | PMEST v2 `personality:` + 도메인 태그 단일 표준 | `SUPERSEDED` |",
-        "| 구 `hobby/game`·`category: 153.hobby` 게임 분리 | `game`은 공략·가이드·데이터 구분 없이 전수 `personality: [\"arts\", \"game\"]` (`tags: arts/game`) 일원화 (실천 취미는 `hobby/*`), 제출 정본은 `400.resource/480.outbox` | `SUPERSEDED` |",
+        "| 구 `hobby/game`·`category: 153.hobby` 게임 분리 | `game`은 공략·가이드·데이터 구분 없이 전수 `personality: [\"arts\", \"game\"]` (`tags: arts/game`) 일원화 (실천 취미는 `hobby/*`), 제출 정본은 `400.Archive/480.Publish` | `SUPERSEDED` |",
         "",
         "### 4. 동명·유사 개념 다중 노트 감지 (`Extend, Don't Create` 점검 대상)",
         "",
@@ -3822,7 +3831,7 @@ def compile_decisions_report(
         "| `ADR-03` | `2026-11-09` | **72% 판단·탐색 토큰의 로컬 오프로딩**: 로컬 `MiniCPM5-2B`(Q4_K_M, ~132 tok/s) + `Harrier-OSS-v1-0.6B` + `OpenDecider-small` 1순위 실행 | 모든 탐색·분류·요약을 클라우드 대형 LLM과 전 트리 `grep`/`Read`로 처리 | `twiki` · `tgrep` · `hsearch` · `hsolve` |",
         "| `ADR-04` | `2026-11-09` | **결정론적 코드 린트 및 3단계 승격 게이트**: `911.test`(FAIL➔PASS, 7-Layer 정적분석) ➔ `912-001.py` ➔ `921-000.cskill` | LLM의 추측에 의존한 링크/코드 검수 또는 `912-001.py` 무검증 직접 수정 | `tcheck` · [[900.maintenance/910.codey/911.test/911.test\\|911.test]] |",
         "| `ADR-05` | `2026-10-26` | **코드 하네스 기반 노트 생성 강제**: `gen_vault_note_from_title()` 사용 및 `.note` 접미사 금지, `file_id` 레지스트리 즉시 등록 | 에이전트의 수동 YAML 문자열 조립 및 임의 파일명 생성 | `,.code-harness.yaml.py` · `,.py.audit.ruskill-and-py-tools.py` |",
-        "| `ADR-06` | `2026-10-19` | **작업 원본(`410.documents`) 보존 및 최종 제출 정본(`481.deliverables`) 분리** | 원본 작업 자료 직접 덮어쓰기 또는 버전 혼재 | [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.name.folder.400.resource\\|,.ruskill.name.folder.400.resource]] |",
+        "| `ADR-06` | `2026-10-19` | **작업 원본(`410.documents`) 보존 및 최종 제출 정본(`481.deliverables`) 분리** | 원본 작업 자료 직접 덮어쓰기 또는 버전 혼재 | [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.name.folder.400.Archive\\|,.ruskill.name.folder.400.Archive]] |",
         "| `ADR-07` | `2026-11-07` | **Herdr 멀티 CLI 단일 종류 배정 원칙**: 핵심 판단/코딩=Leader·Builder(Argon 4), 조사/병렬=Worker·Drone(Flash 3.8), 단순 기계=Minion·Peon(Cursor) | 일하는(`working`) 패널에 프롬프트 주입(`alt+m steer` 가로채기) 또는 이종 패널 혼합 쪼개기 | `,.py.herdr.harness.py status` |",
         "| `ADR-08` | `2026-10-12` | **PowerShell 파일 쓰기 전면 금지 & Python UTF-8 강제**: 모든 파일 쓰기는 Python `encoding='utf-8', newline='\\n'` 또는 전용 도구만 허용 | `Set-Content`, `Out-File`, `WriteAllText` 사용 (한글 인코딩 파괴 위험) | `,.py.gemini.hook.shell-guard.py` · `,.py.gemini.hook.write-guard.py` |",
         "",
@@ -4165,7 +4174,7 @@ def _compile_axis_201_personality(
         "### 1. 개요 — 볼트 PMEST v2 `personality` (상위 `,` · 하위 `,` 개성) 총괄 위키",
         "",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-201.personality/942-201.personality|942-201.personality]] ([[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-200.entities|942-200.entities]])",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.personality|,.ruskill.yaml.vault.prop.personality]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.personality|,.ruskill.yaml.vault.prop.personality]]",
         f"- **고유 `personality` 수**: `{len(sorted_pers)}`개 (상위 `,` `{len(sorted_l1)}`개 · 하위 `,` `{len(sorted_l2)}`개)",
         "",
         "### 2. 상위 개성 (`,상위P` / L1 Personality) 전용 위키 허브 목록",
@@ -4214,7 +4223,7 @@ def _compile_axis_201_personality(
         index_stem=",.wiki.personality.index",
         index_fid="wikiper000",
         title_ko="볼트 PMEST v2 개성 (상위 `,` & 하위 `,` personality) 온톨로지 축",
-        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.personality|,.ruskill.yaml.vault.prop.personality]]",
+        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.personality|,.ruskill.yaml.vault.prop.personality]]",
         total_unique=len(sorted_pers),
         total_docs=sum(len(v) for _, v in sorted_pers),
         child_pages=child_pages,
@@ -4337,7 +4346,7 @@ def _compile_axis_202_space(
             "### 1. 개요 — 볼트 `space` (장소·국가·기관·기업·플랫폼) 총괄 위키",
             "",
             "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-202.space/942-202.space|942-202.space]] ([[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-200.entities|942-200.entities]])",
-            "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.space|,.ruskill.yaml.vault.prop.space]]",
+            "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.space|,.ruskill.yaml.vault.prop.space]]",
             f"- **감지된 고유 `space` 수**: `{len(sorted_spaces)}`개 / **소속 문서 연인원**: `{sum(len(v) for _, v in sorted_spaces)}`건",
             "",
             "### 2. 주요 `space` 전용 위키 허브 및 PMEST v2 속성 요약",
@@ -4363,7 +4372,7 @@ def _compile_axis_202_space(
         index_stem=",.wiki.space.index",
         index_fid="wikispc000",
         title_ko="볼트 YAML space (~장소·국가·기관·플랫폼) 온톨로지 축",
-        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.space|,.ruskill.yaml.vault.prop.space]]",
+        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.space|,.ruskill.yaml.vault.prop.space]]",
         total_unique=len(sorted_spaces),
         total_docs=sum(len(v) for _, v in sorted_spaces),
         child_pages=sub_space_pages,
@@ -4488,7 +4497,7 @@ def _compile_axis_203_target(
         "### 1. 개요 — 볼트 PMEST v2 고유 대상(`{target}`) 총괄 위키",
         "",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-203.target/942-203.target|942-203.target]] ([[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-200.entities|942-200.entities]])",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.target|,.ruskill.yaml.vault.prop.target]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.target|,.ruskill.yaml.vault.prop.target]]",
         f"- **고유 대상(`target`) 수**: `{len(sorted_targets)}`개 / **연결 문서 연인원**: `{sum(len(v) for _, v in sorted_targets)}`건",
         "",
         "### 2. 고유 대상 (`{대상}` / `Target`) 전용 위키 허브 목록",
@@ -4514,7 +4523,7 @@ def _compile_axis_203_target(
         index_stem=",.wiki.target.index",
         index_fid="wikitgt000",
         title_ko="볼트 PMEST v2 고유 대상 (`{대상}` / `target:`) 온톨로지 축",
-        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.target|,.ruskill.yaml.vault.prop.target]]",
+        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.target|,.ruskill.yaml.vault.prop.target]]",
         total_unique=len(sorted_targets),
         total_docs=sum(len(v) for _, v in sorted_targets),
         child_pages=child_pages,
@@ -4552,15 +4561,15 @@ def _compile_axis_204_matter(
 
         cat_str = (m.get("category") or "").lower()
         rel_str = m.get("logical_rel_path", "")
-        if any(k in cat_str for k in ("111.", "112.", "113.", "114.")) or rel_str.startswith(_fid_rel("j3q7hmbg0h", fallback="100.vault/110.science")):
+        if any(k in cat_str for k in ("111.", "112.", "113.", "114.")) or rel_str.startswith(_fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science")):
             cluster_groups["science"].append(m)
-        elif any(k in cat_str for k in ("121.", "122.", "123.", "124.")) or rel_str.startswith(_fid_rel("7g9xxo9itw", fallback="100.vault/120.humanity")):
+        elif any(k in cat_str for k in ("121.", "122.", "123.", "124.")) or rel_str.startswith(_fid_rel("7g9xxo9itw", fallback="100.Atlas/120.Humanities")):
             cluster_groups["humanity-arts"].append(m)
         elif "projects" in " ".join(m.get("domain_tags") or []) or "310.projects" in rel_str or "481.deliverables" in rel_str:
             cluster_groups["projects"].append(m)
-        elif any(k in cat_str for k in ("151", "152", "153", "154")) or rel_str.startswith(((_fid_rel("dttqnjmvhe", fallback="100.vault") + "/150."), (_fid_rel("sybellfmak", fallback="300.areas") + "/320."))):
+        elif any(k in cat_str for k in ("151", "152", "153", "154")) or rel_str.startswith(((_fid_rel("dttqnjmvhe", fallback="100.Atlas") + "/150."), (_fid_rel("sybellfmak", fallback="300.Field") + "/320."))):
             cluster_groups["occupation-hobby"].append(m)
-        elif rel_str.startswith(_fid_rel("mtaxz5crmo", fallback="200.plan")):
+        elif rel_str.startswith(_fid_rel("mtaxz5crmo", fallback="200.Docket")):
             cluster_groups["plan-routine"].append(m)
         else:
             cluster_groups["maintenance-cli"].append(m)
@@ -4573,7 +4582,7 @@ def _compile_axis_204_matter(
         ("humanity-arts", "wikimatc02", "120.humanity 인문·예술·서사·세계관 Matter 주제 사전"),
         ("occupation-hobby", "wikimatc03", "150.occupation & 320.domains 전문·취미·실천 Matter 주제 사전"),
         ("projects", "wikimatc04", "310.projects & 410.documents 프로젝트·산출물 Matter 주제 사전"),
-        ("plan-routine", "wikimatc05", "200.plan 루틴·작업지·타임라인 Matter 주제 사전"),
+        ("plan-routine", "wikimatc05", "200.Docket 루틴·작업지·타임라인 Matter 주제 사전"),
         ("maintenance-cli", "wikimatc06", "900.maintenance & 기타 도메인 Matter 주제 사전"),
     )
 
@@ -4724,7 +4733,7 @@ def _compile_axis_204_matter(
         "### 1. 개요 — 볼트 `matter` (핵심 주제어·대상·단일개념) 총괄 위키",
         "",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-204.matter/942-204.matter|942-204.matter]] ([[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-200.entities|942-200.entities]])",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.matter|,.ruskill.yaml.vault.prop.matter]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.matter|,.ruskill.yaml.vault.prop.matter]]",
         f"- **감지된 정제 `matter` 주제어 수**: `{len(sorted_mats)}`개 / **연결 문서 수**: `{sum(len(v) for _, v in sorted_mats)}`건",
         "",
         "### 2. 6대 도메인 클러스터 사전 허브",
@@ -4762,7 +4771,7 @@ def _compile_axis_204_matter(
         index_stem=",.wiki.matter.index",
         index_fid="wikimat000",
         title_ko="볼트 YAML matter (;물질·단일원자개념·핵심대상) 온톨로지 축",
-        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.matter|,.ruskill.yaml.vault.prop.matter]]",
+        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.matter|,.ruskill.yaml.vault.prop.matter]]",
         total_unique=len(sorted_mats),
         total_docs=sum(len(v) for _, v in sorted_mats),
         child_pages=child_pages,
@@ -4879,7 +4888,7 @@ def _compile_axis_205_energy(
         "### 1. 개요 — 볼트 `energy` (동사·작용·공정·사건) 총괄 위키",
         "",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-205.energy/942-205.energy|942-205.energy]] ([[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-200.entities|942-200.entities]])",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.energy|,.ruskill.yaml.vault.prop.energy]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.energy|,.ruskill.yaml.vault.prop.energy]]",
         f"- **감지된 고유 `energy` 수**: `{len(sorted_energies)}`개 / **작용 부여 문서 연인원**: `{sum(len(v) for _, v in sorted_energies)}`건",
         "",
         "### 2. 주요 `energy` 전용 위키 허브 및 PMEST v2 속성 요약",
@@ -4904,7 +4913,7 @@ def _compile_axis_205_energy(
         index_stem=",.wiki.energy.index",
         index_fid="wikienr000",
         title_ko="볼트 YAML energy (!동사·작용·공정·사건) 온톨로지 축",
-        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.energy|,.ruskill.yaml.vault.prop.energy]]",
+        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.energy|,.ruskill.yaml.vault.prop.energy]]",
         total_unique=len(sorted_energies),
         total_docs=sum(len(v) for _, v in sorted_energies),
         child_pages=child_pages,
@@ -5170,7 +5179,7 @@ def _compile_axis_207_concepts_and_types(
         "### 1. 개요 — 볼트 `type` (단일 역할·스키마 객체) 총괄 위키",
         "",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-207.concepts/942-207.concepts|942-207.concepts]] ([[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-200.entities|942-200.entities]])",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.type|,.ruskill.yaml.vault.prop.type]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.type|,.ruskill.yaml.vault.prop.type]]",
         f"- **감지된 고유 `type` 객체 수**: `{len(sorted_types)}`개 / **연결 문서 연인원**: `{sum(len(v) for _, v in sorted_types)}`건",
         "",
         "### 2. 단일 역할 `type` 객체 전용 위키 허브 목록",
@@ -5195,7 +5204,7 @@ def _compile_axis_207_concepts_and_types(
         index_stem=",.wiki.type.index",
         index_fid="wikityp000",
         title_ko="볼트 단일 역할 type 및 @방법론/정보성종류 온톨로지 축",
-        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.type|,.ruskill.yaml.vault.prop.type]]",
+        ssot_rule="[[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.type|,.ruskill.yaml.vault.prop.type]]",
         total_unique=len(sorted_types) + len(sorted_methods),
         total_docs=sum(len(v) for _, v in sorted_types),
         child_pages=child_pages,
@@ -5272,7 +5281,7 @@ def compile_entities_and_concepts(
 
     # Evacuate stale files in active subfolders
     written_tail_set = {
-        # [[942-200.entities]] - 200.plan 루틴·일정·타임라인 아웃링크 위키 (plan)
+        # [[942-200.entities]] - 200.Docket 루틴·일정·타임라인 아웃링크 위키 (plan)
         w.split("942-200.entities/", 1)[-1] if "942-200.entities/" in w else w
         for w in written
     }
@@ -5365,16 +5374,16 @@ def compile_entities_and_concepts(
         "---",
         "### 1. 개요 — 볼트 PMEST v2 6대 온톨로지(`personality` · `space` · `target` · `matter` · `energy` · `concepts/type`) 통합 아키텍처",
         "",
-        "볼트의 모든 문서는 PMEST v2 단일 기호 패싯 파일명 문법(`,{상위P},{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][@{방법론}].{역할type}.md`)에 의해 정의됩니다 (SSOT: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.name|,.ruskill.yaml.vault.name]]).",
+        "볼트의 모든 문서는 PMEST v2 단일 기호 패싯 파일명 문법(`,{상위P},{하위P}[{대상}][~{공간}][;{물질}][!{에너지}][@{방법론}].{역할type}.md`)에 의해 정의됩니다 (SSOT: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.name|,.ruskill.yaml.vault.name]]).",
         "",
         "| 축 번호 | 온톨로지 하위 폴더 | 총괄 인덱스 위키 | 파일명 슬롯 / YAML 키 | 고유 항목 수 | 핵심 역할 (SSOT) |",
         "|:---:|:---|:---|:---|---:|:---|",
-        f"| **201** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-201.personality/942-201.personality\\|942-201.personality]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-201.personality/,.wiki.personality.index\\|,.wiki.personality.index]] | `,상위P,하위P` / `personality:` | **{len(st201['sorted_pers'])}** | 상위 `,` 및 하위 `,` 개성 도메인 허브 ([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.personality\\|prop.personality]]) |",
-        f"| **202** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-202.space/942-202.space\\|942-202.space]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-202.space/,.wiki.space.index\\|,.wiki.space.index]] | `~{{space}}` / `space:` · `space/*` | **{len(st202['sorted_spaces'])}** | 장소·국가·소속사·조직·기관·기업·플랫폼 직교 허브 ([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.space\\|prop.space]]) |",
-        f"| **203** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-203.target/942-203.target\\|942-203.target]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-203.target/,.wiki.target.index\\|,.wiki.target.index]] | `{{target}}` / `target:` · `target/*` | **{len(st203['sorted_targets'])}** | 고유 대상(인물·크리에이터·캐릭터·창작물 IP) 전용 허브 ([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.target\\|prop.target]]) |",
-        f"| **204** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-204.matter/942-204.matter\\|942-204.matter]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-204.matter/,.wiki.matter.index\\|,.wiki.matter.index]] | `;{{matter}}` / `matter:` · `matter/*` | **{len(st204['sorted_mats'])}** | 노트가 다루는 단일 원자 개념·핵심 대상(What) 사전 ([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.matter\\|prop.matter]]) |",
-        f"| **205** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-205.energy/942-205.energy\\|942-205.energy]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-205.energy/,.wiki.energy.index\\|,.wiki.energy.index]] | `!{{energy}}` / `energy:` · `energy/*` | **{len(st205['sorted_energies'])}** | 주제가 수행하는 동사·작용·공정·처리·사건 허브 ([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.energy\\|prop.energy]]) |",
-        f"| **207** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-207.concepts/942-207.concepts\\|942-207.concepts]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-207.concepts/,.wiki.type.index\\|,.wiki.type.index]] | `.@` / `type:` & `method:` | **{len(st207['sorted_types']) + len(st207.get('sorted_methods', []))}** | 단일 역할 `type:` 스키마 및 `@방법론/정보성종류` ([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.yaml.vault.prop.type\\|prop.type]]) |",
+        f"| **201** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-201.personality/942-201.personality\\|942-201.personality]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-201.personality/,.wiki.personality.index\\|,.wiki.personality.index]] | `,상위P,하위P` / `personality:` | **{len(st201['sorted_pers'])}** | 상위 `,` 및 하위 `,` 개성 도메인 허브 ([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.personality\\|prop.personality]]) |",
+        f"| **202** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-202.space/942-202.space\\|942-202.space]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-202.space/,.wiki.space.index\\|,.wiki.space.index]] | `~{{space}}` / `space:` · `space/*` | **{len(st202['sorted_spaces'])}** | 장소·국가·소속사·조직·기관·기업·플랫폼 직교 허브 ([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.space\\|prop.space]]) |",
+        f"| **203** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-203.target/942-203.target\\|942-203.target]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-203.target/,.wiki.target.index\\|,.wiki.target.index]] | `{{target}}` / `target:` · `target/*` | **{len(st203['sorted_targets'])}** | 고유 대상(인물·크리에이터·캐릭터·창작물 IP) 전용 허브 ([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.target\\|prop.target]]) |",
+        f"| **204** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-204.matter/942-204.matter\\|942-204.matter]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-204.matter/,.wiki.matter.index\\|,.wiki.matter.index]] | `;{{matter}}` / `matter:` · `matter/*` | **{len(st204['sorted_mats'])}** | 노트가 다루는 단일 원자 개념·핵심 대상(What) 사전 ([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.matter\\|prop.matter]]) |",
+        f"| **205** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-205.energy/942-205.energy\\|942-205.energy]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-205.energy/,.wiki.energy.index\\|,.wiki.energy.index]] | `!{{energy}}` / `energy:` · `energy/*` | **{len(st205['sorted_energies'])}** | 주제가 수행하는 동사·작용·공정·처리·사건 허브 ([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.energy\\|prop.energy]]) |",
+        f"| **207** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-207.concepts/942-207.concepts\\|942-207.concepts]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-207.concepts/,.wiki.type.index\\|,.wiki.type.index]] | `.@` / `type:` & `method:` | **{len(st207['sorted_types']) + len(st207.get('sorted_methods', []))}** | 단일 역할 `type:` 스키마 및 `@방법론/정보성종류` ([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.yaml.vault.prop.type\\|prop.type]]) |",
         "| **208** | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-208.code-ontology/942-208.code-ontology\\|942-208.code-ontology]] | [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/942-208.code-ontology/,.wiki.code-ontology.index\\|,.wiki.code-ontology.index]] | `@spec-list` 7축 | **7축** | 하이브리드 코드 7대 온톨로지(`plane`·`archetype`·`mechanics`·`resource`·`binding`·`effect`·`contract`) |",
         "",
         "### 2. `Personality (L1) × Type` 교차 매트릭스",
@@ -5551,7 +5560,7 @@ def compile_sources_wiki(
         "---",
         "### 1. 개요 — `942-300.sources` (노트 내 `sources` · `출처` 헤딩 추출 정제 위키 폴더)",
         "",
-        "볼트 마크다운 노트의 **`### N. sources` / `## 출처` / `### N. 출처` 헤딩**([[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.format.link|,.ruskill.format.link]] §3.3)에 기록된 출처 링크와 원천 자료 목록을 도메인별로 수집·정제한 위키 허브입니다.",
+        "볼트 마크다운 노트의 **`### N. sources` / `## 출처` / `### N. 출처` 헤딩**([[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.format.link|,.ruskill.format.link]] §3.3)에 기록된 출처 링크와 원천 자료 목록을 도메인별로 수집·정제한 위키 허브입니다.",
         "",
         f"- **출처 헤딩 보유 노트 수**: `{len(notes_with_sources)}`개",
         f"- **추출된 총 출처 항목 수**: `{total_source_bullets}`건",
@@ -5653,7 +5662,7 @@ def compile_sources_wiki(
         "",
         f"- **갱신 시각**: `{ts} KST`",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-300.sources/942-300.sources|942-300.sources]]",
-        "- **기반 규격**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.format.link|,.ruskill.format.link]] §3.3 (`### N. sources` / `출처` 헤딩)",
+        "- **기반 규격**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.format.link|,.ruskill.format.link]] §3.3 (`### N. sources` / `출처` 헤딩)",
         f"- **출처 보유 노트 수**: `{len(notes_with_sources)}`개 / **추출된 출처 항목 수**: `{total_source_bullets}`건",
         "",
         "### 2. 도메인별 출처(`sources` / `출처`) 위키 카탈로그",
@@ -5819,8 +5828,8 @@ def compile_queries_wiki(
             "### 2. Raw 데이터 질문·소스 정제 답변 (Refined Synthesis)",
             "",
             "1. **`941.raw` 하이브리드 이관·복붙 아키텍처**:",
-            "   - `400.resource`와 `400.resource/480.outbox`는 원본을 원래 폴더에 보존하면서 `941.raw/`로 자동 복붙·MD화합니다.",
-            "   - `000.inbox`, `100.vault`, `200.plan`, `300.areas`는 폴더 속 콘텐츠 파일을 모두 비워 `941.raw/`로 이관하며, `100.vault`·`200.plan`·`300.areas`의 각 폴더에는 `,.map.<폴더명>.md`와 `,.base.<폴더명>.base`를 자동 생성해 실제 파일 리스트와 Base 뷰를 제공합니다.",
+            "   - `400.Archive`와 `400.Archive/480.Publish`는 원본을 원래 폴더에 보존하면서 `941.raw/`로 자동 복붙·MD화합니다.",
+            "   - `000.Inbox`, `100.Atlas`, `200.Docket`, `300.Field`는 폴더 속 콘텐츠 파일을 모두 비워 `941.raw/`로 이관하며, `100.Atlas`·`200.Docket`·`300.Field`의 각 폴더에는 `,.map.<폴더명>.md`와 `,.base.<폴더명>.base`를 자동 생성해 실제 파일 리스트와 Base 뷰를 제공합니다.",
             "2. **`942.wiki` 4대 번호 폴더(`942-100` ~ `942-400`) 구조 (`queries` 삭제 ➔ `942-400.refinery` 통합)**:",
             "   - `942-100.overview/`: 마스터 인덱스, 폴더 구조, 아웃링크 그래프, 린트, 교차 합성, 상충 지식, 의사결정 원장",
             "   - `942-200.entities/`: 볼트 SPME 7대 온톨로지(`category`·`space`·`personality`·`matter`·`energy`·`tags`·`type`) 기반 엔티티·개념 위키 허브",
@@ -5830,7 +5839,7 @@ def compile_queries_wiki(
             "",
             "### 3. 정제에 사용된 원천 소스 및 위키 아웃링크 근거 (Refined Raw & Wiki Sources)",
             "",
-            "- [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.structure.llm-wiki.queries|,.ruskill.structure.llm-wiki.queries]]",
+            "- [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.structure.llm-wiki.queries|,.ruskill.structure.llm-wiki.queries]]",
             "- [[900.maintenance/940.llm-wiki/942.wiki/942-100.overview/,.wiki.index|,.wiki.index]]",
             "- [[900.maintenance/940.llm-wiki/942.wiki/942-200.entities/,.wiki.entity.space-index|,.wiki.entity.space-index]]",
             "- [[900.maintenance/940.llm-wiki/942.wiki/942-300.sources/,.wiki.sources.index|,.wiki.sources.index]]",
@@ -5884,7 +5893,7 @@ def compile_queries_wiki(
         "",
         f"- **갱신 시각**: `{ts} KST`",
         "- **상위 폴더**: [[900.maintenance/940.llm-wiki/942.wiki/942-400.refinery/942-400.refinery|942-400.refinery]]",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.structure.llm-wiki.queries|,.ruskill.structure.llm-wiki.queries]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.structure.llm-wiki.queries|,.ruskill.structure.llm-wiki.queries]]",
         f"- **정제된 질문·소스 합성 노트 수**: `{len(q_entries)}`개",
         "",
         "### 2. 정제된 질문·소스(`942-400.refinery`) 아웃링크 카탈로그",
@@ -6218,7 +6227,7 @@ def compile_wiki_and_rag(
         f"- **총 관리 폴더 수**: `{len(folders_map)}`개",
         f"- **총 마크다운 구조체 수**: `{len(md_files_map)}`개",
         f"- **총 아웃링크 방향성 엣지 수**: `{total_edges}`개",
-        "- **하이브리드 Raw 원칙 (`941.raw`)**: `400.resource`와 `400.resource/480.outbox`는 원본을 보존한 채 `941.raw/`로 자동 복붙·MD화하고, `000.inbox`·`100.vault`·`200.plan`·`300.areas`는 폴더 속 콘텐츠 파일을 비워 `941.raw/`로 이관하며 `100`~`300` 각 폴더에 `,.map.<폴더명>.md`와 `,.base.<폴더명>.base`를 자동 생성합니다.",
+        "- **하이브리드 Raw 원칙 (`941.raw`)**: `400.Archive`와 `400.Archive/480.Publish`는 원본을 보존한 채 `941.raw/`로 자동 복붙·MD화하고, `000.Inbox`·`100.Atlas`·`200.Docket`·`300.Field`는 폴더 속 콘텐츠 파일을 비워 `941.raw/`로 이관하며 `100`~`300` 각 폴더에 `,.map.<폴더명>.md`와 `,.base.<폴더명>.base`를 자동 생성합니다.",
         "- **토큰 낭비 방지**: [[900.maintenance/940.llm-wiki/940.llm-wiki|940.llm-wiki]]는 CLI 로컬 메모리와 절대 동기화하지 않으며(`LLM_WIKI_SYNC_FORBIDDEN = True`), RAG/LanceDB/SQLite로만 조회합니다.",
         "",
         "### 2. `942.wiki` 4대 번호 위키 폴더 (`942-100` ~ `942-400`) 및 총괄 컨트롤 타워",
@@ -6422,8 +6431,8 @@ def compile_wiki_and_rag(
         "### 1. 개요 — 오픈소스 강화형 5단계 LLM-Wiki Compiler 규칙 및 아키텍처",
         "",
         "1. **Stage 1 — 하이브리드 Raw 이관·복붙 및 `100`~`300` 맵/Base 생성 (`ingest` → [[900.maintenance/940.llm-wiki/941.raw/941.raw|941.raw]])**:",
-        "   - `400.resource`와 `400.resource/480.outbox`는 원본을 보존한 채 `941.raw/`로 자동 복붙·MD화합니다.",
-        "   - `000.inbox`, `100.vault`, `200.plan`, `300.areas`는 폴더 속 콘텐츠 파일을 모두 비워 `941.raw/`로 이관하며, `100`~`300` 각 폴더에 `,.map.<폴더명>.md`와 `,.base.<폴더명>.base`를 생성해 실제 파일 리스트와 Base 테이블/카드 뷰를 제공합니다.",
+        "   - `400.Archive`와 `400.Archive/480.Publish`는 원본을 보존한 채 `941.raw/`로 자동 복붙·MD화합니다.",
+        "   - `000.Inbox`, `100.Atlas`, `200.Docket`, `300.Field`는 폴더 속 콘텐츠 파일을 모두 비워 `941.raw/`로 이관하며, `100`~`300` 각 폴더에 `,.map.<폴더명>.md`와 `,.base.<폴더명>.base`를 생성해 실제 파일 리스트와 Base 테이블/카드 뷰를 제공합니다.",
         "2. **Stage 2 — `942.wiki` 4대 번호 폴더(`942-100.overview`, `942-200.entities`, `942-300.sources`, `942-400.refinery`) 컴파일 (`compile` → [[900.maintenance/940.llm-wiki/942.wiki/942.wiki|942.wiki]])**:",
         "   - `942-100.overview/`: 총괄 인덱스, 폴더 구조, 아웃링크 그래프, 린트, 교차 합성, 상충 지식, 의사결정 원장",
         "   - `942-200.entities/`: 볼트 SPME 7대 온톨로지(`category`·`space`·`personality`·`matter`·`energy`·`tags`·`type`) 기반 엔티티·개념 위키 허브",
@@ -6505,7 +6514,7 @@ def compile_wiki_and_rag(
         "",
         "- **Raw 데이터 질문·소스 정제 마스터 인덱스**: [[900.maintenance/940.llm-wiki/942.wiki/942-400.refinery/,.wiki.refinery.queries-index|,.wiki.refinery.queries-index]]",
         "- **대표 아키텍처 정제 노트**: [[900.maintenance/940.llm-wiki/942.wiki/942-400.refinery/,.wiki.refinery.query.20261109.llm-wiki-numbered-refinery-architecture|,.wiki.refinery.query.20261109.llm-wiki-numbered-refinery-architecture]]",
-        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-700.ruskill/,.ruskill.structure.llm-wiki.queries|,.ruskill.structure.llm-wiki.queries]]",
+        "- **규칙 SSOT**: [[900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.structure.llm-wiki.queries|,.ruskill.structure.llm-wiki.queries]]",
         "",
         "### 2. 소속 도메인 정제 폴더(`942-001` ~ `942-900`) 및 마스터 위키 목록",
         "",
@@ -6660,7 +6669,7 @@ def compile_wiki_and_rag(
             "### 3. Raw 데이터 핵심 질문 & 정제 소스 요약 (Refined Questions & Sources)",
             "",
             f"- **Q1. `{top_folder}` 도메인의 실제 Raw 데이터는 어디서 어떻게 관리되는가?**",
-            f"  - [[900.maintenance/940.llm-wiki/941.raw/,.raw.list.{slug}|,.raw.list.{slug}]] 매니페스트 및 `941.raw/{top_folder}` (`000`~`300`은 이관 + `.base`/`,.map` 뷰 제공, `400` 및 `480.outbox`는 자동 복붙)에서 관리됩니다.",
+            f"  - [[900.maintenance/940.llm-wiki/941.raw/,.raw.list.{slug}|,.raw.list.{slug}]] 매니페스트 및 `941.raw/{top_folder}` (`000`~`300`은 이관 + `.base`/`,.map` 뷰 제공, `400` 및 `480.Publish`는 자동 복붙)에서 관리됩니다.",
             f"- **Q2. `{top_folder}` 도메인에서 가장 중심성이 높은 핵심 지식 허브와 출처(`sources`)는 무엇인가?**",
             f"  - 중심성 상위 허브는 아래 §6 테이블에 정제되어 있으며, 노트 내 `### N. sources` / `출처` 헤딩에서 추출된 `{len(dom_src_items)}`개 노트의 출처는 [[900.maintenance/940.llm-wiki/942.wiki/942-300.sources/,.wiki.sources.{slug}|,.wiki.sources.{slug}]]에서 일괄 조회할 수 있습니다.",
             "",
@@ -6838,7 +6847,7 @@ def compile_wiki_and_rag(
             w_meta["out_degree"] = len(w_meta.get("ids_outlink") or [])
             md_files_map[w_rel] = w_meta
 
-    # 10e. Generate Map & .base files for relocated domains (000.inbox, 100.vault, 200.plan, 300.areas)
+    # 10e. Generate Map & .base files for relocated domains (000.Inbox, 100.Atlas, 200.Docket, 300.Field)
     map_base_res = build_maps_and_bases_for_relocated_domains(folders_map, md_files_map)
 
     # 11. Persist SQLite Graph + FTS5 DB, External Lexical BM25 Sidecar, 스페짱 Harrier 1024d NPZ, and LanceDB
@@ -7690,7 +7699,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                         scores[i_p] += 0.16 * ah_hits
                 if w_role == "hub" and not is_maint_q and (q_ascii_toks or len(q_ko_toks) >= 2):
                     scores[i_p] -= 0.08
-            if is_maint_q and ("942-900.maintenance" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low):
+            if is_maint_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low):
                 scores[i_p] += 0.35
 
         if LANCE_DIR.exists() and q_vec is not None:
@@ -7900,7 +7909,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                 ko_th = sum(1 for kt in q_ko_toks if kt in t_low or kt in h_low or kt in p_low)
                 if ko_th > 0:
                     base_s += 14.0 * ko_th + (12.0 if ko_th >= 2 else 0.0)
-            if is_rule_q and ("921-700.ruskill" in p_low or "921-300.corskill" in p_low or "921-800.wfskill" in p_low or "942-900.maintenance" in p_low):
+            if is_rule_q and ("921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-300.corskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "942-900.maintenance" in p_low):
                 base_s *= 1.40
             rp_path = Path(rp)
             is_folder_note = bool(rp_path.parent.name and rp_path.stem == rp_path.parent.name)
@@ -7948,7 +7957,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                             adj += 0.16 * a_th
                     if (w_role == "hub" or is_fn_d) and not is_maint_q and (q_ascii_toks or len(q_ko_toks) >= 2):
                         adj -= 0.08
-                if is_rule_q and ("942-900.maintenance" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "921-300.corskill" in p_low):
+                if is_rule_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "921-300.corskill" in p_low):
                     adj += 0.35
                 dense_cands.append((adj, p_rel))
         elif LANCE_DIR.exists() and q_vec is not None:
@@ -7986,7 +7995,7 @@ def query_wiki(query: str, top: int = 8, use_reranker: bool = False, fast_lexica
                 r_val *= 0.25
             if ((meta_row and meta_row[2] == "hub") or is_fn_r) and not is_maint_q and (q_ascii_toks or len(q_ko_toks) >= 2):
                 r_val *= 0.78
-            if is_rule_q and ("942-900.maintenance" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "921-300.corskill" in p_low):
+            if is_rule_q and ("942-900.maintenance" in p_low or "921-800.ruskill" in p_low or "921-500.utrskill" in p_low or "921-400.wfskill" in p_low or "921-700.ruskill" in p_low or "921-800.wfskill" in p_low or "921-300.corskill" in p_low):
                 r_val *= 1.25
             rrf_scores[rp] = r_val
 
@@ -9542,13 +9551,13 @@ def _is_retired_pre_epoch9_taxonomy_penalty(entry: dict[str, Any]) -> bool:
     is_game_ctx = (
         stem.startswith((",arts,,game", ",arts,,device"))
         or "/323.game" in cur_rel
-        or exp_fld.startswith(_fid_rel("04wq12dbkv", fallback="300.areas/320.domains/321.media"))
+        or exp_fld.startswith(_fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/321.Media"))
     )
     if is_game_ctx and "153.hobby" in exp_cats:
         return True
     # Valid Epoch-9 ,arts,,game note already placed in 121.arts or 321.media
     if stem.startswith(",arts,,game") and ("/121.arts" in cur_rel or "/323.game" in cur_rel or "/321.media" in cur_rel) and exp_cats in (["121.arts"], []):
-        if exp_fld.startswith((_fid_rel("04wq12dbkv", fallback="300.areas/320.domains/321.media"), _fid_rel("zxg7kqaljn", fallback="100.vault/120.humanity/121.arts"))):
+        if exp_fld.startswith((_fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/321.Media"), _fid_rel("zxg7kqaljn", fallback="100.Atlas/120.Humanities/121.Arts"))):
             return True
     return False
 
@@ -9569,7 +9578,7 @@ def _load_taxonomy_feedback_ledger() -> dict[str, Any]:
             if it.get("status") == "OPEN_MISCLASSIFIED" and _is_retired_pre_epoch9_taxonomy_penalty(it):
                 it["status"] = "SUPERSEDED_EPOCH9_TAXONOMY"
                 it["reranker_penalty_multiplier"] = 1.0
-                it["resolution_note"] = "Epoch-9 SSOT: arts/game unified (no hobby/game or 153.hobby) & 400.resource/480.outbox canonical."
+                it["resolution_note"] = "Epoch-9 SSOT: arts/game unified (no hobby/game or 153.hobby) & 400.Archive/480.Publish canonical."
             sanitized_items.append(it)
         out = dict(data)
         out["items"] = sanitized_items
@@ -10146,7 +10155,7 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
     Ultra-fast (<50ms, 0 GPU VRAM, 0 cloud tokens) SQLite FTS5 + 1-hop outlink context pack
     for Carbon/Herdr CLI preflight:
       - `canonical_raw_targets`: exact `941.raw/<domain>/...` folder routes
-      - `matched_rules`: top `921-700.ruskill` SSOT rules
+      - `matched_rules`: top `921-800.ruskill` SSOT rules
       - `matched_skills`: top `921.skill` (`wfskill`/`cskill`/`taskill`/`corskill`)
       - `matched_wiki_nodes`: top `942.wiki` / vault nodes + 1-hop outlinks
       - `recent_mistakes`: matching `948.mistake` anti-blunder warnings
@@ -10222,8 +10231,8 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
                     "in_degree": int(indeg or 0),
                     "headings": (hd or "")[:180],
                 }
-                # [[921-700.ruskill]] - 규칙 스킬
-                if "/921-700.ruskill/" in rel_p:
+                # [[921-800.ruskill]] - 규칙 스킬
+                if "/921-800.ruskill/" in rel_p.lower() or "/921-700.ruskill/" in rel_p.lower():
                     if len(matched_rules) < min(top, 6):
                         matched_rules.append(item)
                 # [[921.skill]] - 스킬 프롬프트
@@ -10244,12 +10253,20 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
 
             # Resolve canonical 941.raw folder routes for domain tokens
             f_rows = cur.execute("SELECT rel_dir, top_domain FROM folders ORDER BY md_count DESC").fetchall()
+            _cp_doms = {
+                _fid_rel("dttqnjmvhe", fallback="100.Atlas").lower(),
+                _fid_rel("mtaxz5crmo", fallback="200.Docket").lower(),
+                _fid_rel("sybellfmak", fallback="300.Field").lower(),
+                _fid_rel("ibfhlxj8se", fallback="400.Archive").lower(),
+                "100.atlas", "200.docket", "300.field", "400.archive",
+                "100.vault", "200.plan", "300.areas", "400.resource",
+            }
             for rel_d, top_dom in f_rows:
-                if top_dom not in (_fid_rel("dttqnjmvhe", fallback="100.vault"), _fid_rel("mtaxz5crmo", fallback="200.plan"), _fid_rel("sybellfmak", fallback="300.areas"), _fid_rel("ibfhlxj8se", fallback="400.resource")):
-                    continue
-                if _fid_name("9dtpca1c1d", fallback="221.workpaper") in rel_d:
+                if (top_dom or "").lower() not in _cp_doms:
                     continue
                 low_d = rel_d.lower()
+                if _fid_name("9dtpca1c1d", fallback="222.Drafts").lower() in low_d or "221.workpaper" in low_d:
+                    continue
                 if not tokens or any(tk in low_d for tk in tokens):
                     # [[940.llm-wiki]] - LLM 위키
                     raw_target = f"{_fid_rel('llmwikiraw', fallback='900.maintenance/940.llm-wiki/941.raw')}/{rel_d}"
@@ -10269,9 +10286,9 @@ def build_context_pack(query: str, top: int = 8) -> dict[str, Any]:
     if not canonical_raw_targets:
         canonical_raw_targets = [
             # [[940.llm-wiki]] - LLM 위키
-            (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("dttqnjmvhe", fallback="100.vault"))),
+            (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("dttqnjmvhe", fallback="100.Atlas"))),
             # [[940.llm-wiki]] - LLM 위키
-            (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("uvy16edfn5", fallback="300.areas/320.domains"))),
+            (_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("uvy16edfn5", fallback="300.Field/320.Lounge"))),
         ]
 
     recent_mistakes: list[str] = []
@@ -10610,8 +10627,8 @@ def _call_spe_chan_rename_llm(
         "반드시 한국어 개조식 불릿 3~5줄로만 답하세요(사족·인사말 금지).\n"
         "규칙 (R-NAME-01~09): (1) 동일 폴더 형제 노트 공통 접두어(예: `term-project-earthquake-*`)를 유지해 0.1초 만에 역할이 구분되게 작명; "
         "(2) `;matter`에 `manual`/`doc`/`misc`/`info`/`summary`/`analysis`/`theme` 불투명 범용어와 `_` 금지, `-` 결합 5단어 이내; "
-        "(3) `221.workpaper`는 `out_dir` 명시로 `941.raw` 빈 스텁과 중복 `file_id` 차단; "
-        "(4) Epoch-9 분류 불변: `game` 노트는 공략·가이드·데이터 불문 전수 `personality: [\"arts\", \"game\"]` (`tags: arts/game`)로 정당하며 구 `hobby/game`·`153.hobby`·구 outbox 권고 절대 금지(`400.resource/480.outbox` 정본); "
+        "(3) `222.Drafts`는 `out_dir` 명시로 `941.raw` 빈 스텁과 중복 `file_id` 차단; "
+        "(4) Epoch-9 분류 불변: `game` 노트는 공략·가이드·데이터 불문 전수 `personality: [\"arts\", \"game\"]` (`tags: arts/game`)로 정당하며 구 `hobby/game`·`153.hobby`·구 outbox 권고 절대 금지(`400.Archive/480.Publish` 정본); "
         "(5) 리네임은 `,.py.rename.vault.py --from ... --to ...`로 `948.mistake` 불변 보호 및 YAML(`title`/`matter`/`tags`)·`registry`·맵 동시 동기화."
     )
     user_msg = (
@@ -10757,7 +10774,7 @@ def spe_chan_rename_audit(
             "rule": "R-NAME-02",
             "target": stub_rel,
             "severity": "WARN",
-            "message": "`941.raw`에 동일 이름의 빈 스텁(<800B) 존재 — `221.workpaper` 생성 시 `out_dir` 누락 잔해 여부 확인 필요",
+            "message": "`941.raw`에 동일 이름의 빈 스텁(<800B) 존재 — `222.Drafts` 생성 시 `out_dir` 누락 잔해 여부 확인 필요",
         })
 
     audit_records = [r for r in file_records if focus_file is None or r["path"].resolve() == focus_file.resolve()]
@@ -10902,7 +10919,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     sub.add_parser("feedback-ingest", help="Compile 949.logs taxonomy feedback ledger into 942-100.overview/,.wiki.feedback.taxonomy-audit.md")
     sp_ar = sub.add_parser("audit-rules", help="Audit 940.llm-wiki 7-axis completeness, zero pollution, outlinks, and registry")
     sp_ar.add_argument("--json", action="store_true", help="Output JSON report")
-    sub.add_parser("outbox", help="Classify and route solved output from 221.workpaper/<course>/output into 400.resource/480.outbox")
+    sub.add_parser("outbox", help="Classify and route solved output from 222.Drafts/<course>/output into 400.Archive/480.Publish")
 
     sp_q = sub.add_parser("query", help="Query LLM-Wiki via 스페짱 Harrier 1024d embeddings + Jina v3.5 + 1-hop outlink graph")
     sp_q.add_argument("text", help="Search query")
@@ -10964,7 +10981,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     sp_a100 = sub.add_parser(
         "audit-100vault",
-        help="Crawl ALL 100.vault filenames and compare semantic classification via 스페짱 3-stage pipeline",
+        help="Crawl ALL 100.Atlas filenames and compare semantic classification via 스페짱 3-stage pipeline",
     )
     sp_a100.add_argument("--limit", type=int, default=0, help="Optional max files to audit (0=all)")
     sp_a100.add_argument("--no-llm", action="store_true", help="Skip Stage-2 Qwen3.8-4B arbiter")
@@ -11170,9 +11187,9 @@ def test_llm_wiki_full_coverage_gate() -> None:
     assert callable(globals().get("spe_chan_rename_audit"))
     assert _match_sub_wiki_spec("AGENTS.md", "900-maintenance") == "920-prompt"
     assert _match_sub_wiki_spec(".agents/AGENTS.md", "900-maintenance") == "920-prompt"
-    assert _match_sub_wiki_spec(_fid_rel("ykivdqdm4d", fallback="100.vault/110.science/111.natural-science"), "100-vault") == "110-science"
+    assert _match_sub_wiki_spec(_fid_rel("ykivdqdm4d", fallback="100.Atlas/110.Science/111.Natural-science"), "100-atlas") == "110-science"
     # [[940.llm-wiki]] - LLM 위키
-    assert _match_sub_wiki_spec((_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("j3q7hmbg0h", fallback="100.vault/110.science") + "/a.md")), "100-vault") == "110-science"
+    assert _match_sub_wiki_spec((_fid_rel("llmwikiraw", fallback="900.maintenance/940.llm-wiki/941.raw") + ("/" + _fid_rel("j3q7hmbg0h", fallback="100.Atlas/110.Science") + "/a.md")), "100-atlas") == "110-science"
     assert "950-ui" not in [s[0] for s in SUB_WIKI_SPECS]
     assert _is_bad_test_fixture((_fid_rel("wgw68p7akm", fallback="900.maintenance/910.codey/911.test") + "/sample.bad.md"), "sample.bad.md") is True
     assert _is_bad_test_fixture((_fid_rel("8rhnifpzxq", fallback="900.maintenance/910.codey/914.data") + "/webchat-refine-rsi/snapshots/01_8ca45fbfe6.bad.md"), "01_8ca45fbfe6.bad.md") is True
@@ -11180,7 +11197,7 @@ def test_llm_wiki_full_coverage_gate() -> None:
     assert _is_retired_pre_epoch9_taxonomy_penalty({
         "stem": ",arts,,game;tit-tat-strategy-match@comparative.note",
         "expected_category": ["153.hobby"],
-        "expected_folder": _fid_rel("04wq12dbkv", fallback="300.areas/320.domains/321.media"),
+        "expected_folder": _fid_rel("04wq12dbkv", fallback="300.Field/320.Lounge/321.Media"),
         "reason": "Practical gameplay/guide notes in game spaces should use category 153.hobby (hobby/game)",
     }) is True
     assert _is_retired_pre_epoch9_taxonomy_penalty({

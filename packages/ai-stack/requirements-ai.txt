@@ -1,4 +1,4 @@
-# Obsidian LLM-Wiki Local AI Stack & 10-Layer tcheck Dependencies (v2.0.0)
+# Obsidian LLM-Wiki Local AI Stack & 10-Layer tcheck Dependencies (v3.0.0)
 # Core Hybrid Vector DB & Local Inference Glue
 lancedb>=0.17.0
 onnxruntime>=1.20.0

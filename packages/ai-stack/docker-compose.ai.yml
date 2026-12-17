@@ -1,4 +1,4 @@
-# Optional Loopback-Only Local AI Container Stack (v2.0.0 — airq 8GB VRAM Profile)
+# Optional Loopback-Only Local AI Container Stack (v3.0.0 — airq 8GB VRAM Profile)
 # Binds strictly to 127.0.0.1 so zero ports are exposed on external network interfaces.
 services:
   ollama:

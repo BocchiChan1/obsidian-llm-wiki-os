@@ -74,7 +74,7 @@ mod tests {
             .insert("abc1234567".to_string(), "target_stem".to_string());
         maps.id_to_rel.insert(
             "abc1234567".to_string(),
-            "100.vault/target_stem.md".to_string(), // R-FID-EXEMPT: test-fixture
+            "100.Atlas/target_stem.md".to_string(), // R-FID-EXEMPT: test-fixture
         );
 
         let doc = "---\ntitle: \"Sample\"\nids_outlink:\n  - \"abc1234567\"  # old_comment\n  - \"missing999\"  # fallback_stem\n  - \"orphan0000\"\n  - \"[[wikilink]]\"\n---\nBody\n";
@@ -82,7 +82,7 @@ mod tests {
         let expected = "\
 === LINKS: sample.md ===
 [ids_outlink]
-  - abc1234567 -> target_stem (100.vault/target_stem.md)
+  - abc1234567 -> target_stem (100.Atlas/target_stem.md)
   - missing999 -> fallback_stem (registry)
   - orphan0000 -> UNRESOLVED (registry)
   - \"[[wikilink]]\"
