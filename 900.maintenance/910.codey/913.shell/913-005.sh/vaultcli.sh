@@ -8,7 +8,7 @@
 # Subcommands:
 #   tcheck [args...]      Run 10-Layer test protocol gate (,.py.test.protocol-gate.py)
 #   repatch [args...]     Run non-destructive vault repatch/upgrade/rollback engine
-#   rsi [args...]         Run Personal Spe-chan RSI engine (,.py.spe-chan.personal-rsi.py)
+#   rag [args...]         Run 0-AI Outlink RAG v3 engine (,.py.rag.registry-engine.py)
 #   audit [args...]       Run 5-Layer public release auditor
 #   bootstrap [args...]   Run packages/ai-stack/bootstrap-ai-stack.py
 #   token-tools [args...] Run ,.py.cli.token-tools.py directly
@@ -58,7 +58,7 @@ Usage:
 Commands:
   tcheck [args...]       Run 912-001.py/,.py.test.protocol-gate.py
   repatch [args...]      Run scripts/repatch_existing_vault.py
-  rsi [args...]          Run 912-001.py/,.py.spe-chan.personal-rsi.py
+  rag [args...]          Run 912-001.py/,.py.rag.registry-engine.py
   audit [args...]        Run scripts/audit_public_release.py
   bootstrap [args...]    Run packages/ai-stack/bootstrap-ai-stack.py
   token-tools [args...]  Run 912-001.py/,.py.cli.token-tools.py
@@ -96,9 +96,9 @@ case "$CMD" in
     [[ -f "$TARGET_PY" ]] || { echo "[vaultcli] ERROR: missing $TARGET_PY" >&2; exit 1; }
     exec "$PY_EXE" -B -X utf8 "$TARGET_PY" "$@"
     ;;
-  rsi)
+  rag)
     PY_EXE="$(resolve_python)"
-    TARGET_PY="$PY_DIR/,.py.spe-chan.personal-rsi.py"
+    TARGET_PY="$PY_DIR/,.py.rag.registry-engine.py"
     [[ -f "$TARGET_PY" ]] || { echo "[vaultcli] ERROR: missing $TARGET_PY" >&2; exit 1; }
     exec "$PY_EXE" -B -X utf8 "$TARGET_PY" "$@"
     ;;

@@ -101,14 +101,14 @@ ignore = ["F401", "B007", "B904", "B905"]
 
 ## 3. `912-001.py/` 보편 27대 자동화 도메인 아키텍처 카탈로그
 
-> **기본 탑재 스크립트(23종) vs. 전체 27대 도메인 네이밍 블루프린트**: 본 저장소의 `900.maintenance/910.codey/912.vein/912-001.py/`에는 핵심 **23개 Python 스크립트**(`agy.hook.blunder-guard`, `agy.hook.enforce-hydrogen`, `audit.ruskill-and-py-tools`, `cli.install-vaultcli-shims`, `cli.token-tools`, `embedding.auto-sync`, `git.pre-push-guard`, `intent.constraint-gate`, `llm-wiki.engine`, `llm-wiki.lexical-index`, `llm-wiki.recheck-tracker`, `outbox.map-sync`, `plugin.llm-wiki-readonly-chat`, `polyglot.build-and-prune`, `registry.register-path`, `rename.folder`, `rename.vault`, `spe-chan.maintenance-governor`, `spe-chan.md-rule-healer`, `spe-chan.personal-rsi`, `sync.cli`, `test.protocol-gate`, `vault.agents-map`)가 기본 탑재되어 있습니다. 아래 표의 나머지 스크립트명은 대규모 확장 시 동일한 `,.py.<domain>.<action>.py` 규약을 따르는 **레퍼런스 설계 패턴**입니다.
+> **기본 탑재 스크립트(22종) vs. 전체 27대 도메인 네이밍 블루프린트**: 본 저장소의 `900.maintenance/910.codey/912.vein/912-001.py/`에는 핵심 **22개 Python 스크립트**(`agy.hook.blunder-guard`, `agy.hook.enforce-hydrogen`, `agy.hook.intent-trigger`, `audit.ruskill-and-py-tools`, `cli.install-vaultcli-shims`, `cli.token-tools`, `git.pre-push-guard`, `intent.constraint-gate`, `llm-wiki.engine`, `llm-wiki.lexical-index`, `llm-wiki.recheck-tracker`, `outbox.map-sync`, `plugin.llm-wiki-readonly-chat`, `polyglot.build-and-prune`, `rag.registry-engine`, `registry.register-path`, `rename.folder`, `rename.vault`, `spe-chan.maintenance-governor`, `spe-chan.md-rule-healer`, `sync.cli`, `test.protocol-gate`, `vault.agents-map` 중 현역 핵심)가 기본 탑재되어 있습니다 *(구 `spe-chan.personal-rsi` 및 `embedding.auto-sync`는 `v3.3.1`에서 퇴역)*. 아래 표의 나머지 스크립트명은 대규모 확장 시 동일한 `,.py.<domain>.<action>.py` 규약을 따르는 **레퍼런스 설계 패턴**입니다.
 
 모든 파이썬 스크립트는 **` ,.py.<domain>.<action>.py `** 명명 규약과 `@spec-list` 메타데이터 계약을 따릅니다.
 
 | 순번 | 도메인 키 (`<domain>`) | 대표 스크립트 네이밍 패턴 (`912-001.py/`) | 보편 자동화 역할 |
 |:---:|:---|:---|:---|
 | `01` | **`llm-wiki`** | `,.py.llm-wiki.engine.py`, `,.py.plugin.llm-wiki-readonly-chat.py` | `941.raw` 스캔, `942.wiki` 허브 컴파일, `:18793` Read-Only 3-Model CoT 챗봇 데몬 |
-| `02` | **`embedding`** | `,.py.embedding.auto-sync.py`, `,.py.embedding.lancedb-sync.py`, `,.py.embedding.memory.py` | 증분 벡터 임베딩 갱신, `LanceDB` 동기화, 768d NPZ 통합 블런더 검색 |
+| `02` | **`rag-registry`** | `,.py.rag.registry-engine.py`, `,.py.embedding.memory.py` | 0-AI 아웃링크 RAG v3 샤드 빌드·검색, 선택형 768d NPZ 블런더 검색 |
 | `03` | **`rag`** | `,.py.rag.chunker.py`, `,.py.rag.cli.py`, `,.py.rag.actions.py` | 마크다운 헤딩 기반 의미 청킹 및 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) RAG 검색 액션 |
 | `04` | **`outlink`** | `,.py.outlink.by-embedding.py`, `,.py.outlink.common.py`, `,.py.outlink.code-wikilink.purge.py` | 임베딩 기반 `ids_outlink` 자동 추천 및 코드 블록 오탐 위키링크 정리 |
 | `05` | **`registry`** | `,.py.registry.register-path.py`, `,.py.registry.fast-rebuild.py`, `,.py.registry.ghost-outlink-healer.py` | 10자리 불변 `file_id` 발급, 인덱스 재빌드, 끊어진 아웃링크 자동 치유 |

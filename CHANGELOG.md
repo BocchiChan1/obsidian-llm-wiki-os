@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [3.3.1] - 2026-12-25
+
+### Removed / Retired — Legacy Personal Spe-chan RSI & Unused Legacy Daemons (`v3.3.0 → v3.3.1`)
+- **Retired Personal Spe-chan RSI Engine**: Removed unused `900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py`, `packages/ai-stack/spe_chan_rsi_profile.template.json`, and `docs/07-personal-spe-chan-rsi-guide.{md,ko.md}` (superseded by 0-AI Outlink RAG v3 `,.py.rag.registry-engine.py` and Zero-VRAM Free-API Cascade `,.code-harness.free-api-cascade.py`).
+- **Retired Legacy Local-Vector Sync & Daemon Wrapper**: Removed `900.maintenance/910.codey/912.vein/912-001.py/,.py.embedding.auto-sync.py` and `900.maintenance/910.codey/913.shell/913-001.bat/,.bat.start.spe-chan-daemon.bat`.
+- **CLI & Smoke Regression Guard**: Replaced legacy `rsi` command in `913-005.sh/vaultcli.sh` with `rag` (`912-001.py/,.py.rag.registry-engine.py`), updated all cross-references across `README.md`, `README.ko.md`, `docs/`, `packages/ai-stack/README.md`, and `scripts/README.md`, and converted `test_08_personal_spe_chan_rsi_closed_loop` in `tests/test_public_smoke.py` into a regression guard ensuring retired RSI/auto-sync/daemon files stay absent.
+
+---
+
 ## [3.3.0] - 2026-12-24
 
 ### Added — 9-Layer Security Gate, 13 Curated CSS Snippets, 18 Plugins, 0-AI RAG v3 & Free-API Cascade (`v3.2.0 → v3.3.0`)
@@ -162,7 +171,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   - Runs 100% deterministically offline (`--offline`) on Tier 1 CPU or with optional local Ollama (`Qwen3.8-4B` / `ImaJev-2B` / `Spark-X2.6-1.7B`) & OpenDecider critic; enforces Before/After dynamic goldset recall, 0-FP synthetic negative control, GUARDIAN lossless invariant, snapshot backup, SHA-256 audit ledger, and 1-command rollback.
 - **Bilingual (EN + KO) Migration/Repatch & Personal Spe-chan RSI Guides**:
   - Added [`docs/06-existing-vault-migration-and-repatch-guide.md`](docs/06-existing-vault-migration-and-repatch-guide.md) & [`.ko.md`](docs/06-existing-vault-migration-and-repatch-guide.ko.md).
-  - Added [`docs/07-personal-spe-chan-rsi-guide.md`](docs/07-personal-spe-chan-rsi-guide.md) & [`.ko.md`](docs/07-personal-spe-chan-rsi-guide.ko.md).
+  - Added `docs/07-personal-spe-chan-rsi-guide.md` & `.ko.md` *(retired in v3.3.1)*.
   - Split top-level documentation into English [`README.md`](README.md) and Korean [`README.ko.md`](README.ko.md).
 - **Expanded E2E Smoke Suite (`tests/test_public_smoke.py` — 8/8 PASS)**:
   - Added `test_07_repatch_existing_vault_e2e` (verifying dry-run, apply, user-note/plugin preservation, upgrade preservation, and byte-for-byte rollback) and `test_08_personal_spe_chan_rsi_closed_loop` (verifying organic alias/expansion discovery, 0-FP negative control, SHA-256 ledger promotion, dashboard rendering, and atomic rollback).

@@ -28,7 +28,6 @@
 | [`pyproject.toml`](pyproject.toml) | Python 3.12+ 프로젝트 및 선택적 의존성(`ai`, `gate`, `dev`, `math`) 정의 | `lancedb`, `onnxruntime`, `pyarrow`, `numpy`, `httpx`, `pydantic`, `pyyaml`, 10-Layer `tcheck` 정적분석 도구군 |
 | [`requirements-ai.txt`](requirements-ai.txt) | `pip install -r` 즉시 설치용 플랫 의존성 목록 | 로컬 RAG/벡터 DB + 10-Layer `tcheck` (`ruff`, `pyflakes`, `mypy`, `bandit`, `vulture`, `pytest`, `radon`, `hypothesis`) |
 | [`ollama-models.json`](ollama-models.json) | 로컬 모델 스택 매니페스트 (Ollama + ONNX/HuggingFace) | 3-Model CoT (`Qwen3.8-4B` / `ImaJev-2B` / `Spark-X2.6-1.7B`), `opendecider-small`, `nomic-embed-text-v1.5`, `Harrier-OSS-v1-0.6B`, `Jina-Reranker-v3.5` |
-| [`spe_chan_rsi_profile.template.json`](spe_chan_rsi_profile.template.json) | **Personal Spe-chan RSI 사용자 프로파일 템플릿** | Ollama 모델 슬롯·임계치·오버피팅 방지·GUARDIAN 무손실 가드 (`domainSeeds: []` 무하드코딩 백지 시작) |
 | [`docker-compose.ai.yml`](docker-compose.ai.yml) | 선택형 로컬 컨테이너 재현 스택 | 루프백(`127.0.0.1`) 전용 Ollama(`:11434`) + OpenDecider(`:8000`) 컨테이너 |
 | [`bootstrap-ai-stack.py`](bootstrap-ai-stack.py) | Windows x64 기준 원클릭 환경 진단·부트스트랩 스크립트 (읽기 전용, v3.1.0) | Python 버전, 핵심 패키지, `Ollama` (`:11434`), `OpenDecider` (`:8000`), `vault-hub` (`:17940`), v3.1.0 표준 도메인(`100.Atlas`~`500.Hub`), `921-500.utrskill`/`921-800.ruskill`, `941.raw`/`914-010.lance`, `gscan` 가드 일괄 점검 |
 | [`templates/hooks.json`](templates/hooks.json) | 네이티브 `PreToolUse` / `PostToolUse` 훅 템플릿 | 13-Rail `blunder-guard`, 서브에이전트 모델 라우팅 강제, `intent.constraint-gate` |
@@ -79,42 +78,12 @@ python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only --json
 
 ---
 
-## 4. Personal Spe-chan RSI (각자만의 재귀적 자기 개선 엔진)
+## 4. 0-AI Outlink RAG v3 & Zero-VRAM Free-API Cascade (v3.3.1 — Legacy RSI Retired)
 
-`900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py`는 **하드코딩된 개인 도메인 시드 `0건`(`domainSeeds: []`)**으로 시작하여, 각 사용자의 볼트 노트(YAML 프론트매터·태그·별칭)·질의 텔레메트리·블런더 로그·유지보수 스크립트 AST에서 **유기적으로 개선점을 발굴·검증·승격**하는 크로스플랫폼(Windows/macOS/Linux) `stdlib` 기반 + 선택적 로컬 Ollama/OpenDecider 연동 폐루프 RSI 엔진입니다.
-
-### 4.1 5단계 폐루프 및 안전 불변식
-
-1. **`init`**: [`spe_chan_rsi_profile.template.json`](spe_chan_rsi_profile.template.json)을 바탕으로 사용자 전용 RSI 프로파일과 빈 캘리브레이션 파일·원장·백업 디렉터리를 초기화합니다.
-2. **`observe`**: OS/메모리/디스크/로컬 포트(`:11434`, `:8000`, `:18793`) 헬스, 볼트 노트·태그, 질의 텔레메트리(`zero-hit`/`low-conf`), `921-300.corskill` 미해결 블런더, 스크립트 AST(`timeout`/`CREATE_NO_WINDOW`/`except: pass`/`.cskill` 누락)를 수집합니다.
-3. **`mine-gaps` → `propose`**: 다중 엔티티 충돌 별칭은 자동 거부하고, `minNoteSupportForExpansion >= 2` 노트 공동출현 및 실제 텔레메트리 갭에 근거한 확장 후보만 채굴합니다. 오프라인 결정론적 스코어링이 기본이며 `--use-llm` 시 로컬 OpenDecider(`:8000`) / Ollama(`imajev-2b-gguf-cpu:latest`) 비평기를 선택 호출합니다.
-4. **`evaluate` (0-회귀 · 오버피팅 방지 · GUARDIAN 무손실)**:
-   - 동적 볼트 골드셋 **Before → After 리콜 비회귀(`recall_after >= recall_before`)**
-   - 볼트 외부 합성 **네거티브 컨트롤 오탐 `0건` (`maxNegativeFalsePositives = 0`)**
-   - 사이클당 상한(`maxAliasesPerCycle`, `maxExpansionsPerCycle`, `maxAliasFanoutPerEntity`) 오버피팅 차단
-   - 기존 사용자 별칭·확장 삭제 금지(**GUARDIAN 무손실 불변식**)
-5. **`promote` / `rollback` / `dashboard`**:
-   - **기본값은 `dry-run`**(실제 파일 무변경). `--auto-apply` 지정 + 모든 평가 게이트 PASS 시에만 **사전 스냅샷 백업 → 원자적 캘리브레이션 갱신 → 불변 SHA-256 원장 기록 → `:18793/reload` 선택 핫리로드**를 수행합니다.
-   - `rollback --latest` (또는 `--cycle-id <id>`) 1명령으로 스냅샷 SHA-256 일치 검증 후 즉시 원복합니다.
-
-### 4.2 주요 CLI 실행 예시
+> **Retirement Notice (`v3.3.1`)**: Legacy `,.py.spe-chan.personal-rsi.py`, `spe_chan_rsi_profile.template.json`, and `,.py.embedding.auto-sync.py` have been retired in favor of **0-AI Quality-Ranked Outlink RAG v3** (`912-001.py/,.py.rag.registry-engine.py` + Go `vault-rag`) and the **Zero-VRAM Free-API Cascade** (`915.code-harness/,.code-harness.free-api-cascade.py`).
 
 ```bash
-# 1) 최초 1회 개인 RSI 환경 초기화 (백지 프로파일 생성)
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py init
-
-# 2) 단계별 실행 (완전 오프라인 결정론적 모드: --offline 선택 가능)
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py observe
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py mine-gaps
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py propose
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py evaluate
-
-# 3) 안전한 기본 Dry-Run 사이클 실행 (캘리브레이션 미수정 + 대시보드 갱신)
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py cycle
-
-# 4) 게이트 통과 시 스냅샷 백업 + SHA-256 원장 기록 + 자동 승격 적용
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py cycle --auto-apply
-
-# 5) 1명령 무손실 롤백 (직전 승격 스냅샷 SHA-256 검증 복원)
-python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py rollback --latest
+# Build & query 0-AI Outlink RAG v3 (<50ms, $0 tokens, 0 VRAM)
+python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.rag.registry-engine.py build
+python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.rag.registry-engine.py search "security gate" --top 5
 ```

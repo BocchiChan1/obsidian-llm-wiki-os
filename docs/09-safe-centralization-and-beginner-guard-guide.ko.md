@@ -252,5 +252,5 @@ AI를 쓰기 위해 처음부터 비싼 GPU PC를 살 필요는 없습니다. `v
 
 - **기존 볼트 무손실 리패치 & `.stignore` 가이드**: [`06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치 가이드`](06-existing-vault-migration-and-repatch-guide.ko.md)
 - **v3 아키텍처 & `gscan` 5-Layer 보안 게이트**: [`08. v3 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)
-- **개인용 스페짱 RSI 구축 가이드**: [`07. 개인용 스페짱 RSI 가이드`](07-personal-spe-chan-rsi-guide.ko.md)
+- **0-AI RAG v3 · 18종 플러그인 · 9중 보안 (`v3.3.x`)**: [`10. v3.3 0-AI RAG · CSS · 플러그인 · 9중 보안 가이드`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)
 - **스크립트 실행 치트시트**: [`scripts/README.md`](../scripts/README.md)

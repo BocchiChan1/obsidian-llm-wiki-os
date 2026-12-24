@@ -482,6 +482,6 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
 
 - **초보자 안전 중앙집중화 & 이중 가드 (`v3.2.0` 신규)**: **[`09. 안전 중앙집중화 · 초보자 이중 가드 · 다중 기여자 협업 가이드`](09-safe-centralization-and-beginner-guard-guide.ko.md)**에서 `--tier starter`, `shadow_centralize.py` 복사 우선 마이그레이션, Plan A/B, Rail 13 이중 가드, 무료 API vs 로컬 LLM 선택법을 확인하세요.
 - **`v3.2.0` 구조 개편 & `gscan` 보안 게이트**: **[`08. v3.2.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)**에서 2계층 `VAULT.md` 헌법, `v2.0.x → v3.2.0` 폴더 분류 체계, 아틀라스 게이트, `gscan` 5-Layer Git 보안 게이트(Engine A 포함), Turbo Hybrid 검색 및 Vault Mission Control v6.0 블루프린트를 확인하세요.
-- **나만의 개인 로컬 자가개선 AI 구축**: **[`07. 개인용 스페짱(Spe-chan) RSI 구축 및 안전 운영 가이드`](07-personal-spe-chan-rsi-guide.ko.md)**로 이동해 내 볼트 노트·언어·하드웨어에 맞춘 제로 하드코딩 RSI 엔진을 초기화하세요.
+- **0-AI RAG v3 · 18종 플러그인 · 13종 CSS · 9중 보안 게이트 (`v3.3.x`)**: **[`10. v3.3 아키텍처 가이드`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)**로 이동해 최신 무-VRAM 스택과 보안 게이트를 확인하세요.
 - **11종 동봉 플러그인 상세 보기**: [`packages/obsidian-plugins/README.md`](../packages/obsidian-plugins/README.md) · [`packages/homepage-hub/README.md`](../packages/homepage-hub/README.md)
 - **PMEST v2 파일 명명법 선택 도입**: [`04. PMEST v2 명명법 & 부트스트랩 가이드`](04-pmest-v2-naming-and-bootstrap-guide.md) (`hybrid_inplace` 모드에서는 완전 선택 사항)

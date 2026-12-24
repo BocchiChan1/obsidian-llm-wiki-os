@@ -483,6 +483,6 @@ Heavy local caches and vector indexes should **never** sync across mobile or clo
 
 - **Beginner Safe Centralization & Dual Guard (`v3.2.0` NEW)**: Read **[`09. Safe Centralization & Beginner Dual Guard Playbook`](09-safe-centralization-and-beginner-guard-guide.md)** for `--tier starter`, Copy-First `shadow_centralize.py`, Plan A/B, Rail 13 Dual Guard, and Free Cloud API vs Local LLM guidance.
 - **Explore `v3.2.0` architecture & `gscan` security gate**: Read **[`08. v3.2.0 Architecture & Security Gate Guide`](08-v3-architecture-and-security-gate-guide.md)** for the 2-tier `VAULT.md` constitutions, `v2.0.x → v3.2.0` folder taxonomy, Atlas gates, `gscan` 5-layer Git security gate (with Engine A), Turbo Hybrid retrieval, and Vault Mission Control v6.0 blueprint.
-- **Train your own local self-improving assistant**: Read **[`07. Personal Spe-chan RSI Guide`](07-personal-spe-chan-rsi-guide.md)** to wire the zero-hardcoding Personal Spe-chan RSI engine to your own vault notes and hardware.
+- **0-AI RAG v3, 18 Plugins, 13 CSS Snippets & 9-Layer Security (`v3.3.x`)**: Read **[`10. v3.3 Architecture Guide`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)**.
 - **Explore the 11 bundled plugins**: See [`packages/obsidian-plugins/README.md`](../packages/obsidian-plugins/README.md) and [`packages/homepage-hub/README.md`](../packages/homepage-hub/README.md).
 - **Adopt PMEST v2 naming selectively**: See [`04. PMEST v2 Naming & Bootstrap Guide`](04-pmest-v2-naming-and-bootstrap-guide.md) (completely optional under `hybrid_inplace`).

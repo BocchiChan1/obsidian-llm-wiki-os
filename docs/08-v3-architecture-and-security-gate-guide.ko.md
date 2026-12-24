@@ -278,5 +278,5 @@ python -B -X utf8 "$env:VAULT_ROOT\900.maintenance\910.codey\912.vein\912-001.py
 - **[`03. 보편 폴리글롯·Python 자동화 도메인 · 10-Layer tcheck & gscan`](03-python-automation-and-7layer-gate.md)** — `VaultCli` 단축 심, 13-Rail Blunder Guard 및 27대 자동화 도메인.
 - **[`04. PMEST v2 명명법 & 부트스트랩 가이드`](04-pmest-v2-naming-and-bootstrap-guide.md)** — `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` 및 `R-FOLDER-PARENT-NUM-01/02/03` v2.
 - **[`06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치 가이드`](06-existing-vault-migration-and-repatch-guide.ko.md)** — 리패치, `vault-profile.json` 커스터마이징 및 롤백 매뉴얼.
-- **[`07. 개인용 스페짱(Spe-chan) RSI 가이드`](07-personal-spe-chan-rsi-guide.ko.md)** — 제로 하드코딩 개인용 재귀적 자가개선 엔진.
+- **[`10. v3.3 0-AI RAG v3 · CSS · 플러그인 · 9중 보안 가이드`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)** — 9중 `gscan --deep`, 13종 CSS, 18종 플러그인, 0-AI RAG v3 및 무료 API 캐스케이드.
 - **[`scripts/README.md`](../scripts/README.md)** · **[`CHANGELOG.md`](../CHANGELOG.md)** — 검증 명령어 및 `v3.1.0` 전체 변경 이력.

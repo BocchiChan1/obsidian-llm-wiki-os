@@ -278,6 +278,6 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
 - **[`03. Automation Domains, 10-Layer tcheck & gscan`](03-python-automation-and-7layer-gate.md)** — `VaultCli` shims, 13-Rail Blunder Guard, and 27 automation domains.
 - **[`04. PMEST v2 Naming & Bootstrap Guide`](04-pmest-v2-naming-and-bootstrap-guide.md)** — `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` & `R-FOLDER-PARENT-NUM-01/02/03` v2.
 - **[`06. Existing Vault Migration & Non-Destructive Repatch Guide`](06-existing-vault-migration-and-repatch-guide.md)** — Deep-dive repatch, `vault-profile.json`, and rollback manual.
-- **[`07. Personal Spe-chan RSI Guide`](07-personal-spe-chan-rsi-guide.md)** — Zero-hardcoding personal recursive self-improvement engine.
 - **[`09. Safe Centralization & Beginner Dual Guard Playbook`](09-safe-centralization-and-beginner-guard-guide.md)** — `--tier starter`, Copy-First `shadow_centralize.py`, Plan A/B, Rail 13 Dual Guard, and Free Cloud API vs Local LLM matrix.
+- **[`10. v3.3 Zero-AI RAG v3, CSS, Plugins & 9-Layer Security Guide`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)** — 9-layer `gscan --deep`, 13 CSS snippets, 18 plugins, 0-AI RAG v3, and Free-API Cascade.
 - **[`scripts/README.md`](../scripts/README.md)** & **[`CHANGELOG.md`](../CHANGELOG.md)** — Release verification commands and complete `v3.2.0` release notes.

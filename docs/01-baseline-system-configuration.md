@@ -48,7 +48,7 @@
 
 | 순번 | 표준 스케줄러 작업명 | 권장 주기 / 트리거 | 핵심 자동화 역할 |
 |:---:|:---|:---|:---|
-| `01` | `obsidian-vector-db-sync` | 매 `30분` (`PT30M`) | 파일 해시 변경분만 무창 증분 벡터 임베딩 갱신(`embedding.auto-sync.py`) 후 `:18793/reload` 무중단 핫리로드 |
+| `01` | `obsidian-rag-registry-sync` | 변경 감지 / 일일 | 0-AI 아웃링크 RAG v3 샤드 증분 빌드(`rag.registry-engine.py build`) |
 | `02` | `registry-auto-id` | 로그온 + 주기 스캔 | 신규 생성 마크다운 문서의 10자리 불변 `file_id` 및 폴더 `file_id` 맵(`folder-file-id-map.json`) 자동 갱신 |
 | `03` | `ghost-outlink-healer` | 일일 1회 | 끊어진 유령 아웃링크(`ids_outlink`) 탐지 및 벡터·레지스트리 기반 자동 치유 |
 | `04` | `sync-cli-constitution` | 변경 감지 / 일일 | `920.prompt/921.skill` 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`) → `VAULT.md` + 6종 CLI 오버레이(`CLAUDE`~`GROK`) · `.cursor/rules` 정기 동기화 (`.agents/skills/` 미러링 영구 금지) |
@@ -82,7 +82,7 @@
 1. **`llm_wiki.lance`**: `942.wiki` 허브 + `941.raw` 정본 마크다운 본문/헤딩 청크 하이브리드 인덱스 (Dense Vector + BM25 Full-Text).
 2. **`skills_compact.lance`**: `920.prompt/921.skill` 8계층 스킬(`921-000.cskill`..`921-500.utrskill`..`921-800.ruskill`) + `912-001.py` 도구 매핑 전용 압축 인덱스 (`hskill`, `hcode` 0.1초 응답).
 3. **`selective_docs.lance`**: 15편 분자 헌법(`921-800.ruskill`) 및 핵심 아키텍처 정밀 검색 테이블.
-- **무중단 핫리로드 루프**: `embedding.auto-sync.py`가 파일 해시 변경분만 증분 임베딩한 뒤 `POST http://127.0.0.1:18793/reload`를 호출하여 옵시디언 내장 Read-Only 챗봇이 재시작 없이 즉시 최신 노트를 참조합니다.
+- **0-AI RAG v3 전환 (`v3.3.1`)**: 로컬 LanceDB 증분 동기화(`embedding.auto-sync.py`)는 퇴역되었으며, 0-AI 아웃링크 RAG v3(`912-001.py/,.py.rag.registry-engine.py`)가 50ms 미만·0 VRAM으로 대체합니다.
 
 ### 2.3. 스페짱(Spe-chan) AI OSK 4-Step + `v3.1.0` Turbo Hybrid 최적화 & 1초 롤백
 1. **Step 1 — Windows NTFS WAL 동시성 검증**: SQLite WAL 모드 동시 읽기 **`14,034`회 오류 `0`건** 달성.

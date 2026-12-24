@@ -227,5 +227,5 @@ You do not need an expensive GPU workstation to benefit from this vault architec
 
 - **Existing-Vault Non-Destructive Repatch & `.stignore`**: [`06. Existing Vault Migration & Repatch Guide`](06-existing-vault-migration-and-repatch-guide.md)
 - **v3 Architecture & `gscan` 5-Layer Security Gate**: [`08. v3 Architecture & Security Gate Guide`](08-v3-architecture-and-security-gate-guide.md)
-- **Personal Spe-chan RSI Engine**: [`07. Personal Spe-chan RSI Guide`](07-personal-spe-chan-rsi-guide.md)
+- **0-AI RAG v3, 18 Plugins & 9-Layer Security (`v3.3.x`)**: [`10. v3.3 Zero-AI RAG, CSS, Plugins & 9-Layer Security Guide`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)
 - **Script CLI Cheat Sheet**: [`scripts/README.md`](../scripts/README.md)

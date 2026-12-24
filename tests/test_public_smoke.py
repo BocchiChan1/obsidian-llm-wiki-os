@@ -28,14 +28,6 @@ SHADOW_SCRIPT = REPO_ROOT / "scripts" / "shadow_centralize.py"
 BLUNDER_GUARD_SCRIPT = (
     REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py" / ",.py.agy.hook.blunder-guard.py"
 )
-PERSONAL_RSI_SCRIPT = (
-    REPO_ROOT
-    / "900.maintenance"
-    / "910.codey"
-    / "912.vein"
-    / "912-001.py"
-    / ",.py.spe-chan.personal-rsi.py"
-)
 BOOTSTRAP_SCRIPT = REPO_ROOT / "packages" / "ai-stack" / "bootstrap-ai-stack.py"
 WN3_CLIENT = REPO_ROOT / "packages" / "homepage-hub" / "weathernext3-client.mjs"
 HARNESS_DIR = REPO_ROOT / "900.maintenance" / "910.codey" / "915.code-harness"
@@ -923,130 +915,45 @@ def test_07_repatch_existing_vault_e2e() -> None:
 
 
 def test_08_personal_spe_chan_rsi_closed_loop() -> None:
-    assert PERSONAL_RSI_SCRIPT.is_file(), f"Missing {PERSONAL_RSI_SCRIPT}"
-    env = dict(os.environ)
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-
-    def _run_rsi(vault: Path, *cmd_args: str) -> dict[str, Any]:
-        proc = subprocess.run(
-            [sys.executable, "-B", "-X", "utf8", str(PERSONAL_RSI_SCRIPT), "--vault", str(vault), "--offline", *cmd_args],
-            cwd=str(REPO_ROOT),
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=60,
-            creationflags=CREATE_NO_WINDOW,
-            check=False,
-        )
-        assert proc.returncode == 0, (
-            f"personal-rsi {cmd_args} failed (rc={proc.returncode}): "
-            f"stderr={proc.stderr}\nstdout={proc.stdout}"
-        )
-        return json.loads(proc.stdout)
-
-    # Verify top-level --help works cleanly (catches unescaped % argparse regressions)
-    p_help = subprocess.run(
-        [sys.executable, "-B", "-X", "utf8", str(PERSONAL_RSI_SCRIPT), "--help"],
-        cwd=str(REPO_ROOT),
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=20,
-        creationflags=CREATE_NO_WINDOW,
-        check=False,
+    """Verify retired Personal Spe-chan RSI, legacy LanceDB auto-sync, and unused daemon wrappers stay removed (v3.3.1)."""
+    retired_files = (
+        "900.maintenance/910.codey/912.vein/912-001.py/,.py.spe-chan.personal-rsi.py",
+        "900.maintenance/910.codey/912.vein/912-001.py/,.py.embedding.auto-sync.py",
+        "900.maintenance/910.codey/913.shell/913-001.bat/,.bat.start.spe-chan-daemon.bat",
+        "docs/07-personal-spe-chan-rsi-guide.md",
+        "docs/07-personal-spe-chan-rsi-guide.ko.md",
+        "packages/ai-stack/spe_chan_rsi_profile.template.json",
     )
-    assert p_help.returncode == 0, f"personal-rsi --help failed: {p_help.stderr}"
+    for rel in retired_files:
+        assert not (REPO_ROOT / rel).exists(), f"Retired v3.3.1 artifact unexpectedly present: {rel}"
 
-    with tempfile.TemporaryDirectory(prefix="pub_smoke_rsi_") as td:
-        vault = _build_mock_vault(Path(td))
-        # Seed domain-neutral user notes (zero author domains — pure synthetic botany/robotics notes)
-        raw_dir = vault / "900.maintenance" / "940.llm-wiki" / "941.raw"
-        notes = [
-            (
-                "hydroponics_guide.note.md",
-                "---\n"
-                'title: "Hydroponics Nutrient Solution"\n'
-                "aliases:\n"
-                '  - "hydroponic_mix"\n'
-                '  - "soilless_growth"\n'
-                "tags:\n"
-                '  - "botany/hydroponics"\n'
-                '  - "matter/nutrients"\n'
-                "---\n"
-                "### Hydroponics Nutrient Solution\n"
-                "Balances nitrogen, phosphorus, and potassium for indoor crops.\n",
-            ),
-            (
-                "hydroponics_lighting.note.md",
-                "---\n"
-                'title: "Hydroponics LED Photoperiod"\n'
-                "aliases:\n"
-                '  - "grow_light_schedule"\n'
-                "tags:\n"
-                '  - "botany/hydroponics"\n'
-                '  - "matter/lighting"\n'
-                "---\n"
-                "### Hydroponics LED Photoperiod\n"
-                "Controls full-spectrum LED timers for indoor crops.\n",
-            ),
-            (
-                "robotics_kinematics.note.md",
-                "---\n"
-                'title: "Inverse Kinematics Solver"\n'
-                "aliases:\n"
-                '  - "ik_solver"\n'
-                '  - "arm_kinematics"\n'
-                "tags:\n"
-                '  - "robotics/control"\n'
-                '  - "matter/kinematics"\n'
-                "---\n"
-                "### Inverse Kinematics Solver\n"
-                "Computes joint angles for a 6-DOF manipulator.\n",
-            ),
-        ]
-        for fname, body in notes:
-            (raw_dir / fname).write_text(body, encoding="utf-8", newline="\n")
+    version_txt = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    assert version_txt == "3.3.1", f"Expected VERSION 3.3.1, got {version_txt!r}"
+    changelog_txt = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## [3.3.1]" in changelog_txt
+    assert "](docs/07-personal-spe-chan-rsi-guide" not in changelog_txt
 
-        # Copy template profile into mock vault
-        tmpl_src = REPO_ROOT / "packages" / "ai-stack" / "spe_chan_rsi_profile.template.json"
-        tmpl_dst = vault / "packages" / "ai-stack" / "spe_chan_rsi_profile.template.json"
-        tmpl_dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(tmpl_src, tmpl_dst)
+    vcli_sh = (REPO_ROOT / "900.maintenance" / "910.codey" / "913.shell" / "913-005.sh" / "vaultcli.sh").read_text(encoding="utf-8")
+    assert ",.py.spe-chan.personal-rsi.py" not in vcli_sh, "vaultcli.sh still references retired personal-rsi.py"
+    assert ",.py.rag.registry-engine.py" in vcli_sh, "vaultcli.sh missing 0-AI RAG v3 command"
+    assert "rag)" in vcli_sh
 
-        # 8A: Init + Dry-run cycle (zero calibration mutation)
-        init_out = _run_rsi(vault, "init")
-        assert init_out["ok"] is True
-        calib_path = Path(init_out["calibration_path"])
-        initial_calib = calib_path.read_text(encoding="utf-8")
-
-        dry_cyc = _run_rsi(vault, "cycle")
-        assert dry_cyc["ok"] is True
-        assert dry_cyc["observe_summary"]["notes_count"] >= 3
-        assert dry_cyc["gaps_summary"]["candidate_aliases"] >= 1
-        assert dry_cyc["promotion"]["status"] == "DRY_RUN"
-        assert calib_path.read_text(encoding="utf-8") == initial_calib, "Dry-run mutated calibration!"
-
-        # 8B: Auto-apply cycle (must pass 0-FP negative control + write SHA-256 ledger + render dashboard)
-        live_cyc = _run_rsi(vault, "cycle", "--auto-apply")
-        assert live_cyc["ok"] is True
-        prom = live_cyc["promotion"]
-        assert prom["status"] == "PROMOTED", f"Expected PROMOTED, got {prom}"
-        ev = prom["evaluation"]
-        assert ev["negative_fp_after"] == 0 and ev["negative_abstention_ok"] is True
-        assert ev["guardian_lossless_ok"] is True and ev["overfitting_guard_ok"] is True
-        assert ev["recall_after"] >= ev["recall_before"]
-        assert Path(live_cyc["dashboard_path"]).is_file()
-        updated_calib = json.loads(calib_path.read_text(encoding="utf-8"))
-        assert updated_calib["aliases"], "Expected organically discovered aliases after promotion!"
-
-        # 8C: 1-command rollback must restore exact pre-promotion calibration byte-for-byte
-        rb = _run_rsi(vault, "rollback", "--latest")
-        assert rb["ok"] is True
-        assert calib_path.read_text(encoding="utf-8") == initial_calib, "RSI rollback did not restore exact calibration!"
+    readme_en = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    readme_ko = (REPO_ROOT / "README.ko.md").read_text(encoding="utf-8")
+    ai_readme = (REPO_ROOT / "packages" / "ai-stack" / "README.md").read_text(encoding="utf-8")
+    scripts_readme = (REPO_ROOT / "scripts" / "README.md").read_text(encoding="utf-8")
+    assert "07-personal-spe-chan-rsi-guide" not in readme_en
+    assert "07-personal-spe-chan-rsi-guide" not in readme_ko
+    assert ",.py.spe-chan.personal-rsi.py" not in readme_en
+    assert ",.py.spe-chan.personal-rsi.py" not in readme_ko
+    assert "spe_chan_rsi_profile.template.json" not in readme_en
+    assert "spe_chan_rsi_profile.template.json" not in readme_ko
+    assert "](spe_chan_rsi_profile.template.json)" not in ai_readme
+    assert ",.py.spe-chan.personal-rsi.py" not in scripts_readme
+    assert ",.py.embedding.auto-sync.py" not in readme_en
+    assert ",.py.embedding.auto-sync.py" not in readme_ko
+    assert ",.py.rag.registry-engine.py" in ai_readme
+    assert ",.py.rag.registry-engine.py" in scripts_readme
 
 
 def test_09_git_pre_push_guard_identity_and_cli() -> None:
