@@ -1,0 +1,9 @@
+{
+  "id": "vault-upstream-patches",
+  "name": "Safe Patch Guard",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Non-invasive Tier-C upstream plugin sentinel detecting Update-All patch overwrites, retired fork collisions, and compositor CSS guard drift.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

@@ -5,7 +5,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "write_file|edit_file|run_command",
+        "matcher": "read_file|Read|view_file|write_file|edit_file|Write|Edit|MultiEdit|StrReplace|run_command|Bash|Shell",
         "hooks": [
           {
             "type": "command",
@@ -25,7 +25,7 @@
         ]
       },
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|edit_file|Write|Edit|MultiEdit|StrReplace",
         "hooks": [
           {
             "type": "command",
@@ -37,7 +37,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|edit_file|Write|Edit|MultiEdit|StrReplace",
         "hooks": [
           {
             "type": "command",

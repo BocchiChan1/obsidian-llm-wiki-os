@@ -1,0 +1,9 @@
+{
+  "id": "graph-tag-selector",
+  "name": "Graph Tag Hub",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "그래프 뷰 패싯·태그 선택기(Target/Space/Energy/Matter/Domain/Method 비콘 제어) 및 스페짱 AI 그래프 범위 제어 전용 플러그인.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

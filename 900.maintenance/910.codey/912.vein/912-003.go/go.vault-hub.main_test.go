@@ -530,7 +530,7 @@ func TestIsLoopbackAddr(t *testing.T) {
 			t.Fatalf("expected %q to be valid loopback addr", a)
 		}
 	}
-	invalid := []string{"0.0.0.0:17940", ":17940", "192.168.1.10:17940", "example.com:80", "bad"}
+	invalid := []string{"0.0.0.0:17940", ":17940", "192.0.2.10:17940", "example.com:80", "bad"}
 	for _, a := range invalid {
 		if isLoopbackAddr(a) {
 			t.Fatalf("expected %q to be rejected as non-loopback", a)

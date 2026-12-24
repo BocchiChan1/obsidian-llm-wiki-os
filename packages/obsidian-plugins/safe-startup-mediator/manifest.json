@@ -3,7 +3,7 @@
   "name": "Safe Startup Mediator",
   "version": "1.3.5",
   "minAppVersion": "1.0.0",
-  "description": "Zero-lag 4-layer Obsidian performance engine: Vault I/O firewall & coalescing governor, startup indexing throttle, render containment, large markdown table virtualizer, mobile plugin guard, and optional localhost diagnostic bridge.",
+  "description": "Zero-lag 4-layer Obsidian performance engine: Vault I/O firewall & coalescing governor, startup indexing throttle, Split-Brain auto-healer, render containment, large markdown table virtualizer, mobile plugin guard, and optional localhost diagnostic bridge (OFF by default).",
   "author": "Obsidian LLM-Wiki OS Contributors",
   "isDesktopOnly": false
 }

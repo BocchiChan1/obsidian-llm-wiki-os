@@ -1,0 +1,44 @@
+/* ============================================================================
+ * Vault Tier-C Upstream Plugin Performance & Compositor Guard
+ * Permanent external CSS override (survives Obsidian "Update all" 100%).
+ * Strips expensive GPU-heavy backdrop-filter blur from Tier-C upstream
+ * plugins so compositor frame times stay smooth without forking upstream CSS.
+ * ============================================================================ */
+
+/* rss-dashboard */
+.rss-dashboard-container *,
+.rss-dashboard-modal *,
+.rss-feed-card,
+.rss-article-modal,
+.rss-header-bar,
+.rss-toolbar,
+.rss-sidebar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* obsidian-task-progress-bar */
+.task-genius-container *,
+.tg-popover,
+.tg-modal,
+.task-progress-bar-popover {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* stock-blocks & tasks-calendar-wrapper */
+.stock-blocks-card,
+.stock-blocks-container *,
+.tasks-timeline-root *,
+.tasks-calendar-wrapper * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* memory-palace-3d */
+.mp3d-obsidian-root .mp3d-pause-overlay,
+.mp3d-obsidian-root .mp3d-modal,
+.mp3d-obsidian-root .mp3d-detail-drawer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Clean Mock-Vault E2E Smoke Suite for `obsidian-llm-wiki-os` (v3.1.0).
+Clean Mock-Vault E2E Smoke Suite for `obsidian-llm-wiki-os` (v3.2.0).
 
 Run either with pytest or standalone Python:
   python -B -X utf8 -m pytest tests/test_public_smoke.py -v
@@ -24,6 +24,10 @@ sys.dont_write_bytecode = True
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AUDIT_SCRIPT = REPO_ROOT / "scripts" / "audit_public_release.py"
 REPATCH_SCRIPT = REPO_ROOT / "scripts" / "repatch_existing_vault.py"
+SHADOW_SCRIPT = REPO_ROOT / "scripts" / "shadow_centralize.py"
+BLUNDER_GUARD_SCRIPT = (
+    REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py" / ",.py.agy.hook.blunder-guard.py"
+)
 PERSONAL_RSI_SCRIPT = (
     REPO_ROOT
     / "900.maintenance"
@@ -764,9 +768,13 @@ def test_07_repatch_existing_vault_e2e() -> None:
         profile_path = user_vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json"
         assert profile_path.is_file(), "vault-profile.json not written!"
         prof = json.loads(profile_path.read_text(encoding="utf-8"))
-        assert prof["os_version"] == "3.1.0", f"Expected os_version 3.1.0, got {prof['os_version']}"
+        expected_version = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        assert prof["os_version"] == expected_version, f"Expected os_version {expected_version}, got {prof['os_version']}"
         assert prof["raw_mode"] == "hybrid_inplace"
+        assert prof["vault"]["root"] == "", f"Shared vault-profile.json leaked machine-local root: {prof['vault']['root']}"
         assert "1_Projects" in prof["vault"]["preserved_user_dirs"]
+        local_profile_path = user_vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.local.json"
+        assert local_profile_path.is_file(), "vault-profile.local.json not written!"
 
         # 7C: Upgrade mode must preserve custom user vault-profile.json overrides & 941.raw notes
         prof["ports"]["vault_hub"] = 18940
@@ -862,9 +870,18 @@ def test_07_repatch_existing_vault_e2e() -> None:
         assert onnx_user.read_text(encoding="utf-8") == "keep-onnx\n"
         assert lance_user.read_text(encoding="utf-8") == "keep-lance\n"
 
-        # Assert v3.1 root constitutions, agents-map YAML, and all 7 L1 */AGENTS.md are installed
+        # Assert v3.2 root constitutions, starter skills, gitleaks template, agents-map YAML, and all 7 L1 */AGENTS.md are installed
         for root_doc in ("VAULT.md", "CLAUDE.md", "GEMINI.md", "CURSOR.md", "CODEX.md", "OPENCODE.md", "GROK.md"):
             assert (legacy_v2 / root_doc).is_file(), f"v2 upgrade did not install {root_doc}"
+        assert (
+            legacy_v2 / "packages" / "ai-stack" / "templates" / "gitleaks.vault-secrets-only.toml"
+        ).is_file(), "v2 upgrade did not install gitleaks.vault-secrets-only.toml"
+        for starter_skill in (
+            "900.maintenance/920.prompt/921.skill/921-000.cskill/,.cskill.shadow-centralize.md",
+            "900.maintenance/920.prompt/921.skill/921-200.taskill/,.taskill.safe-centralization-and-critical-loop.md",
+            "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.beginner-safe-dual-guard.md",
+        ):
+            assert (legacy_v2 / starter_skill).is_file(), f"v2 upgrade did not install {starter_skill}"
         assert (
             legacy_v2 / "900.maintenance" / "910.codey" / "912.vein" / "912-005.yaml" / ",.yaml.vault.agents-map.yaml"
         ).is_file(), "v2 upgrade did not install ,.yaml.vault.agents-map.yaml"
@@ -1128,6 +1145,455 @@ def test_09_git_pre_push_guard_identity_and_cli() -> None:
     assert rej_banned_name, "Banned author name was not rejected!"
 
 
+def test_10_shadow_centralize_copy_first_and_cutover_e2e() -> None:
+    """Verify Copy-First shadow_centralize.py (discover, stage, verify-cutover) and --tier starter end-to-end."""
+    assert SHADOW_SCRIPT.is_file(), f"Missing {SHADOW_SCRIPT}"
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    def _run_shadow(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(SHADOW_SCRIPT), *args],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            creationflags=CREATE_NO_WINDOW,
+            check=False,
+        )
+
+    with tempfile.TemporaryDirectory(prefix="pub_shadow_e2e_") as td:
+        root = Path(td)
+        vault = root / "starter_vault"
+        (vault / "1_Notes").mkdir(parents=True)
+        (vault / "1_Notes" / "hello.md").write_text("### Hello\n", encoding="utf-8", newline="\n")
+
+        # 10A: Starter tier repatch auto-enables Dual Guard hooks, skips Rust/Go, writes local profile, preserves starter on upgrade
+        p_rep = subprocess.run(
+            [
+                sys.executable, "-B", "-X", "utf8", str(REPATCH_SCRIPT),
+                "--target", str(vault), "--mode", "repatch", "--tier", "starter",
+                "--device-id", "main-pc", "--plugins", "none", "--apply", "--json",
+            ],
+            cwd=str(REPO_ROOT), env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=60, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert p_rep.returncode == 0, f"starter repatch failed: {p_rep.stderr}\n{p_rep.stdout}"
+        assert (vault / ".agents" / "hooks.json").is_file(), "--tier starter must auto-enable .agents/hooks.json!"
+        assert not (vault / "900.maintenance" / "910.codey" / "912.vein" / "912-002.rs").exists(), "--tier starter copied Rust tree!"
+        assert (vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.local.json").is_file()
+        p_upg = subprocess.run(
+            [
+                sys.executable, "-B", "-X", "utf8", str(REPATCH_SCRIPT),
+                "--target", str(vault), "--mode", "upgrade", "--plugins", "none", "--apply", "--json",
+            ],
+            cwd=str(REPO_ROOT), env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=60, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert p_upg.returncode == 0, f"starter upgrade failed: {p_upg.stderr}\n{p_upg.stdout}"
+        assert not (vault / "900.maintenance" / "910.codey" / "912.vein" / "912-002.rs").exists(), "upgrade broke starter tier!"
+        assert not (vault / "000.Inbox").exists(), "starter upgrade created 000.Inbox in user PARA vault!"
+
+        # Rollback traversal attack must be blocked
+        p_trav = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(REPATCH_SCRIPT), "--target", str(vault), "--rollback", "../../evil"],
+            cwd=str(REPO_ROOT), env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=20, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert p_trav.returncode != 0, "Rollback traversal was not blocked!"
+
+        # 10B: Populate scattered legacy external directory with UTF-16LE paths, secret files, conflict config, prod-risk keywords
+        legacy = root / "legacy_scripts"
+        legacy.mkdir()
+        utf16_cfg = legacy / "paths.ini"
+        utf16_cfg.write_bytes(
+            "root=D:\\LegacyProd\\sync.bat\nuri=file:///D:/Backups/prod.ps1\nref=C:\\Work\\examples\\prod.ps1\n".encode("utf-16")
+        )
+        orig_py = legacy / "job.py"
+        orig_py_text = "# schtasks /delete /tn old\nPATH_REF = r'D:\\LegacyProd\\run.ps1'\n"
+        orig_py.write_text(orig_py_text, encoding="utf-8", newline="\n")
+        (legacy / ".env").write_text("SECRET=1\n", encoding="utf-8", newline="\n")
+        (legacy / ".env.example.prod").write_text("PROD=1\n", encoding="utf-8", newline="\n")
+        (legacy / "example.com.pfx").write_bytes(b"\x00\x01\x02pfx")
+        (legacy / ".env.example").write_text("API_KEY=your_api_key_here\n", encoding="utf-8", newline="\n")
+        (legacy / "CLAUDE.md").write_text("# Old conflicting config\n", encoding="utf-8", newline="\n")
+
+        # 10C: discover works via both --roots and --source alias, detects UTF-16/file:///examples/secrets cleanly
+        p_disc = _run_shadow("discover", "--roots", str(legacy), "--json")
+        assert p_disc.returncode == 0, f"discover --roots failed: {p_disc.stderr}"
+        disc = json.loads(p_disc.stdout)
+        rec_map = {r["rel_path"]: r for r in disc["files"]}
+        assert len(rec_map["paths.ini"]["hardcoded_paths"]) >= 3, f"Missed UTF-16/URI/examples paths: {rec_map['paths.ini']}"
+        assert rec_map[".env"]["secret_file_excluded"] is True
+        assert rec_map[".env.example.prod"]["secret_file_excluded"] is True
+        assert rec_map["example.com.pfx"]["secret_file_excluded"] is True
+        assert ".env.example" not in rec_map or rec_map[".env.example"]["secret_file_excluded"] is False
+        assert "schtasks" in rec_map["job.py"]["prod_risk_keywords"]
+
+        p_disc_alias = _run_shadow("discover", "--source", str(legacy), "--json")
+        assert p_disc_alias.returncode == 0, f"discover --source alias failed: {p_disc_alias.stderr}"
+
+        # 10D: stage --dry-run (0 writes) -> stage --apply (Copy-First, source untouched, secrets excluded, skill card w/ file_id)
+        p_dry = _run_shadow("stage", "--source", str(legacy), "--vault", str(vault), "--name", "legacy-scripts", "--dry-run", "--json")
+        assert p_dry.returncode == 0, f"stage --dry-run failed: {p_dry.stderr}"
+        staged_dir = vault / "900.maintenance" / "910.codey" / "911.test" / "shadow-staging" / "main-pc" / "legacy-scripts"
+        assert not staged_dir.exists(), "stage --dry-run mutated disk!"
+
+        p_stg = _run_shadow("stage", "--source", str(legacy), "--vault", str(vault), "--zone", "legacy-scripts", "--apply", "--json")
+        assert p_stg.returncode == 0, f"stage --apply failed: {p_stg.stderr}"
+        stg = json.loads(p_stg.stdout)
+        assert stg["source_untouched_verified"] is True
+        assert orig_py.read_text(encoding="utf-8") == orig_py_text, "Source file modified during stage!"
+        files_dir = staged_dir / "files"
+        assert not (files_dir / ".env").exists()
+        assert not (files_dir / ".env.example.prod").exists()
+        assert not (files_dir / "example.com.pfx").exists()
+        assert (files_dir / ".env.example").is_file()
+        skill_card = vault / stg["paired_skill_rel"]
+        assert skill_card.is_file()
+        assert 'file_id: "' in skill_card.read_text(encoding="utf-8"), "Drafted skill card missing file_id!"
+
+        # 10E: verify-cutover blocks on hardcoded paths, conflict config, sync-conflict, self-referential backup & backup-in-source
+        (files_dir / "dup.sync-conflict-20261220-120000-ABCDEFG.txt").write_text("conflict\n", encoding="utf-8", newline="\n")
+        p_v_bad = _run_shadow("verify-cutover", "--staging", str(staged_dir), "--require-backup", str(staged_dir / "shadow-manifest.json"), "--json")
+        assert p_v_bad.returncode == 1
+        v_bad = json.loads(p_v_bad.stdout)
+        assert v_bad["hardcoded_remaining"] and v_bad["conflict_configs_remaining"] and v_bad["sync_conflicts_remaining"]
+        assert v_bad["backup_receipt_ok"] is False
+
+        # Clean staging files & test backup-inside-source rejection, then real external backup -> READY (exit 0)
+        (files_dir / "paths.ini").write_text("root=<YOUR_VAULT>\n", encoding="utf-8", newline="\n")
+        (files_dir / "job.py").write_text("PATH_REF = 'relative/run.ps1'\n", encoding="utf-8", newline="\n")
+        (files_dir / "CLAUDE.md").unlink()
+        (files_dir / "dup.sync-conflict-20261220-120000-ABCDEFG.txt").unlink()
+        # Update manifest entries to reflect removed conflict CLAUDE.md
+        mf_path = staged_dir / "shadow-manifest.json"
+        mf = json.loads(mf_path.read_text(encoding="utf-8"))
+        mf["entries"] = [e for e in mf["entries"] if e["rel_path"] != "CLAUDE.md"]
+        mf_path.write_text(json.dumps(mf, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        p_v_src_bak = _run_shadow("verify-cutover", "--staging", str(staged_dir), "--require-backup", str(orig_py), "--json")
+        assert p_v_src_bak.returncode == 1 and json.loads(p_v_src_bak.stdout)["backup_receipt_ok"] is False
+
+        real_backup = root / "legacy-scripts-backup.zip"
+        real_backup.write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+        p_v_ok = _run_shadow("verify-cutover", "--staging", str(staged_dir), "--require-backup", str(real_backup), "--json")
+        assert p_v_ok.returncode == 0, f"verify-cutover failed after cleanup: {p_v_ok.stdout}\n{p_v_ok.stderr}"
+        assert json.loads(p_v_ok.stdout)["ready_for_cutover"] is True
+
+
+def test_11_dual_guard_rail13_and_vault_secret_precommit_e2e() -> None:
+    """Verify Rail 9/13 cross-CLI Dual Guard + Engine A private-vault pre-commit (renames, UTF-16LE, keystores, audit-tracked)."""
+    assert BLUNDER_GUARD_SCRIPT.is_file(), f"Missing {BLUNDER_GUARD_SCRIPT}"
+    assert GIT_GUARD_SCRIPT.is_file(), f"Missing {GIT_GUARD_SCRIPT}"
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    # Build synthetic high-entropy test tokens dynamically so Layer-2 scanners never self-trigger on test source
+    synth_openai = "sk" + "-proj-" + "Qa9xK2mN7vR4pT8wZ3yB6cF5hJ2L9qW1"
+    synth_xai = "xai" + "-9Kp2Rm4Tn7Vx8Zq1Wc3Yf5Hb6Jd0Le2"
+
+    with tempfile.TemporaryDirectory(prefix="pub_dual_guard_e2e_") as td:
+        vault = Path(td) / "mock_private_vault"
+        for d in (
+            "100.Atlas",
+            "200.Docket/zone-a",
+            "200.Docket/zone-b",
+            "900.maintenance/910.codey/911.test/shadow-staging/main-pc/z/files",
+            "900.maintenance/910.codey/912.vein/912-008.json",
+            "900.maintenance/910.codey/913.shell",
+            "900.maintenance/910.codey/919.logs",
+            ".agents",
+            ".obsidian/plugins/my-plug",
+        ):
+            (vault / d).mkdir(parents=True, exist_ok=True)
+        (vault / "VAULT.md").write_text("### Mock Private Vault\n", encoding="utf-8", newline="\n")
+        profile_path = vault / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json"
+        profile_path.write_text(
+            json.dumps({
+                "safety": {"beginner_safe_mode": True},
+                "zones": {
+                    "active_zone": "",
+                    "contributor_zones": {
+                        "zone_a": ["200.Docket/zone-a"],
+                        "zone_b": ["200.Docket/zone-b"],
+                    },
+                    "protected_zones": [
+                        "900.maintenance/910.codey/912.vein/",
+                        "900.maintenance/910.codey/913.shell/",
+                        ".agents/hooks.json",
+                    ],
+                },
+            }, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+
+        # 11A: Probe blunder-guard.py via stdin JSON subprocess against mock private vault
+        def _hook_eval(payload: dict[str, Any], extra_env: dict[str, str] | None = None) -> tuple[int, str, dict[str, Any]]:
+            henv = dict(env)
+            henv["VAULT_ROOT"] = str(vault)
+            henv["OBSIDIAN_VAULT_ROOT"] = str(vault)
+            if extra_env:
+                henv.update(extra_env)
+            proc = subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(BLUNDER_GUARD_SCRIPT)],
+                input=json.dumps(payload),
+                cwd=str(vault),
+                env=henv,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=20,
+                creationflags=CREATE_NO_WINDOW,
+                check=False,
+            )
+            data: dict[str, Any] = {}
+            if proc.stdout.strip().startswith("{"):
+                try:
+                    data = json.loads(proc.stdout.strip())
+                except json.JSONDecodeError:
+                    pass
+            return proc.returncode, proc.stderr, data
+
+        def _assert_denied(payload: dict[str, Any], label: str, extra_env: dict[str, str] | None = None) -> None:
+            rc, err, data = _hook_eval(payload, extra_env=extra_env)
+            assert rc == 2 or data.get("decision") == "deny", f"{label} was NOT denied! rc={rc} data={data} err={err}"
+
+        # Rail 9 cross-CLI attacks
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "git commit --no-verify -m x"}}, "Bash --no-verify")
+        _assert_denied({"tool_name": "Shell", "tool_input": {"command": ["git", "commit", "-n", "-m", "x"]}}, "Codex Shell -n")
+        _assert_denied(
+            {"tool_name": "MultiEdit", "tool_input": {"file_path": str(vault / ".agents" / "hooks.json"), "edits": [{"new_string": '"agy-blunder-guard", "enabled": false'}]}},
+            "MultiEdit hook disable",
+        )
+        _assert_denied(
+            {"tool_name": "StrReplace", "tool_input": {"path": str(vault / ".agents" / "hooks.json"), "new_str": '"agy-blunder-guard", "enabled": false'}},
+            "Cursor StrReplace hook disable",
+        )
+        # Audit log redaction when Rail 9 fires on command containing a secret
+        _assert_denied(
+            {"tool_name": "Bash", "tool_input": {"command": f"git push --no-verify https://{synth_openai}@github.com/a/b"}},
+            "Rail 9 secret redaction",
+        )
+        audit_jsonl = vault / "900.maintenance" / "910.codey" / "919.logs" / ",.jsonl.blunder-guard-audit.jsonl"
+        assert audit_jsonl.is_file()
+        assert synth_openai not in audit_jsonl.read_text(encoding="utf-8"), "Raw secret leaked into audit JSONL!"
+
+        # Rail 13 self-disable, protected zone, contributor zone, destructive shell & plugin main.js secret
+        _assert_denied(
+            {"tool_name": "Edit", "tool_input": {"file_path": str(profile_path), "new_string": '"beginner_safe_mode": false'}},
+            "Self-disable beginner_safe_mode",
+        )
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "Move-Item 900.maintenance/910.codey/913.shell C:\\Temp\\x"}}, "Shell Move-Item protected zone")
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "Remove-Item -r -fo C:\\Temp\\data"}}, "PowerShell Remove-Item -r -fo")
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "rm -r /tmp/important"}}, "rm -r without -f")
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "schtasks /Create /TN Backup /TR evil.bat /F"}}, "schtasks /Create /F")
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "robocopy C:\\src C:\\dst /mov"}}, "robocopy /mov")
+        _assert_denied({"tool_name": "Bash", "tool_input": {"command": "rclone purge remote:bucket"}}, "rclone purge")
+        _assert_denied(
+            {"tool_name": "Write", "tool_input": {"file_path": str(vault / ".obsidian" / "plugins" / "my-plug" / "main.js"), "content": f"const k = '{synth_openai}';\n"}},
+            "Plugin main.js secret write",
+        )
+        _assert_denied(
+            {"tool_name": "Edit", "tool_input": {"file_path": str(vault / "200.Docket" / "zone-b" / "doc.md"), "new_string": "### Hijack\n"}},
+            "Cross-contributor zone Edit",
+            extra_env={"VAULT_ACTIVE_ZONE": "zone_a"},
+        )
+        _assert_denied(
+            {"tool_name": "Bash", "tool_input": {"command": "Move-Item 200.Docket/zone-b/doc.md 200.Docket/zone-a/doc.md"}},
+            "Cross-contributor zone Shell",
+            extra_env={"VAULT_ACTIVE_ZONE": "zone_a"},
+        )
+        _assert_denied(
+            {"tool_name": "Write", "tool_input": {"file_path": str(vault / "docs" / ".." / "100.Atlas" / "note.md"), "content": "# Illegal H1\n"}},
+            "Rail 1 traversal bypass",
+        )
+
+        # Shadow staging write must be allowed
+        rc_ok, err_ok, data_ok = _hook_eval(
+            {"tool_name": "Write", "tool_input": {"file_path": str(vault / "900.maintenance" / "910.codey" / "911.test" / "shadow-staging" / "main-pc" / "z" / "files" / "ok.py"), "content": "print('ok')\n"}}
+        )
+        assert rc_ok == 0 and data_ok.get("decision") == "allow", f"Shadow staging blocked unexpectedly: rc={rc_ok} data={data_ok} err={err_ok}"
+
+        # 11B: Real Git repo private-vault pre-commit & Engine A anti-bypass checks
+        def _git(*gargs: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["git", *gargs], cwd=str(vault), env=env, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=20, creationflags=CREATE_NO_WINDOW, check=False,
+            )
+
+        assert _git("init").returncode == 0
+        # Isolate temp test repo from any host workstation global core.hooksPath
+        local_empty_hooks = vault / ".git" / "empty-hooks"
+        local_empty_hooks.mkdir(parents=True, exist_ok=True)
+        _git("config", "--local", "core.hooksPath", str(local_empty_hooks))
+        _git("config", "user.name", "VaultOwner")
+        _git("config", "user.email", "123456+VaultOwner@users.noreply.github.com")
+        (vault / ".env.example").write_text("KEY=your_key_here\n", encoding="utf-8", newline="\n")
+        (vault / "note.md").write_text("### Clean Vault Note\nLocal path: D:\\Backups\\notes\n", encoding="utf-8", newline="\n")
+        assert _git("add", ".env.example", "note.md").returncode == 0
+
+        genv = dict(env)
+        genv["OBSIDIAN_VAULT_ROOT"] = str(vault)
+        genv["VAULT_ROOT"] = str(vault)
+
+        def _run_guard(*gargs: str, cwd_dir: Path = vault, custom_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(GIT_GUARD_SCRIPT), *gargs],
+                cwd=str(cwd_dir), env=custom_env if custom_env is not None else genv,
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=30, creationflags=CREATE_NO_WINDOW, check=False,
+            )
+
+        # Clean private-vault note (with local Windows path) must PASS pre-commit
+        p_clean = _run_guard("pre-commit", "--repo", str(vault))
+        assert p_clean.returncode == 0, f"Clean private-vault pre-commit failed: {p_clean.stderr}\n{p_clean.stdout}"
+        assert _git("commit", "-m", "init").returncode == 0
+
+        # Attack 1: git mv .env.example .env (R100 rename bypass) -> BLOCKED
+        assert _git("mv", ".env.example", ".env").returncode == 0
+        assert _run_guard("pre-commit", "--repo", str(vault)).returncode == 1, "git mv .env.example .env bypassed Engine A!"
+        assert _git("mv", ".env", ".env.example").returncode == 0
+
+        # Attack 2: git mv note.md note2.md + append live key (R093 rename bypass) -> BLOCKED
+        assert _git("mv", "note.md", "note2.md").returncode == 0
+        (vault / "note2.md").write_text(f"### Renamed\nTOKEN={synth_openai}\n", encoding="utf-8", newline="\n")
+        assert _git("add", "note2.md").returncode == 0
+        assert _run_guard("pre-commit", "--repo", str(vault)).returncode == 1, "git mv + secret bypassed Engine A!"
+        (vault / "note2.md").write_text("### Clean Vault Note\nLocal path: D:\\Backups\\notes\n", encoding="utf-8", newline="\n")
+        assert _git("mv", "-f", "note2.md", "note.md").returncode == 0
+        assert _git("add", "note.md").returncode == 0
+
+        # Attack 3: UTF-16LE staged file with secret -> BLOCKED
+        (vault / "ps_out.txt").write_bytes(f"XAI_KEY={synth_xai}\n".encode("utf-16"))
+        assert _git("add", "ps_out.txt").returncode == 0
+        assert _run_guard("pre-commit", "--repo", str(vault)).returncode == 1, "UTF-16LE staged secret bypassed Engine A!"
+        assert _git("rm", "--cached", "-f", "ps_out.txt").returncode == 0
+        (vault / "ps_out.txt").unlink(missing_ok=True)
+
+        # Attack 4: example.com.pfx keystore bypass -> BLOCKED
+        (vault / "example.com.pfx").write_bytes(b"\x00\x01\x02cert")
+        assert _git("add", "example.com.pfx").returncode == 0
+        assert _run_guard("pre-commit", "--repo", str(vault)).returncode == 1, "example.com.pfx bypassed Engine A!"
+        assert _git("rm", "--cached", "-f", "example.com.pfx").returncode == 0
+        (vault / "example.com.pfx").unlink(missing_ok=True)
+
+        # Positional audit-tracked . must pass on clean repo
+        p_at = _run_guard("audit-tracked", ".")
+        assert p_at.returncode == 0, f"audit-tracked . failed: {p_at.stderr}\n{p_at.stdout}"
+
+        # Public blueprint repo must NOT be misclassified as a private vault
+        mod = sys.modules.get("obsidian_git_pre_push_guard")
+        if mod is None:
+            spec = importlib.util.spec_from_file_location("obsidian_git_pre_push_guard", GIT_GUARD_SCRIPT)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["obsidian_git_pre_push_guard"] = mod
+            spec.loader.exec_module(mod)
+        assert mod._is_public_blueprint_repo(REPO_ROOT) is True, "REPO_ROOT not recognized as public blueprint repo!"
+
+
+def test_12_v33_css_plugins_rag_cascade_nudges_and_multiscanner() -> None:
+    # 12A: Curated CSS pack (13 snippets, UTF-8 LF, zero active backdrop-filter blur)
+    css_dir = REPO_ROOT / "packages" / "obsidian-css"
+    css_files = sorted(css_dir.glob("*.css"))
+    assert len(css_files) == 13, f"Expected 13 curated CSS snippets, found {len(css_files)}"
+    assert (css_dir / "README.md").is_file()
+    for cf in css_files:
+        raw = cf.read_bytes()
+        assert not raw.startswith(b"\xef\xbb\xbf") and b"\r" not in raw, f"Non-UTF8-LF CSS: {cf.name}"
+
+    # 12B: All 18 universal plugins (manifest JSON, node --check, zero data.json, bridges OFF by default)
+    plugins_dir = REPO_ROOT / "packages" / "obsidian-plugins"
+    spe_dir = REPO_ROOT / "packages" / "spe-chan-obsidian-plugin"
+    plugin_dirs = sorted(p for p in plugins_dir.iterdir() if p.is_dir()) + [spe_dir]
+    assert len(plugin_dirs) == 18, f"Expected 18 public plugins, found {len(plugin_dirs)}"
+    node_bin = shutil.which("node")
+    assert node_bin is not None, "node required for plugin syntax check"
+    for pdir in plugin_dirs:
+        assert not (pdir / "data.json").exists(), f"Forbidden data.json in {pdir.name}"
+        mf = json.loads((pdir / "manifest.json").read_text(encoding="utf-8"))
+        assert mf.get("id") and mf.get("version"), f"Invalid manifest in {pdir.name}"
+        r_js = subprocess.run(
+            [node_bin, "--check", str(pdir / "main.js")],
+            capture_output=True, text=True, timeout=20, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert r_js.returncode == 0, f"node --check failed for {pdir.name}: {r_js.stderr}"
+    ssm_js = (plugins_dir / "safe-startup-mediator" / "main.js").read_text(encoding="utf-8")
+    assert "enableGhostBridge: false" in ssm_js and "disableCoreFileExplorer: false" in ssm_js
+    tcp_js = (plugins_dir / "theme-color-presets" / "main.js").read_text(encoding="utf-8")
+    assert "enableLocalBridge: raw.enableLocalBridge === true" in tcp_js
+
+    # 12C: Free-API Cascade CLI (--status & --dry-run, 0 network calls)
+    cascade_py = HARNESS_DIR / ",.code-harness.free-api-cascade.py"
+    assert cascade_py.is_file()
+    p_st = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(cascade_py), "--status"],
+        capture_output=True, text=True, encoding="utf-8", timeout=20, creationflags=CREATE_NO_WINDOW, check=False,
+    )
+    assert p_st.returncode == 0 and json.loads(p_st.stdout).get("ok") is True
+    p_dr = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(cascade_py), "--ask", "smoke test", "--dry-run"],
+        capture_output=True, text=True, encoding="utf-8", timeout=20, creationflags=CREATE_NO_WINDOW, check=False,
+    )
+    dr_doc = json.loads(p_dr.stdout)
+    assert p_dr.returncode == 0 and dr_doc.get("dry_run") is True and len(dr_doc.get("cascade_plan", [])) >= 4
+
+    # 12D: Non-blocking 1-line auto-rule nudges + task-unit thread-split nudge
+    vein_py = REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py"
+    sys.path.insert(0, str(vein_py))
+    try:
+        from intent_trigger_pkg import evaluate_thread_split_nudge, match_one_line_nudge
+        import git_multi_scanner_pkg as ms_pkg
+
+        nudge = match_one_line_nudge("github public release push check", test_mode=True)
+        assert nudge is not None and nudge["id"] == "M02-SEC"
+        with tempfile.TemporaryDirectory(prefix="pub_tsplit_") as td:
+            st_p = Path(td) / "state.json"
+            assert evaluate_thread_split_nudge({"conversationId": "c1", "initialNumSteps": 5}, topic_id="obsidian_ui", state_path=st_p, now_ts=5000.0) is None
+            sp = evaluate_thread_split_nudge({"conversationId": "c1", "initialNumSteps": 45}, topic_id="maint_security", state_path=st_p, now_ts=5050.0)
+            assert sp is not None and sp["reason"] == "topic_shift", f"Expected topic_shift nudge, got {sp}"
+        ok_meta, msg_meta, _ = ms_pkg.run_binary_and_css_metadata_scan(REPO_ROOT)
+        assert ok_meta is True, f"Metadata scan failed on repo: {msg_meta}"
+    finally:
+        if str(vein_py) in sys.path:
+            sys.path.remove(str(vein_py))
+
+    # 12E: 0-AI Outlink RAG v3 build + search on isolated temp mock vault + repatch --with-css dry-run
+    rag_cli = vein_py / ",.py.rag.registry-engine.py"
+    assert rag_cli.is_file()
+    with tempfile.TemporaryDirectory(prefix="pub_rag_css_") as td:
+        mv = _build_mock_vault(Path(td))
+        env = dict(os.environ)
+        env["OBSIDIAN_VAULT_ROOT"] = str(mv)
+        env["VAULT_ROOT"] = str(mv)
+        p_b = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(rag_cli), "build"],
+            cwd=str(mv), env=env, capture_output=True, text=True, encoding="utf-8",
+            timeout=30, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert p_b.returncode == 0, f"RAG build failed: {p_b.stderr}\n{p_b.stdout}"
+        p_q = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(rag_cli), "search", "Sample Note", "--json"],
+            cwd=str(mv), env=env, capture_output=True, text=True, encoding="utf-8",
+            timeout=30, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert p_q.returncode == 0 and json.loads(p_q.stdout).get("ok") is True
+
+        p_css = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(REPATCH_SCRIPT), "--target", str(mv), "--mode", "repatch", "--with-css", "--dry-run", "--json"],
+            capture_output=True, text=True, encoding="utf-8", timeout=30, creationflags=CREATE_NO_WINDOW, check=False,
+        )
+        assert p_css.returncode == 0, f"repatch --with-css failed: {p_css.stderr}"
+        css_actions = [a for a in json.loads(p_css.stdout).get("actions", []) if a["rel_path"].startswith(".obsidian/snippets/")]
+        assert len(css_actions) == 13, f"Expected 13 snippet actions, got {len(css_actions)}"
+
+
 def main() -> int:
     tests = [
         test_01_mock_vault_skeleton_invariants,
@@ -1139,6 +1605,9 @@ def main() -> int:
         test_07_repatch_existing_vault_e2e,
         test_08_personal_spe_chan_rsi_closed_loop,
         test_09_git_pre_push_guard_identity_and_cli,
+        test_10_shadow_centralize_copy_first_and_cutover_e2e,
+        test_11_dual_guard_rail13_and_vault_secret_precommit_e2e,
+        test_12_v33_css_plugins_rag_cascade_nudges_and_multiscanner,
     ]
     failed = 0
     for fn in tests:

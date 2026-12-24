@@ -1,0 +1,9 @@
+{
+  "id": "vault-ui-core",
+  "name": "UI Shield",
+  "version": "1.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "순수 데스크톱 UI 셸·안정화 엔진 (ResizeObserver 안정화 · 하단 상태바 접기 · 폴더노트 메인탭 열기 · Windows 네이티브 파일/폴더 드래그).",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

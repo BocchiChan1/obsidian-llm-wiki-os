@@ -1,0 +1,9 @@
+{
+  "id": "vault-file-tree",
+  "name": "Side File Tree",
+  "version": "3.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "High-performance dual-pane folder & file tree for Obsidian with 941.Raw mirror drag routing, smart asset shortening, version grouping, and adaptive signal-noise filtering.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

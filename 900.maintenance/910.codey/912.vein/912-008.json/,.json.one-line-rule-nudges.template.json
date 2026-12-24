@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "description": "Universal non-blocking 1-line auto-rule nudges template (<=130 chars, per-session cooldown).",
+  "default_cooldown_sec": 600,
+  "max_rule_chars": 130,
+  "min_prompt_chars": 6,
+  "casual_exclusions": [
+    "ok",
+    "thanks",
+    "thank you",
+    "yes",
+    "no",
+    "hi",
+    "hello",
+    "ㅇㅇ",
+    "ㄱㄱ",
+    "고마워"
+  ],
+  "nudges": [
+    {
+      "id": "M01-LIVE",
+      "archetype": "verification",
+      "rule": "[RULE-1L:LIVE-TEST] Never mark done on mocks or exit 0 alone — verify real live output before declaring PASS.",
+      "keywords": ["verify", "test", "done", "pass", "검증", "테스트", "완료"],
+      "path_hints": ["tests/", "scripts/"],
+      "cmd_hints": ["pytest", "go test", "cargo test"],
+      "cooldown_sec": 600
+    },
+    {
+      "id": "M02-SEC",
+      "archetype": "security",
+      "rule": "[RULE-1L:ZERO-PII] Run `gscan --deep` + `audit_public_release.py` before any public GitHub commit or release.",
+      "keywords": ["github", "publish", "release", "push", "public", "깃허브", "배포", "공유"],
+      "path_hints": ["480.Publish/", "packages/", "scripts/audit_public_release.py"],
+      "cmd_hints": ["git push", "gscan", "audit_public_release"],
+      "cooldown_sec": 600
+    },
+    {
+      "id": "M03-CSS",
+      "archetype": "obsidian-ui",
+      "rule": "[RULE-1L:NO-BLUR] Never add active CSS backdrop-filter blur in Obsidian plugins/snippets; keep styles strictly class-scoped.",
+      "keywords": ["obsidian", "plugin", "css", "snippet", "플러그인", "스니펫"],
+      "path_hints": ["packages/obsidian-plugins/", "packages/obsidian-css/", ".obsidian/"],
+      "cmd_hints": ["node --check"],
+      "cooldown_sec": 600
+    },
+    {
+      "id": "M04-PY",
+      "archetype": "python-hygiene",
+      "rule": "[RULE-1L:PY-HYGIENE] Run Python with `python -B -X utf8` (zero .pyc), enforce UTF-8 LF, and add CREATE_NO_WINDOW on Windows.",
+      "keywords": ["python", "subprocess", "script", "파이썬", "스크립트"],
+      "path_hints": ["912-001.py/", "915.code-harness/", "scripts/"],
+      "cmd_hints": ["python", "ruff"],
+      "cooldown_sec": 600
+    },
+    {
+      "id": "M05-BAT",
+      "archetype": "windows-batch",
+      "rule": "[RULE-1L:BAT-ASCII] Windows .bat files MUST be pure 7-bit ASCII with CRLF endings (never UTF-8 BOM or non-ASCII text).",
+      "keywords": [".bat", "batch", "cmd.exe", "배치"],
+      "path_hints": ["913-001.bat/", ".bat"],
+      "cmd_hints": ["cmd.exe"],
+      "cooldown_sec": 600
+    },
+    {
+      "id": "M06-RAW",
+      "archetype": "knowledge-routing",
+      "rule": "[RULE-1L:941-RAW] Store regular vault Markdown notes under 941.Raw/<domain>/ and never leave orphan copies at root.",
+      "keywords": ["markdown", "note", "941.raw", "pmest", "노트", "문서"],
+      "path_hints": ["941.raw/", "100.Atlas/", "300.Field/"],
+      "cmd_hints": ["shadow_centralize"],
+      "cooldown_sec": 600
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-# 08. Obsidian LLM-Wiki OS `v3.1.0` 아키텍처 · 2계층 헌법 · 아틀라스 게이트 · 보안 게이트(`gscan`) · Turbo Hybrid & Mission Control v6.0 가이드
+# 08. Obsidian LLM-Wiki OS `v3.2.0` 아키텍처 · 2계층 헌법 · 아틀라스 게이트 · 보안 게이트(`gscan` + Engine A) · Turbo Hybrid & Mission Control v6.0 가이드
 
 > **언어 / Language**: **한국어 (`08-v3-architecture-and-security-gate-guide.ko.md`, 현재)** · **[English (`08-v3-architecture-and-security-gate-guide.md`)](08-v3-architecture-and-security-gate-guide.md)**
 >
-> 본 문서는 **Obsidian LLM-Wiki OS `v3.1.0`**의 핵심 아키텍처 — **2계층 CLI 헌법(`VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md` + `VAULT-SKILL-921-ONLY-01`)**, **`v2.0.x → v3.1.0` 보편 폴더 분류 체계 및 3단계 출고 경계**, **아틀라스 가치·순수학문·정제 4대 게이트**, **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`**, **`R-FOLDER-PARENT-NUM-01/02/03` v2**, **`gscan` 5-Layer Git Pre-Push 보안 게이트**, **Turbo Hybrid 검색(`bm25s` + Hub-Damped PPR + 3-Way RRF)**, **Vault Mission Control v6.0 블루프린트(`:17945`)**, 그리고 **`repatch_existing_vault.py --mode upgrade` 기반 무손실 업그레이드 체크리스트**를 정리한 심층 가이드입니다.
+> 본 문서는 **Obsidian LLM-Wiki OS `v3.2.0`**의 핵심 아키텍처 — **2계층 CLI 헌법(`VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md` + `VAULT-SKILL-921-ONLY-01`)**, **`v2.0.x → v3.2.0` 보편 폴더 분류 체계 및 3단계 출고 경계**, **아틀라스 가치·순수학문·정제 4대 게이트**, **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`**, **`R-FOLDER-PARENT-NUM-01/02/03` v2**, **`gscan` 5-Layer Git 보안 게이트 + Engine A (`git_secret_guard_pkg.py`) + Rail 13 이중 가드**, **Turbo Hybrid 검색(`bm25s` + Hub-Damped PPR + 3-Way RRF)**, **Vault Mission Control v6.0 블루프린트(`:17945`)**, 그리고 **`repatch_existing_vault.py --mode upgrade` 기반 무손실 업그레이드 체크리스트**를 정리한 심층 가이드입니다. (초보자 중앙집중화·Plan A/B·`shadow_centralize.py`는 [`docs/09`](09-safe-centralization-and-beginner-guard-guide.ko.md)를 참고하세요.)
 
 ---
 
@@ -21,7 +21,7 @@
 | **`300`** | `300.areas/` (`310.projects`, `320.domains`) | **`300.Field/`** (`310.Focus`, `320.Lounge`) | 장기 집중 작업(`310.Focus/{311.Projects,312.Writing,313.Creative}`)과 큐레이션 관심·실천(`320.Lounge/{321.Media,322.Culture,323.Hobbies,324.Practice}`) 분리. 운영 트러블슈팅은 `921-200.taskill/`에 격리. |
 | **`400`** | `400.resource/` (`410.documents`, `420.source`, `430.assets`, `480.outbox`, `490.log`) | **`400.Archive/`** (`410.Library`, `420.Visuals`, `470.Finals`, **`480.Publish`**, `490.logs`) | Copy-Only 원본 라이브러리(`411.Crawls` `RAW_EXEMPT`), 시각 자산(`420.Visuals`), **출고 2단계**(`470.Finals/471.Submissions`: 읽기 전용 제출 확정 아카이브), **출고 3단계**(`480.Publish/{481.Deliverables,482.Github}`: 외부 배포 정본 및 공개 GitHub 스테이징, `482.Github` `RAW_EXEMPT`). |
 | **`500`** | `500.hub/` · `500.Hub/AGENTS.md` | **`500.Hub/`** | 플랫 5포털 Warm Obsidian Bento 허브(`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md` 전용 — `500.Hub/AGENTS.md` 영구 퇴역) + **빈 화면 방지 가드(`R-VSH-BLANK-GUARD-01`)** 및 대소문자 무관 매칭. |
-| **`900`** | `900.maintenance/` (`914.data/mobile-plugins`, `921-700.ruskill`, `921-800.wfskill`, `931-001.herdr`) | **`900.maintenance/`** (`912-001.py/` 23종 기본 스크립트, `915.code-harness/` 18종 기본 코어 / 47모듈 블루프린트, `914.data/` 번호형·비번호형 `{onnx,lance}` 이중 자동 감지, `916.tools/mobile-plugins`, `921-400.wfskill`, `921-500.utrskill`, `921-800.ruskill`, `931-001.multi-cli`, `942-500.deep-atlas`) | 모바일 플러그인을 `916.tools/mobile-plugins/`로 이전, `931-001.herdr`를 `931-001.multi-cli/`로 중복 제거, `942-500.deep-atlas/` 신설, `914.data/{onnx,lance}` 이중 경로 자동 감지 지원, 커널 하위(`910.codey`~`940.llm-wiki`)는 명시적 POSIX 소문자 예외 유지. |
+| **`900`** | `900.maintenance/` (`914.data/mobile-plugins`, `921-700.ruskill`, `921-800.wfskill`, `931-001.herdr`) | **`900.maintenance/`** (`912-001.py/` 24종 기본 스크립트, `915.code-harness/` 18종 기본 코어 / 47모듈 블루프린트, `914.data/` 번호형·비번호형 `{onnx,lance}` 이중 자동 감지, `916.tools/mobile-plugins`, `921-400.wfskill`, `921-500.utrskill`, `921-800.ruskill`, `931-001.multi-cli`, `942-500.deep-atlas`) | 모바일 플러그인을 `916.tools/mobile-plugins/`로 이전, `931-001.herdr`를 `931-001.multi-cli/`로 중복 제거, `942-500.deep-atlas/` 신설, `914.data/{onnx,lance}` 이중 경로 자동 감지 지원, 커널 하위(`910.codey`~`940.llm-wiki`)는 명시적 POSIX 소문자 예외 유지. |
 
 - **3단계 산출물 출고 경계 (3-Stage Output Lifecycle)**:
   1. **1단계 — `200.Docket/220.Work/223.Deliverables/`**: 활성 작업 스트림 내에서 완성된 작업 확정본 (작업 진행 맥락에서 검수·연계 유지).
@@ -108,7 +108,8 @@ flowchart LR
 | **Gate 3 — Gitleaks v8** | `gitleaks git/dir --config ~/.config/git/gitleaks.personal.toml --redact` | API 키, 토큰, PEM 개인키 및 저장소 외부에 분리 보관된 개인 PII 패턴 탐지·차단. |
 | **Gate 4 — TruffleHog v3** | `trufflehog git/filesystem --json --fail --no-verification` | 발송 커밋 범위 또는 전체 Git 이력/작업 트리의 심층 시크릿 스캔. |
 | **Gate 5 — 공개 릴리즈 감사 자동 연쇄** | `scripts/audit_public_release.py --strict-layer5` | 대상 저장소에 `scripts/audit_public_release.py`가 존재하면 Layer 1·1B·1C·2·3·4 및 엄격 Layer 5(`CREATE_NO_WINDOW`)까지 자동 연쇄 검증. |
-| **Rail 9 — AI 우회 방지 (`blunder-guard.py`)** | 네이티브 `PreToolUse` 훅 (`.agents/hooks.json`) | AI 에이전트가 `git commit/push --no-verify`, `-c core.hooksPath=...`, 훅 무력화, 개인 이메일 `git config` 덮어쓰기를 시도하면 실행 직전 물리 차단. |
+| **Engine A — 개인 볼트 `pre-commit` & `audit-tracked` (`git_secret_guard_pkg.py`)** | 24종 결정론적 시크릿 탐지기 + 금지 비밀 파일명(`.env*`, `*.pem`, `*.key`, `vault-profile.local.json`) + `packages/ai-stack/templates/gitleaks.vault-secrets-only.toml` | 개인 볼트 로컬 커밋 시 일반 개인 노트·로컬 경로는 막지 않으면서 실제 API 키·토큰·비밀 파일의 커밋·이력 오염을 fail-closed로 원천 차단(`audit-tracked`로 전체 추적 파일 일괄 감사). |
+| **Rail 9 & Rail 13 — AI 우회·초보자 이중 가드 (`blunder-guard.py`)** | 네이티브 `PreToolUse` 훅 (`.agents/hooks.json`, Claude/Gemini/Cursor/Codex/OpenCode 통합) | AI 에이전트의 `git --no-verify`/`hooksPath` 우회 차단(Rail 9) + `protected_zones`·`contributor_zones`(Zone A/B/C)·재귀 삭제/`schtasks`/`robocopy /MIR`·평문 시크릿 쓰기(MultiEdit 포함) 물리 차단 + 한/영 Plan A/B 안내(Rail 13). |
 
 ### 2.2. 초기 설정 및 일상 `gscan` 검증 명령
 
@@ -127,6 +128,9 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
 
 # 4) TruffleHog 파일시스템 심층 스캔 포함
 python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py scan . --deep
+
+# 5) 현재 저장소의 모든 추적(tracked) 파일 Engine A 24종 시크릿 일괄 감사
+python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py audit-tracked .
 ```
 
 *(macOS/Linux에서는 `python3 -B -X utf8`를 사용하거나 설치된 단축 명령 `gscan status` / `gscan .`을 실행합니다.)*
@@ -199,11 +203,11 @@ flowchart TD
 
 ---
 
-## 5. 안전한 `v2.0.x / v3.0.0 → v3.1.0` 업그레이드 체크리스트 (`repatch_existing_vault.py`)
+## 5. 안전한 `v2.0.x / v3.0.0 / v3.1.0 → v3.2.0` 업그레이드 체크리스트 (`repatch_existing_vault.py`)
 
-기존 `v2.0.x` 및 `v3.0.0` 볼트는 **기존 노트를 단 하나도 옮기거나 폴더 이름을 억지로 바꾸지 않고도** `v3.1.0` 커널로 무파괴 업그레이드할 수 있습니다. `scripts/repatch_existing_vault.py`(`ENGINE_VERSION = "3.1.0"`)는 `v3.x`(`000.Inbox`~`500.Hub`)와 구버전 `v2.0.x`(`000.inbox`~`500.hub`) 최상위 폴더를 모두 관리 대상으로 인식하며, 누락된 `VAULT.md` + 6종 CLI 오버레이 + 7개 정규 L1 `*/AGENTS.md`를 비파괴 설치(`allow_overwrite=False`)하고 `912-005.yaml/,.yaml.vault.agents-map.yaml`을 최신화하며(`.agents/skills/` 미러링 금지), 번호형·비번호형 `914.data/{onnx,lance}`를 모두 보호하고, 퇴역 레거시 아티팩트는 자동 삭제 없이 `warnings`로 안내하며 수정 전 SHA-256 롤백 스냅샷을 자동 생성합니다.
+기존 `v2.0.x`, `v3.0.0`, `v3.1.0` 볼트는 **기존 노트를 단 하나도 옮기거나 폴더 이름을 억지로 바꾸지 않고도** `v3.2.0` 커널로 무파괴 업그레이드할 수 있습니다. `scripts/repatch_existing_vault.py`(`ENGINE_VERSION = "3.2.0"`)는 `v3.x`(`000.Inbox`~`500.Hub`)와 구버전 `v2.0.x`(`000.inbox`~`500.hub`) 최상위 폴더를 모두 관리 대상으로 인식하며, 사용자 `vault-profile.json` 오버라이드를 보존한 채 `v3.2.0` 신규 키(`zones`, `safety`, `device`, `display_aliases`, `llm`)를 딥 백필하고, 기기 전용 `vault-profile.local.json`, 누락된 `VAULT.md` + 6종 CLI 오버레이 + 7개 정규 L1 `*/AGENTS.md` + 입문 스킬 3종을 비파괴 설치(`allow_overwrite=False`)하며 수정 전 SHA-256 롤백 스냅샷을 자동 생성합니다.
 
-### Step 1 — `v3.1.0` 소스 최신화 및 무변경 드라이런 확인
+### Step 1 — `v3.2.0` 소스 최신화 및 무변경 드라이런 확인
 
 ```powershell
 # 별도로 클론해 둔 obsidian-llm-wiki-os 소스 저장소에서 실행:
@@ -238,10 +242,10 @@ python -B -X utf8 scripts/repatch_existing_vault.py `
 
 출력된 `Snapshot ID`(예: `repatch-20261218T000000Z-xxxxxx`)를 기록해 둡니다.
 
-### Step 3 — `v3.1.0` 4종 필수 검증 체크리스트
+### Step 3 — `v3.2.0` 4종 필수 검증 체크리스트
 
 ```powershell
-# 1) 모의 볼트 & gscan 9/9 E2E 스모크 테스트 (클론한 소스 저장소 루트)
+# 1) 모의 볼트 · gscan · Shadow Centralize · Rail 13 11/11 E2E 스모크 테스트 (클론한 소스 저장소 루트)
 python -B -X utf8 tests/test_public_smoke.py
 
 # 2) 5-Layer 공개 릴리즈·구문·링크 무결성 게이트 (클론한 소스 저장소 루트)

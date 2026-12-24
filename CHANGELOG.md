@@ -6,6 +6,65 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [3.3.0] - 2026-12-24
+
+### Added — 9-Layer Security Gate, 13 Curated CSS Snippets, 18 Plugins, 0-AI RAG v3 & Free-API Cascade (`v3.2.0 → v3.3.0`)
+- **9-Layer Multi-Engine Public Security Gate (`git_multi_scanner_pkg.py` + `gscan --deep`)**:
+  - Added pure-stdlib orthogonal scanner orchestrator `900.maintenance/910.codey/912.vein/912-001.py/git_multi_scanner_pkg.py` and wired it into `,.py.git.pre-push-guard.py` (`gscan --deep` and `gscan status`), layering **MongoDB Kingfisher** (Rust Vectorscan), **Yelp `detect-secrets`** (Python entropy + 28+ plugins), **Skyscanner `whispers`** (JSON/YAML/TOML/Python AST config scanner), **Google `osv-scanner`** (dependency CVE audit), and **CSS/SVG/Image raw metadata forensics** on top of Identity Lock + Engine A (24 detectors) + Gitleaks v8 + TruffleHog v3 + `scripts/audit_public_release.py`.
+  - Expanded `scripts/audit_public_release.py` zero-plaintext Salted SHA-256 PII bank, added `packages/obsidian-css/` privacy protection, and allowed explicit `backdrop-filter: none !important` compositor-guard overrides while continuing to block active blur.
+- **Curated Obsidian CSS Snippets Pack (`packages/obsidian-css/` — 13 Zero-Blur Scoped Snippets)**:
+  - Shipped 13 universal CSS snippets (`plugin.perf-compositor-guard.css`, `style.home-bento.css`, `theme.color-tone.preset.css`, `style.hide-yaml.css`, `style.hide-title-bar.css`, `style.hide-file-explorer.css`, `image.alignment.css`, and 6 plugin stylesheets) + bilingual [`packages/obsidian-css/README.md`](packages/obsidian-css/README.md).
+  - Upgraded `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.3.0"`) with `--with-css` for non-destructive `.obsidian/snippets/` installation.
+- **18 Zero-Telemetry Obsidian Plugins (`packages/obsidian-plugins/` + `packages/spe-chan-obsidian-plugin/`)**:
+  - Added **7 newly sanitized universal plugins**: `vault-file-tree` (`Side File Tree v3.0.0`), `vault-freedraw-pdf` (`InkPDF Studio v1.0.0`), `vault-chronology` (`Schedule Axis v2.0.0`), `vault-ui-core` (`UI Shield v1.1.0`), `theme-color-presets` (`v1.0.0`), `vault-upstream-patches` (`Safe Patch Guard v1.0.0`), and `graph-tag-selector` (`Graph Tag Hub v1.0.0`).
+  - Refreshed `safe-startup-mediator` (`v1.3.5` Split-Brain auto-healer, Core File Explorer preserved, `:27129` bridge OFF by default), `maintenance-filter`, `plugin-usage-tracker`, `empty-save-guard`, and `llm-wiki-chat` (`Spechan AI Chat v1.2.0` English-default UI).
+  - Verified `node --check main.js` on all 18 plugins, enforced opt-in OFF defaults for optional localhost bridges (`:27129`, `:27131`), and zero `data.json` / personal identifiers.
+- **0-AI Quality-Ranked Outlink RAG v3 (`trag` / `vault-rag` — Python + Go)**:
+  - Shipped universalized `912-001.py/,.py.rag.registry-engine.py` + 9-module `rag_registry_pkg/` AND Go CLI `912-003.go/cmd/vault-rag/main.go` (+ `main_test.go`) providing sub-50ms bilingual search, S/A/B/C quality ranking, 1-hop outlink graph boost, similarity/near-duplicate detection, and 1-shot `atlas` inspection with 0 VRAM / $0 tokens.
+- **Zero-VRAM Free-API Cascade Client (`915.code-harness/,.code-harness.free-api-cascade.py`)**:
+  - Pure-stdlib env-var failover cascade (`Groq → Cerebras → OpenRouter → Gemini → Local Ollama`) with `--status`, `--dry-run`, and `--json-mode`.
+- **Non-Blocking 1-Line Auto-Rule Nudges, Task-Unit Thread-Split Hook & 4-Ring Blueprint**:
+  - Added `912-001.py/intent_trigger_pkg/{one_line_nudges.py,thread_split_nudge.py}`, `912-008.json/,.json.one-line-rule-nudges.template.json`, `912-008.json/,.json.system-core-rings.template.json`, and `packages/ai-stack/policies/universal_code_guards.json`.
+- **Upgraded Tier-1/Tier-2 Constitutions & 7 Universal Starter Skills (`VAULT.md`, 6 CLI Overlays, `900.maintenance/AGENTS.md`, `921.skill/`)**:
+  - Upgraded `VAULT.md`, `GEMINI.md`, `CLAUDE.md`, `CURSOR.md`, `CODEX.md`, `OPENCODE.md`, `GROK.md`, and `900.maintenance/AGENTS.md` to `v3.3.0` (5-Plane Blueprint, 0-AI RAG v3, Free-API Cascade, 9-Layer `gscan --deep`, `LIVE-TEST-BEFORE-DONE-01`, `SKILL-SYNC-MANDATE-01`, `OSS-TRUST-VETTING-01`, Task-Unit Thread-Split, and 18 plugins + 13 CSS snippets).
+  - Shipped **4 new universal `v3.3.0` starter skill cards** under `900.maintenance/920.prompt/921.skill/` (`921-000.cskill/,.cskill.zero-ai-rag-and-gscan.md`, `921-200.taskill/,.taskill.obsidian-plugins-and-css-suite.md`, `921-500.utrskill/,.utrskill.vault-core-governance.md`, `921-800.ruskill/,.ruskill.live-test-and-zero-pii-gate.md` — `7` universal starter cards total, wired into `repatch_existing_vault.py`).
+- **Bilingual v3.3.0 Guide & Expanded E2E Smoke Suite (`12/12 PASS`)**:
+  - Added [`docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md`](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md) & [`.ko.md`](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md) and added `test_12_v33_css_plugins_rag_cascade_nudges_and_multiscanner` to `tests/test_public_smoke.py`.
+
+### Security — Supply-Chain CVE Fixes (Caught by Google `osv-scanner`)
+- Upgraded Rust `912-002.rs` dependencies: `pyo3` (`0.23.5 → 0.29.3`, resolving `GHSA-36hh-v3qg-5jq4`, `RUSTSEC-2026-0177`, `RUSTSEC-2025-0020`) and `serde_json` (`1.0.154 → 1.0.157`, resolving `RUSTSEC-2026-0649`, `RUSTSEC-2026-0650`, `RUSTSEC-2026-0659`) with 105/105 Rust tests passing and `0` OSV vulnerabilities.
+
+---
+
+## [3.2.0] - 2026-12-20
+
+### Added — Safe Centralization, Beginner Dual Guard & Private-Vault Secret Gate (`v3.1.0 → v3.2.0`)
+- **Copy-First Shadow Centralization CLI (`scripts/shadow_centralize.py`)**:
+  - Pure stdlib 3-command migration tool (`discover`, `stage`, `verify-cutover`) so users NEVER cut-and-move live scripts directly:
+    * `discover` (read-only): scans for hardcoded Windows/UNC/POSIX paths, UTF-16 BOM configs, `.env`/`.pem`/`.key` secret files, oversized (>2 MiB) unscanned blobs, and production-risk hooks (`schtasks`, `robocopy /MIR`, `rsync --delete`, `rclone sync`).
+    * `stage` (`--dry-run` default, `--apply`): copies files non-destructively into `911.test/shadow-staging/<device>/<zone>/`, proves source SHA-256 immutability before and after copy, automatically excludes secret files and symlinks/junctions, and drafts a paired H3+ skill card under `921.skill/921-000.cskill/`.
+    * `verify-cutover`: fail-closed cutover gate verifying zero hardcoded paths, zero inline secrets, zero sync-conflict artifacts, zero unreviewed origin drift, and a verified non-empty backup archive (`--require-backup`) before retiring legacy folders.
+- **Dual-Guard Defense (`Code + Rule`) — `blunder-guard.py` Rail 13 & `CONSERVATIVE-GUARD-01`**:
+  - Added **Rail 13 (`rail_protected_system_and_beginner_guard`)** in `912-001.py/,.py.agy.hook.blunder-guard.py` enforcing `protected_zones`, `contributor_zones` (`Zone A / B / C` isolation via `VAULT_ACTIVE_ZONE` or `zones.active_zone`), flag-order-independent recursive delete / `schtasks` / `robocopy /MIR|/MOVE` / `rsync --delete` / `rclone sync` blocking, and plaintext secret blocking across Claude (`Write`/`Edit`/`MultiEdit`), Gemini, Antigravity, Cursor (`StrReplace`), Codex (`list[str]` shell args), and OpenCode — with bilingual EN+KO remediation messages directing beginners to **Plan A (Conservative Maintainer Handoff)** or **Plan B (Isolated `911.test/` Sandbox)** and automatic redaction of secret targets in the audit JSONL ledger.
+  - Upgraded `.agents/hooks.json` matchers for cross-CLI coverage (`Read`/`read_file`/`view_file`, `Write`, `Edit`, `MultiEdit`, `StrReplace`, `Bash`, `Shell`, `Task`).
+  - Shipped **3 starter skill cards** under `900.maintenance/920.prompt/921.skill/` (`921-000.cskill/,.cskill.shadow-centralize.md`, `921-200.taskill/,.taskill.safe-centralization-and-critical-loop.md`, `921-800.ruskill/,.ruskill.beginner-safe-dual-guard.md`) — also eliminating the fresh-vault Rail 8a skill-reading deadlock.
+- **Engine A Private-Vault Secret Guard (`912-001.py/git_secret_guard_pkg.py` · 24 Detectors)**:
+  - Closed the private-vault `pre-commit` zero-scan gap in `,.py.git.pre-push-guard.py`: private vaults now run Engine A (24 deterministic secret detectors + forbidden `.env*`/`.pem`/`.key`/`vault-profile.local.json` filename checks) and Gitleaks (`packages/ai-stack/templates/gitleaks.vault-secrets-only.toml` or built-in defaults) fail-closed on `pre-commit` without false-blocking normal private notes or local paths, plus added `audit-tracked` full-repo scanning (`912-001.py/`: 24 shipped Python scripts).
+- **Per-Device Profile Schema v1.1.0 & Incremental Starter Tier (`--tier starter | standard | full`)**:
+  - Upgraded `912-008.json/,.json.vault-profile.template.json` (`schema_version: "1.1.0"`, `os_version: "3.2.0"`) with `device` (`sync_boundary`), `display_aliases`, `zones` (`active_zone`, `contributor_zones`, `protected_zones`), `safety` (`beginner_safe_mode`, `copy_first_centralization`, `require_skill_doc_pairing`, `critical_loop_min_rounds`), and `llm` (`free_api` / `local_ollama` / `hybrid`).
+  - Upgraded `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.2.0"`) with `--tier starter|standard|full`, `--device-id`, machine-local `vault-profile.local.json` (excluded from Git/Syncthing), deep backfill preserving user overrides on `--mode upgrade`, and atomic pre-mutation `manifest.json` (`in_progress` → `completed`).
+  - Extended `915.code-harness/,.code-harness.folder-resolver.py` to support profile overrides for `raw`, `wiki`, and `maintenance`.
+- **Bilingual Safe Centralization & Beginner Dual Guard Guide (`docs/09`)**:
+  - Added [`docs/09-safe-centralization-and-beginner-guard-guide.md`](docs/09-safe-centralization-and-beginner-guard-guide.md) & [`.ko.md`](docs/09-safe-centralization-and-beginner-guard-guide.ko.md) covering plain-language folder analogies, jargon glossary, `--tier starter`, per-device centralization, Zone A/B/C split, Copy-First shadow migration, Plan A vs Plan B, Dual Guard + Engine A, Code-Skill Pairing, 3–5× Critical Loop maintenance, and Free Cloud API vs Local LLM trade-offs.
+- **Expanded E2E Smoke Suite (`tests/test_public_smoke.py` — 11/11 PASS)**:
+  - Added `test_10_shadow_centralize_copy_first_and_cutover_e2e` and `test_11_dual_guard_rail13_and_vault_secret_precommit_e2e` alongside dynamic `VERSION` parity in `test_07`.
+
+### Fixed / Hardened
+- Fixed hardcoded personal-path regex in `blunder-guard.py` (now dynamically resolves `VAULT.resolve()`), added traversal-safe `_to_vault_rel` and `911.test/shadow-staging/` exemptions across 4 guard rails, and redacted secret targets from JSONL audit logs.
+- Synchronized `VAULT.md`, all 6 Tier-2 CLI overlays (`CLAUDE.md`..`GROK.md`), `.gitignore`, `README.md`, `README.ko.md`, `docs/06`, `docs/08`, and `scripts/README.md` to `v3.2.0` (`scripts/`: 3 tools, `912-001.py/`: 24 shipped scripts, `921.skill/`: 3 starter cards).
+
+---
+
 ## [3.1.0] - 2026-12-18
 
 ### Breaking / Major Governance & Architecture Refinement (`v3.0.0 → v3.1.0`)

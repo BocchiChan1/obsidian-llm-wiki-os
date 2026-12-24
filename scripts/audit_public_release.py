@@ -190,6 +190,33 @@ ASCII_HASH_INDEX: dict[int, dict[str, str]] = {
     },
 }
 
+
+# v3.3.0 expanded zero-leak salted SHA-256 signatures (zero plaintext in repo)
+HANGUL_HASH_INDEX.setdefault(3, {})["dfdf6448e2e92459"] = "PII_V33_KO_31"
+HANGUL_HASH_INDEX.setdefault(3, {})["31661c666f3943b8"] = "PII_V33_KO_32"
+HANGUL_HASH_INDEX.setdefault(3, {})["a078b66c57a5923e"] = "PII_V33_KO_33"
+HANGUL_HASH_INDEX.setdefault(2, {})["b87468fed2494fd8"] = "PII_V33_KO_34"
+HANGUL_HASH_INDEX.setdefault(5, {})["cd11998aa4505f59"] = "PII_V33_KO_35"
+HANGUL_HASH_INDEX.setdefault(4, {})["209d2008e14ecdb1"] = "PII_V33_KO_36"
+HANGUL_HASH_INDEX.setdefault(3, {})["9810123c1e4e886d"] = "PII_V33_KO_37"
+HANGUL_HASH_INDEX.setdefault(3, {})["43eb4f73c3e09fe0"] = "PII_V33_KO_38"
+HANGUL_HASH_INDEX.setdefault(3, {})["d8864b369b65b8b0"] = "PII_V33_KO_39"
+HANGUL_HASH_INDEX.setdefault(3, {})["e3fe6d345ceccc2c"] = "PII_V33_KO_40"
+HANGUL_HASH_INDEX.setdefault(5, {})["593ec9735324b83c"] = "PII_V33_KO_41"
+HANGUL_HASH_INDEX.setdefault(3, {})["61b156f74f44b19f"] = "PII_V33_KO_42"
+HANGUL_HASH_INDEX.setdefault(3, {})["5f1248fe00447ee5"] = "PII_V33_KO_43"
+HANGUL_HASH_INDEX.setdefault(3, {})["6438d33611d9d2b5"] = "PII_V33_KO_44"
+HANGUL_HASH_INDEX.setdefault(5, {})["eeb7b44455ebdf3e"] = "PII_V33_KO_45"
+HANGUL_HASH_INDEX.setdefault(4, {})["f161e77c657a0201"] = "PII_V33_KO_46"
+ASCII_HASH_INDEX.setdefault(8, {})["feb2304bfe23d030"] = "PII_V33_ASC_31"
+ASCII_HASH_INDEX.setdefault(8, {})["bf0f364f85dc4b58"] = "PII_V33_ASC_32"
+ASCII_HASH_INDEX.setdefault(9, {})["2427784b9bb5dcd7"] = "PII_V33_ASC_33"
+ASCII_HASH_INDEX.setdefault(19, {})["878201763f672b26"] = "PII_V33_ASC_34"
+ASCII_HASH_INDEX.setdefault(9, {})["07e233e8d189d543"] = "PII_V33_ASC_35"
+ASCII_HASH_INDEX.setdefault(9, {})["c652bbd4f07d198f"] = "PII_V33_ASC_36"
+ASCII_HASH_INDEX.setdefault(5, {})["1a4c8f9455e44a89"] = "PII_V33_ASC_37"
+ASCII_HASH_INDEX.setdefault(6, {})["65a235b28f40fefa"] = "PII_V33_ASC_38"
+
 HANGUL_SPAN_RE = re.compile(r"[가-힣]+(?: [가-힣]+)*")
 MIXED_SPAN_RE = re.compile(r"[a-z0-9가-힣]{4,}")
 ASCII_SPAN_RE = re.compile(r"[a-z0-9._\\/-]{5,}")
@@ -219,6 +246,7 @@ PLACEHOLDER_ANGLE_RE = re.compile(r"^<[A-Za-z0-9_.-]+>$")
 PLUGIN_DATA_DIR_PREFIXES: tuple[str, ...] = (
     "packages/obsidian-plugins/",
     "packages/spe-chan-obsidian-plugin/",
+    "packages/obsidian-css/",
     ".obsidian/plugins/",
 )
 PERSONAL_IMAGE_EXTS: frozenset[str] = frozenset({".webp", ".png", ".jpg", ".jpeg"})
@@ -269,6 +297,7 @@ SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 BACKDROP_FILTER_RE = re.compile(r"(?i)(?:(?:-webkit-)?backdrop-filter\s*:|\.backdropFilter\s*=)")
+BACKDROP_FILTER_NONE_RE = re.compile(r"(?i)(?:(?:-webkit-)?backdrop-filter\s*:\s*none(?:\s*!important)?\s*;?|\.backdropFilter\s*=\s*['\"]none['\"])")
 CSS_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
 MD_FENCE_RE = re.compile(r"^\s*(```|~~~)")
 MD_INLINE_CODE_RE = re.compile(r"`[^`]*`")
@@ -658,7 +687,7 @@ def _check_layer3_per_file(
 
     elif ext in (".js", ".mjs"):
         for lineno, line in enumerate(text.splitlines(), start=1):
-            if BACKDROP_FILTER_RE.search(line):
+            if BACKDROP_FILTER_RE.search(line) and not BACKDROP_FILTER_NONE_RE.search(line):
                 findings.append(Finding("L3_SYNTAX", "FAIL", "CSS_BACKDROP_FILTER", rel, lineno, "backdrop-filter"))
         if node_bin:
             proc = subprocess.run(
@@ -681,7 +710,7 @@ def _check_layer3_per_file(
         # Strip CSS /* ... */ comments while preserving exact line numbers for real declarations.
         stripped = CSS_BLOCK_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
         for lineno, line in enumerate(stripped.splitlines(), start=1):
-            if BACKDROP_FILTER_RE.search(line):
+            if BACKDROP_FILTER_RE.search(line) and not BACKDROP_FILTER_NONE_RE.search(line):
                 findings.append(Finding("L3_SYNTAX", "FAIL", "CSS_BACKDROP_FILTER", rel, lineno, "backdrop-filter:"))
 
     elif ext == ".json":

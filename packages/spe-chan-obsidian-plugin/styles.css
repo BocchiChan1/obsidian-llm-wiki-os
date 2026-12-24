@@ -61,7 +61,7 @@
   border: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
   color: var(--text-muted);
-  transition: filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
   user-select: none;
   white-space: nowrap !important;
   flex-shrink: 0 !important;
@@ -108,8 +108,9 @@
   white-space: nowrap !important;
 }
 
-.llm-wiki-action-btn:hover {
-  background: var(--interactive-hover);
+.llm-wiki-chat-view-root button.llm-wiki-action-btn:hover {
+  background: var(--interactive-hover) !important;
+  color: var(--text-normal) !important;
 }
 
 /* Control bar */
@@ -225,13 +226,14 @@
   border: 1px solid var(--background-modifier-border);
   color: var(--text-accent);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
   user-select: none;
 }
 
-.llm-wiki-starter-chip:hover {
-  background: var(--interactive-hover);
-  border-color: var(--interactive-accent);
+.llm-wiki-chat-view-root button.llm-wiki-starter-chip:hover {
+  background: var(--interactive-hover) !important;
+  border-color: var(--interactive-accent) !important;
+  color: var(--text-accent) !important;
 }
 
 /* Message Bubbles */
@@ -602,8 +604,9 @@
   user-select: none;
 }
 
-.llm-wiki-send-btn:hover {
-  background: var(--interactive-accent-hover);
+.llm-wiki-chat-view-root button.llm-wiki-send-btn:hover:not(:disabled) {
+  background: var(--interactive-accent-hover) !important;
+  color: var(--text-on-accent) !important;
 }
 
 .llm-wiki-send-btn:disabled {
@@ -664,7 +667,7 @@
   white-space: nowrap !important;
   flex-shrink: 0 !important;
   user-select: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
 .llm-wiki-graph-chip:hover {
@@ -828,7 +831,7 @@
   color: var(--text-accent) !important;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
 .llm-wiki-graph-suggest-btn:hover {
@@ -920,7 +923,7 @@
   user-select: none !important;
   white-space: nowrap !important;
   box-shadow: none !important;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
 .llm-wiki-copy-btn:hover {

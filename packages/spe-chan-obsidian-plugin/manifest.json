@@ -1,9 +1,9 @@
 {
   "id": "llm-wiki-chat",
-  "name": "스페짱 · LLM Wiki Read-Only Chat",
-  "version": "1.1.0",
+  "name": "Spechan AI Chat · LLM Wiki Read-Only Chat",
+  "version": "1.2.0",
   "minAppVersion": "1.5.0",
-  "description": "스페짱(Spe-chan) — 940.llm-wiki + 921.skill 통합 읽기전용(Read-Only Jail) 로컬 AI 챗봇 (Harrier 1024d + Jina Reranker v3.5 + 3-Model CoT)",
-  "author": "obsidian-llm-wiki-os",
+  "description": "Read-only (Read-Only Jail) local AI sidebar chatbot for 940.llm-wiki + 921.skill (English-default UI, hybrid vector RAG + reranker + 3-Model CoT).",
+  "author": "Obsidian LLM-Wiki OS Contributors",
   "isDesktopOnly": true
 }

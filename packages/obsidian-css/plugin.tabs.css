@@ -1,0 +1,13 @@
+/* [설명서] 문서 내 탭 레이아웃을 지원하는 플러그인용 스타일 스니펫입니다. */
+
+.tab-container .tab-nav {
+    justify-content: center;
+}
+
+/* media-speed-controller 오디오 재생 바 가림 방지 */
+.media-speed-controller:not(.is-repositioned) {
+    margin-top: 48px !important;
+}
+.media-speed-controller.is-audio {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}

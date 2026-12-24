@@ -1,0 +1,43 @@
+/* Core File Explorer is disabled in core-plugins.json ("file-explorer": false); lightweight fallback without :has() */
+.workspace-tab-header[data-type="file-explorer"],
+.workspace-leaf-content[data-type="file-explorer"] {
+  display: none !important;
+}
+
+/* R-UI-SCROLL-ZERO-SPACE-01: Zero scrollbar track space in folder/file tree so expanding folders NEVER shrinks banner or row ratio */
+.oz-folder-pane {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+}
+
+.oz-folders-action-items {
+  flex: 0 0 auto !important;
+}
+
+.oz-folders-tree-wrapper {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+}
+
+.oz-file-list-pane,
+.oz-folder-pane-horizontal,
+.oz-file-list-pane-horizontal {
+  scrollbar-width: none !important;
+}
+
+.oz-folder-pane::-webkit-scrollbar,
+.oz-folders-tree-wrapper::-webkit-scrollbar,
+.oz-file-list-pane::-webkit-scrollbar,
+.oz-folder-pane-horizontal::-webkit-scrollbar,
+.oz-file-list-pane-horizontal::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+  background: transparent !important;
+}

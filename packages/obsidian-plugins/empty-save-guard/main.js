@@ -9,7 +9,7 @@ const BODY_COLLAPSE_MAX_NEW_BYTES = 220;
 const BODY_COLLAPSE_MAX_NEW_LINES = 3;
 const NOTICE_THROTTLE_MS = 5000;
 const BYPASS_WINDOW_MS = 15000;
-const GUARD_LOG_FILENAME = 'blocked-saves.jsonl';
+const GUARD_LOG_PATH = '900.maintenance/910.codey/919.logs/,.jsonl.empty-save-guard-blocks.jsonl';
 
 function utf8ByteLength(str) {
   if (typeof str !== 'string') return 0;
@@ -125,8 +125,6 @@ class EmptySaveGuard extends obsidian.Plugin {
 
     this._allowLargeDeleteUntil = 0;
     this._lastNoticeAt = new Map();
-    const configDir = (vault && vault.configDir) || '.obsidian';
-    const guardLogPath = `${configDir}/plugins/empty-save-guard/${GUARD_LOG_FILENAME}`;
 
     const safeStat = async (path) => {
       if (!adapter || typeof adapter.stat !== 'function') return null;
@@ -165,7 +163,7 @@ class EmptySaveGuard extends obsidian.Plugin {
           drop_pct: verdict.dropPct,
         }) + '\n';
         if (adapter && typeof adapter.append === 'function') {
-          await adapter.append(guardLogPath, entry).catch(() => {});
+          await adapter.append(GUARD_LOG_PATH, entry).catch(() => {});
         }
       } catch (_e) {
         // Never break Obsidian write lifecycle due to telemetry append errors.
@@ -308,7 +306,7 @@ class EmptySaveGuard extends obsidian.Plugin {
       this._adapter = adapter;
       adapter.write = async (path, data, options) => {
         try {
-          if (typeof path === 'string' && path !== guardLogPath && !inFlightModifyPaths.has(path)) {
+          if (typeof path === 'string' && path !== GUARD_LOG_PATH && !inFlightModifyPaths.has(path)) {
             const verdict = await inspectTextWrite('adapter.write', path, data);
             if (verdict.block) {
               await handleBlocked('adapter.write', path, verdict);

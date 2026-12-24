@@ -1,0 +1,12 @@
+/* Flowcharts: size preset — 700x400 */
+.block-language-flowchart .flowchart-container svg {
+  max-width: 700px !important;
+  max-height: 400px !important;
+  width: 700px !important;
+  height: auto !important;
+}
+
+.block-language-flowchart {
+  overflow: auto;
+  max-height: 420px;
+}

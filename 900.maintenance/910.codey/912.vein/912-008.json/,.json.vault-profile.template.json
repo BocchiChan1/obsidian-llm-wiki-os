@@ -1,7 +1,8 @@
 {
-  "schema_version": "1.0.0",
-  "os_version": "3.1.0",
+  "schema_version": "1.1.0",
+  "os_version": "3.2.0",
   "mode": "repatch",
+  "tier": "standard",
   "raw_mode": "hybrid_inplace",
   "created_at": "",
   "updated_at": "",
@@ -11,6 +12,26 @@
     "platform": "",
     "existing_top_level_dirs": [],
     "preserved_user_dirs": []
+  },
+  "device": {
+    "device_id": "main-pc",
+    "role": "main-pc",
+    "allowed_roles": ["main-pc", "nas", "cloud", "laptop"],
+    "local_override_file": "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json",
+    "sync_boundary": {
+      "shared_across_devices": [
+        "900.maintenance/920.prompt/921.skill"
+      ],
+      "local_only": [
+        "900.maintenance/910.codey/911.test/shadow-staging",
+        "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json",
+        "900.maintenance/910.codey/914.data/914-009.onnx",
+        "900.maintenance/910.codey/914.data/914-010.lance",
+        "900.maintenance/910.codey/914.data/_runtime",
+        "900.maintenance/910.codey/919.logs",
+        "900.maintenance/930.agent/939.logs"
+      ]
+    }
   },
   "domains": {
     "inbox": "000.Inbox",
@@ -28,6 +49,45 @@
     "maintenance": "900.maintenance",
     "raw": "900.maintenance/940.llm-wiki/941.raw",
     "wiki": "900.maintenance/940.llm-wiki/942.wiki"
+  },
+  "display_aliases": {
+    "000.Inbox": "Intake Buffer",
+    "100.Atlas": "Knowledge Library",
+    "200.Docket": "Work & Routines",
+    "300.Field": "Personal Projects & Hobbies",
+    "400.Archive": "Read-Only Archive & Publish",
+    "500.Hub": "Homepage Portal",
+    "900.maintenance": "System Engine Room",
+    "911.test": "Test Sandbox (Safe Experiments)",
+    "912.vein": "Production Code",
+    "913.shell": "Launchers & Schedulers",
+    "914.data": "Data & Local Indexes",
+    "915.code-harness": "Core Shared Engines",
+    "916.tools": "External & Mobile Tools",
+    "921.skill": "AI Manuals & Rules (Skills)"
+  },
+  "zones": {
+    "active_zone": "",
+    "contributor_zones": {},
+    "protected_zones": [
+      "900.maintenance/910.codey/912.vein/",
+      "900.maintenance/910.codey/913.shell/",
+      "900.maintenance/910.codey/915.code-harness/",
+      "900.maintenance/920.prompt/921.skill/921-800.ruskill/",
+      ".agents/hooks.json"
+    ]
+  },
+  "safety": {
+    "beginner_safe_mode": true,
+    "copy_first_centralization": true,
+    "require_skill_doc_pairing": true,
+    "critical_loop_min_rounds": 3,
+    "sandbox_rel": "900.maintenance/910.codey/911.test"
+  },
+  "llm": {
+    "mode": "hybrid",
+    "available_modes": ["free_api", "local_ollama", "hybrid"],
+    "notes": "Choose free_api for zero-GPU machines, local_ollama for offline privacy, or hybrid."
   },
   "features": {
     "with_hub": false,
@@ -48,5 +108,5 @@
     "last_snapshot_id": "",
     "snapshots_root": "900.maintenance/910.codey/919.logs/repatch-snapshots"
   },
-  "notes": "Canonical per-vault portability profile for obsidian-llm-wiki-os. Safe to customize domains/ports/raw_mode; upgrade mode preserves user values."
+  "notes": "Canonical portable vault profile (v3.2.0). Keep machine-specific root/platform overrides in gitignored vault-profile.local.json when syncing across devices."
 }

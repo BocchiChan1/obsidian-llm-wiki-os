@@ -1,0 +1,9 @@
+{
+  "id": "vault-chronology",
+  "name": "Schedule Axis",
+  "version": "2.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Timeline & activity chronology sidebar for Obsidian with smart tier classification (Primary / Feed / Noise), domain grouping, and clean display titles.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

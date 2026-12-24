@@ -514,6 +514,9 @@ _FAST_REL_CACHE: dict[tuple[Path, str], tuple[str, float]] = {}
 _PROFILE_DOMAINS_CACHE: dict[Path, tuple[float, dict[str, str]]] = {}
 
 _PROFILE_DOMAIN_SPECS: tuple[tuple[str, str | None, str], ...] = (
+    ("raw", None, "900.maintenance/940.llm-wiki/941.raw"),
+    ("wiki", None, "900.maintenance/940.llm-wiki/942.wiki"),
+    ("maintenance", None, "900.maintenance"),
     ("publish", "outbox", "400.Archive/480.Publish"),
     ("inbox", None, "000.Inbox"),
     ("atlas", "vault", "100.Atlas"),
@@ -531,6 +534,9 @@ _FID_PROFILE_SPECS: dict[str, tuple[str, str | None, str]] = {
     "ibfhlxj8se": ("archive", "resource", "400.Archive"),
     "zxysyas47h": ("publish", "outbox", "400.Archive/480.Publish"),
     "2qyjuircti": ("hub", None, "500.Hub"),
+    "q0xak1fez2": ("maintenance", None, "900.maintenance"),
+    "b1m355u6r8": ("raw", None, "900.maintenance/940.llm-wiki/941.raw"),
+    "sg9mc0ekal": ("wiki", None, "900.maintenance/940.llm-wiki/942.wiki"),
 }
 
 

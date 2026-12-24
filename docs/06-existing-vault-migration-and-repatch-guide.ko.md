@@ -1,14 +1,14 @@
-# 06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치(Repatch) 가이드 (`v3.1.0`)
+# 06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치(Repatch) 가이드 (`v3.2.0`)
 
 > **언어 / Language**: **한국어 (`06-existing-vault-migration-and-repatch-guide.ko.md`, 현재)** · **[English (`06-existing-vault-migration-and-repatch-guide.md`)](06-existing-vault-migration-and-repatch-guide.md)**
 >
-> 본 문서는 **PARA**, **제텔카스텐(Zettelkasten)**, **Johnny.Decimal**, **플랫 폴더**, 기존 **`v2.0.x` / `v3.0.0` 볼트**, 또는 **사용자 정의 폴더 구조**로 이미 운영 중인 옵시디언 볼트(Windows · macOS · Linux)에 **Obsidian LLM-Wiki OS v3.1.0**을 **단 하나의 기존 노트도 이동·삭제하거나 플러그인을 끄지 않고 무파괴 접목("리패치") 및 업그레이드**하는 완전 실전 가이드입니다.
+> 본 문서는 **PARA**, **제텔카스텐(Zettelkasten)**, **Johnny.Decimal**, **플랫 폴더**, 기존 **`v2.0.x` / `v3.0.0` / `v3.1.0` 볼트**, 또는 **사용자 정의 폴더 구조**로 이미 운영 중인 옵시디언 볼트(Windows · macOS · Linux)에 **Obsidian LLM-Wiki OS v3.2.0**을 **단 하나의 기존 노트도 이동·삭제하거나 플러그인을 끄지 않고 무파괴 접목("리패치") 및 업그레이드**하는 완전 실전 가이드입니다. (초보자용 `--tier starter`, 기기별 중앙집중화, 복사 우선 그림자 마이그레이션 `shadow_centralize.py`, 이중 가드 Rail 13은 **[`09. 안전 중앙집중화 & 초보자 이중 가드 가이드`](09-safe-centralization-and-beginner-guard-guide.ko.md)**를 함께 참고하세요.)
 
 ---
 
 ## 1. 핵심 설계 철학: 기존 볼트를 부수지 않고 커널만 접목한다
 
-대부분의 볼트 템플릿은 수년간 쌓아 둔 노트를 포기하고 빈 볼트에서 새로 시작하도록 강요합니다. **Obsidian LLM-Wiki OS v3.1.0**은 순수 Python 3.10+ 표준 라이브러리(외부 패키지 의존성 `0개`)로 작성된 [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py)를 통해 정반대의 안전 계약을 보장합니다:
+대부분의 볼트 템플릿은 수년간 쌓아 둔 노트를 포기하고 빈 볼트에서 새로 시작하도록 강요합니다. **Obsidian LLM-Wiki OS v3.2.0**은 순수 Python 3.10+ 표준 라이브러리(외부 패키지 의존성 `0개`)로 작성된 [`scripts/repatch_existing_vault.py`](../scripts/repatch_existing_vault.py)를 통해 정반대의 안전 계약을 보장합니다:
 
 | 안전 불변 조건 | `repatch_existing_vault.py` 물리적 강제 방식 |
 |:---|:---|
@@ -16,7 +16,7 @@
 | **2. 기존 노트 이동·리네임 `0건`** | `repatch` 및 `upgrade` 모드의 기본값인 **`--raw-mode hybrid_inplace`**는 사용자의 모든 기존 폴더와 마크다운 노트를 **원래 자리 그대로 보존**합니다. `941.raw/` 강제 이관을 요구하지 않습니다. |
 | **3. 기존 플러그인 & 설정(`data.json`) 100% 보존** | `.obsidian/community-plugins.json`은 기존 목록을 유지한 채 추가 병합(additive merge)만 수행하며, 기존 `.obsidian/plugins/<id>/data.json` 설정 파일은 **절대 덮어쓰지 않습니다**. |
 | **4. 사전 원자 스냅샷 & SHA-256 1-명령 롤백** | `--apply` 실행 직전 수정·병합 대상 파일 전부의 원본 바이트와 `sha256_before` 해시를 `900.maintenance/910.codey/919.logs/repatch-snapshots/<snapshot_id>/`에 자동 백업합니다. 원할 때 명령어 한 줄로 바이트 단위 원복이 가능합니다. |
-| **5. 안전한 버전 업그레이드 (`v2.0.x / v3.0.0 -> v3.1.0`)** | `--mode upgrade`는 관리 대상 커널 코드와 플러그인 번들만 깔끔하게 갱신하며, 사용자 `vault-profile.json` 커스텀 매핑, `data.json`, 기존 v2 최상위 폴더(`000.inbox`~`500.hub`), 사용자 `921.skill/`, `941.raw/`, `942.wiki/`, 로컬 모델 및 개인 보정 데이터는 철저히 보존합니다. |
+| **5. 안전한 버전 업그레이드 (`v2.0.x / v3.0.0 / v3.1.0 -> v3.2.0`)** | `--mode upgrade`는 관리 대상 커널 코드와 플러그인 번들만 깔끔하게 갱신하며, 사용자 `vault-profile.json` 커스텀 매핑(신규 키는 딥 백필로 자동 보강), 기기 전용 `vault-profile.local.json`, `data.json`, 기존 v2 최상위 폴더(`000.inbox`~`500.hub`), 사용자 `921.skill/`, `941.raw/`, `942.wiki/`, 로컬 모델 및 개인 보정 데이터는 철저히 보존합니다. |
 
 ### 기존 볼트 리패치 · 업그레이드 · 롤백 전체 흐름
 
@@ -186,6 +186,8 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 | 옵션 | 허용 값 | 상세 동작 |
 |:---|:---|:---|
+| `--tier` | `starter` · `standard`(기본) · `full` | 초보자·단일 기기 첫 도입 시 `--tier starter`로 최소 안전 표면(`minimal` 플러그인 + Dual Guard + 입문 스킬 3종)만 가볍게 설치한 뒤 필요할 때 `standard`/`full`로 확장할 수 있습니다. |
+| `--device-id` | 기기 식별 문자열 (예: `main-pc`, `nas`) | 기기 전용 로컬 설정을 `912-008.json/vault-profile.local.json`(Git/Syncthing 동기화 제외)에 분리 기록해 다기기 동기화 시 드라이브 경로·포트 충돌을 방지합니다. |
 | `--with-hub` | 불리언 플래그 (`repatch`는 선택, `fresh`는 자동 활성) | 최상위 플랫 5종 포털(`500.Hub/{home,today,projects,spaces,knowledge}.md` — `500.Hub/AGENTS.md` 퇴역)을 설치합니다. 기존 `500.Hub` 또는 구버전 `500.hub` 폴더를 대소문자 무관 자동 감지하여 기존 파일을 절대 덮어쓰지 않으며, `--plugins minimal`과 함께 지정하면 `vault-site-hub` 플러그인을 자동 포함합니다. |
 | `--plugins` | `minimal`(기본) · `all` · `none` · `<csv>` · `installed`(`upgrade` 전용) | • **`minimal`**: `empty-save-guard`, `maintenance-filter`, `safe-startup-mediator`, `status-bar-collapse` (+ `--with-hub` 시 `vault-site-hub`).<br/>• **`all`**: 동봉된 무텔레메트리 플러그인 11종 전체(`packages/obsidian-plugins/*` + `llm-wiki-chat`).<br/>• **`<csv>`**: 원하는 ID만 지정 (예: `--plugins empty-save-guard,pdf-power-enhancer,vault-site-hub`).<br/>• **`none`**: 플러그인 미설치.<br/>기존 `.obsidian/community-plugins.json` 목록을 절대 지우지 않고 합집합 병합하며, `data.json`은 일절 건드리지 않습니다. |
 | `--with-hooks` | 불리언 플래그 (선택 opt-in) | `.agents/{agents,plugins}` 청사진을 기존 파일 보존 방식으로 설치하고(`VAULT-SKILL-921-ONLY-01`: `.agents/skills/`·`.agents/AGENTS.md`는 절대 생성하지 않음), `.agents/hooks.json`을 정규 JSON 중복 제거 방식으로 무파괴 병합합니다(기존 사용자 훅 유지). |
@@ -209,8 +211,8 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 ```json
 {
-  "schema_version": "1.0.0",
-  "os_version": "3.1.0",
+  "schema_version": "1.1.0",
+  "os_version": "3.2.0",
   "mode": "repatch",
   "raw_mode": "hybrid_inplace",
   "vault": {
@@ -316,7 +318,7 @@ vaultcli list
 
 ---
 
-## 5. Path C — 안전한 버전 업그레이드 (`v2.0.x / v3.0.0 -> v3.1.0`)
+## 5. Path C — 안전한 버전 업그레이드 (`v2.0.x / v3.0.0 / v3.1.0 -> v3.2.0`)
 
 향후 새 버전이 출시되면 클론해 둔 소스 저장소를 `git pull`한 뒤 `--mode upgrade`로 안전하게 엔진만 갱신합니다.
 
@@ -348,7 +350,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 | 깔끔하게 갱신 (`update_file`) / 누락 시 설치 (`create_file`) | 절대 덮어쓰지 않고 보존되는 사용자 영역 (`skip_preserved` / 병합) |
 |:---|:---|
-| `912-001.py/` (23종) · `912-002.rs/` · `912-003.go/` · `912-004.mjs/` | **`vault-profile.json`** 의 사용자 정의 `domains`, `ports`, `raw_mode` |
+| `912-001.py/` (24종) · `912-002.rs/` · `912-003.go/` · `912-004.mjs/` | **`vault-profile.json`**(사용자 매핑 보존 + 신규 키 백필) · **`vault-profile.local.json`** |
 | `913.shell/` · `915.code-harness/` (18종 코어) · `916.tools/mobile-plugins/` | **`.obsidian/plugins/<id>/data.json`** (모든 플러그인 사용자 설정) |
 | `,.json.vault-profile.template.json` · `912-005.yaml/,.yaml.vault.agents-map.yaml` · `scripts/repatch_existing_vault.py` · `scripts/audit_public_release.py` | **모든 사용자 노트·기존 폴더**, **`941.raw/`**, **`942.wiki/`**, 기존 사용자 수정 루트/L1 헌법 파일 |
 | 누락된 `VAULT.md` · 6종 CLI 오버레이(`CLAUDE`~`GROK`) · 7개 정규 L1 `*/AGENTS.md` (`allow_overwrite=False` 비파괴 설치) + 번들 플러그인 코드 파일 (`manifest.json`, `main.js`, `styles.css`, `data.example.json`) | 사용자 정의 **`921.skill/`**, **`914-009.onnx/` & `onnx/`**, **`914-010.lance/` & `lance/`** (이중 경로 자동 감지), **`912-011.npz/`**, 개인 RSI 보정 JSON(`912-008.json/,.json.spe-chan-rsi-*.json`) |
@@ -410,7 +412,7 @@ python -B -X utf8 tests/test_public_smoke.py
 # 2) 소스 저장소 5-Layer 구문·인코딩·링크 무결성 게이트 (클론한 저장소 루트에서 실행)
 python -B -X utf8 scripts/audit_public_release.py
 
-# 3) 대상 볼트 VAULT.md & 7 L1 */AGENTS.md 계약 검증 (<YOUR_VAULT> 기준 실행)
+# 3) 대상 볼트 VAULT.md & 7 L1 */AGENTS.md 계약 검증 (--tier standard / full 7-도메인 볼트 기준)
 $env:VAULT_ROOT = "C:\Users\<USER>\Documents\<YOUR_VAULT>"
 python -B -X utf8 "$env:VAULT_ROOT\900.maintenance\910.codey\912.vein\912-001.py\,.py.vault.agents-map.py"
 ```
@@ -456,6 +458,8 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
   (?d)900.maintenance/910.codey/914.data/lance
   (?d)900.maintenance/910.codey/914.data/_runtime
   (?d)900.maintenance/910.codey/919.logs
+  (?d)900.maintenance/910.codey/911.test/shadow-staging
+  (?d)900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json
   (?d).obsidian/workspace*.json
   ```
 - **Obsidian Sync**: **설정 → Sync → 제외 폴더(Excluded folders)**에 `900.maintenance/910.codey/914.data/914-009.onnx`, `900.maintenance/910.codey/914.data/914-010.lance` (비번호형 `914.data/onnx`, `914.data/lance` 사용 시 함께 포함), `900.maintenance/910.codey/914.data/_runtime`, `900.maintenance/910.codey/919.logs`를 등록합니다.
@@ -476,7 +480,8 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
 
 ## 8. 다음 단계
 
-- **`v3.1.0` 구조 개편 & `gscan` 보안 게이트**: **[`08. v3.1.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)**에서 2계층 `VAULT.md` 헌법, `v2.0.x → v3.1.0` 폴더 분류 체계, 아틀라스 게이트, `gscan` 5-Layer Git Pre-Push 게이트, Turbo Hybrid 검색 및 Vault Mission Control v6.0 블루프린트를 확인하세요.
+- **초보자 안전 중앙집중화 & 이중 가드 (`v3.2.0` 신규)**: **[`09. 안전 중앙집중화 · 초보자 이중 가드 · 다중 기여자 협업 가이드`](09-safe-centralization-and-beginner-guard-guide.ko.md)**에서 `--tier starter`, `shadow_centralize.py` 복사 우선 마이그레이션, Plan A/B, Rail 13 이중 가드, 무료 API vs 로컬 LLM 선택법을 확인하세요.
+- **`v3.2.0` 구조 개편 & `gscan` 보안 게이트**: **[`08. v3.2.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)**에서 2계층 `VAULT.md` 헌법, `v2.0.x → v3.2.0` 폴더 분류 체계, 아틀라스 게이트, `gscan` 5-Layer Git 보안 게이트(Engine A 포함), Turbo Hybrid 검색 및 Vault Mission Control v6.0 블루프린트를 확인하세요.
 - **나만의 개인 로컬 자가개선 AI 구축**: **[`07. 개인용 스페짱(Spe-chan) RSI 구축 및 안전 운영 가이드`](07-personal-spe-chan-rsi-guide.ko.md)**로 이동해 내 볼트 노트·언어·하드웨어에 맞춘 제로 하드코딩 RSI 엔진을 초기화하세요.
 - **11종 동봉 플러그인 상세 보기**: [`packages/obsidian-plugins/README.md`](../packages/obsidian-plugins/README.md) · [`packages/homepage-hub/README.md`](../packages/homepage-hub/README.md)
 - **PMEST v2 파일 명명법 선택 도입**: [`04. PMEST v2 명명법 & 부트스트랩 가이드`](04-pmest-v2-naming-and-bootstrap-guide.md) (`hybrid_inplace` 모드에서는 완전 선택 사항)

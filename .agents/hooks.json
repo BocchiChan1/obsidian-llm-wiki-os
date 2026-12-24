@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "description": "Universal blueprint for native PreToolUse / PostToolUse 13-rail blunder-guard, model-routing enforcement, and intent-constraint hooks.",
+  "description": "Universal blueprint for native PreToolUse / PostToolUse 13-rail blunder-guard (including Rail 13 Beginner & Protected-System Dual Guard), model-routing enforcement, and intent-constraint hooks.",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "write_file|edit_file|run_command",
+        "matcher": "read_file|Read|view_file|write_file|Write|edit_file|Edit|MultiEdit|StrReplace|run_command|Bash|Shell|invoke_subagent|Task",
         "hooks": [
           {
             "type": "command",
@@ -24,7 +24,7 @@
         ]
       },
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|Write|edit_file|Edit|MultiEdit|StrReplace",
         "hooks": [
           {
             "type": "command",
@@ -36,7 +36,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|Write|edit_file|Edit|MultiEdit|StrReplace",
         "hooks": [
           {
             "type": "command",

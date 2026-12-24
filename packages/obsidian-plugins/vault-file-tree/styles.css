@@ -1,0 +1,1197 @@
+/* @settings
+
+name: File Tree Alternative Plugin
+id: file-tree-alternative-plugin
+settings:
+
+# Folder Pane Styles
+
+    -
+        id: oz-fta-folder-pane-heading
+        title: Folder Pane Styles
+        description: Style settings dedicated for only folder pane
+        type: heading
+        level: 1
+        collapsed: true
+    - 
+        id: oz-fta-folder-font-size
+        title: Folder Pane | Folder Name Font Size
+        description: Set folder pane font size in px
+        type: variable-number
+        default: 14
+        format: px
+    -
+        id: oz-fta-folder-icon-color
+        title: Folder Pane | Collapse/Expand Icon Color
+        description: Set the color of folder icons
+        type: variable-color
+        format: hex
+        default: '#2d8ff7'
+    -
+        id: oz-fta-folder-indendation-guide-color
+        title: Folder Pane | Indendation Guide Color
+        description: Set the color of indendation guide lines
+        type: variable-color
+        format: hex
+        default: '#ededeb'
+    -
+        id: oz-fta-folder-pane-file-name-color
+        title: Folder Pane | Folder Name Color
+        description: Set the color of names
+        type: variable-color
+        format: hex
+        default: '#'
+
+# File Pane Styles
+
+    -
+        id: oz-fta-file-pane-heading
+        title: File Pane Styles
+        description: Style settings dedicated for only file pane
+        type: heading
+        level: 1
+        collapsed: true
+    -
+        id: oz-fta-file-font-size
+        title: File Pane | File Name Font Size
+        description: Set file pane font size in px
+        type: variable-number
+        default: 13
+        format: px
+    -
+        id: oz-fta-file-pane-file-name-color
+        title: File Pane | File Name Color
+        description: Set the color of names
+        type: variable-color
+        format: hex
+        default: '#'
+    -
+        id: oz-fta-file-pane-foldername-color
+        title: File Pane | Header Folder Name Color
+        description: Set the color of folder name in the file pane
+        type: variable-color
+        format: hex
+        default: '#'
+
+# All Panes Styles
+
+    -
+        id: oz-fta-all-panes-heading
+        title: All Panes
+        description: Common style settings for both folder and file panes
+        type: heading
+        level: 1
+        collapsed: true
+    -
+        id: oz-fta-header-background-color
+        title: All Panes | Header Background Color
+        description: Set the background color of headers in both file and folder panes
+        type: variable-color
+        format: hex
+        default: '#'
+    -
+        id: oz-fta-header-icon-colors
+        title: All Panes | Header Action Icons Color
+        description: Set the color of icons in file and folder panes
+        type: variable-color
+        format: hex
+        alt-format:
+        -
+            id: oz-fta-header-icon-colors-accent-rgb
+            format: rgb
+        default: '#'
+    - 
+        id: oz-fta-all-panes-active-text-color
+        title: All Panes | Active File/Folder Name Color
+        description: Set the color of active file and folder name
+        type: variable-color
+        format: hex
+        default: '#'
+    - 
+        id: oz-fta-file-pane-active-file-background-color
+        title: File Pane | Active File Background Color
+        description: Set the color of active file background color
+        type: variable-color
+        format: hex
+        default: '#'
+*/
+
+.theme-light,
+.theme-dark {
+    --oz-fta-folder-font-size: 13px;
+    --oz-fta-file-font-size: 12px;
+    --oz-fta-folder-icon-color: var(--interactive-accent);
+    --oz-fta-folder-indendation-guide-color: var(--text-muted);
+    --oz-fta-header-background-color: var(--background-secondary-alt);
+    --oz-fta-header-icon-colors: var(--text-muted);
+    --oz-fta-file-pane-foldername-color: var(--text-normal);
+    --oz-fta-folder-pane-file-name-color: var(--text-normal);
+    --oz-fta-header-icon-colors-accent-rgb: var(--interactive-accent-hover);
+    --oz-fta-all-panes-active-text-color: var(--text-normal);
+    --oz-fta-file-pane-active-file-background-color: var(--background-secondary-alt);
+    --oz-fta-file-pane-file-name-color: var(--text-muted);
+}
+
+.theme-dark {
+    --vft-latest-dot: #34d399;
+    --vft-latest-bg: rgba(52, 211, 153, 0.08);
+    --vft-latest-time: #6ee7b7;
+    --vft-active-time: var(--text-faint);
+    --vft-superseded-text: var(--text-faint);
+    --vft-superseded-badge-bg: rgba(255, 255, 255, 0.06);
+    --vft-superseded-badge-text: var(--text-faint);
+    --vft-disambig-text: #94a3b8;
+}
+
+.theme-light {
+    --vft-latest-dot: #059669;
+    --vft-latest-bg: rgba(5, 150, 105, 0.08);
+    --vft-latest-time: #047857;
+    --vft-active-time: var(--text-muted);
+    --vft-superseded-text: var(--text-faint);
+    --vft-superseded-badge-bg: rgba(0, 0, 0, 0.06);
+    --vft-superseded-badge-text: var(--text-faint);
+    --vft-disambig-text: #64748b;
+}
+
+.oz-file-tree-header {
+    color: var(--oz-fta-file-pane-foldername-color);
+    background: var(--oz-fta-header-background-color);
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    align-items: center;
+    width: fit-content;
+    min-width: -webkit-fill-available;
+    min-width: fill-available;
+    height: fit-content;
+    padding: 5px 0px 5px;
+    border-radius: 8px;
+}
+
+.oz-nav-action-button {
+    color: var(--oz-fta-header-icon-colors);
+    display: inline-block;
+    padding: 0px 0px 0px 2px;
+    margin-left: 5px;
+    opacity: 0.5;
+    border-radius: 8px;
+    opacity: 1;
+}
+
+.oz-nav-action-button:hover {
+    opacity: 0.6;
+}
+
+.oz-nav-action-button svg {
+    vertical-align: middle !important;
+}
+
+.oz-input-container {
+    margin-bottom: 3px !important;
+    margin-top: 3px !important;
+    height: 30px;
+}
+
+.oz-input-container input {
+    width: 100%;
+}
+
+.oz-nav-buttons-right-block {
+    text-align: right;
+    display: flex;
+    width: fit-content;
+    height: min-content;
+}
+
+.oz-nav-file-title {
+    color: var(--oz-fta-file-pane-file-name-color);
+    font-size: var(--oz-fta-file-font-size);
+    width: 100%;
+    min-width: 0;
+    height: 21px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    line-height: 19px;
+    border-radius: 3px;
+    padding: 0px 3px;
+    border: 1px solid transparent;
+}
+
+.oz-nav-file-title .oz-nav-file-title-content {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.oz-nav-file-title-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.oz-nav-file-meta {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+}
+
+.oz-nav-file {
+    height: 22px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-bottom: 1px solid var(--divider-color);
+}
+
+div.oz-nav-file.is-active,
+div.oz-nav-file.is-active div.oz-nav-file-title,
+div.oz-nav-file.is-active div.oz-nav-file-title-content {
+    background-color: var(--oz-fta-file-pane-active-file-background-color);
+    color: var(--oz-fta-all-panes-active-text-color);
+    font-weight: bold;
+}
+
+.is-folder-active {
+    color: var(--oz-fta-all-panes-active-text-color) !important;
+    font-weight: bold;
+}
+
+.oz-nav-file-tag {
+    /* @Consider */
+    color: var(--text-muted);
+    background-color: var(--background-secondary-alt);
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin: 0px 2px 0px 4px;
+    text-transform: uppercase;
+    align-self: center;
+    padding: 0px 4px 0px 4px;
+    vertical-align: middle !important;
+    line-height: 13px;
+}
+
+div.workspace-leaf-content[data-type='file-tree-view'] > div.view-content {
+    padding: 10px 5px 5px 5px;
+}
+
+.oz-flex-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    height: min-content;
+    padding: 2px 2px 2px 2px;
+}
+
+.oz-folders-action-items {
+    text-align: center;
+    padding: 3px 2px 0px 2px;
+}
+
+.oz-folders-action-items,
+.oz-flex-container {
+    background: var(--oz-fta-header-background-color);
+    border: 1px solid var(--oz-fta-header-background-color);
+    margin-bottom: 3px;
+    border-radius: 8px;
+    stroke-width: 2px;
+}
+
+.oz-explorer-container {
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+}
+
+.oz-file-tree-files {
+    padding-top: 3px !important;
+}
+
+.drag-entered,
+.oz-folder-element:hover,
+.oz-nav-file:hover {
+    background-color: var(--background-secondary-alt);
+    color: var(--text-normal);
+}
+
+.oz-nav-file {
+    margin-left: 3px;
+    padding-right: 3px;
+}
+
+.oz-folder-contents {
+    padding-left: 14px;
+    border-left: 2px solid var(--oz-fta-folder-indendation-guide-color);
+    margin-left: 5px !important;
+}
+
+.oz-folder-toggle {
+    width: 1em;
+    height: 1em;
+    margin-right: 10px;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.treeview {
+    position: relative;
+    padding: 0px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.oz-folder-type {
+    text-transform: uppercase;
+    font-family: monospace;
+    font-size: 0.6em;
+    vertical-align: middle;
+    display: inline-block;
+}
+
+.oz-folder-name {
+    color: var(--oz-fta-folder-pane-file-name-color);
+    font-size: var(--oz-fta-folder-font-size);
+    vertical-align: middle;
+    display: inline-block;
+}
+
+div.oz-folder-name.is-root-folder {
+    font-size: calc(var(--oz-fta-folder-font-size) + 2px);
+}
+
+.oz-icon-div {
+    display: inline-block;
+}
+
+.oz-folder-line {
+    display: flex;
+    flex-flow: row;
+    white-space: nowrap;
+    min-width: 100%;
+}
+
+.oz-folder-block {
+    display: flex;
+    flex-grow: 1;
+    padding-top: 2px;
+}
+
+.oz-folder-count {
+    margin-left: auto;
+    height: 1.4em;
+    display: flex;
+    justify-content: center;
+}
+
+.oz-folder-element {
+    line-height: 1.4em;
+    padding: 0px 0px 0px 0px;
+}
+
+.oz-folders-tree-wrapper {
+    overflow: hidden;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior-y: contain;
+    padding-bottom: 5px;
+    padding-left: 8px;
+    height: 100%;
+}
+
+.oz-input-container > input {
+    padding-left: 8px;
+    padding-right: 4px;
+}
+
+.file-tree-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+}
+
+.file-tree-plugin-view {
+    height: 100%;
+}
+
+.oz-folder-pane {
+    display: block;
+    width: 100%;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior-y: contain;
+    height: 50%;
+    resize: vertical;
+}
+
+.oz-file-list-pane {
+    display: block;
+    width: 100%;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior-y: contain;
+    flex: 1;
+}
+
+.oz-coffee-div {
+    text-align: center;
+    margin-top: 10px;
+}
+
+#file-tree-divider {
+    height: 3.8px;
+    opacity: 0.3;
+    cursor: row-resize;
+    margin-bottom: 5px;
+    border-bottom: 3px solid var(--text-muted);
+}
+
+div#file-tree-divider.active-divider {
+    background-color: var(--interactive-accent);
+    border-bottom: 0.5px solid var(--interactive-accent);
+}
+
+#file-tree-divider:hover {
+    background-color: var(--text-muted);
+}
+
+.file-tree-container-horizontal {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    max-width: 100%;
+}
+
+.oz-folder-pane-horizontal {
+    display: block;
+    width: 50%;
+    overflow-y: auto;
+    height: 100%;
+    resize: horizontal;
+}
+
+.oz-file-list-pane-horizontal {
+    display: block;
+    height: 100%;
+    overflow-y: auto;
+    flex: 1;
+}
+
+#file-tree-divider-horizontal {
+    margin-left: 5px;
+    width: 3.8px;
+    opacity: 0.3;
+    cursor: col-resize;
+    margin-right: 3px;
+    border-right: 3px solid var(--text-muted);
+}
+
+div#file-tree-divider-horizontal.active-divider {
+    background-color: var(--interactive-accent);
+    border-bottom: 0.5px solid var(--interactive-accent);
+}
+
+#file-tree-divider-horizontal:hover {
+    background-color: var(--text-muted);
+}
+
+.file-tree-header-fixed {
+    position: sticky;
+    top: 0;
+    padding-left: 4px;
+    padding-right: 4px;
+    padding-bottom: 2px;
+    background-color: var(--background-secondary);
+    z-index: 100;
+}
+
+.file-tree-files-fixed {
+    display: flex;
+    flex-direction: column;
+}
+
+.file-tree-files-fixed-with-search {
+    display: flex;
+    flex-direction: column;
+}
+
+svg.oz-folder-toggle path {
+    fill: var(--oz-fta-folder-icon-color) !important;
+}
+
+/* Solution for React-Icon Center Issue */
+.oz-folder-name svg {
+    vertical-align: middle !important;
+}
+
+.oz-nav-file-icon {
+    line-height: 1;
+    display: inline-block;
+    font-weight: normal;
+    font-style: normal;
+    font-variant: normal;
+    margin-right: 2px;
+    padding-bottom: 2.5px;
+    vertical-align: middle;
+}
+
+/* Mobile Adjustments */
+
+.is-mobile .oz-nav-file-title {
+    line-height: 21px;
+}
+
+.is-mobile .oz-flex-container {
+    height: 31px;
+}
+
+.is-mobile .oz-folder-name.is-root-folder {
+    font-size: calc(var(--oz-fta-folder-font-size) + 2.5px);
+}
+
+.is-mobile .oz-folder-name {
+    font-size: var(--oz-fta-folder-font-size);
+}
+
+.is-mobile div.oz-nav-file-title .nav-file-title-content {
+    font-size: calc(var(--oz-fta-file-font-size) + 3px);
+}
+
+.is-mobile .oz-input-container > input {
+    height: 33px;
+}
+
+.is-mobile .oz-nav-action-button svg {
+    transform: scale(1.2);
+}
+
+/* PMEST v2 Facet & Target Display Filter + Drag-and-Drop Styles */
+.oz-nav-action-button.is-filter-active {
+    color: var(--interactive-accent);
+    background-color: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+    padding: 0px 3px;
+}
+
+.oz-nav-action-button.is-filter-off {
+    opacity: 0.42;
+}
+
+.oz-nav-action-button.is-filter-off:hover {
+    opacity: 0.85;
+}
+
+.oz-nav-action-button.is-group-fold-btn {
+    cursor: pointer;
+    transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.oz-nav-action-button.is-group-fold-btn:hover {
+    color: var(--interactive-accent);
+    opacity: 0.95;
+}
+
+.oz-nav-action-button.is-group-fold-btn.is-fold-noop {
+    opacity: 0.38;
+}
+
+.oz-nav-action-button.is-group-fold-btn.is-fold-noop:hover {
+    opacity: 0.72;
+}
+
+.oz-pmest-part {
+    display: inline;
+    font-weight: 500;
+}
+
+.oz-pmest-target {
+    color: var(--text-accent, var(--interactive-accent));
+    background-color: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+    border-radius: 3px;
+    padding: 0px 3px;
+    font-weight: 600;
+}
+
+.oz-pmest-space {
+    color: var(--color-cyan, #46b2c8);
+}
+
+.oz-pmest-matter {
+    color: var(--text-normal);
+}
+
+.oz-pmest-energy {
+    color: var(--color-orange, #e09145);
+}
+
+.oz-pmest-method {
+    color: var(--color-purple, #a580e8);
+    opacity: 0.9;
+}
+
+.oz-pmest-personality,
+.oz-pmest-role,
+.oz-pmest-sep {
+    color: var(--text-faint);
+    font-weight: 400;
+}
+
+.oz-pmest-time {
+    color: var(--color-green, #34d399);
+    font-size: 0.93em;
+}
+
+.oz-pmest-elided-cont {
+    color: var(--text-faint);
+    opacity: 0.72;
+    margin-right: 2px;
+}
+
+.oz-pmest-alias {
+    color: var(--text-normal);
+    font-weight: 500;
+}
+
+.oz-pmest-asset-badge {
+    color: var(--color-cyan, #46b2c8);
+    background-color: color-mix(in srgb, var(--color-cyan, #46b2c8) 14%, transparent);
+    border-radius: 3px;
+    padding: 0px 3px;
+    font-weight: 600;
+    font-size: 0.92em;
+}
+
+.oz-pmest-asset-core {
+    color: var(--text-normal);
+}
+
+.oz-nav-file.is-selected,
+.oz-nav-file.is-selected .oz-nav-file-title {
+    background-color: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+    border-left: 2px solid var(--interactive-accent);
+}
+
+.oz-nav-file.is-dragging {
+    opacity: 0.45;
+}
+
+.oz-multiselect-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background-color: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--interactive-accent) 35%, transparent);
+    font-size: 11px;
+    color: var(--text-normal);
+}
+
+.oz-multiselect-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.oz-multiselect-clear {
+    padding: 1px 6px;
+    height: auto;
+    font-size: 11px;
+    line-height: 1.4;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.oz-folder-element.drag-entered {
+    background-color: color-mix(in srgb, var(--interactive-accent) 20%, transparent) !important;
+    outline: 1.5px solid var(--interactive-accent);
+    outline-offset: -1.5px;
+    border-radius: 5px;
+}
+
+.oz-file-pane-dropzone.drag-entered {
+    outline: 1.5px dashed var(--interactive-accent);
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+.oz-folders-tree-wrapper.drag-entered-root {
+    outline: 1.5px dashed color-mix(in srgb, var(--interactive-accent) 65%, transparent);
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+.oz-drag-ghost-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent, #ffffff);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 99999;
+}
+
+/* Top Icon Bar Active Accent & Clean Minimal Badges */
+.oz-nav-action-button.is-ai-active {
+    color: #a78bfa !important;
+}
+
+.oz-flex-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 8px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+button.oz-flex-empty-btn {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-on-accent, #ffffff);
+    background-color: var(--interactive-accent);
+}
+
+.oz-nav-file-views {
+    color: var(--text-accent, var(--interactive-accent));
+    background-color: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+    border-radius: 3px;
+    font-family: var(--font-monospace);
+    font-size: 9.5px;
+    font-weight: 700;
+    margin: 0px 2px 0px 4px;
+    padding: 0px 4px;
+    line-height: 13px;
+    align-self: center;
+    flex-shrink: 0;
+}
+
+.oz-nav-file-views.is-hot {
+    color: var(--color-green, #34d399);
+    background-color: color-mix(in srgb, var(--color-green, #34d399) 14%, transparent);
+}
+
+.oz-nav-file.is-ai-pick {
+    background-color: color-mix(in srgb, #a78bfa 9%, transparent);
+    border-radius: 4px;
+}
+
+.oz-nav-file-ai {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 0 4px;
+    margin: 0 2px 0 4px;
+    line-height: 13px;
+    border-radius: 3px;
+    color: #93c5fd;
+    background-color: color-mix(in srgb, #38bdf8 14%, transparent);
+    align-self: center;
+    flex-shrink: 0;
+    max-width: 52px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.oz-nav-file-ai.is-curated {
+    color: #0b0e14;
+    background-color: #a78bfa;
+}
+
+/* University Course Group Headers & Current-Week Badges */
+.oz-course-group-header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 6px 3px 2px 3px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    border-left: 3px solid var(--oz-course-accent, var(--interactive-accent));
+    background-color: color-mix(in srgb, var(--oz-course-accent, var(--interactive-accent)) 10%, var(--background-secondary));
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-normal);
+    cursor: pointer;
+    user-select: none;
+    line-height: 15px;
+}
+
+.oz-course-group-header:first-child {
+    margin-top: 2px;
+}
+
+.oz-course-group-header:hover {
+    background-color: color-mix(in srgb, var(--oz-course-accent, var(--interactive-accent)) 18%, var(--background-secondary));
+}
+
+.oz-course-group-header.is-today {
+    background-color: color-mix(in srgb, var(--oz-course-accent, var(--interactive-accent)) 16%, var(--background-secondary));
+}
+
+.oz-course-group-chevron {
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 9px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.oz-course-group-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--oz-course-accent, var(--interactive-accent));
+    flex-shrink: 0;
+}
+
+.oz-course-group-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+
+.oz-course-group-day {
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 0px 4px;
+    border-radius: 3px;
+    color: var(--text-muted);
+    background-color: color-mix(in srgb, var(--text-muted) 12%, transparent);
+    flex-shrink: 0;
+}
+
+.oz-course-group-day.is-today {
+    color: #0b0e14;
+    background-color: var(--oz-course-accent, var(--interactive-accent));
+}
+
+.oz-course-group-day.is-tomorrow {
+    color: var(--oz-course-accent, var(--interactive-accent));
+    background-color: color-mix(in srgb, var(--oz-course-accent, var(--interactive-accent)) 18%, transparent);
+}
+
+.oz-course-group-week {
+    font-size: 9.5px;
+    font-family: var(--font-monospace);
+    font-weight: 700;
+    padding: 0px 4px;
+    border-radius: 3px;
+    color: var(--text-muted);
+    background-color: color-mix(in srgb, var(--text-muted) 12%, transparent);
+    flex-shrink: 0;
+}
+
+.oz-course-group-week.is-current {
+    color: var(--color-green, #34d399);
+    background-color: color-mix(in srgb, var(--color-green, #34d399) 18%, transparent);
+}
+
+.oz-course-group-count {
+    font-size: 9.5px;
+    color: var(--text-faint);
+    font-family: var(--font-monospace);
+    flex-shrink: 0;
+}
+
+.oz-course-inline-pill {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0px 4px;
+    margin-right: 4px;
+    border-radius: 3px;
+    color: var(--oz-course-accent, var(--interactive-accent));
+    background-color: color-mix(in srgb, var(--oz-course-accent, var(--interactive-accent)) 16%, transparent);
+    vertical-align: baseline;
+}
+
+.oz-pmest-asset-badge.is-current-week {
+    color: var(--color-green, #34d399);
+    background-color: color-mix(in srgb, var(--color-green, #34d399) 20%, transparent);
+}
+
+/* Vault File Tree v4.0: 3-Slot Recency Hierarchy, Material-Kind Pills & Disambiguator */
+.oz-nav-file-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--vft-latest-dot, #34d399);
+    flex-shrink: 0;
+    margin-right: 1px;
+}
+
+.oz-nav-file.is-recency-latest {
+    background-color: var(--vft-latest-bg, rgba(52, 211, 153, 0.08));
+}
+
+.oz-nav-file.is-recency-latest .oz-nav-file-title {
+    color: var(--text-normal);
+    font-weight: 560;
+}
+
+.oz-nav-file-time {
+    font-family: var(--font-monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: 9.5px;
+    line-height: 13px;
+    color: var(--vft-active-time, var(--text-faint));
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+}
+
+.oz-nav-file.is-recency-latest .oz-nav-file-time {
+    color: var(--vft-latest-time, #6ee7b7);
+    font-weight: 600;
+}
+
+.oz-nav-file.is-superseded {
+    opacity: 0.68;
+}
+
+.oz-nav-file.is-superseded:hover {
+    opacity: 0.96;
+}
+
+.oz-nav-file.is-superseded .oz-nav-file-title,
+.oz-nav-file.is-superseded .oz-pmest-asset-core,
+.oz-nav-file.is-superseded .oz-pmest-matter {
+    color: var(--vft-superseded-text, var(--text-faint));
+    font-weight: 400;
+}
+
+.oz-nav-file.is-superseded .oz-pmest-asset-badge,
+.oz-nav-file.is-superseded .oz-pmest-asset-badge.is-current-week,
+.oz-nav-file.is-superseded .oz-vft-kind-pill,
+.oz-nav-file.is-superseded .oz-pmest-time {
+    color: var(--vft-superseded-badge-text, var(--text-faint));
+    background-color: var(--vft-superseded-badge-bg, rgba(255, 255, 255, 0.06));
+    font-weight: 500;
+}
+
+.oz-vft-kind-pill {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 13px;
+    padding: 0px 3.5px;
+    border-radius: 3px;
+    letter-spacing: -0.01em;
+    color: var(--text-muted);
+    background-color: color-mix(in srgb, var(--text-muted) 13%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="deliverable"] {
+    color: var(--color-green, #34d399);
+    background-color: color-mix(in srgb, var(--color-green, #34d399) 16%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="print"] {
+    color: var(--color-cyan, #38bdf8);
+    background-color: color-mix(in srgb, var(--color-cyan, #38bdf8) 16%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="drawing"] {
+    color: var(--color-cyan, #46b2c8);
+    background-color: color-mix(in srgb, var(--color-cyan, #46b2c8) 15%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="study"] {
+    color: var(--color-orange, #f59e0b);
+    background-color: color-mix(in srgb, var(--color-orange, #f59e0b) 15%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="guide"] {
+    color: var(--color-blue, #60a5fa);
+    background-color: color-mix(in srgb, var(--color-blue, #60a5fa) 15%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="method"] {
+    color: var(--color-purple, #a580e8);
+    background-color: color-mix(in srgb, var(--color-purple, #a580e8) 16%, transparent);
+}
+
+.oz-vft-kind-pill[data-tone="media"] {
+    color: var(--color-pink, #f472b6);
+    background-color: color-mix(in srgb, var(--color-pink, #f472b6) 15%, transparent);
+}
+
+.oz-pmest-disambig {
+    color: var(--vft-disambig-text, #94a3b8);
+    font-size: 0.91em;
+    font-weight: 500;
+}
+
+.oz-course-group-header.is-superseded-group {
+    opacity: 0.78;
+    border-left-color: var(--text-faint);
+    background-color: color-mix(in srgb, var(--text-faint) 8%, var(--background-secondary));
+}
+
+.oz-course-group-header.is-superseded-group:hover {
+    opacity: 1;
+}
+
+/* Custom Aesthetic Folder Icon Packs (2026-11-27) */
+svg.oz-folder-toggle.oz-fta-custom-icon {
+    width: 1.08em;
+    height: 1.08em;
+    overflow: visible;
+    transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.oz-folder-element:hover svg.oz-folder-toggle.oz-fta-custom-icon {
+    transform: scale(1.06);
+}
+
+svg.oz-folder-toggle.oz-fta-custom-icon path[data-tone="stroke"],
+svg.oz-folder-toggle.oz-fta-custom-icon rect[data-tone="stroke"],
+svg.oz-folder-toggle.oz-fta-custom-icon circle[data-tone="stroke"],
+svg.oz-folder-toggle.oz-fta-custom-icon polygon[data-tone="stroke"] {
+    fill: none !important;
+    stroke: var(--oz-fta-folder-icon-color) !important;
+}
+
+svg.oz-folder-toggle.oz-fta-custom-icon path[data-tone="soft"],
+svg.oz-folder-toggle.oz-fta-custom-icon rect[data-tone="soft"],
+svg.oz-folder-toggle.oz-fta-custom-icon circle[data-tone="soft"],
+svg.oz-folder-toggle.oz-fta-custom-icon polygon[data-tone="soft"] {
+    fill: var(--oz-fta-folder-icon-color) !important;
+    fill-opacity: 0.22;
+    stroke: none !important;
+}
+
+svg.oz-folder-toggle.oz-fta-custom-icon path[data-tone="mid"],
+svg.oz-folder-toggle.oz-fta-custom-icon rect[data-tone="mid"],
+svg.oz-folder-toggle.oz-fta-custom-icon circle[data-tone="mid"],
+svg.oz-folder-toggle.oz-fta-custom-icon polygon[data-tone="mid"] {
+    fill: var(--oz-fta-folder-icon-color) !important;
+    fill-opacity: 0.52;
+    stroke: none !important;
+}
+
+svg.oz-folder-toggle.oz-fta-custom-icon path[data-tone="solid"],
+svg.oz-folder-toggle.oz-fta-custom-icon rect[data-tone="solid"],
+svg.oz-folder-toggle.oz-fta-custom-icon circle[data-tone="solid"],
+svg.oz-folder-toggle.oz-fta-custom-icon polygon[data-tone="solid"] {
+    fill: var(--oz-fta-folder-icon-color) !important;
+    fill-opacity: 0.92;
+    stroke: none !important;
+}
+
+/* Visual Icon Picker Grid inside File Tree Alternative Settings */
+.oz-fta-icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 8px 0 18px 0;
+}
+
+.oz-fta-icon-picker-card {
+    background: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+
+.oz-fta-icon-picker-card:hover {
+    border-color: var(--interactive-accent);
+    background: var(--background-secondary-alt);
+    transform: translateY(-1px);
+}
+
+.oz-fta-icon-picker-card.is-selected {
+    border-color: var(--interactive-accent);
+    background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-secondary));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.oz-fta-icon-picker-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+}
+
+.oz-fta-icon-picker-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.oz-fta-icon-picker-sample {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--background-primary) 72%, transparent);
+}
+
+.oz-fta-icon-picker-sample svg.oz-folder-toggle {
+    margin-right: 0 !important;
+    width: 18px !important;
+    height: 18px !important;
+}
+
+.oz-fta-icon-picker-sample.is-leaf svg.oz-folder-toggle {
+    opacity: 0.45;
+}
+
+.oz-fta-icon-picker-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: var(--interactive-accent);
+    background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+}
+
+.oz-fta-icon-picker-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-normal);
+    margin-bottom: 2px;
+}
+
+.oz-fta-icon-picker-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.35;
+}

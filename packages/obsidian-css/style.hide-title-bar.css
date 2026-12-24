@@ -1,0 +1,23 @@
+/* [설명서] Obsidian의 상단 타이틀 바와 탭 헤더를 숨겨 공간을 확보하는 스니펫입니다. */
+
+/* 인라인 타이틀 숨기기 - hide-inline-title 클래스에만 적용 */
+.hide-inline-title .inline-title {
+    display: none;
+}
+
+/* 탭 타이틀 숨기기 - hide-tab-title 클래스에만 적용 */
+.hide-tab-title .titlebar {
+    display: none;
+}
+
+/* 탭 숨기기 - hide-tab 클래스에만 적용 */
+.workspace-leaf.mod-active:has(.markdown-preview-view.hide-tab) .workspace-tab-header-container,
+.workspace-leaf.mod-active:has(.markdown-source-view.hide-tab) .workspace-tab-header-container {
+    display: none;
+}
+
+/* 타이틀 바 숨기기 - hide-title-bar 클래스에만 적용 */
+.workspace-leaf.mod-active:has(.markdown-preview-view.hide-title-bar) .view-header,
+.workspace-leaf.mod-active:has(.markdown-source-view.hide-title-bar) .view-header {
+    display: none;
+}

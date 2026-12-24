@@ -5,12 +5,12 @@ aliases:
   - "OpenCode 특화 오버레이 (초저토큰 로컬·커스텀 워크플로우)"
 type: "cli"
 ai_model: "opencode"
-version: "3.1.0"
+version: "3.3.0"
 lang: "en"
 ---
-### OpenCode — Ultra-Low-Token Local & Custom Workflow Overlay (v3.1.0)
+### OpenCode — Ultra-Low-Token Local & Custom Workflow Overlay (v3.3.0)
 
-- **Inherited Tier-1 Baseline**: Configured with `"instructions": ["VAULT.md", "OPENCODE.md"]`, inheriting all vault common rules (7-domain L1 Load Map, GUARDIAN, UTF-8/LF, `VAULT-SKILL-921-ONLY-01`, H3+ `PAT-SKILL-12`, `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`, `ATLAS-WORTHINESS-GATE-01`, `R-FOLDER-PARENT-NUM-01/02/03` v2, `gscan`, 4-language engine, `921-500.utrskill`, `921-800.ruskill`) from [`VAULT.md`](VAULT.md) and [`900.maintenance/AGENTS.md`](900.maintenance/AGENTS.md).
+- **Inherited Tier-1 Baseline**: Configured with `"instructions": ["VAULT.md", "OPENCODE.md"]`, inheriting all vault common rules (L1→L2 Load Map, GUARDIAN, UTF-8/LF, `VAULT-SKILL-921-ONLY-01`, H3+ `PAT-SKILL-12`, `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`, `ATLAS-WORTHINESS-GATE-01`, `R-FOLDER-PARENT-NUM-01/02/03` v2, `LIVE-TEST-BEFORE-DONE-01`, `SKILL-SYNC-MANDATE-01`, 9-Layer `gscan --deep` + Engine A, `CONSERVATIVE-GUARD-01`, 0-AI Outlink RAG v3, Free-API Cascade, 4-Ring Core Protection, 4-language engine, `921-500.utrskill`, `921-800.ruskill`) from [`VAULT.md`](VAULT.md) and [`900.maintenance/AGENTS.md`](900.maintenance/AGENTS.md).
 - **Dedicated Role**: Ultra-low-token local model execution (Ollama / OpenAI-compatible local endpoints), budget-minimal custom workflows, and persistent checklist batch execution without cloud token bloat.
 
 ### 1. Zero-Cloud-Token Local Protocol

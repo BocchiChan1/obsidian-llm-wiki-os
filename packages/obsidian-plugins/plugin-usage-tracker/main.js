@@ -8,46 +8,64 @@ const STARTUP_GRACE_MS = 4000;
 const LEAF_COOLDOWN_MS = 3000;
 const UI_CLICK_COOLDOWN_MS = 8000;
 const FILE_SCAN_COOLDOWN_MS = 60000;
+const MAX_COOLDOWN_ENTRIES = 2000;
 const MAX_SCAN_FILE_BYTES = 524288;
 const MAX_DAILY_HISTORY_DAYS = 90;
+const MAX_FLUSH_ATTEMPTS = 5;
 
 const DEFAULT_PASSIVE_PLUGIN_IDS = [
+  'bases-thumbnail-action',
+  'custom-font-loader',
   'emoji-shortcodes',
   'empty-save-guard',
+  'folder-note-opener',
   'maintenance-filter',
   'media-speed-controller',
-  'native-os-file-drag',
   'obsidian-hider',
   'obsidian-list-callouts',
   'obsidian-minimal-settings',
   'obsidian-outliner',
   'obsidian-sidebar-expand-on-hover',
   'obsidian-style-settings',
-  'pdf-power-enhancer',
   'plugin-usage-tracker',
+  'resize-observer-silencer',
   'safe-startup-mediator',
+  'smart-link-alias',
   'status-bar-collapse',
   'tag-wrangler',
+  'task-alarm',
   'various-complements',
   'vault-site-hub',
+  'vault-upstream-patches',
+  'vertical-tabs-local-guard',
 ];
 
 const VIEW_TYPE_TO_PLUGIN = {
+  '3d-embed': '3d_embeds',
+  'alarm-timer-view': 'alarm-timer',
   'calendar-bases': 'calendar-bases',
+  'chronology': 'vault-chronology',
+  'chronology-calendar-view': 'vault-chronology',
   'diagram-view': 'drawio-obsidian',
   'drawio': 'drawio-obsidian',
   'excalidraw': 'obsidian-excalidraw-plugin',
+  'file-tree-view': 'vault-file-tree',
+  'freedraw-pdf': 'vault-freedraw-pdf',
+  'vault-freedraw-pdf': 'vault-freedraw-pdf',
+  'initiative-tracker-view': 'initiative-tracker',
   'kanban': 'obsidian-kanban',
   'llm-wiki-chat-view': 'llm-wiki-chat',
-  'llm-wiki-readonly-chat': 'llm-wiki-chat',
   'maps': 'maps',
   'markdown-mindmap': 'markdown-mindmap',
   'markmind': 'obsidian-markmind',
   'markwhen': 'markwhen',
   'media-studio-player-view': 'media-studio',
+  'memory-palace-3d-view': 'memory-palace-3d',
   'quiet-outline': 'obsidian-quiet-outline',
   'recent-files': 'recent-files-obsidian',
+  'rpg-manager': 'rpg-manager',
   'rss-dashboard-view': 'rss-dashboard',
+  'solo-rpg-toolkit': 'solo-rpg-toolkit',
   'tasknotes-agenda-view': 'tasknotes',
   'tasknotes-calendar-view': 'tasknotes',
   'tasknotes-kanban-view': 'tasknotes',
@@ -55,7 +73,11 @@ const VIEW_TYPE_TO_PLUGIN = {
   'tasks_timeline_view': 'tasks-calendar-wrapper',
   'tasks-timeline-view': 'tasks-calendar-wrapper',
   'timeline': 'obsidian-timeline',
+  'rpg-spaced-repetition': 'rpg-spaced-repetition',
+  'rpg-sr-hub': 'rpg-spaced-repetition',
+  'vsr-stats-dashboard': 'rpg-spaced-repetition',
   'vscode-editor': 'vscode-editor',
+  'zoom-map': 'zoom-map',
 };
 
 const DOM_SELECTOR_TO_PLUGIN = [
@@ -93,6 +115,7 @@ const CODEBLOCK_TO_PLUGIN = {
   'timeline': 'obsidian-timeline',
   'timeline-labeled': 'obsidian-timeline',
   'tradingview': 'tradingview-widget',
+  'vocal-growth': 'vocal-growth-live',
   'zoommap': 'zoom-map',
 };
 
@@ -508,18 +531,57 @@ class PluginUsageReportModal extends obsidian.Modal {
     this.sortBy = 'views-asc';
     this.searchQuery = '';
     this.resetArmed = false;
+    this._closed = false;
+    this._openGen = 0;
+    this._resetting = false;
+    this._saving = false;
+    this._exporting = false;
+    this._togglingPassive = new Set();
+    this._resetConfirmTimer = null;
+  }
+
+  _clearResetConfirmTimer() {
+    if (this._resetConfirmTimer !== null && this._resetConfirmTimer !== undefined) {
+      if (typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+        window.clearTimeout(this._resetConfirmTimer);
+      } else {
+        clearTimeout(this._resetConfirmTimer);
+      }
+      this._resetConfirmTimer = null;
+    }
   }
 
   onOpen() {
+    this._closed = false;
+    this._openGen += 1;
+    this._clearResetConfirmTimer();
+    this.resetArmed = false;
+    this._resetting = false;
+    this._saving = false;
+    this._exporting = false;
+    this._togglingPassive.clear();
     this.modalEl.addClass('put-modal');
     this.render();
   }
 
   onClose() {
+    this._closed = true;
+    this._openGen += 1;
+    this._clearResetConfirmTimer();
+    this.resetArmed = false;
+    this._resetting = false;
+    this._saving = false;
+    this._exporting = false;
+    this._togglingPassive.clear();
+    if (this.plugin && this.plugin._activeModal === this) {
+      this.plugin._activeModal = null;
+    }
     this.contentEl.empty();
   }
 
   render() {
+    if (this._closed) return;
+    const gen = this._openGen;
     const { contentEl } = this;
     contentEl.empty();
 
@@ -548,9 +610,19 @@ class PluginUsageReportModal extends obsidian.Modal {
     const actions = header.createDiv({ cls: 'put-header-actions' });
     const saveBtn = actions.createEl('button', { text: '지금 저장' });
     saveBtn.addEventListener('click', async () => {
-      await this.plugin.flushNow();
-      new obsidian.Notice('플러그인 기능 사용 기록을 저장했습니다.');
-      this.render();
+      if (this._closed || this._saving) return;
+      this._saving = true;
+      saveBtn.disabled = true;
+      try {
+        await this.plugin.flushNow();
+        new obsidian.Notice('플러그인 기능 사용 기록을 저장했습니다.');
+        if (!this._closed && this._openGen === gen) this.render();
+      } catch (_err) {
+        new obsidian.Notice('플러그인 기능 사용 기록 저장에 실패했습니다.');
+      } finally {
+        this._saving = false;
+        saveBtn.disabled = false;
+      }
     });
 
     const copyBtn = actions.createEl('button', { text: '마크다운 복사' });
@@ -566,7 +638,17 @@ class PluginUsageReportModal extends obsidian.Modal {
 
     const exportBtn = actions.createEl('button', { text: '볼트 리포트 저장', cls: 'mod-cta' });
     exportBtn.addEventListener('click', async () => {
-      await this.plugin.exportMarkdownReport();
+      if (this._closed || this._exporting) return;
+      this._exporting = true;
+      exportBtn.disabled = true;
+      try {
+        await this.plugin.exportMarkdownReport();
+      } catch (_err) {
+        new obsidian.Notice('볼트 리포트 저장에 실패했습니다.');
+      } finally {
+        this._exporting = false;
+        exportBtn.disabled = false;
+      }
     });
 
     const resetBtn = actions.createEl('button', {
@@ -574,21 +656,34 @@ class PluginUsageReportModal extends obsidian.Modal {
       cls: this.resetArmed ? 'mod-warning' : '',
     });
     resetBtn.addEventListener('click', async () => {
-      if (!this.resetArmed) {
-        this.resetArmed = true;
-        this.render();
-        window.setTimeout(() => {
-          if (this.resetArmed) {
-            this.resetArmed = false;
-            this.render();
-          }
-        }, 5000);
-        return;
+      if (this._closed || this._resetting) return;
+      try {
+        if (!this.resetArmed) {
+          this.resetArmed = true;
+          this._clearResetConfirmTimer();
+          this.render();
+          this._resetConfirmTimer = window.setTimeout(() => {
+            this._resetConfirmTimer = null;
+            if (!this._closed && this._openGen === gen && this.resetArmed && !this._resetting) {
+              this.resetArmed = false;
+              this.render();
+            }
+          }, 5000);
+          return;
+        }
+        this._resetting = true;
+        resetBtn.disabled = true;
+        this._clearResetConfirmTimer();
+        this.resetArmed = false;
+        await this.plugin.resetUsageData();
+        new obsidian.Notice('플러그인 기능 사용 기록을 초기화했습니다.');
+        if (!this._closed && this._openGen === gen) this.render();
+      } catch (_err) {
+        new obsidian.Notice('플러그인 기능 사용 기록 초기화에 실패했습니다.');
+      } finally {
+        this._resetting = false;
+        resetBtn.disabled = false;
       }
-      this.resetArmed = false;
-      await this.plugin.resetUsageData();
-      new obsidian.Notice('플러그인 기능 사용 기록을 초기화했습니다.');
-      this.render();
     });
 
     const kpiGrid = contentEl.createDiv({ cls: 'put-kpi-grid' });
@@ -763,9 +858,20 @@ class PluginUsageReportModal extends obsidian.Modal {
           cls: 'put-mini-btn',
           text: isPassive ? '상시 해제' : '상시 지정',
         });
+        const gen = this._openGen;
         togglePassiveBtn.addEventListener('click', async () => {
-          await this.plugin.togglePassivePlugin(row.id);
-          this.render();
+          if (this._closed || this._togglingPassive.has(row.id)) return;
+          this._togglingPassive.add(row.id);
+          togglePassiveBtn.disabled = true;
+          try {
+            await this.plugin.togglePassivePlugin(row.id);
+            if (!this._closed && this._openGen === gen) this.render();
+          } catch (_err) {
+            new obsidian.Notice('패시브 설정 변경에 실패했습니다.');
+          } finally {
+            this._togglingPassive.delete(row.id);
+            togglePassiveBtn.disabled = false;
+          }
         });
       }
     }
@@ -802,7 +908,7 @@ class PluginUsageSettingTab extends obsidian.PluginSettingTab {
       .addText((text) =>
         text
           .setValue(String(this.plugin.store.settings.lowUseThreshold))
-          .onChange(async (val) => {
+          .onChange((val) => {
             const parsed = parseInt(val, 10);
             if (!Number.isNaN(parsed) && parsed >= 0) {
               this.plugin.store.settings.lowUseThreshold = parsed;
@@ -817,7 +923,7 @@ class PluginUsageSettingTab extends obsidian.PluginSettingTab {
       .addText((text) =>
         text
           .setValue(String(this.plugin.store.settings.staleDays))
-          .onChange(async (val) => {
+          .onChange((val) => {
             const parsed = parseInt(val, 10);
             if (!Number.isNaN(parsed) && parsed >= 1) {
               this.plugin.store.settings.staleDays = parsed;
@@ -850,13 +956,17 @@ class PluginUsageSettingTab extends obsidian.PluginSettingTab {
 
 class PluginUsageTrackerPlugin extends obsidian.Plugin {
   async onload() {
+    this._unloaded = false;
     const nowIso = isoNow();
     const loaded = await this.loadData();
+    if (this._unloaded) return;
     this.store = normalizeStore(loaded, nowIso);
     this.store.sessionCount += 1;
 
     this._dirty = true;
     this._saveTimer = null;
+    this._flushing = false;
+    this._flushPromise = null;
     this._inCommandHook = false;
     this._readyAtMs = Date.now() + STARTUP_GRACE_MS;
     this._lastActiveLeaf = null;
@@ -865,10 +975,14 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     this._fileScanCooldown = new Map();
     this._ribbonLabelMap = new Map();
     this._origExecById = null;
+    this._wrappedExecById = null;
     this._origExecCmd = null;
+    this._wrappedExecCmd = null;
     this._origOpenTabById = null;
+    this._wrappedOpenTabById = null;
     this._boundBeforeUnload = null;
     this._boundVisibility = null;
+    this._activeModal = null;
 
     this.addRibbonIcon('bar-chart-2', '플러그인 기능 사용 · 미사용 분석기', () => {
       this.openReportModal();
@@ -890,8 +1004,12 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
       id: 'flush-usage-now',
       name: '플러그인 기능 사용 기록 지금 저장',
       callback: async () => {
-        await this.flushNow();
-        new obsidian.Notice('플러그인 기능 사용 기록을 저장했습니다.');
+        try {
+          await this.flushNow();
+          new obsidian.Notice('플러그인 기능 사용 기록을 저장했습니다.');
+        } catch (_err) {
+          new obsidian.Notice('플러그인 기능 사용 기록 저장에 실패했습니다.');
+        }
       },
     });
 
@@ -899,7 +1017,11 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
       id: 'export-usage-markdown',
       name: '플러그인 기능 사용 리포트 마크다운 내보내기',
       callback: async () => {
-        await this.exportMarkdownReport();
+        try {
+          await this.exportMarkdownReport();
+        } catch (_err) {
+          new obsidian.Notice('볼트 리포트 저장에 실패했습니다.');
+        }
       },
     });
 
@@ -917,18 +1039,19 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
 
     this._boundBeforeUnload = () => {
       if (this._dirty) {
-        this.flushNow();
+        this.flushNow().catch(() => {});
       }
     };
     this._boundVisibility = () => {
       if (document.visibilityState === 'hidden' && this._dirty) {
-        this.flushNow();
+        this.flushNow().catch(() => {});
       }
     };
     window.addEventListener('beforeunload', this._boundBeforeUnload);
     document.addEventListener('visibilitychange', this._boundVisibility);
 
     this.app.workspace.onLayoutReady(() => {
+      if (this._unloaded) return;
       this._readyAtMs = Date.now() + STARTUP_GRACE_MS;
       this._syncInstalledPluginsOnSessionStart();
       this._rebuildRibbonLabelMap();
@@ -937,6 +1060,16 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
   }
 
   onunload() {
+    this._unloaded = true;
+    if (this._activeModal) {
+      const m = this._activeModal;
+      this._activeModal = null;
+      try {
+        m.close();
+      } catch (_err) {
+        // ignore
+      }
+    }
     this._restoreHooks();
     if (this._boundBeforeUnload) {
       window.removeEventListener('beforeunload', this._boundBeforeUnload);
@@ -946,13 +1079,34 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
       document.removeEventListener('visibilitychange', this._boundVisibility);
       this._boundVisibility = null;
     }
-    if (this._saveTimer !== null) {
+    if (this._saveTimer !== null && this._saveTimer !== undefined) {
       window.clearTimeout(this._saveTimer);
       this._saveTimer = null;
     }
+    this._lastActiveLeaf = null;
+    if (this._leafCooldown) this._leafCooldown.clear();
+    if (this._uiClickCooldown) this._uiClickCooldown.clear();
+    if (this._fileScanCooldown) this._fileScanCooldown.clear();
+    if (this._ribbonLabelMap) this._ribbonLabelMap.clear();
     if (this._dirty) {
-      this.flushNow();
+      this.flushNow().catch(() => {});
     }
+  }
+
+  _setBoundedCooldown(map, key, value) {
+    if (!map) return;
+    if (map.has(key)) {
+      map.delete(key);
+    } else if (map.size >= MAX_COOLDOWN_ENTRIES) {
+      const excess = map.size - MAX_COOLDOWN_ENTRIES + 1;
+      let removed = 0;
+      for (const oldKey of map.keys()) {
+        map.delete(oldKey);
+        removed += 1;
+        if (removed >= excess) break;
+      }
+    }
+    map.set(key, value);
   }
 
   _getManifests() {
@@ -1022,7 +1176,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
   }
 
   recordEvent(pluginId, channel, detail) {
-    if (!pluginId || pluginId === this.manifest.id) return;
+    if (this._unloaded || !pluginId || pluginId === this.manifest.id) return;
     const installed = this._getInstalledIdSet();
     if (installed.size > 0 && !installed.has(pluginId)) return;
 
@@ -1056,7 +1210,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     const nowMs = Date.now();
     const prevMs = this._uiClickCooldown.get(pluginId) || 0;
     if (nowMs - prevMs < UI_CLICK_COOLDOWN_MS) return;
-    this._uiClickCooldown.set(pluginId, nowMs);
+    this._setBoundedCooldown(this._uiClickCooldown, pluginId, nowMs);
     this.recordEvent(pluginId, 'uiClicks', detail);
   }
 
@@ -1067,8 +1221,8 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     if (typeof cmds.executeCommandById === 'function' && !this._origExecById) {
       this._origExecById = cmds.executeCommandById;
       const orig = this._origExecById;
-      cmds.executeCommandById = (id, ...args) => {
-        if (!this._inCommandHook) {
+      this._wrappedExecById = (id, ...args) => {
+        if (!this._unloaded && !this._inCommandHook) {
           this._inCommandHook = true;
           try {
             const pid = resolvePluginIdFromCommand(id, this._getInstalledIdSet());
@@ -1080,13 +1234,14 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
         }
         return orig.call(cmds, id, ...args);
       };
+      cmds.executeCommandById = this._wrappedExecById;
     }
 
     if (typeof cmds.executeCommand === 'function' && !this._origExecCmd) {
       this._origExecCmd = cmds.executeCommand;
       const orig = this._origExecCmd;
-      cmds.executeCommand = (cmd, ...args) => {
-        if (!this._inCommandHook) {
+      this._wrappedExecCmd = (cmd, ...args) => {
+        if (!this._unloaded && !this._inCommandHook) {
           this._inCommandHook = true;
           try {
             const cid = cmd && cmd.id;
@@ -1099,6 +1254,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
         }
         return orig.call(cmds, cmd, ...args);
       };
+      cmds.executeCommand = this._wrappedExecCmd;
     }
   }
 
@@ -1107,9 +1263,9 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     if (!setting || typeof setting.openTabById !== 'function' || this._origOpenTabById) return;
     this._origOpenTabById = setting.openTabById;
     const orig = this._origOpenTabById;
-    setting.openTabById = (tabId, ...args) => {
+    this._wrappedOpenTabById = (tabId, ...args) => {
       try {
-        if (tabId && this._getInstalledIdSet().has(tabId)) {
+        if (!this._unloaded && tabId && this._getInstalledIdSet().has(tabId)) {
           this.recordEvent(tabId, 'settingsOpens', `setting:${tabId}`);
         }
       } catch (_err) {
@@ -1117,6 +1273,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
       }
       return orig.call(setting, tabId, ...args);
     };
+    setting.openTabById = this._wrappedOpenTabById;
   }
 
   _installDomClickHook() {
@@ -1187,23 +1344,32 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
 
   _restoreHooks() {
     const cmds = this.app && this.app.commands;
-    if (cmds && this._origExecById) {
-      cmds.executeCommandById = this._origExecById;
+    if (this._origExecById) {
+      if (cmds && cmds.executeCommandById === this._wrappedExecById) {
+        cmds.executeCommandById = this._origExecById;
+      }
       this._origExecById = null;
+      this._wrappedExecById = null;
     }
-    if (cmds && this._origExecCmd) {
-      cmds.executeCommand = this._origExecCmd;
+    if (this._origExecCmd) {
+      if (cmds && cmds.executeCommand === this._wrappedExecCmd) {
+        cmds.executeCommand = this._origExecCmd;
+      }
       this._origExecCmd = null;
+      this._wrappedExecCmd = null;
     }
     const setting = this.app && this.app.setting;
-    if (setting && this._origOpenTabById) {
-      setting.openTabById = this._origOpenTabById;
+    if (this._origOpenTabById) {
+      if (setting && setting.openTabById === this._wrappedOpenTabById) {
+        setting.openTabById = this._origOpenTabById;
+      }
       this._origOpenTabById = null;
+      this._wrappedOpenTabById = null;
     }
   }
 
   _handleActiveLeaf(leaf) {
-    if (!leaf || !leaf.view) return;
+    if (this._unloaded || !leaf || !leaf.view) return;
     // Ignore automatic workspace restoration events immediately after Obsidian startup
     if (Date.now() < this._readyAtMs) {
       this._lastActiveLeaf = leaf;
@@ -1225,7 +1391,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
       const nowMs = Date.now();
       const prevMs = this._leafCooldown.get(key) || 0;
       if (nowMs - prevMs >= LEAF_COOLDOWN_MS) {
-        this._leafCooldown.set(key, nowMs);
+        this._setBoundedCooldown(this._leafCooldown, key, nowMs);
         this.recordEvent(viewPid, 'leafViews', `view:${vtype}`);
       }
     }
@@ -1233,7 +1399,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     if (this.store.settings.trackCodeblocks) {
       const file = leaf.view.file;
       if (file && file.path) {
-        this._scanNoteForPluginBlocks(file, installedIds);
+        this._scanNoteForPluginBlocks(file, installedIds).catch(() => {});
       }
     }
   }
@@ -1242,7 +1408,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     const nowMs = Date.now();
     const prevMs = this._fileScanCooldown.get(file.path) || 0;
     if (nowMs - prevMs < FILE_SCAN_COOLDOWN_MS) return;
-    this._fileScanCooldown.set(file.path, nowMs);
+    this._setBoundedCooldown(this._fileScanCooldown, file.path, nowMs);
 
     try {
       const cache = this.app.metadataCache && this.app.metadataCache.getFileCache(file);
@@ -1277,27 +1443,59 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
   }
 
   scheduleSave() {
-    if (this._saveTimer !== null) return;
+    if (this._unloaded || this._saveTimer !== null) return;
     this._saveTimer = window.setTimeout(() => {
       this._saveTimer = null;
-      if (this._dirty) {
-        this.flushNow();
+      if (!this._unloaded && this._dirty) {
+        this.flushNow().catch(() => {});
       }
     }, SAVE_DEBOUNCE_MS);
   }
 
   async flushNow() {
-    if (this._saveTimer !== null) {
+    if (!this.store) return;
+    if (this._saveTimer !== null && this._saveTimer !== undefined) {
       window.clearTimeout(this._saveTimer);
       this._saveTimer = null;
     }
-    this.store.lastSavedAt = isoNow();
-    this._dirty = false;
-    try {
-      await this.saveData(this.store);
-    } catch (_err) {
+    if (this._flushPromise) {
       this._dirty = true;
+      return this._flushPromise;
     }
+    const runFlush = async () => {
+      this._flushing = true;
+      let attempts = 0;
+      let lastErr = null;
+      try {
+        do {
+          attempts += 1;
+          if (this._saveTimer !== null && this._saveTimer !== undefined) {
+            window.clearTimeout(this._saveTimer);
+            this._saveTimer = null;
+          }
+          this._dirty = false;
+          this.store.lastSavedAt = isoNow();
+          try {
+            await this.saveData(this.store);
+          } catch (err) {
+            this._dirty = true;
+            lastErr = err;
+            break;
+          }
+        } while (this._dirty && attempts < MAX_FLUSH_ATTEMPTS);
+      } finally {
+        this._flushing = false;
+        this._flushPromise = null;
+      }
+      if (this._dirty && !this._unloaded) {
+        this.scheduleSave();
+      }
+      if (lastErr) {
+        throw lastErr;
+      }
+    };
+    this._flushPromise = runFlush();
+    return this._flushPromise;
   }
 
   getUsageRows(nowDate) {
@@ -1305,7 +1503,17 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
   }
 
   openReportModal() {
-    new PluginUsageReportModal(this.app, this).open();
+    if (this._unloaded) return;
+    if (this._activeModal) {
+      try {
+        this._activeModal.close();
+      } catch (_err) {
+        // ignore
+      }
+    }
+    const modal = new PluginUsageReportModal(this.app, this);
+    this._activeModal = modal;
+    modal.open();
   }
 
   showQuickUnusedNotice() {
@@ -1362,33 +1570,41 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     }
   }
 
+  async _ensureParentDirs(folderPath) {
+    if (!folderPath) return;
+    const segments = folderPath.split('/').filter(Boolean);
+    let current = '';
+    for (const seg of segments) {
+      current = current ? `${current}/${seg}` : seg;
+      if (!(await this.app.vault.adapter.exists(current))) {
+        await this.app.vault.adapter.mkdir(current);
+      }
+    }
+  }
+
   async exportMarkdownReport() {
     const nowDate = new Date();
     const rows = this.getUsageRows(nowDate);
     const body = renderMarkdownReport(rows, this.store, nowDate);
-    const outPath = 'plugin-usage-report.md';
+    const outPath = '900.maintenance/940.llm-wiki/941.raw/900.maintenance/,.report.obsidian-plugin-usage.md';
     const frontmatter = [
       '---',
-      'title: "Obsidian Plugin Usage Report"',
+      'title: ",.report.obsidian-plugin-usage"',
       'type:',
       '  - "report"',
-      `created: ${isoNow(nowDate)}`,
-      `updated: ${isoNow(nowDate)}`,
+      `calender: ${dayKey(nowDate)}`,
+      `created_date: ${isoNow(nowDate)}`,
+      `modified_date: ${isoNow(nowDate)}`,
       'tags:',
-      '  - maintenance/plugin-usage',
+      '  - maintenance/obsidian-plugin-usage',
       '---',
       '',
     ].join('\n');
     const content = frontmatter + body;
 
     try {
-      const slash = outPath.lastIndexOf('/');
-      if (slash > 0) {
-        const folder = outPath.slice(0, slash);
-        if (!(await this.app.vault.adapter.exists(folder))) {
-          await this.app.vault.adapter.mkdir(folder);
-        }
-      }
+      const folder = outPath.slice(0, outPath.lastIndexOf('/'));
+      await this._ensureParentDirs(folder);
       await this.app.vault.adapter.write(outPath, content);
       new obsidian.Notice(`리포트 저장 완료: ${outPath}`, 6000);
     } catch (_err) {
@@ -1400,11 +1616,14 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
 PluginUsageTrackerPlugin._internals = {
   SCHEMA_VERSION,
   STARTUP_GRACE_MS,
+  MAX_COOLDOWN_ENTRIES,
+  MAX_FLUSH_ATTEMPTS,
   DEFAULT_PASSIVE_PLUGIN_IDS,
   VIEW_TYPE_TO_PLUGIN,
   DOM_SELECTOR_TO_PLUGIN,
   CODEBLOCK_TO_PLUGIN,
   FRONTMATTER_TO_PLUGIN,
+  PluginUsageReportModal,
   isoNow,
   dayKey,
   createEmptyRecord,

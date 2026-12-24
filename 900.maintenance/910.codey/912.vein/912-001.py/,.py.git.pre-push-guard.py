@@ -121,16 +121,27 @@ def _sha12(path: Path) -> str:
     return digest.hexdigest()[:12]
 
 
+def _is_public_blueprint_repo(path: Path) -> bool:
+    """Return True if path is the public obsidian-llm-wiki-os blueprint repo (not a private personal vault)."""
+    return (
+        (path / "scripts" / "audit_public_release.py").is_file()
+        and (path / "VERSION").is_file()
+        and (path / "packages" / "ai-stack" / "bootstrap-ai-stack.py").is_file()
+    )
+
+
 def find_vault_root() -> Path | None:
     """Locate the private Obsidian vault root dynamically without hardcoded usernames."""
     for env_key in ("OBSIDIAN_VAULT_ROOT", "VAULT_ROOT"):
         raw = os.environ.get(env_key, "").strip()
         if raw:
             cand = Path(raw).expanduser().resolve()
-            if cand.is_dir():
+            if cand.is_dir() and not _is_public_blueprint_repo(cand):
                 return cand
     cur = Path(__file__).resolve()
     for parent in cur.parents:
+        if _is_public_blueprint_repo(parent):
+            continue
         if (
             (parent / "VAULT.md").is_file()
             or (parent / "space.md").is_file()
@@ -151,6 +162,111 @@ def _git_config_dir() -> Path:
 
 def _gitleaks_config_path() -> Path:
     return _git_config_dir() / "gitleaks.personal.toml"
+
+
+def _gitleaks_vault_config_path(repo_root: Path | None = None) -> Path:
+    primary = _git_config_dir() / "gitleaks.vault-secrets-only.toml"
+    if primary.is_file():
+        return primary
+    candidates: list[Path] = []
+    if repo_root is not None:
+        candidates.append(repo_root / "packages" / "ai-stack" / "templates" / "gitleaks.vault-secrets-only.toml")
+    try:
+        candidates.append(
+            Path(__file__).resolve().parents[4] / "packages" / "ai-stack" / "templates" / "gitleaks.vault-secrets-only.toml"
+        )
+    except IndexError:
+        pass
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return primary
+
+
+def _load_secret_guard_pkg():
+    cached = sys.modules.get("pub_git_secret_guard_pkg")
+    if cached is not None:
+        return cached
+    import importlib.util
+
+    pkg_path = Path(__file__).resolve().parent / "git_secret_guard_pkg.py"
+    spec = importlib.util.spec_from_file_location("pub_git_secret_guard_pkg", pkg_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"git_secret_guard_pkg.py not found at {pkg_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["pub_git_secret_guard_pkg"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_multi_scanner_pkg():
+    cached = sys.modules.get("pub_git_multi_scanner_pkg")
+    if cached is not None:
+        return cached
+    import importlib.util
+
+    pkg_path = Path(__file__).resolve().parent / "git_multi_scanner_pkg.py"
+    if not pkg_path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("pub_git_multi_scanner_pkg", pkg_path)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["pub_git_multi_scanner_pkg"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _vault_log_dir(repo_root: Path | None = None) -> Path | None:
+    candidates: list[Path] = []
+    if repo_root is not None:
+        candidates.append(repo_root / "900.maintenance" / "910.codey" / "919.logs")
+    try:
+        candidates.append(Path(__file__).resolve().parents[2] / "919.logs")
+    except IndexError:
+        pass
+    for cand in candidates:
+        if cand.is_dir():
+            return cand
+    return None
+
+
+def _run_engine_a_staged(repo_root: Path, *, record_alert: bool = False) -> tuple[bool, str]:
+    try:
+        sg = _load_secret_guard_pkg()
+    except Exception as exc:
+        return False, f"[BLOCK:ENGINE-A] git_secret_guard_pkg import failed (fail-closed): {exc}"
+    ok, findings, err = sg.scan_staged_git_diff(repo_root)
+    if err:
+        return False, f"[BLOCK:ENGINE-A] Staged secret scan error (fail-closed): {err}"
+    if ok:
+        return True, "0 secrets/forbidden paths"
+    if record_alert:
+        ldir = _vault_log_dir(repo_root)
+        if ldir is not None:
+            sg.record_secret_guard_alert(ldir, findings, source="git-pre-commit")
+    detail = sg.format_findings(findings)
+    return (
+        False,
+        f"[BLOCK:ENGINE-A] Secret or forbidden credential path detected in staged changes ({len(findings)} finding(s)):\n{detail}",
+    )
+
+
+def _run_engine_a_range(repo_root: Path, rev_range: str) -> tuple[bool, str]:
+    try:
+        sg = _load_secret_guard_pkg()
+    except Exception as exc:
+        return False, f"[BLOCK:ENGINE-A] git_secret_guard_pkg import failed (fail-closed): {exc}"
+    ok, findings, err = sg.scan_git_range(repo_root, rev_range)
+    if err:
+        return False, f"[BLOCK:ENGINE-A] Range secret scan error (fail-closed): {err}"
+    if ok:
+        return True, "0 secrets/forbidden paths"
+    detail = sg.format_findings(findings)
+    return (
+        False,
+        f"[BLOCK:ENGINE-A] Secret or forbidden credential path detected in range {rev_range} ({len(findings)} finding(s)):\n{detail}",
+    )
 
 
 def _identity_policy_path() -> Path:
@@ -256,6 +372,8 @@ def _is_temp_local_remote(remote_url: str) -> bool:
 
 
 def _check_private_vault_kill_switch(repo_root: Path, remote_name: str, remote_url: str) -> tuple[bool, str]:
+    if _is_public_blueprint_repo(repo_root):
+        return True, "Public blueprint repository detected; vault kill-switch not triggered."
     vault_root = find_vault_root()
     if vault_root is None:
         return True, "Vault root anchor not detected; skipping vault kill-switch."
@@ -393,15 +511,24 @@ def _resolve_push_ranges(repo_root: Path, updates: list[RefUpdate]) -> list[tupl
     return ranges
 
 
-def _run_gitleaks(mode: str, target: Path, log_opts: str | None = None, staged: bool = False) -> tuple[bool, str]:
+def _run_gitleaks(
+    mode: str,
+    target: Path,
+    log_opts: str | None = None,
+    staged: bool = False,
+    config_path: Path | None = None,
+    allow_default_config: bool = False,
+) -> tuple[bool, str]:
     gl_bin = _resolve_binary("gitleaks")
     if gl_bin is None:
         return False, "[BLOCK:GITLEAKS] gitleaks executable not found on PATH or VaultCli/bin."
-    cfg = _gitleaks_config_path()
-    if not cfg.is_file():
-        return False, f"[BLOCK:GITLEAKS] Personal gitleaks config missing: {cfg}"
+    cfg = config_path if config_path is not None else _gitleaks_config_path()
+    cmd = [str(gl_bin), mode, "--redact", "--no-banner"]
+    if cfg.is_file():
+        cmd.extend(["--config", str(cfg)])
+    elif not allow_default_config:
+        return False, f"[BLOCK:GITLEAKS] Gitleaks config missing: {cfg}"
 
-    cmd = [str(gl_bin), mode, "--config", str(cfg), "--redact", "--no-banner"]
     if staged:
         cmd.append("--staged")
     if log_opts:
@@ -518,7 +645,16 @@ def _run_repo_public_audit(repo_root: Path) -> tuple[bool, str]:
     return False, f"[BLOCK:CHECK-5:REPO-AUDIT] audit_public_release.py failed (exit={res.returncode}):\n{combined}"
 
 
-def _print_remediation_footer() -> None:
+def _print_remediation_footer(vault_mode: bool = False) -> None:
+    if vault_mode:
+        sys.stderr.write(
+            "\n[REMEDIATION] Private Obsidian vault commit blocked by Vault Secret Guard.\n"
+            "  1. Unstage the offending file: git restore --staged <file> (or git rm --cached <file> on first commit)\n"
+            "  2. Redact or externalize the API key / token / private key into a gitignored .env file.\n"
+            "  3. Re-stage clean files and commit normally.\n"
+            "  4. NEVER bypass hooks with --no-verify or git commit -n.\n"
+        )
+        return
     sys.stderr.write(
         "\n[REMEDIATION] Push/commit blocked by Global Git Security Gate.\n"
         "  1. Fix Git identity: git config --local user.name \"<YOUR_GITHUB_HANDLE>\" && "
@@ -566,8 +702,16 @@ def cmd_pre_push(args: argparse.Namespace) -> int:
         _print_remediation_footer()
         return 1
 
-    # Check 3: Open-Source Gitleaks v8 Gate
+    # Check 3A: Zero-Dependency Engine A Secret + Forbidden Path Gate
     gl_targets = [log_opt for log_opt, _, _ in ranges] if ranges else (["HEAD"] if not updates else [])
+    for log_opt in gl_targets:
+        ok_ea, msg_ea = _run_engine_a_range(repo_root, log_opt)
+        if not ok_ea:
+            sys.stderr.write(msg_ea + "\n")
+            _print_remediation_footer()
+            return 1
+
+    # Check 3B: Open-Source Gitleaks v8 Gate
     for log_opt in gl_targets:
         ok_gl, msg_gl = _run_gitleaks("git", repo_root, log_opts=log_opt)
         if not ok_gl:
@@ -609,8 +753,41 @@ def cmd_pre_commit(args: argparse.Namespace) -> int:
         return 1
 
     vault_root = find_vault_root()
-    if vault_root is not None and _norm_key(repo_root) == _norm_key(vault_root):
-        print("[pre-commit-guard] Private Obsidian vault local snapshot allowed (external push remains hard-blocked).")
+    if (
+        vault_root is not None
+        and not _is_public_blueprint_repo(repo_root)
+        and _norm_key(repo_root) == _norm_key(vault_root)
+    ):
+        ok_ea, msg_ea = _run_engine_a_staged(repo_root, record_alert=True)
+        if not ok_ea:
+            sys.stderr.write(msg_ea + "\n")
+            _print_remediation_footer(vault_mode=True)
+            return 1
+
+        gl_bin = _resolve_binary("gitleaks")
+        if gl_bin is not None:
+            ok_gl, msg_gl = _run_gitleaks(
+                "git",
+                repo_root,
+                staged=True,
+                config_path=_gitleaks_vault_config_path(repo_root),
+                allow_default_config=True,
+            )
+            if not ok_gl:
+                sys.stderr.write(msg_gl + "\n")
+                _print_remediation_footer(vault_mode=True)
+                return 1
+            gl_tag = "Engine A + gitleaks --staged"
+        else:
+            sys.stderr.write(
+                "[WARN:PRE-COMMIT] Optional gitleaks binary not installed yet; Engine A built-in secret guard enforced.\n"
+            )
+            gl_tag = "Engine A built-in secret guard"
+
+        print(
+            f"[pre-commit-guard] PASS (Obsidian vault secrets-only gate: {gl_tag} cleared; "
+            "external push remains hard-blocked)."
+        )
         return 0
 
     policy = _load_identity_policy()
@@ -622,14 +799,57 @@ def cmd_pre_commit(args: argparse.Namespace) -> int:
         _print_remediation_footer()
         return 1
 
+    ok_ea, msg_ea = _run_engine_a_staged(repo_root, record_alert=False)
+    if not ok_ea:
+        sys.stderr.write(msg_ea + "\n")
+        _print_remediation_footer()
+        return 1
+
     ok_gl, msg_gl = _run_gitleaks("git", repo_root, staged=True)
     if not ok_gl:
         sys.stderr.write(msg_gl + "\n")
         _print_remediation_footer()
         return 1
 
-    print("[pre-commit-guard] PASS (identity + gitleaks --staged cleared).")
+    print("[pre-commit-guard] PASS (identity + Engine A + gitleaks --staged cleared).")
     return 0
+
+
+def cmd_audit_tracked(args: argparse.Namespace) -> int:
+    raw_repo = (getattr(args, "repo", "") or getattr(args, "repo_path", "") or "").strip()
+    start_dir = Path(raw_repo).resolve() if raw_repo else Path.cwd().resolve()
+    repo_root = _get_git_toplevel(start_dir)
+    if repo_root is None:
+        sys.stderr.write(f"[audit-tracked] Not inside a Git repository: {start_dir}\n")
+        return 1
+    try:
+        sg = _load_secret_guard_pkg()
+    except Exception as exc:
+        sys.stderr.write(f"[audit-tracked] git_secret_guard_pkg import failed: {exc}\n")
+        return 1
+
+    ok, findings, err = sg.scan_tracked_repo(repo_root, max_findings=args.max_findings)
+    if err:
+        sys.stderr.write(f"[audit-tracked] Scan failed: {err}\n")
+        return 1
+
+    if args.json:
+        payload = {
+            "repo": str(repo_root),
+            "clean": ok,
+            "finding_count": len(findings),
+            "findings": [f.to_dict() for f in findings],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0 if ok else 1
+
+    print(f"=== Tracked Working-Tree Secret Audit: {repo_root} ===")
+    if ok:
+        print("  [PASS] 0 secret or forbidden-path findings across tracked files.")
+        return 0
+    print(f"  [FAIL] Detected {len(findings)} finding(s) (masked):")
+    print(sg.format_findings(findings, max_show=args.max_findings))
+    return 1
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
@@ -650,6 +870,9 @@ def cmd_scan(args: argparse.Namespace) -> int:
         else:
             results.append(("Identity (config + git log --all)", True, "100% noreply & policy compliant"))
 
+        ok_ea_staged, msg_ea_staged = _run_engine_a_staged(repo_root, record_alert=False)
+        results.append(("Engine A (staged secrets)", ok_ea_staged, msg_ea_staged))
+
         ok_gl_git, msg_gl_git = _run_gitleaks("git", repo_root)
         results.append(("Gitleaks (git history)", ok_gl_git, "0 leaks" if ok_gl_git else msg_gl_git))
 
@@ -662,6 +885,9 @@ def cmd_scan(args: argparse.Namespace) -> int:
         if args.deep:
             ok_th_fs, msg_th_fs = _run_trufflehog_filesystem(target)
             results.append(("TruffleHog (filesystem --deep)", ok_th_fs, msg_th_fs))
+            ms = _load_multi_scanner_pkg()
+            if ms is not None:
+                results.extend(ms.run_all_extra_deep_scanners(target))
 
         ok_aud, msg_aud = _run_repo_public_audit(repo_root)
         results.append(("Repo Public Audit", ok_aud, msg_aud))
@@ -671,6 +897,11 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
         ok_th_fs, msg_th_fs = _run_trufflehog_filesystem(target)
         results.append(("TruffleHog (filesystem)", ok_th_fs, msg_th_fs))
+
+        if args.deep:
+            ms = _load_multi_scanner_pkg()
+            if ms is not None:
+                results.extend(ms.run_all_extra_deep_scanners(target))
 
     all_ok = all(ok for _, ok, _ in results)
     print(f"=== gscan Security Audit: {target} ===")
@@ -697,8 +928,18 @@ def _collect_status_data() -> dict[str, Any]:
     g_hooks = _git_config_get("core.hooksPath", global_only=True)
 
     gl_cfg = _gitleaks_config_path()
+    gl_vault_cfg = _gitleaks_vault_config_path()
     policy = _load_identity_policy()
     hooks_dir = Path(g_hooks) if g_hooks else (_git_config_dir() / "hooks")
+
+    engine_a_ok = False
+    engine_a_detectors = 0
+    try:
+        sg = _load_secret_guard_pkg()
+        engine_a_detectors = len(sg.SECRET_PATTERNS)
+        engine_a_ok = engine_a_detectors >= 15
+    except Exception:
+        engine_a_ok = False
 
     hook_info: dict[str, dict[str, Any]] = {}
     all_hooks_ok = True
@@ -724,11 +965,20 @@ def _collect_status_data() -> dict[str, Any]:
         gl_bin
         and th_bin
         and gl_cfg.is_file()
+        and engine_a_ok
         and policy.loaded_from_file
         and g_hooks
         and all_hooks_ok
         and not id_issues
     )
+
+    extra_scanners: dict[str, dict[str, str]] = {}
+    ms = _load_multi_scanner_pkg()
+    if ms is not None:
+        try:
+            extra_scanners = ms.get_extra_scanners_status()
+        except Exception:
+            extra_scanners = {}
 
     return {
         "healthy": healthy,
@@ -742,6 +992,7 @@ def _collect_status_data() -> dict[str, Any]:
             "version": th_ver,
             "sha12": _sha12(th_bin) if th_bin else "",
         },
+        "extra_scanners": extra_scanners,
         "global_git": {
             "user_name": g_name,
             "user_email": g_email,
@@ -754,6 +1005,15 @@ def _collect_status_data() -> dict[str, Any]:
                 "path": str(gl_cfg),
                 "exists": gl_cfg.is_file(),
                 "sha12": _sha12(gl_cfg),
+            },
+            "gitleaks_vault_secrets_toml": {
+                "path": str(gl_vault_cfg),
+                "exists": gl_vault_cfg.is_file(),
+                "sha12": _sha12(gl_vault_cfg),
+            },
+            "secret_guard_engine_a": {
+                "available": engine_a_ok,
+                "detectors": engine_a_detectors,
             },
             "identity_policy_json": {
                 "path": str(policy.policy_path),
@@ -783,12 +1043,20 @@ def cmd_status(args: argparse.Namespace) -> int:
     cf = data["configs"]
     print(f"  gitleaks       : {gl['version'] or 'MISSING'} | sha12={gl['sha12'] or '-'} | {gl['path']}")
     print(f"  trufflehog     : {th['version'] or 'MISSING'} | sha12={th['sha12'] or '-'} | {th['path']}")
+    for sname, smeta in (data.get("extra_scanners") or {}).items():
+        avail = smeta.get("available") == "true"
+        ver_s = smeta.get("version") or ("OK" if avail else "NOT INSTALLED")
+        print(f"  {sname:<15}: {ver_s} | {smeta.get('path') or '-'}")
     print(f"  git user.name  : {gg['user_name'] or 'UNSET'}")
     print(f"  git user.email : {gg['user_email'] or 'UNSET'} (policy_ok={gg['identity_ok']})")
     print(f"  core.hooksPath : {gg['core_hooksPath'] or 'UNSET'}")
     glc = cf["gitleaks_personal_toml"]
+    glv = cf["gitleaks_vault_secrets_toml"]
+    ea = cf["secret_guard_engine_a"]
     ipc = cf["identity_policy_json"]
     print(f"  gitleaks.toml  : exists={glc['exists']} | sha12={glc['sha12'] or '-'} | {glc['path']}")
+    print(f"  vault-sec.toml : exists={glv['exists']} | sha12={glv['sha12'] or '-'} | {glv['path']}")
+    print(f"  engine-a guard : available={ea['available']} | detectors={ea['detectors']}")
     print(
         f"  identity.json  : exists={ipc['exists']} | sha12={ipc['sha12'] or '-'} | "
         f"noreply={ipc['require_noreply_email']} allowed={ipc['allowed_names_count']} banned={ipc['banned_names_count']}"
@@ -822,6 +1090,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_status = sub.add_parser("status", help="Inspect health of Gitleaks, TruffleHog, global Git config, and hooks.")
     p_status.add_argument("--json", action="store_true", help="Emit status report as JSON.")
 
+    p_audit = sub.add_parser("audit-tracked", help="Scan currently Git-tracked files on disk for secrets (read-only).")
+    p_audit.add_argument("repo_path", nargs="?", default="", help="Optional repository path (default: current working dir).")
+    p_audit.add_argument("--repo", default="", help="Optional repository path override (defaults to repo_path or current working dir).")
+    p_audit.add_argument("--max-findings", type=int, default=200, help="Maximum findings to report (default: 200).")
+    p_audit.add_argument("--json", action="store_true", help="Emit audit report as JSON.")
+
     return parser
 
 
@@ -836,6 +1110,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_scan(args)
     if args.cmd == "status":
         return cmd_status(args)
+    if args.cmd == "audit-tracked":
+        return cmd_audit_tracked(args)
     return 2
 
 

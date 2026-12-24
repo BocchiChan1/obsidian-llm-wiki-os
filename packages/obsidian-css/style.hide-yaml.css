@@ -1,0 +1,55 @@
+/* ============================================================================
+ * style.hide-yaml.css — frontmatter 모드별 토글
+ * ============================================================================
+ *
+ * 사용법: 노트 frontmatter 의 cssclasses 에 `hide-yaml` 추가
+ *
+ *   ---
+ *   cssclasses:
+ *     - hide-yaml
+ *   ---
+ *
+ * 모드별 동작:
+ *   - Live Preview (default 편집)  : yaml 숨김 — 깨끗한 뷰
+ *   - Reading                      : yaml 숨김 — 깨끗한 뷰
+ *   - Source (Ctrl+E 토글)         : yaml 표시 — 편집 가능
+ *
+ * DOM 셀렉터 매핑:
+ *   .markdown-preview-view.hide-yaml         → Reading
+ *   .markdown-source-view.is-live-preview    → Live Preview
+ *   .markdown-source-view (no is-live-preview)→ Source
+ *
+ * 금지 패턴 (이전 버그 사고 반영):
+ *   ❌ body:has(.hide-yaml) ...     — vault 전역 누수
+ *   ❌ .leaf:has(.hide-yaml) ...    — embed 노트가 트리거하면 main 도 영향
+ *   ❌ 무조건 selector              — class 조건 없으면 전체 노트 영향
+ *
+ * Scope discipline: strictly class-scoped to `.hide-yaml` (zero global bleed).
+ * ============================================================================ */
+
+
+/* ── Reading 모드: Properties 위젯 + frontmatter 컨테이너 숨김 ───────────── */
+.markdown-preview-view.hide-yaml .metadata-container,
+.markdown-preview-view.hide-yaml .frontmatter,
+.markdown-preview-view.hide-yaml .frontmatter-container,
+.markdown-preview-view.hide-yaml .metadata-properties-heading,
+.markdown-preview-view.hide-yaml .metadata-properties-container {
+    display: none !important;
+}
+
+
+/* ── Live Preview 모드: Properties 위젯 숨김 ───────────────────────────── */
+.markdown-source-view.is-live-preview.hide-yaml .metadata-container,
+.markdown-source-view.is-live-preview.hide-yaml .metadata-properties-heading,
+.markdown-source-view.is-live-preview.hide-yaml .metadata-properties-container {
+    display: none !important;
+}
+
+
+/* ── Live Preview 모드: CodeMirror frontmatter 라인 (--- 사이) 숨김 (단일 :has() 최적화) ── */
+.markdown-source-view.is-live-preview.hide-yaml .cm-line:has(.cm-hmd-frontmatter) {
+    display: none !important;
+}
+
+
+/* ── Source 모드 (.is-live-preview 미보유): 숨김 규칙 없음 — 편집 가능 ─── */

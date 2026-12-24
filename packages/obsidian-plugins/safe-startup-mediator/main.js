@@ -2,11 +2,89 @@
 
 const { Menu, Modal, Notice, Platform, Plugin, PluginSettingTab, Setting } = require('obsidian');
 
+/* file-id-folder-resolver (R-FID-PATH-01) */
+let _vaultFolderFidCache = null;
+let _vaultFolderFidApp = null;
+const _vaultFolderFidHealed = Object.create(null);
+const _vaultFolderFidHealTs = Object.create(null);
+function _bindVaultFolderFidApp(app) {
+  if (app) _vaultFolderFidApp = app;
+}
+function _loadVaultFolderFidMap(app) {
+  if (_vaultFolderFidCache) return _vaultFolderFidCache;
+  const activeApp = app || _vaultFolderFidApp;
+  try {
+    const _fs = typeof require === 'function' ? require('fs') : null;
+    const _path = typeof require === 'function' ? require('path') : null;
+    if (_fs && _path) {
+      const bases = [];
+      const adapter = activeApp && activeApp.vault && activeApp.vault.adapter;
+      const adapterBase = adapter ? (typeof adapter.getBasePath === 'function' ? adapter.getBasePath() : (adapter.basePath || '')) : '';
+      if (adapterBase) bases.push(adapterBase);
+      if (typeof __dirname === 'string' && __dirname) bases.push(_path.resolve(__dirname, '..', '..', '..'));
+      for (let i = 0; i < bases.length; i++) {
+        const mapPath = _path.join(bases[i], '900.maintenance', '910.codey', '912.vein', '912-008.json', ',.json.folder-file-id-map.json'); // file-id-bootstrap
+        if (_fs.existsSync(mapPath)) {
+          const parsed = JSON.parse(_fs.readFileSync(mapPath, 'utf8'));
+          if (parsed && parsed.id_to_path) {
+            _vaultFolderFidCache = parsed.id_to_path;
+            return _vaultFolderFidCache;
+          }
+        }
+      }
+    }
+  } catch (_e) {}
+  return null;
+}
+function _selfHealFolderRelFromCache(fid, app) {
+  const activeApp = app || _vaultFolderFidApp;
+  if (!activeApp || !activeApp.vault || !activeApp.metadataCache || typeof activeApp.vault.getMarkdownFiles !== 'function') return '';
+  try {
+    const files = activeApp.vault.getMarkdownFiles();
+    if (!files || !files.length) return '';
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const parent = f && f.parent;
+      if (!parent || !parent.path || f.basename !== parent.name) continue;
+      const cache = activeApp.metadataCache.getFileCache(f);
+      const fm = cache && cache.frontmatter;
+      if (fm && (String(fm.file_id || '') === fid || String(fm.raw_source_id || '') === fid)) {
+        _vaultFolderFidHealed[fid] = parent.path;
+        return parent.path;
+      }
+    }
+  } catch (_e) {}
+  return '';
+}
+function resolveFolderById(fid, fallback, nameOnlyOrApp) {
+  const nameOnly = nameOnlyOrApp === true;
+  const app = nameOnlyOrApp && typeof nameOnlyOrApp === 'object' ? nameOnlyOrApp : _vaultFolderFidApp;
+  const m = _loadVaultFolderFidMap(app);
+  let rel = _vaultFolderFidHealed[fid] || (m && typeof m[fid] === 'string' && m[fid] ? m[fid] : '');
+  if (app && app.vault && typeof app.vault.getAbstractFileByPath === 'function') {
+    const missing = !rel || !app.vault.getAbstractFileByPath(rel);
+    if (missing) {
+      const now = Date.now();
+      if (!_vaultFolderFidHealTs[fid] || now - _vaultFolderFidHealTs[fid] > 30000) {
+        _vaultFolderFidHealTs[fid] = now;
+        const healed = _selfHealFolderRelFromCache(fid, app);
+        if (healed) rel = healed;
+      }
+    }
+  }
+  const out = rel || fallback;
+  return nameOnly && out ? out.split('/').pop() : out;
+}
 
 const BLOCKED_FILE_EXPLORER_MENU_RE = /^(?:파일\s*탐색기에서\s*(?:파일\s*보기|현재\s*파일\s*(?:표시|보기)|보기|열기)|reveal\s+(?:active\s+)?file\s+in\s+navigation|reveal\s+(?:active\s+)?(?:file\s+)?in\s+file\s+explorer|show\s+in\s+file\s+explorer|open\s+in\s+file\s+explorer)$/i;
 
-const MOBILE_COMPANION_PLUGIN_IDS = [];
-const MOBILE_DESKTOP_SOURCE_PLUGIN_IDS = [];
+const MOBILE_COMPANION_PLUGIN_IDS = ['mb-plugin-runtime'];
+const MOBILE_DESKTOP_SOURCE_PLUGIN_IDS = [
+  'vscode-editor',
+  'obsidian-editor-shortcuts',
+  'rss-dashboard',
+  'rpg-spaced-repetition',
+];
 
 const DEFAULT_SETTINGS = {
   runStartupWorkOnStartup: false,
@@ -23,7 +101,7 @@ const DEFAULT_SETTINGS = {
   startupIndexingShieldMaxMs: 45000,
   disableCoreOutgoingLinkPane: false,
   disableCoreFileExplorer: false,
-  enableLocalDiagnosticBridge: false,
+  enableGhostBridge: false,
   applyRenderContainment: true,
   optimizeLargeMarkdownTables: true,
   observeRendererLongTasks: false,
@@ -35,9 +113,30 @@ const DEFAULT_SETTINGS = {
   saveLayoutAfterClosingViews: false,
   mobilePluginGuard: true,
   mobileGuardNotice: false,
-  mobileDisabledPluginIds: [],
-  mobileEnabledPluginIds: [],
-  mobileCompanionPluginIds: [],
+  mobileDisabledPluginIds: [
+    'obsidian-webhooks',
+    'pomodoro-timer',
+    'terminal',
+    'vscode-editor',
+    'smart-connections',
+    'copilot',
+    'obsidian-task-progress-bar',
+    'tasks-calendar-wrapper',
+    'rpg-manager',
+    'obsidian-markmind',
+    'obsidian-plotly',
+    'infranodus-graph-view',
+    'maps',
+    'rss-dashboard',
+    'timethings',
+    'vertical-tabs',
+  ],
+  mobileEnabledPluginIds: [
+    'mb-plugin-runtime',
+  ],
+  mobileCompanionPluginIds: [
+    'mb-plugin-runtime',
+  ],
   deferPluginLoading: false,
   autoEnableDeferredPlugins: false,
   keepDeferredPluginsDisabledForNextStartup: false,
@@ -56,13 +155,34 @@ const DEFAULT_SETTINGS = {
   deferredPluginDelayMs: 90000,
   deferredPluginBatchSize: 4,
   deferredPluginBatchIntervalMs: 8000,
-  deferredPluginIds: [],
+  deferredPluginIds: [
+    'obsidian-webhooks',
+    'periodic-notes',
+    'quickadd',
+    'recent-files-obsidian',
+    'rss-dashboard',
+    'search-on-internet',
+    'settings-search',
+    'share-note',
+    'slash-commander',
+    'supercharged-links-obsidian',
+    'tag-wrangler',
+    'tasks-calendar-wrapper',
+    'timecodes',
+    'various-complements',
+    'smart-connections',
+    'copilot',
+    'vector-search',
+    'voice',
+    'vscode-editor',
+  ],
   highCostViewTypes: [
     'outgoing-link',
     'backlink',
   ],
   renderContainmentViewTypes: [
     'graph',
+    'vsr-stats-dashboard',
     'bases',
     'canvas',
     'excalidraw',
@@ -81,6 +201,22 @@ const DEFAULT_SETTINGS = {
     'localbackup/',
     '**/localbackup/',
     '**/_extracted/',
+    '900.Maintenance/910.Codey/911.Test/audit-wt/',
+    '900.Maintenance/910.Codey/911.Test/audit-wt/**',
+    '**/Library/',
+    '**/Library/**',
+    '**/PackageCache/',
+    '**/PackageCache/**',
+    '**/.godot/',
+    '**/.godot/**',
+    '**/.import/',
+    '**/.import/**',
+    '**/u.vibe-dungeon/',
+    '**/u.vibe-dungeon/**',
+    '**/g.vibe-dungeon/',
+    '**/g.vibe-dungeon/**',
+    '**/syllabus-raw-2026-2/',
+    '**/syllabus-raw-2026-2/**',
   ],
   enableVaultIoFirewall: true,
   enableVaultIoGovernor: true,
@@ -93,11 +229,13 @@ const DEFAULT_SETTINGS = {
   bulkEventBurstWindowMs: 750,
   bulkEventQuietMs: 2000,
   smartEnvFolderExclusions: [
+    '900.Maintenance/',
     '.smart-env/',
     '.obsidian/',
     '.git/',
     'localbackup/',
     'vault_chunks.lance/',
+    '400.Archive/410.Library/',
   ],
   smartEnvFileExclusions: [
     'Untitled',
@@ -130,6 +268,7 @@ const RISK_GROUPS = [
     name: 'review/card scanners',
     limit: 1,
     plugins: [
+      'rpg-spaced-repetition',
       'obsidian-spaced-repetition',
       'obsidian-to-anki-plugin',
       'ObsidianAnkiSync',
@@ -191,13 +330,18 @@ function normalizePath(value) {
 
 function shouldPruneVectorPath(value) {
   const path = normalizePath(value);
-  const name = path.split('/').pop() || '';
-  return path.startsWith('.smart-env/') ||
-    path.startsWith('.obsidian/') ||
-    path.startsWith('.git/') ||
-    path.startsWith('localbackup/') ||
-    path.startsWith('vault_chunks.lance/') ||
-    name.startsWith('.log.');
+  const pathLow = path.toLowerCase();
+  const name = (path.split('/').pop() || '').toLowerCase();
+  return pathLow.startsWith('900.maintenance/') ||
+    pathLow.startsWith('400.archive/410.library/') ||
+    pathLow.startsWith('.smart-env/') ||
+    pathLow.startsWith('.obsidian/') ||
+    pathLow.startsWith('.git/') ||
+    pathLow.startsWith('localbackup/') ||
+    pathLow.startsWith('vault_chunks.lance/') ||
+    name === ',.md.registry.id.md' ||
+    name.startsWith('.log.') ||
+    name.startsWith(',.log.');
 }
 
 function cssAttrValue(value) {
@@ -352,7 +496,12 @@ const FIREWALL_PREFIXES = [
   '.rss-dashboard-data/',
   'node_modules/',
   '.node_modules/',
-  '__pycache__/',
+  '900.maintenance/910.codey/911.test/audit-wt/',
+  '900.maintenance/910.codey/919.logs/',
+  '900.maintenance/930.agent/939.logs/',
+  '900.maintenance/930.agent/931.session/',
+  '900.maintenance/940.llm-wiki/949.logs/',
+  '900.maintenance/920.prompt/921.skill/921-900.log/',
 ];
 
 const FIREWALL_EXTENSIONS = [
@@ -407,6 +556,8 @@ function coalesceEvent(prevArgs, nextArgs) {
 
 class SafeStartupMediatorPlugin extends Plugin {
   async onload() {
+    this._unloaded = false;
+    _bindVaultFolderFidApp(this.app);
     await this.loadSettings();
     this.installVaultIoFirewallAndGovernor();
     this.applyLiveMetadataCacheFastPath();
@@ -510,6 +661,7 @@ class SafeStartupMediatorPlugin extends Plugin {
     });
 
     this.app.workspace.onLayoutReady(() => {
+      if (this._unloaded) return;
       if (!this._origAdapterOnChange && this.app && this.app.vault && this.app.vault.adapter && this.app.vault.adapter.onChange) {
         this.installVaultIoFirewallAndGovernor();
       }
@@ -529,19 +681,153 @@ class SafeStartupMediatorPlugin extends Plugin {
         this.scheduleDeferredPluginLoading();
       }
       this.installCoreFileExplorerGuard();
-      if (this.settings.enableLocalDiagnosticBridge) {
-        this.installGhostCursorBridge();
-      }
-      setTimeout(() => {
+      if (this.settings.enableGhostBridge === true) this.installGhostCursorBridge();
+      this._bootHealTimer = window.setTimeout(() => {
+        this._bootHealTimer = null;
+        if (this._unloaded) return;
         void this.autoHealSplitBrainIfNeeded();
+        void this.healRetiredTierBPluginsOnBoot();
       }, 600);
+      if (Platform && (Platform.isMobile || Platform.isMobileApp)) {
+        this._mobileRssPruneTimer = window.setTimeout(() => {
+          this._mobileRssPruneTimer = null;
+          if (this._unloaded) return;
+          void this.pruneRssSyncConflictsOnMobile();
+        }, 3500);
+        this.registerInterval(
+          window.setInterval(() => {
+            void this.pruneRssSyncConflictsOnMobile();
+          }, 10 * 60 * 1000)
+        );
+      }
     });
     console.log('[safe-startup-mediator] loaded; automatic startup work is disabled');
   }
 
+  async pruneRssSyncConflictsOnMobile() {
+    try {
+      const adapter = this.app && this.app.vault && this.app.vault.adapter;
+      if (!adapter || typeof adapter.list !== 'function' || typeof adapter.remove !== 'function') return 0;
+      const dirs = ['.rss-dashboard-data', '.rss-dashboard-data/feeds'];
+      const reConflict = /^(.+)\.sync-conflict-\d{8}-\d{6}-[A-Z0-9]+(\.json)$/i;
+      let removed = 0;
+      for (const dir of dirs) {
+        let exists = false;
+        try {
+          exists = await adapter.exists(dir);
+        } catch (_) {
+          exists = false;
+        }
+        if (!exists) continue;
+        let listed;
+        try {
+          listed = await adapter.list(dir);
+        } catch (_) {
+          continue;
+        }
+        const files = (listed && Array.isArray(listed.files)) ? listed.files : [];
+        for (const fp of files) {
+          const m = reConflict.exec(fp);
+          if (!m) continue;
+          const canonical = `${m[1]}${m[2]}`;
+          let canonOk = false;
+          try {
+            const st = typeof adapter.stat === 'function' ? await adapter.stat(canonical) : null;
+            canonOk = Boolean(st && typeof st.size === 'number' && st.size > 0);
+          } catch (_) {
+            canonOk = false;
+          }
+          if (!canonOk) continue;
+          try {
+            await adapter.remove(fp);
+            removed += 1;
+          } catch (_) {
+            // ignore transient lock
+          }
+        }
+      }
+      if (removed > 0) {
+        console.log(`[safe-startup-mediator] pruned ${removed} redundant .rss-dashboard-data sync-conflict cache files on mobile`);
+      }
+      return removed;
+    } catch (e) {
+      console.warn('[safe-startup-mediator] mobile rss conflict prune failed:', e);
+      return 0;
+    }
+  }
+
+  async healRetiredTierBPluginsOnBoot() {
+    try {
+      const pm = this.app && this.app.plugins;
+      if (!pm || !pm.enabledPlugins) return;
+      if (typeof pm.loadManifests === 'function') {
+        await pm.loadManifests();
+      }
+      const manifests = pm.manifests || {};
+      const pairs = [
+        ['file-tree-alternative', 'vault-file-tree'],
+        ['chronology', 'vault-chronology'],
+        ['freedraw-pdf', 'vault-freedraw-pdf'],
+      ];
+      for (const [retiredId, promotedId] of pairs) {
+        const hasPromoted = Boolean(manifests[promotedId]);
+        const hasRetired = Boolean(manifests[retiredId]);
+        if (!hasPromoted) continue;
+        if (pm.enabledPlugins.has(retiredId) && !hasRetired) {
+          try {
+            if (typeof pm.disablePluginAndSave === 'function') await pm.disablePluginAndSave(retiredId);
+            else if (typeof pm.disablePlugin === 'function') await pm.disablePlugin(retiredId);
+          } catch (e) {
+            console.warn('[safe-startup-mediator] failed disabling retired Tier-B ID:', retiredId, e);
+          }
+        }
+        if (!pm.enabledPlugins.has(promotedId) && !hasRetired) {
+          try {
+            if (typeof pm.enablePluginAndSave === 'function') await pm.enablePluginAndSave(promotedId);
+            else if (typeof pm.enablePlugin === 'function') await pm.enablePlugin(promotedId);
+            console.log('[safe-startup-mediator] auto-healed promoted Tier-B fork:', promotedId);
+          } catch (e) {
+            console.warn('[safe-startup-mediator] failed enabling promoted Tier-B fork:', promotedId, e);
+          }
+        }
+      }
+      if (manifests['vault-upstream-patches'] && !pm.enabledPlugins.has('vault-upstream-patches')) {
+        try {
+          if (typeof pm.enablePluginAndSave === 'function') await pm.enablePluginAndSave('vault-upstream-patches');
+          else if (typeof pm.enablePlugin === 'function') await pm.enablePlugin('vault-upstream-patches');
+        } catch (e) {
+          console.warn('[safe-startup-mediator] failed enabling vault-upstream-patches:', e);
+        }
+      }
+    } catch (e) {
+      console.warn('[safe-startup-mediator] healRetiredTierBPluginsOnBoot error', e);
+    }
+  }
 
   onunload() {
+    this._unloaded = true;
     this._resyncCancelled = true;
+    if (this._bootHealTimer) {
+      window.clearTimeout(this._bootHealTimer);
+      this._bootHealTimer = null;
+    }
+    if (this._mobileRssPruneTimer) {
+      window.clearTimeout(this._mobileRssPruneTimer);
+      this._mobileRssPruneTimer = null;
+    }
+    if (this.highCostViewCloseDebounceHandle) {
+      window.clearTimeout(this.highCostViewCloseDebounceHandle);
+      this.highCostViewCloseDebounceHandle = null;
+    }
+    if (this.pluginLogFlushHandle) {
+      window.clearTimeout(this.pluginLogFlushHandle);
+      this.pluginLogFlushHandle = null;
+    }
+    if (this._saveWorkspaceLayoutTimer) {
+      window.clearTimeout(this._saveWorkspaceLayoutTimer);
+      this._saveWorkspaceLayoutTimer = null;
+    }
+    this.restoreLiveMetadataCacheFastPath();
     this.uninstallCoreFileExplorerMenuFilter();
     this.uninstallGhostCursorBridge();
     this.uninstallVaultIoFirewallAndGovernor();
@@ -552,38 +838,93 @@ class SafeStartupMediatorPlugin extends Plugin {
     if (this._ghostServer) return;
     try {
       const http = require('http');
+      const MAX_GHOST_BODY_BYTES = 1024 * 1024;
       const server = http.createServer((req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        const sendJson = (status, payload, closeAfter) => {
+          if (res.headersSent || res.writableEnded || res.destroyed) return false;
+          try {
+            res.statusCode = status;
+            if (closeAfter) {
+              res.setHeader('Connection', 'close');
+            }
+            res.end(JSON.stringify(payload));
+            if (closeAfter && req.socket && !req.socket.destroyed) {
+              try {
+                if (typeof req.socket.unref === 'function') req.socket.unref();
+                if (typeof req.socket.setTimeout === 'function') {
+                  req.socket.setTimeout(250, () => {
+                    try { req.destroy(); } catch (_) {}
+                  });
+                }
+              } catch (_) {}
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        };
         if (req.method !== 'POST' && req.method !== 'GET') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ ok: false, error: 'Method not allowed' }));
+          sendJson(405, { ok: false, error: 'Method not allowed' }, false);
           return;
         }
         const urlPath = String((req && req.url) || '/').split('?')[0];
-        let body = '';
-        req.on('data', (chunk) => { body += chunk.toString('utf8'); });
+        const chunks = [];
+        let bodyBytes = 0;
+        let bodyTooLarge = false;
+        const rejectTooLarge = () => {
+          if (bodyTooLarge) return;
+          bodyTooLarge = true;
+          chunks.length = 0;
+          try { req.pause(); } catch (_) {}
+          const sent = sendJson(413, { ok: false, error: 'Payload too large (max 1MB)' }, true);
+          if (!sent) {
+            try { req.destroy(); } catch (_) {}
+          }
+        };
+        req.on('error', () => {});
+        const declaredLen = Number(req.headers && req.headers['content-length']);
+        if (Number.isFinite(declaredLen) && declaredLen > MAX_GHOST_BODY_BYTES) {
+          rejectTooLarge();
+          return;
+        }
+        req.on('data', (chunk) => {
+          if (bodyTooLarge || res.headersSent || res.writableEnded || res.destroyed) return;
+          const chunkBuf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), 'utf8');
+          bodyBytes += Buffer.byteLength(chunkBuf);
+          if (bodyBytes > MAX_GHOST_BODY_BYTES) {
+            rejectTooLarge();
+            return;
+          }
+          chunks.push(chunkBuf);
+        });
         req.on('end', async () => {
+          if (bodyTooLarge || res.headersSent || res.writableEnded || res.destroyed) return;
           try {
             let defaultAction = 'status';
             if (urlPath === '/vault-info') defaultAction = 'vault-info';
             else if (urlPath === '/isolation-stats') defaultAction = 'isolation-stats';
+            const body = chunks.length > 0 ? Buffer.concat(chunks).toString('utf8') : '';
+            chunks.length = 0;
             const cmd = body ? JSON.parse(body) : { action: defaultAction };
             if (!cmd.action) cmd.action = defaultAction;
             const result = await this.executeGhostCommand(cmd);
-            res.statusCode = 200;
-            res.end(JSON.stringify(result));
+            sendJson(200, result, false);
           } catch (err) {
-            res.statusCode = 500;
-            res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
+            sendJson(500, { ok: false, error: String(err && err.message || err) }, false);
           }
         });
       });
       let listenRetries = 0;
       server.on('error', (err) => {
-        if (err && err.code === 'EADDRINUSE' && listenRetries < 10) {
+        if (err && err.code === 'EADDRINUSE' && listenRetries < 10 && !this._unloaded) {
           listenRetries += 1;
-          setTimeout(() => {
-            try { if (this._ghostServer === server) server.listen(27129, '127.0.0.1'); } catch (_) {}
+          if (this._ghostListenRetryTimer) {
+            window.clearTimeout(this._ghostListenRetryTimer);
+          }
+          this._ghostListenRetryTimer = window.setTimeout(() => {
+            this._ghostListenRetryTimer = null;
+            try { if (!this._unloaded && this._ghostServer === server) server.listen(27129, '127.0.0.1'); } catch (_) {}
           }, 250 * listenRetries);
           return;
         }
@@ -597,6 +938,10 @@ class SafeStartupMediatorPlugin extends Plugin {
   }
 
   uninstallGhostCursorBridge() {
+    if (this._ghostListenRetryTimer) {
+      window.clearTimeout(this._ghostListenRetryTimer);
+      this._ghostListenRetryTimer = null;
+    }
     if (this._ghostServer) {
       try {
         if (typeof this._ghostServer.closeAllConnections === 'function') {
@@ -1074,7 +1419,13 @@ class SafeStartupMediatorPlugin extends Plugin {
         .map((el) => el.getAttribute('data-path') || '')
         .filter(Boolean);
       const filtered = prefix ? domPaths.filter((p) => p === prefix || p.startsWith(prefix + '/')) : domPaths;
-      const checkTargets = Array.isArray(cmd.targets) ? cmd.targets : [];
+      const checkTargets = Array.isArray(cmd.targets) ? cmd.targets : [
+        resolveFolderById('wgw68p7akm', '900.maintenance/910.codey/911.test', this.app),
+        resolveFolderById('8rhnifpzxq', '900.maintenance/910.codey/914.data', this.app),
+        resolveFolderById('fncb0becba', '900.maintenance/910.codey/919.logs', this.app),
+        resolveFolderById('5tewnjdbnu', '900.maintenance/930.agent/939.logs', this.app),
+        resolveFolderById('llmwikilog', '900.maintenance/940.llm-wiki/949.logs', this.app),
+      ];
       const domSet = new Set(domPaths);
       const targetPresence = {};
       for (const t of checkTargets) {
@@ -1651,6 +2002,20 @@ class SafeStartupMediatorPlugin extends Plugin {
       if (!mc) return false;
       const lrq = mc.linkResolverQueue;
       if (lrq && typeof lrq === 'object') {
+        if (!this._origLrqConfig) {
+          this._origLrqConfig = {
+            batchSize: lrq.batchSize,
+            duration: lrq.duration,
+            maxDelay: lrq.maxDelay,
+            options: lrq.options && typeof lrq.options === 'object'
+              ? {
+                batchSize: lrq.options.batchSize,
+                duration: lrq.options.duration,
+                maxDelay: lrq.options.maxDelay,
+              }
+              : null,
+          };
+        }
         lrq.batchSize = 250;
         lrq.duration = 12;
         lrq.maxDelay = 16;
@@ -1661,6 +2026,12 @@ class SafeStartupMediatorPlugin extends Plugin {
         }
       }
       if (typeof mc._syncFileId === 'function' && mc.fileIdLookup && mc.pathFileId) {
+        if (!this._origSyncFileIdState) {
+          this._origSyncFileIdState = {
+            hadOwn: Object.prototype.hasOwnProperty.call(mc, '_syncFileId'),
+            origFn: mc._syncFileId,
+          };
+        }
         if (!mc._dirtyFileIds) mc._dirtyFileIds = new Set();
         mc._syncFileId = function(e, i) {
           if (!e || e.deleted) return;
@@ -1689,11 +2060,41 @@ class SafeStartupMediatorPlugin extends Plugin {
     }
   }
 
+  restoreLiveMetadataCacheFastPath() {
+    try {
+      const mc = this.app && this.app.metadataCache;
+      if (mc) {
+        const lrq = mc.linkResolverQueue;
+        if (lrq && typeof lrq === 'object' && this._origLrqConfig) {
+          lrq.batchSize = this._origLrqConfig.batchSize;
+          lrq.duration = this._origLrqConfig.duration;
+          lrq.maxDelay = this._origLrqConfig.maxDelay;
+          if (lrq.options && typeof lrq.options === 'object' && this._origLrqConfig.options) {
+            lrq.options.batchSize = this._origLrqConfig.options.batchSize;
+            lrq.options.duration = this._origLrqConfig.options.duration;
+            lrq.options.maxDelay = this._origLrqConfig.options.maxDelay;
+          }
+        }
+        if (this._origSyncFileIdState) {
+          if (this._origSyncFileIdState.hadOwn) {
+            mc._syncFileId = this._origSyncFileIdState.origFn;
+          } else {
+            delete mc._syncFileId;
+          }
+        }
+      }
+    } catch (_) {}
+    this._origLrqConfig = null;
+    this._origSyncFileIdState = null;
+  }
+
   async healLiveIndexingAndPdf(cmd = {}) {
     this.applyLiveMetadataCacheFastPath();
     const mc = this.app && this.app.metadataCache;
     const reloaded = [];
-    const pluginIds = Array.isArray(cmd.pluginIds) ? cmd.pluginIds : [];
+    const pluginIds = Array.isArray(cmd.pluginIds)
+      ? cmd.pluginIds
+      : ['various-complements', 'rpg-manager', 'vault-freedraw-pdf', 'freedraw-pdf'];
     for (const pid of pluginIds) {
       try {
         if (this.app.plugins && this.app.plugins.enabledPlugins && this.app.plugins.enabledPlugins.has(pid)) {
@@ -1846,7 +2247,7 @@ class SafeStartupMediatorPlugin extends Plugin {
     for (let i = 0; i < FIREWALL_PREFIXES.length; i++) {
       const prefix = FIREWALL_PREFIXES[i];
       const prefixBare = prefix.endsWith('/') ? prefix.slice(0, -1) : prefix;
-      if (p.startsWith(prefix) || p === prefixBare) {
+      if (lower.startsWith(prefix) || lower === prefixBare) {
         matchedRule = true;
         break;
       }
@@ -1881,7 +2282,7 @@ class SafeStartupMediatorPlugin extends Plugin {
     }
 
     // Never block folder creation/removal/rename or markdown/base files for legitimate vault folders
-    // Legitimate vault folders & markdown/base files stay 100% live
+    // (941.raw/, 920.prompt/ skills, 932.tasks/, 000..500 stay 100% live)
     if (isFolderEvt) {
       return false;
     }
@@ -2308,10 +2709,10 @@ class SafeStartupMediatorPlugin extends Plugin {
 
       // Prioritize active workspace/docket/timeline/routine folders first so Chronology & TaskNotes recover instantly
       const priorityRank = (p) => {
-        const norm = String(p || '').replace(/\\/g, '/');
-        if (/(?:^|\/)200\.Docket\//i.test(norm)) return 0;
-        if (/^(?:500\.Hub|000\.Inbox|300\.Field)\//i.test(norm)) return 1;
-        if (/\/941\.raw\//i.test(norm)) return 2;
+        const lp = String(p || '').toLowerCase();
+        if (lp.includes('/200.docket/') || lp.startsWith('200.docket/')) return 0;
+        if (lp.startsWith('500.hub/') || lp.startsWith('000.inbox/')) return 1;
+        if (lp.includes('/941.raw/')) return 2;
         return 3;
       };
       missingFiles.sort((a, b) => {
@@ -2434,16 +2835,17 @@ class SafeStartupMediatorPlugin extends Plugin {
   }
 
   releaseBulkShield() {
-    if (!this._burst || !this._burst.active) {
-      if (this._burst) this._burst.count = 0;
-      return;
-    }
-    this._burst.active = false;
-    this._burst.count = 0;
+    if (!this._burst) return;
     if (this._burst.timer) {
       window.clearTimeout(this._burst.timer);
       this._burst.timer = null;
     }
+    if (!this._burst.active) {
+      this._burst.count = 0;
+      return;
+    }
+    this._burst.active = false;
+    this._burst.count = 0;
     try {
       if (this._burst.savedAlwaysUpdate != null) {
         this.app.vault.setConfig('alwaysUpdateLinks', this._burst.savedAlwaysUpdate);
@@ -2786,6 +3188,8 @@ class SafeStartupMediatorPlugin extends Plugin {
       'letter-spacing:0',
       'pointer-events:auto',
       'user-select:none',
+      'backdrop-filter:none',
+      '-webkit-backdrop-filter:none',
     ].join(';');
     document.body.appendChild(el);
     this.startupShieldEl = el;
@@ -2849,8 +3253,14 @@ class SafeStartupMediatorPlugin extends Plugin {
     const delay = this.settings.deferStartupMediationUntilReady ? this.settings.startupMediationIdleDelayMs : 1000;
     this.statusEl?.setText('SSM wait index');
     void this.waitForMetadataCacheResolved().then(() => {
+      if (this._unloaded) return;
       this.statusEl?.setText(`SSM wait ${Math.round(delay / 1000)}s`);
-      this.runAfterDelayWhenIdle(() => this.runStartupWork(), delay, 5000);
+      this.runAfterDelayWhenIdle(() => {
+        if (this._unloaded) return;
+        return this.runStartupWork();
+      }, delay, 5000);
+    }).catch((e) => {
+      console.warn('[safe-startup-mediator] waitForMetadataCacheResolved failed:', e);
     });
   }
 
@@ -2983,9 +3393,10 @@ class SafeStartupMediatorPlugin extends Plugin {
   }
 
   schedulePluginLogFlush() {
-    if (!this.settings.persistPluginLogs || this.pluginLogFlushHandle) return;
+    if (this._unloaded || !this.settings.persistPluginLogs || this.pluginLogFlushHandle) return;
     this.pluginLogFlushHandle = window.setTimeout(() => {
       this.pluginLogFlushHandle = null;
+      if (this._unloaded) return;
       void this.flushPluginLogs();
     }, this.settings.pluginLogFlushDelayMs);
   }
@@ -3026,9 +3437,10 @@ class SafeStartupMediatorPlugin extends Plugin {
     const interval = this.settings.closeHighCostViewRepeatIntervalMs;
     const run = async () => {
       this.highCostCloseHandle = null;
+      if (this._unloaded) return;
       runs++;
       await this.closeHighCostViews('startup');
-      if (runs < repeat) {
+      if (runs < repeat && !this._unloaded) {
         this.highCostCloseHandle = window.setTimeout(run, interval);
       }
     };
@@ -3049,16 +3461,15 @@ class SafeStartupMediatorPlugin extends Plugin {
   }
 
   scheduleHighCostViewClosePass(reason) {
+    if (this._unloaded) return;
     if (this.highCostViewCloseDebounceHandle) {
       window.clearTimeout(this.highCostViewCloseDebounceHandle);
     }
     this.highCostViewCloseDebounceHandle = window.setTimeout(() => {
       this.highCostViewCloseDebounceHandle = null;
+      if (this._unloaded) return;
       void this.closeHighCostViews(reason);
     }, this.settings.highCostViewCloseDebounceMs);
-    this.register(() => {
-      if (this.highCostViewCloseDebounceHandle) window.clearTimeout(this.highCostViewCloseDebounceHandle);
-    });
   }
 
   async loadDeferredPlugins() {
@@ -3369,7 +3780,13 @@ ${viewRules}
   }
 
   saveWorkspaceLayoutSoon() {
-    window.setTimeout(() => {
+    if (this._unloaded) return;
+    if (this._saveWorkspaceLayoutTimer) {
+      window.clearTimeout(this._saveWorkspaceLayoutTimer);
+    }
+    this._saveWorkspaceLayoutTimer = window.setTimeout(() => {
+      this._saveWorkspaceLayoutTimer = null;
+      if (this._unloaded) return;
       try {
         if (typeof this.app.workspace.requestSaveLayout === 'function') {
           this.app.workspace.requestSaveLayout();
@@ -3383,9 +3800,35 @@ ${viewRules}
   }
 
   applyCoreIgnoreFilters() {
-    const current = (this.app.vault.getConfig('userIgnoreFilters') || []).filter((f) => typeof f === 'string');
-    const cleanedManaged = (this.settings.managedIgnoreFilters || []).filter((f) => typeof f === 'string');
-    const merged = uniq([...current, ...cleanedManaged]);
+    const allowedMaintPrefixes = [
+      resolveFolderById('wgw68p7akm', '900.maintenance/910.codey/911.test', this.app) + '/audit-wt',
+      resolveFolderById('epnk3p2mt8', '900.maintenance/910.codey/912.vein/912-011.npz', this.app),
+      resolveFolderById('8rhnifpzxq', '900.maintenance/910.codey/914.data', this.app),
+      resolveFolderById('fncb0becba', '900.maintenance/910.codey/919.logs', this.app),
+      resolveFolderById('5tewnjdbnu', '900.maintenance/930.agent/939.logs', this.app),
+      resolveFolderById('llmwikilog', '900.maintenance/940.llm-wiki/949.logs', this.app),
+    ];
+    const allowedMaintPrefixesLow = allowedMaintPrefixes.map((p) => String(p || '').toLowerCase());
+    const maintRootPrefixLow = resolveFolderById('q0xak1fez2', '900.Maintenance', this.app).toLowerCase() + '/';
+    const resRootPrefixLow = resolveFolderById('ibfhlxj8se', '400.Archive', this.app).toLowerCase() + '/';
+    const legacyResPrefixLow = '400.resource/';
+    const isAllowedFilter = (f) => {
+      if (typeof f !== 'string') return false;
+      const fLow = f.toLowerCase();
+      return ((!fLow.startsWith(maintRootPrefixLow) && !fLow.startsWith(resRootPrefixLow) && !fLow.startsWith(legacyResPrefixLow)) ||
+        allowedMaintPrefixesLow.some((p) => fLow.startsWith(p)));
+    };
+    const current = (this.app.vault.getConfig('userIgnoreFilters') || []).filter(isAllowedFilter);
+    const cleanedManaged = (this.settings.managedIgnoreFilters || []).filter(isAllowedFilter);
+    const seenLow = new Set();
+    const merged = [];
+    for (const raw of [...cleanedManaged, ...current]) {
+      const val = String(raw || '').trim();
+      const k = val.toLowerCase();
+      if (!val || seenLow.has(k)) continue;
+      seenLow.add(k);
+      merged.push(val);
+    }
     const orig = this.app.vault.getConfig('userIgnoreFilters') || [];
     if (JSON.stringify(orig) !== JSON.stringify(merged)) {
       this.app.vault.setConfig('userIgnoreFilters', merged);
@@ -3802,7 +4245,6 @@ class SafeStartupMediatorSettingTab extends PluginSettingTab {
     this.addToggle('Warn on risky combinations', 'Report likely plugin scanner conflicts without disabling anything.', 'warnOnRiskyCombinations');
     this.addToggle('Startup notice', 'Show a short notice when startup mediation changes anything.', 'startupNotice');
     this.addToggle('Shield bulk vault events', 'During a create/delete/rename burst, pause alwaysUpdateLinks so mass moves do not freeze the renderer.', 'shieldBulkVaultEvents');
-    this.addToggle('Enable local diagnostic bridge (127.0.0.1:27129)', 'Opt-in localhost HTTP bridge for external diagnostics and health audits (off by default).', 'enableLocalDiagnosticBridge');
 
     this.addTextarea('Managed core ignore filters', 'One pattern per line.', 'managedIgnoreFilters');
     this.addTextarea('Smart Env folder exclusions', 'One folder per line.', 'smartEnvFolderExclusions');

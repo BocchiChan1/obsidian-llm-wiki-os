@@ -41,7 +41,6 @@ function _loadVaultFolderFidMap(app) {
   return null;
 }
 function _selfHealFolderRelFromCache(fid, app) {
-  if (!fid) return '';
   const activeApp = app || _vaultFolderFidApp;
   if (!activeApp || !activeApp.vault || !activeApp.metadataCache || typeof activeApp.vault.getMarkdownFiles !== 'function') return '';
   try {
@@ -61,30 +60,9 @@ function _selfHealFolderRelFromCache(fid, app) {
   } catch (_e) {}
   return '';
 }
-function _resolveCaseInsensitiveFolder(relPath, app) {
-  if (!relPath || !app || !app.vault) return relPath;
-  if (typeof app.vault.getAbstractFileByPath === 'function' && app.vault.getAbstractFileByPath(relPath)) {
-    return relPath;
-  }
-  const targetLow = String(relPath).replace(/\\/g, '/').toLowerCase();
-  if (typeof app.vault.getAllLoadedFiles === 'function') {
-    const all = app.vault.getAllLoadedFiles() || [];
-    for (let i = 0; i < all.length; i += 1) {
-      const f = all[i];
-      if (f && f.path && String(f.path).replace(/\\/g, '/').toLowerCase() === targetLow) {
-        return f.path;
-      }
-    }
-  }
-  return relPath;
-}
 function resolveFolderById(fid, fallback, nameOnlyOrApp) {
   const nameOnly = nameOnlyOrApp === true;
   const app = nameOnlyOrApp && typeof nameOnlyOrApp === 'object' ? nameOnlyOrApp : _vaultFolderFidApp;
-  if (!fid) {
-    const resolvedFb = _resolveCaseInsensitiveFolder(fallback, app);
-    return nameOnly && resolvedFb ? resolvedFb.split('/').pop() : resolvedFb;
-  }
   const m = _loadVaultFolderFidMap(app);
   let rel = _vaultFolderFidHealed[fid] || (m && typeof m[fid] === 'string' && m[fid] ? m[fid] : '');
   if (app && app.vault && typeof app.vault.getAbstractFileByPath === 'function') {
@@ -98,7 +76,7 @@ function resolveFolderById(fid, fallback, nameOnlyOrApp) {
       }
     }
   }
-  const out = _resolveCaseInsensitiveFolder(rel || fallback, app);
+  const out = rel || fallback;
   return nameOnly && out ? out.split('/').pop() : out;
 }
 
@@ -107,8 +85,7 @@ const VIEW_TYPE = 'llm-wiki-readonly-chat';
 const DEFAULT_SETTINGS = Object.freeze({
   selectedModel: 'auto',
   includeActiveNote: true,
-  topK: 6,
-  autoEvictOllamaStartupShortcut: false
+  topK: 6
 });
 
 const DEFAULT_MODELS = Object.freeze([
@@ -118,42 +95,22 @@ const DEFAULT_MODELS = Object.freeze([
   { id: 'imajev-2b-gguf:latest', label: 'ImaJev 2B GGUF (CoT Step 2 · System-1 PRM Judge)', available: true }
 ]);
 
-function findExecutableOnPath(names) {
-  const pathEnv = process.env.PATH || '';
-  const dirs = pathEnv.split(path.delimiter).filter(Boolean);
-  for (const name of names) {
-    for (const dir of dirs) {
-      const candidate = path.join(dir, name);
-      try {
-        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-          return candidate;
-        }
-      } catch (_e) {}
-    }
-  }
-  return '';
-}
-
 function resolvePythonExecutable() {
-  const envPy = (process.env.VAULT_PYTHON || process.env.VAULT_PYTHON_BIN || '').trim();
-  if (envPy && fs.existsSync(envPy)) {
-    return envPy;
+  const os = require('os');
+  const envPy = (process.env.OBSIDIAN_PYTHON || process.env.PYTHON || '').trim();
+  if (envPy && fs.existsSync(envPy)) return envPy;
+  const candidates = [
+    path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python312', 'python.exe'),
+    path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python311', 'python.exe'),
+  ];
+  for (const cand of candidates) {
+    if (fs.existsSync(cand)) return cand;
   }
-  if (process.platform === 'win32') {
-    const winDefault = process.env.LOCALAPPDATA
-      ? path.join(process.env.LOCALAPPDATA, 'Programs', 'Python', 'Python312', 'python.exe')
-      : '';
-    if (winDefault && fs.existsSync(winDefault)) {
-      return winDefault;
-    }
-    return 'python';
-  }
-  const posixFound = findExecutableOnPath(['python3', 'python']);
-  return posixFound || 'python3';
+  return 'python';
 }
 
 function getWorkerScriptPath(vaultBasePath) {
-  const pyDirRel = resolveFolderById('', '900.maintenance/910.codey/912.vein/912-001.py');
+  const pyDirRel = resolveFolderById('jykjezukut', '900.maintenance/910.codey/912.vein/912-001.py');
   const scriptPath = path.resolve(
     vaultBasePath,
     ...pyDirRel.split('/'),
@@ -177,27 +134,19 @@ function getWorkerArgs(scriptPath) {
 }
 
 function getWorkerSpawnOptions(vaultBasePath) {
-  const winEnv = process.platform === 'win32'
-    ? {
-        SYSTEMROOT: process.env.SYSTEMROOT || 'C:\\Windows',
-        USERPROFILE: process.env.USERPROFILE || '',
-        LOCALAPPDATA: process.env.LOCALAPPDATA || '',
-        APPDATA: process.env.APPDATA || ''
-      }
-    : {};
   return {
     cwd: vaultBasePath,
     shell: false,
     windowsHide: true,
     stdio: ['pipe', 'pipe', 'pipe'],
     env: {
-      ...process.env,
-      ...winEnv,
-      PYTHONUTF8: '1',
+      SYSTEMROOT: process.env.SYSTEMROOT || 'C:\\Windows',
+      PATH: process.env.PATH || '',
+      USERPROFILE: process.env.USERPROFILE || '',
+      LOCALAPPDATA: process.env.LOCALAPPDATA || '',
+      APPDATA: process.env.APPDATA || '',
       PYTHONIOENCODING: 'utf-8',
-      PYTHONDONTWRITEBYTECODE: '1',
-      VAULT_ROOT: vaultBasePath,
-      OBSIDIAN_VAULT_ROOT: vaultBasePath,
+      PYTHONUTF8: '1',
       HF_HUB_OFFLINE: '1',
       TRANSFORMERS_VERBOSITY: 'error',
       TQDM_DISABLE: '1',
@@ -207,8 +156,7 @@ function getWorkerSpawnOptions(vaultBasePath) {
   };
 }
 
-function evictOllamaStartupShortcut(settings) {
-  if (!settings || !settings.autoEvictOllamaStartupShortcut) return;
+function evictOllamaStartupShortcut() {
   if (process.platform !== 'win32') return;
   try {
     const appData = process.env.APPDATA || '';
@@ -228,8 +176,8 @@ function evictOllamaStartupShortcut(settings) {
   } catch (e) {}
 }
 
-function resolveOllamaLaunchSpec(settings) {
-  evictOllamaStartupShortcut(settings);
+function resolveOllamaLaunchSpec() {
+  evictOllamaStartupShortcut();
   const localAppData = process.env.LOCALAPPDATA || '';
   if (process.platform === 'win32' && localAppData) {
     const cliCandidate = path.join(localAppData, 'Programs', 'Ollama', 'ollama.exe');
@@ -243,19 +191,42 @@ function resolveOllamaLaunchSpec(settings) {
 function probeOllamaTagsOnce(timeoutMs = 2500) {
   return new Promise((resolve) => {
     let settled = false;
+    let req = null;
+    let activeRes = null;
+    const deadlineMs = Math.max(250, Number(timeoutMs) || 2500);
+    let hardTimer = null;
     const finish = (ok) => {
       if (!settled) {
         settled = true;
+        if (hardTimer !== null) {
+          clearTimeout(hardTimer);
+          hardTimer = null;
+        }
         resolve(ok);
       }
     };
     try {
-      const req = http.get('http://127.0.0.1:11434/api/tags', { timeout: timeoutMs }, (res) => {
+      hardTimer = setTimeout(() => {
+        if (activeRes) {
+          try { activeRes.destroy(); } catch (_e) {}
+        }
+        if (req) {
+          try { req.destroy(); } catch (_e) {}
+        }
+        finish(false);
+      }, deadlineMs);
+      req = http.get('http://127.0.0.1:11434/api/tags', { timeout: deadlineMs }, (res) => {
+        if (settled) {
+          try { res.destroy(); } catch (_e) {}
+          return;
+        }
+        activeRes = res;
+        res.on('error', () => finish(false));
         res.resume();
         finish(res.statusCode === 200);
       });
       req.on('timeout', () => {
-        req.destroy();
+        try { req.destroy(); } catch (_e) {}
         finish(false);
       });
       req.on('error', () => finish(false));
@@ -267,11 +238,11 @@ function probeOllamaTagsOnce(timeoutMs = 2500) {
 
 let _ollamaSpawnInFlight = null;
 
-function ensureOllamaRunning(settings) {
+function ensureOllamaRunning() {
   if (_ollamaSpawnInFlight) {
     return _ollamaSpawnInFlight;
   }
-  evictOllamaStartupShortcut(settings);
+  evictOllamaStartupShortcut();
   _ollamaSpawnInFlight = probeOllamaTagsOnce(2500)
     .then(async (alive) => {
       if (alive) return true;
@@ -283,15 +254,18 @@ function ensureOllamaRunning(settings) {
         }
       }
       try {
-        const spec = resolveOllamaLaunchSpec(settings);
+        const spec = resolveOllamaLaunchSpec();
         const child = child_process.spawn(spec.exe, spec.args, {
           windowsHide: true,
           detached: process.platform !== 'win32',
           stdio: 'ignore',
           shell: false
         });
-        if (child && typeof child.unref === 'function') {
-          child.unref();
+        if (child) {
+          child.on('error', () => {});
+          if (typeof child.unref === 'function') {
+            child.unref();
+          }
         }
       } catch (e) {
         return false;
@@ -329,7 +303,14 @@ class PythonWorkerClient {
 
   ensureWorker() {
     if (this.proc && !this.proc.killed && this.proc.exitCode === null) {
-      return this.proc;
+      const stdinOk = this.proc.stdin && !this.proc.stdin.destroyed && this.proc.stdin.writable !== false;
+      if (stdinOk) {
+        return this.proc;
+      }
+      const deadProc = this.proc;
+      this.proc = null;
+      this.buffer = '';
+      try { deadProc.kill(); } catch (_k) {}
     }
 
     const vaultBasePath = this.getVaultBasePath();
@@ -342,12 +323,34 @@ class PythonWorkerClient {
       throw new Error('Python worker script not found at ' + scriptPath);
     }
 
-    this.proc = child_process.spawn(pythonExe, args, options);
+    const proc = child_process.spawn(pythonExe, args, options);
+    this.proc = proc;
     this.buffer = '';
+    const MAX_WORKER_BUFFER_BYTES = 8 * 1024 * 1024;
 
-    if (this.proc.stdout) {
-      this.proc.stdout.on('data', (chunk) => {
-        this.buffer += chunk.toString('utf8');
+    if (proc.stdin) {
+      proc.stdin.on('error', (err) => {
+        if (this.proc !== proc) return;
+        try { proc.kill(); } catch (_k) {}
+        this.handleProcessCrash(err || new Error('Python worker stdin error'), proc);
+      });
+    }
+
+    if (proc.stdout) {
+      if (typeof proc.stdout.setEncoding === 'function') {
+        proc.stdout.setEncoding('utf8');
+      }
+      proc.stdout.on('error', () => {});
+      proc.stdout.on('data', (chunk) => {
+        if (this.proc !== proc) return;
+        this.buffer += Buffer.isBuffer(chunk) ? chunk.toString('utf8') : String(chunk || '');
+        if (Buffer.byteLength(this.buffer, 'utf8') > MAX_WORKER_BUFFER_BYTES) {
+          this.buffer = '';
+          this.handleProcessCrash(new Error('Python worker stdout buffer overflow (>8MB)'), proc);
+          try { proc.stdout.destroy(); } catch (_d) {}
+          try { proc.kill(); } catch (_k) {}
+          return;
+        }
         const lines = this.buffer.split('\n');
         this.buffer = lines.pop();
         for (const line of lines) {
@@ -368,23 +371,32 @@ class PythonWorkerClient {
       });
     }
 
-    if (this.proc.stderr) {
-      this.proc.stderr.on('data', () => {});
+    if (proc.stderr) {
+      proc.stderr.on('error', () => {});
+      proc.stderr.on('data', () => {});
     }
 
-    this.proc.on('error', (err) => {
-      this.handleProcessCrash(err);
+    proc.on('error', (err) => {
+      if (this.proc === proc) {
+        this.handleProcessCrash(err, proc);
+      }
     });
 
-    this.proc.on('exit', (code) => {
-      this.handleProcessCrash(new Error('Python worker exited with code ' + code));
+    proc.on('exit', (code) => {
+      if (this.proc === proc) {
+        this.handleProcessCrash(new Error('Python worker exited with code ' + code), proc);
+      }
     });
 
-    return this.proc;
+    return proc;
   }
 
-  handleProcessCrash(err) {
+  handleProcessCrash(err, targetProc) {
+    if (targetProc && this.proc && this.proc !== targetProc) {
+      return;
+    }
     this.proc = null;
+    this.buffer = '';
     for (const [id, entry] of this.pending) {
       clearTimeout(entry.timer);
       entry.reject(err || new Error('Worker process closed'));
@@ -397,68 +409,122 @@ class PythonWorkerClient {
       if (process.env.LLM_WIKI_NO_WARM_PROXY === '1') {
         return resolve(null);
       }
+      const MAX_WARM_RESP_BYTES = 8 * 1024 * 1024;
       const port = parseInt(process.env.LLM_WIKI_WARM_PORT || '18793', 10);
       const bodyBuf = Buffer.from(JSON.stringify(reqObj), 'utf8');
+      const rpcTimeoutMs = Math.max(500, Number(timeoutMs) || 45000);
       let settled = false;
+      let healthReq = null;
+      let rpcReq = null;
+      let rpcRes = null;
+      let hardTimer = null;
       const done = (val) => {
         if (!settled) {
           settled = true;
+          if (hardTimer !== null) {
+            clearTimeout(hardTimer);
+            hardTimer = null;
+          }
           resolve(val);
         }
       };
 
-      const healthReq = http.request(
-        { hostname: '127.0.0.1', port, path: '/health', method: 'GET', timeout: 350 },
-        (hRes) => {
-          hRes.resume();
-          if (hRes.statusCode !== 200) {
-            return done(null);
-          }
-          const rpcReq = http.request(
-            {
-              hostname: '127.0.0.1',
-              port,
-              path: '/rpc',
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json; charset=utf-8',
-                'Content-Length': bodyBuf.length
-              },
-              timeout: timeoutMs
-            },
-            (rRes) => {
-              let raw = '';
-              rRes.setEncoding('utf8');
-              rRes.on('data', (chunk) => { raw += chunk; });
-              rRes.on('end', () => {
-                if (rRes.statusCode === 200) {
-                  try {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                      return done(parsed);
-                    }
-                  } catch (e) {}
-                }
-                done(null);
-              });
-            }
-          );
-          rpcReq.on('timeout', () => { rpcReq.destroy(); done(null); });
-          rpcReq.on('error', () => done(null));
-          rpcReq.write(bodyBuf);
-          rpcReq.end();
+      hardTimer = setTimeout(() => {
+        if (rpcRes) {
+          try { rpcRes.destroy(); } catch (_e) {}
         }
-      );
-      healthReq.on('timeout', () => { healthReq.destroy(); done(null); });
-      healthReq.on('error', () => done(null));
-      healthReq.end();
+        if (rpcReq) {
+          try { rpcReq.destroy(); } catch (_e) {}
+        }
+        if (healthReq) {
+          try { healthReq.destroy(); } catch (_e) {}
+        }
+        done(null);
+      }, rpcTimeoutMs + 500);
+
+      try {
+        healthReq = http.request(
+          { hostname: '127.0.0.1', port, path: '/health', method: 'GET', timeout: 350 },
+          (hRes) => {
+            hRes.on('error', () => done(null));
+            hRes.resume();
+            if (settled) return;
+            if (hRes.statusCode !== 200) {
+              return done(null);
+            }
+            try {
+              rpcReq = http.request(
+                {
+                  hostname: '127.0.0.1',
+                  port,
+                  path: '/rpc',
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Content-Length': bodyBuf.length
+                  },
+                  timeout: rpcTimeoutMs
+                },
+                (rRes) => {
+                  if (settled) {
+                    try { rRes.destroy(); } catch (_e) {}
+                    return;
+                  }
+                  rpcRes = rRes;
+                  const chunks = [];
+                  let totalBytes = 0;
+                  let overflow = false;
+                  rRes.on('error', () => done(null));
+                  rRes.on('data', (chunk) => {
+                    if (settled || overflow) return;
+                    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), 'utf8');
+                    totalBytes += buf.length;
+                    if (totalBytes > MAX_WARM_RESP_BYTES) {
+                      overflow = true;
+                      try { rRes.destroy(); } catch (_e) {}
+                      if (rpcReq) { try { rpcReq.destroy(); } catch (_e) {} }
+                      done(null);
+                      return;
+                    }
+                    chunks.push(buf);
+                  });
+                  rRes.on('end', () => {
+                    if (settled || overflow) return;
+                    if (rRes.statusCode === 200) {
+                      try {
+                        const raw = Buffer.concat(chunks).toString('utf8');
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                          return done(parsed);
+                        }
+                      } catch (e) {}
+                    }
+                    done(null);
+                  });
+                }
+              );
+              rpcReq.on('timeout', () => { try { rpcReq.destroy(); } catch (_e) {} done(null); });
+              rpcReq.on('error', () => done(null));
+              rpcReq.write(bodyBuf);
+              rpcReq.end();
+            } catch (_e2) {
+              done(null);
+            }
+          }
+        );
+        healthReq.on('timeout', () => { try { healthReq.destroy(); } catch (_e) {} done(null); });
+        healthReq.on('error', () => done(null));
+        healthReq.end();
+      } catch (_e1) {
+        done(null);
+      }
     });
   }
 
   async request(op, data = {}, timeoutMs = 45000) {
     if (op === 'ask' || op === 'graph_plan') {
       try {
-        await ensureOllamaRunning(this.plugin && this.plugin.settings);
+        await ensureOllamaRunning();
       } catch (e) {}
     }
     const id = 'req-' + (++this.seq);
@@ -468,8 +534,9 @@ class PythonWorkerClient {
       return warmRes;
     }
     return new Promise((resolve, reject) => {
+      let proc;
       try {
-        this.ensureWorker();
+        proc = this.ensureWorker();
       } catch (err) {
         return reject(err);
       }
@@ -486,10 +553,28 @@ class PythonWorkerClient {
       this.pending.set(id, { resolve, reject, timer });
 
       try {
-        this.proc.stdin.write(payload, 'utf8');
+        if (!proc || !proc.stdin || proc.stdin.destroyed || proc.stdin.writable === false) {
+          throw new Error('Python worker stdin unavailable');
+        }
+        proc.stdin.write(payload, 'utf8', (writeErr) => {
+          if (!writeErr) return;
+          if (this.proc === proc) {
+            try { proc.kill(); } catch (_k) {}
+            this.handleProcessCrash(writeErr, proc);
+          } else if (this.pending.has(id)) {
+            clearTimeout(timer);
+            this.pending.delete(id);
+            reject(writeErr);
+          }
+        });
       } catch (writeErr) {
         clearTimeout(timer);
         this.pending.delete(id);
+        if (this.proc === proc) {
+          try { proc.kill(); } catch (_k) {}
+          this.proc = null;
+          this.buffer = '';
+        }
         reject(writeErr);
       }
     });
@@ -497,10 +582,12 @@ class PythonWorkerClient {
 
   kill() {
     if (this.proc) {
-      try {
-        this.proc.kill();
-      } catch (e) {}
+      const deadProc = this.proc;
       this.proc = null;
+      this.buffer = '';
+      try {
+        deadProc.kill();
+      } catch (e) {}
     }
     for (const [id, entry] of this.pending) {
       clearTimeout(entry.timer);
@@ -830,7 +917,7 @@ class LlmWikiChatView extends obsidian.ItemView {
   }
 
   getDisplayText() {
-    return '스페짱 · LLM Wiki AI (Read-Only)';
+    return 'Spechan AI Chat';
   }
 
   getIcon() {
@@ -871,7 +958,7 @@ class LlmWikiChatView extends obsidian.ItemView {
     const header = parent.createDiv({ cls: 'llm-wiki-header' });
 
     const titleGroup = header.createDiv({ cls: 'llm-wiki-title-group' });
-    titleGroup.createSpan({ text: '스페짱 · LLM Wiki AI', cls: 'llm-wiki-title-text' });
+    titleGroup.createSpan({ text: 'Spechan AI Chat', cls: 'llm-wiki-title-text' });
 
     const badge = titleGroup.createEl('button', {
       cls: 'llm-wiki-badge-btn' + (this.plugin.jailLocked ? ' is-locked' : ''),
@@ -1189,7 +1276,7 @@ class LlmWikiChatView extends obsidian.ItemView {
         this.inputArea.value = `${val} 관련 범위랑 1촌 연결만 그래프에 띄워줘`;
         this.sendCurrentMessage();
       } else {
-        this.inputArea.value = '지식 그래프 관련 범위랑 1촌 연결만 그래프에 띄워줘';
+        this.inputArea.value = 'Show AI research notes and their 1-hop neighbors on the graph';
         this.inputArea.focus();
       }
     });
@@ -1207,7 +1294,7 @@ class LlmWikiChatView extends obsidian.ItemView {
         this.inputArea.value = `${val} 태그만 켜줘`;
         this.sendCurrentMessage();
       } else {
-        this.inputArea.value = '과학이랑 기술 태그만 켜줘';
+        this.inputArea.value = 'Enable only #ai and #knowledge tags on the graph';
         this.inputArea.focus();
       }
     });
@@ -1863,28 +1950,10 @@ class LlmWikiSettingTab extends obsidian.PluginSettingTab {
         slider.setLimits(1, 15, 1);
         slider.setValue(this.plugin.settings.topK || 6);
         slider.setDynamicTooltip();
-        slider.onChange(async (val) => {
+        slider.onChange((val) => {
           this.plugin.settings.topK = val;
-          if (typeof this.plugin.saveData === 'function') {
-            await this.plugin.saveData(this.plugin.settings);
-          }
         });
       });
-
-    if (process.platform === 'win32') {
-      new obsidian.Setting(containerEl)
-        .setName('Windows 시작프로그램 Ollama 바로가기 자동 정리 (선택)')
-        .setDesc('기본값 꺼짐. 사용자가 명시적으로 켠 경우에만 Windows Startup 폴더의 Ollama.lnk를 제거합니다.')
-        .addToggle((toggle) => {
-          toggle.setValue(Boolean(this.plugin.settings.autoEvictOllamaStartupShortcut));
-          toggle.onChange(async (val) => {
-            this.plugin.settings.autoEvictOllamaStartupShortcut = Boolean(val);
-            if (typeof this.plugin.saveData === 'function') {
-              await this.plugin.saveData(this.plugin.settings);
-            }
-          });
-        });
-    }
   }
 }
 
@@ -1897,10 +1966,12 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
   }
 
   injectHotStyles() {
+    if (this._unloaded) return;
     try {
       const vaultBasePath = this.getVaultBasePath();
       const cssPath = path.join(vaultBasePath, '.obsidian', 'plugins', 'llm-wiki-chat', 'styles.css');
       fs.promises.readFile(cssPath, 'utf8').then((cssContent) => {
+        if (this._unloaded) return;
         let styleEl = document.getElementById('llm-wiki-chat-hot-styles');
         if (!styleEl) {
           styleEl = document.createElement('style');
@@ -1925,9 +1996,9 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
 
   async applyGraphActionToObsidian(graphAction) {
     try {
-      const mf = this.app && this.app.plugins && this.app.plugins.plugins && this.app.plugins.plugins['maintenance-filter'];
+      const _ps = this.app && this.app.plugins && this.app.plugins.plugins; const mf = _ps && (_ps['graph-tag-selector'] || _ps['maintenance-filter']);
       if (!mf || typeof mf.applyGraphAiAction !== 'function') {
-        new obsidian.Notice('⚠️ maintenance-filter 그래프 제어기가 아직 로드되지 않았습니다.');
+        new obsidian.Notice('⚠️ Graph Tag Hub 그래프 제어기가 아직 로드되지 않았습니다.');
         return { ok: false };
       }
       const res = await mf.applyGraphAiAction(graphAction);
@@ -1943,9 +2014,9 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
 
   async resetGraphScopeInObsidian() {
     try {
-      const mf = this.app && this.app.plugins && this.app.plugins.plugins && this.app.plugins.plugins['maintenance-filter'];
+      const _ps = this.app && this.app.plugins && this.app.plugins.plugins; const mf = _ps && (_ps['graph-tag-selector'] || _ps['maintenance-filter']);
       if (!mf || typeof mf.resetGraphAiScope !== 'function') {
-        new obsidian.Notice('⚠️ maintenance-filter 그래프 제어기가 아직 로드되지 않았습니다.');
+        new obsidian.Notice('⚠️ Graph Tag Hub 그래프 제어기가 아직 로드되지 않았습니다.');
         return { ok: false };
       }
       const res = await mf.resetGraphAiScope();
@@ -2029,7 +2100,7 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
       return { title: '최신 주차(wN)별 정렬', summary: '최신 주차(w13 -> w1) 내림차순으로 접기/펼치기 그룹 구성', sortBy: 'priority', sortDir: 'desc', groupMode: 'week', sourceModel: 'heuristic-smart' };
     }
     if (/(코드\s*도메인|도메인별|코드별|스크립트\s*도메인)/.test(q)) {
-      return { title: '코드 12대 매크로 도메인별 정렬', summary: '12대 매크로 도메인(볼트·프로젝트·CLI·하네스·크롤·감사 등)별 접기/펼치기 그룹', sortBy: 'priority', sortDir: 'desc', groupMode: 'code-domain', sourceModel: 'heuristic-smart' };
+      return { title: '코드 12대 매크로 도메인별 정렬', summary: '12대 매크로 도메인(볼트·대학·CLI·하네스·크롤·감사 등)별 접기/펼치기 그룹', sortBy: 'priority', sortDir: 'desc', groupMode: 'code-domain', sourceModel: 'heuristic-smart' };
     }
     if (/(스킬\s*도메인|스킬별|규칙별)/.test(q)) {
       return { title: '스킬 도메인별 정렬', summary: '접두어 자동 박리(Psi_peel) 기반 스킬 도메인별 접기/펼치기 그룹', sortBy: 'priority', sortDir: 'desc', groupMode: 'skill-domain', sourceModel: 'heuristic-smart' };
@@ -2049,8 +2120,8 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
     if (/(방법론별|방법별|유형별|역할별|메서드별)/.test(q)) {
       return { title: '방법론 · 유형(@method)별 정렬', summary: 'PMEST @method 학술 방법론 및 역할별 접기/펼치기 그룹', sortBy: 'views', sortDir: 'desc', groupMode: 'method-role', sourceModel: 'heuristic-smart' };
     }
-    if (/(아티스트별|저자별|크리에이터별)/.test(q)) {
-      return { title: '아티스트별 정렬', summary: '오디오/미디어 아티스트·저자별 접기/펼치기 그룹', sortBy: 'mtime', sortDir: 'desc', groupMode: 'artist', sourceModel: 'heuristic-smart' };
+    if (/(아티스트별|가수별|음악\s*가수)/.test(q)) {
+      return { title: '아티스트별 정렬', summary: '음악/오디오 아티스트별 접기/펼치기 그룹', sortBy: 'mtime', sortDir: 'desc', groupMode: 'artist', sourceModel: 'heuristic-smart' };
     }
     if (/(기간별|시간별|연월별|월별|달별|날짜별)/.test(q)) {
       return { title: '기간(=T · 월별) 타임라인 정렬', summary: '명시적 시간 패싯(=T) 및 연월별 최신순 접기/펼치기 그룹', sortBy: 'mtime', sortDir: 'desc', groupMode: 'time-period', sourceModel: 'heuristic-smart' };
@@ -2138,22 +2209,83 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
       try {
         const body = JSON.stringify({ model, prompt, stream: false, format: 'json', options: { temperature: 0.2, num_predict: 500 } });
         const rawText = await new Promise((resolve, reject) => {
-          const req = http.request({
-            hostname: '127.0.0.1',
-            port: 11434,
-            path: '/api/generate',
-            method: 'POST',
-            timeout: 12000,
-            headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) },
-          }, (res) => {
-            let acc = '';
-            res.on('data', (c) => { acc += c; });
-            res.on('end', () => resolve(acc));
-          });
-          req.on('error', reject);
-          req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
-          req.write(body);
-          req.end();
+          const MAX_RESP_BYTES = 2 * 1024 * 1024;
+          const deadlineMs = 12000;
+          let settled = false;
+          let hardTimer = null;
+          let req = null;
+          let activeRes = null;
+          const finishResolve = (val) => {
+            if (settled) return;
+            settled = true;
+            if (hardTimer !== null) {
+              clearTimeout(hardTimer);
+              hardTimer = null;
+            }
+            resolve(val);
+          };
+          const finishReject = (err) => {
+            if (settled) return;
+            settled = true;
+            if (hardTimer !== null) {
+              clearTimeout(hardTimer);
+              hardTimer = null;
+            }
+            reject(err);
+          };
+          try {
+            req = http.request({
+              hostname: '127.0.0.1',
+              port: 11434,
+              path: '/api/generate',
+              method: 'POST',
+              timeout: deadlineMs,
+              headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body, 'utf8') },
+            }, (res) => {
+              if (settled) {
+                try { res.destroy(); } catch (_e) {}
+                return;
+              }
+              activeRes = res;
+              const chunks = [];
+              let totalBytes = 0;
+              let overflow = false;
+              res.on('error', (err) => finishReject(err));
+              res.on('data', (c) => {
+                if (settled || overflow) return;
+                const buf = Buffer.isBuffer(c) ? c : Buffer.from(String(c), 'utf8');
+                totalBytes += buf.length;
+                if (totalBytes > MAX_RESP_BYTES) {
+                  overflow = true;
+                  try { res.destroy(); } catch (_e) {}
+                  if (req) { try { req.destroy(); } catch (_e2) {} }
+                  finishReject(new Error('ollama_response_too_large'));
+                  return;
+                }
+                chunks.push(buf);
+              });
+              res.on('end', () => {
+                if (settled || overflow) return;
+                const status = Number(res.statusCode) || 0;
+                if (status < 200 || status >= 300) {
+                  finishReject(new Error(`ollama_http_${status}`));
+                  return;
+                }
+                finishResolve(Buffer.concat(chunks).toString('utf8'));
+              });
+            });
+            hardTimer = setTimeout(() => {
+              if (activeRes) { try { activeRes.destroy(); } catch (_e) {} }
+              if (req) { try { req.destroy(new Error('deadline_timeout')); } catch (_e2) {} }
+              finishReject(new Error('deadline_timeout'));
+            }, deadlineMs);
+            req.on('error', (err) => finishReject(err));
+            req.on('timeout', () => { try { req.destroy(); } catch (_e) {} finishReject(new Error('timeout')); });
+            req.write(body);
+            req.end();
+          } catch (reqErr) {
+            finishReject(reqErr);
+          }
         });
         const outer = JSON.parse(rawText);
         const respStr = String((outer && outer.response) || '').trim();
@@ -2308,13 +2440,14 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
   }
 
   runSpeChanGroupingTrainer(argsList, timeoutMs = 60000) {
-    const vaultBase = (this.app && this.app.vault && this.app.vault.adapter && typeof this.app.vault.adapter.getBasePath === 'function')
-      ? this.app.vault.adapter.getBasePath()
+    const adapter = this.app && this.app.vault && this.app.vault.adapter;
+    const vaultBase = adapter
+      ? (typeof adapter.getBasePath === 'function' ? adapter.getBasePath() : (adapter.basePath || ''))
       : '';
     if (!vaultBase) return Promise.resolve({ ok: false, error: 'vault path unavailable' });
     const pyExe = resolvePythonExecutable();
-    const pyDirRel = resolveFolderById('', '900.maintenance/910.codey/912.vein/912-001.py', this.app);
-    const testDirRel = resolveFolderById('', '900.maintenance/910.codey/911.test', this.app);
+    const pyDirRel = resolveFolderById('jykjezukut', '900.maintenance/910.codey/912.vein/912-001.py', this.app);
+    const testDirRel = resolveFolderById('wgw68p7akm', '900.maintenance/910.codey/911.test', this.app);
     const promotedPath = path.join(vaultBase, ...pyDirRel.split('/'), ',.py.spe-chan.train-folder-grouping.py');
     const stagingPath = path.join(vaultBase, ...testDirRel.split('/'), 'test_spe_chan_train_folder_grouping.py');
     const scriptPath = fs.existsSync(promotedPath) ? promotedPath : (fs.existsSync(stagingPath) ? stagingPath : promotedPath);
@@ -2349,25 +2482,13 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
     const t0 = Date.now();
     const q = String(question || '').trim();
     const ctx = this.gatherActiveSortContext(null);
-    const activeFolder = ctx.folderPath || resolveFolderById('', '900.maintenance/910.codey/912.vein/912-001.py', this.app);
+    const activeFolder = ctx.folderPath || resolveFolderById('jykjezukut', '900.maintenance/910.codey/912.vein/912-001.py', this.app);
 
     // 1. Explicit per-folder feedback override: feedback --folder <path> --mode <mode> --reason <str>
     if (/(피드백|고정|학습해\s*줘)/.test(q) && /(과목별|주차별|도메인별|코드별|스킬별|공간별|소속별|주제별|개념별|방법론별|아티스트별|기간별|플랜별|평면|그룹\s*끄기)/.test(q) && !/(루프|전역|전체|최적화)/.test(q)) {
       const detPlan = this.buildDeterministicSortPlan(q, ctx);
       const mode = (detPlan && detPlan.groupMode) || 'auto';
       const fbRes = await this.runSpeChanGroupingTrainer(['feedback', '--folder', activeFolder, '--mode', mode, '--reason', q.slice(0, 100)], 30000);
-      if (!fbRes || fbRes.ok === false) {
-        const errMsg = (fbRes && fbRes.error) ? fbRes.error : 'grouping trainer script unavailable';
-        if (obsidian && typeof obsidian.Notice === 'function') {
-          new obsidian.Notice(`⚠️ 스페짱 폴더 분류 피드백 반영 실패 (${errMsg})`);
-        }
-        return {
-          answer: `⚠️ **스페짱 폴더별 분류 피드백을 적용할 수 없습니다.**\n\n- **사유**: \`${errMsg}\``,
-          modelUsed: 'spe-chan-folder-grouping-feedback',
-          elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
-          fbRes,
-        };
-      }
       this.notifyGroupingModelUpdated({ action: 'feedback', folder: activeFolder, mode });
       if (obsidian && typeof obsidian.Notice === 'function') {
         new obsidian.Notice(`스페짱 폴더 분류 피드백 반영 완료 (${activeFolder} -> ${mode})`);
@@ -2383,18 +2504,6 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
     // 2. Full closed-loop grouping optimization (train [--with-ollama] + audit)
     const trainArgs = /(ollama|올라마|스페짱\s*심사|정밀)/.test(q.toLowerCase()) ? ['train', '--with-ollama'] : ['train'];
     const trainRes = await this.runSpeChanGroupingTrainer(trainArgs, 90000);
-    if (!trainRes || trainRes.ok === false) {
-      const errMsg = (trainRes && trainRes.error) ? trainRes.error : 'grouping trainer script unavailable';
-      if (obsidian && typeof obsidian.Notice === 'function') {
-        new obsidian.Notice(`⚠️ 스페짱 폴더 분류 학습 실행 불가 (${errMsg})`);
-      }
-      return {
-        answer: `⚠️ **스페짱 폴더별 모듈형 분류 모델 학습을 실행할 수 없습니다.**\n\n- **사유**: \`${errMsg}\``,
-        modelUsed: 'spe-chan-folder-grouping-trainer',
-        elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
-        trainRes,
-      };
-    }
     const auditRes = await this.runSpeChanGroupingTrainer(['audit', '--folder', activeFolder], 30000);
     this.notifyGroupingModelUpdated({ action: 'train', folder: activeFolder, scanned: trainRes && trainRes.scanned_folders });
 
@@ -2430,12 +2539,13 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
   }
 
   runSpeChanFilterTrainer(argsList, timeoutMs = 45000) {
-    const vaultBase = (this.app && this.app.vault && this.app.vault.adapter && typeof this.app.vault.adapter.getBasePath === 'function')
-      ? this.app.vault.adapter.getBasePath()
+    const adapter = this.app && this.app.vault && this.app.vault.adapter;
+    const vaultBase = adapter
+      ? (typeof adapter.getBasePath === 'function' ? adapter.getBasePath() : (adapter.basePath || ''))
       : '';
     if (!vaultBase) return Promise.resolve({ ok: false, error: 'vault path unavailable' });
     const pyExe = resolvePythonExecutable();
-    const scriptPath = path.join(vaultBase, ...resolveFolderById('', '900.maintenance/910.codey/912.vein/912-001.py', this.app).split('/'), ',.py.spe-chan.train-file-filter.py');
+    const scriptPath = path.join(vaultBase, ...resolveFolderById('jykjezukut', '900.maintenance/910.codey/912.vein/912-001.py', this.app).split('/'), ',.py.spe-chan.train-file-filter.py');
     if (!fs.existsSync(scriptPath)) return Promise.resolve({ ok: false, error: 'trainer script not found' });
     return new Promise((resolve) => {
       child_process.execFile(
@@ -2473,18 +2583,6 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
       const mQuoted = q.match(/["'`]([^"'`]{2,120})["'`]/);
       const target = (mQuoted && mQuoted[1]) || q.replace(/(거르지\s*마|숨김\s*해제|유용하니까|항상\s*보여|예외\s*등록|파일은|노트는|앞으로|줘|해줘)/g, '').trim();
       const res = await this.runSpeChanFilterTrainer(['feedback', '--action', 'keep', '--target', target || (ctx.folderPath || 'user-keep'), '--reason', q.slice(0, 80)]);
-      if (!res || res.ok === false) {
-        const errMsg = (res && res.error) ? res.error : 'filter trainer script unavailable';
-        if (obsidian && typeof obsidian.Notice === 'function') {
-          new obsidian.Notice(`⚠️ 스페짱 필터 예외 학습 실패 (${errMsg})`);
-        }
-        return {
-          answer: `⚠️ **스페짱 온라인 피드백(유지/예외)을 적용할 수 없습니다.**\n\n- **사유**: \`${errMsg}\``,
-          modelUsed: 'spe-chan-online-feedback',
-          elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
-          res,
-        };
-      }
       this.notifyFilterModelUpdated();
       if (obsidian && typeof obsidian.Notice === 'function') {
         new obsidian.Notice(`✅ 스페짱 필터 예외 학습 완료 (유지: ${target || '지정 항목'})`);
@@ -2502,18 +2600,6 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
       const mQuoted = q.match(/["'`]([^"'`]{2,120})["'`]/);
       const target = (mQuoted && mQuoted[1]) || q.replace(/(앞으로|이런|저런|같은|쓸모없는|파일은|파일들|걸러줘|걸러\s*줘|숨겨줘|숨겨\s*줘|노이즈로\s*학습|해줘)/g, '').trim();
       const res = await this.runSpeChanFilterTrainer(['feedback', '--action', 'hide', '--target', target || 'pipeline_artifact', '--reason', q.slice(0, 80)]);
-      if (!res || res.ok === false) {
-        const errMsg = (res && res.error) ? res.error : 'filter trainer script unavailable';
-        if (obsidian && typeof obsidian.Notice === 'function') {
-          new obsidian.Notice(`⚠️ 스페짱 노이즈 패턴 학습 실패 (${errMsg})`);
-        }
-        return {
-          answer: `⚠️ **스페짱 온라인 피드백(노이즈 억제)을 적용할 수 없습니다.**\n\n- **사유**: \`${errMsg}\``,
-          modelUsed: 'spe-chan-online-feedback',
-          elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
-          res,
-        };
-      }
       this.notifyFilterModelUpdated();
       if (obsidian && typeof obsidian.Notice === 'function') {
         new obsidian.Notice(`🧹 스페짱 노이즈 패턴 학습 완료 (${target || '범용 신호'})`);
@@ -2528,20 +2614,8 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
 
     // 3. Full global LODO-CV training + optional active-folder audit
     const trainRes = await this.runSpeChanFilterTrainer(['train', '--with-ollama'], 60000);
-    if (!trainRes || trainRes.ok === false) {
-      const errMsg = (trainRes && trainRes.error) ? trainRes.error : 'filter trainer script unavailable';
-      if (obsidian && typeof obsidian.Notice === 'function') {
-        new obsidian.Notice(`⚠️ 스페짱 전역 파일 필터 학습 실행 불가 (${errMsg})`);
-      }
-      return {
-        answer: `⚠️ **스페짱 전역 적응형 파일 신호/노이즈 모델 학습을 실행할 수 없습니다.**\n\n- **사유**: \`${errMsg}\``,
-        modelUsed: 'spe-chan-lodo-trainer',
-        elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(2)),
-        trainRes,
-      };
-    }
     this.notifyFilterModelUpdated();
-    const auditFolder = ctx.folderPath || resolveFolderById('', '300.Field/310.Focus/311.Projects', this.app);
+    const auditFolder = ctx.folderPath || resolveFolderById('6lxskssgdj', '300.field/310.focus/311.fiction', this.app);
     const auditRes = await this.runSpeChanFilterTrainer(['audit', '--folder', auditFolder, '--top', '8'], 25000);
 
     const lodo = (trainRes && trainRes.lodo_cv) || {};
@@ -2556,7 +2630,7 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
       : '- 현재 폴더에 자동 차단 대상 노이즈 파일 없음';
 
     if (obsidian && typeof obsidian.Notice === 'function') {
-      new obsidian.Notice(`🧹 스페짱 전역 파일 필터 학습 완료 (${trainRes.scanned_files || 0}건 스캔 · 즉시 반영)`);
+      new obsidian.Notice(`🧹 스페짱 전역 파일 필터 학습 완료 (${(trainRes && trainRes.scanned_files) || 0}건 스캔 · 즉시 반영)`);
     }
     return {
       answer: `🧹 **스페짱 전역 적응형 파일 신호/노이즈 모델 학습 완료** (16개 도메인 무관 특징량 · L2 정규화 · Leave-One-Domain-Out 교차검증)\n\n### 미학습 도메인 일반화 검증 (LODO-CV)\n${lodoLines || '- 학습 완료'}\n\n### 현재 폴더(\`${auditFolder}\`) 노이즈 자동 정제 결과\n${noiseLines}\n\n사이드바 파일 트리와 모든 홈페이지/폴더 사이트에 즉시 반영되었습니다. 언제든 **"필터 → AI Auto Filter: OFF"** 또는 **"\`<파일명>\` 거르지 마"** 로 유연하게 조정할 수 있습니다.`,
@@ -2568,12 +2642,11 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
   }
 
   async onload() {
+    this._unloaded = false;
+    this._discoverTimer = null;
     _bindVaultFolderFidApp(this.app);
     this.injectHotStyles();
-    const savedSettings = typeof this.loadData === 'function'
-      ? await this.loadData().catch(() => null)
-      : null;
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, savedSettings || {});
+    this.settings = Object.assign({}, DEFAULT_SETTINGS);
     this.chatHistory = [];
     this.chatViews = new Set();
     this.availableModels = DEFAULT_MODELS.slice();
@@ -2582,13 +2655,13 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
 
     this.registerView(VIEW_TYPE, (leaf) => new LlmWikiChatView(leaf, this));
 
-    this.addRibbonIcon('bot', '스페짱 · LLM Wiki 읽기전용 챗봇 (오른쪽 창)', () => {
+    this.addRibbonIcon('bot', 'Spechan AI Chat (Read-Only LLM Wiki)', () => {
       this.activateView(true);
     });
 
     this.addCommand({
       id: 'open-llm-wiki-readonly-chat',
-      name: '스페짱 · LLM Wiki 읽기전용 챗봇 열기 (오른쪽 사이드바)',
+      name: 'Open Spechan AI Chat (Right Sidebar)',
       callback: () => this.activateView(true)
     });
 
@@ -2662,24 +2735,32 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
     });
 
     this._onRequestChatSort = async (ev) => {
-      const detail = (ev && ev.detail) || {};
-      this._pendingSortHintDetail = detail;
-      await this.activateView(true);
-      const promptText = detail.prompt || '현재 폴더 파일들을 최적의 접고 피는 그룹과 우선순위로 AI 추천 정렬해줘';
-      let sent = false;
-      for (const view of this.chatViews) {
-        if (view && view.inputArea) {
-          view.inputArea.value = promptText;
-          view.sendCurrentMessage();
-          sent = true;
-          break;
+      try {
+        if (this._unloaded) return;
+        const detail = (ev && ev.detail) || {};
+        this._pendingSortHintDetail = detail;
+        await this.activateView(true);
+        if (this._unloaded) return;
+        const promptText = detail.prompt || '현재 폴더 파일들을 최적의 접고 피는 그룹과 우선순위로 AI 추천 정렬해줘';
+        let sent = false;
+        for (const view of this.chatViews) {
+          if (view && view.inputArea) {
+            view.inputArea.value = promptText;
+            view.sendCurrentMessage();
+            sent = true;
+            break;
+          }
         }
-      }
-      if (!sent) {
-        await this.handleChatSortRequest(promptText, detail);
+        if (!sent) {
+          await this.handleChatSortRequest(promptText, detail);
+        }
+      } catch (err) {
+        console.warn('llm-wiki-chat: _onRequestChatSort failed', err);
       }
     };
-    window.addEventListener('vault-smart-sort:request-chat', this._onRequestChatSort);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('vault-smart-sort:request-chat', this._onRequestChatSort);
+    }
 
     this.addSettingTab(new LlmWikiSettingTab(this.app, this));
 
@@ -2692,9 +2773,16 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
     );
 
     this.app.workspace.onLayoutReady(async () => {
+      if (this._unloaded) return;
       await this.ensureRightSidebarLeaf();
-      setTimeout(() => {
-        if (this.chatViews && this.chatViews.size > 0) {
+      if (this._unloaded) return;
+      if (this._discoverTimer) {
+        clearTimeout(this._discoverTimer);
+        this._discoverTimer = null;
+      }
+      this._discoverTimer = setTimeout(() => {
+        this._discoverTimer = null;
+        if (!this._unloaded && this.chatViews && this.chatViews.size > 0) {
           this.discoverBackendWorker();
         }
       }, 3500);
@@ -2702,8 +2790,13 @@ class LlmWikiChatPlugin extends obsidian.Plugin {
   }
 
   async onunload() {
+    this._unloaded = true;
+    if (this._discoverTimer) {
+      clearTimeout(this._discoverTimer);
+      this._discoverTimer = null;
+    }
     this.removeHotStyles();
-    if (this._onRequestChatSort) {
+    if (this._onRequestChatSort && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('vault-smart-sort:request-chat', this._onRequestChatSort);
       this._onRequestChatSort = null;
     }

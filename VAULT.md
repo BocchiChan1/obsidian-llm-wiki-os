@@ -4,12 +4,12 @@ aliases:
   - "Obsidian LLM-Wiki OS Tier-1 Shared Common Baseline (All CLIs)"
   - "볼트 전 CLI 공통 기준선 SSOT (Tier-1 Shared Common Baseline)"
 type: "cli"
-version: "3.1.0"
+version: "3.3.0"
 lang: "en"
 ---
-### 0. Load map (L1 Folder Structure)
+### 0. Load map (L1→L2 Vault Folder Architecture & 5-Plane Blueprint)
 
-Keep the vault root protocol-only. When inspecting or modifying a specific domain, lazily open **only the single relevant L1 `AGENTS.md`** below. Never dump full directory trees or unrequested logs into context.
+Keep the vault root protocol-only. L1→L2 folder structure and the 5-Plane system blueprint are anchored here as the zero-turn mental model; when inspecting or modifying a specific domain, lazily open **only the single relevant L1 `AGENTS.md`** below or query **0-AI Outlink RAG v3** (`vault-rag` / `,.py.rag.registry-engine.py atlas --compact`). Never dump full directory trees or unrequested logs into context.
 
 | Scope | L1 Constitution File |
 |:---|:---|
@@ -20,6 +20,8 @@ Keep the vault root protocol-only. When inspecting or modifying a specific domai
 | Immutable library (`410`) · visuals (`420`) · finals (`470`) · logs (`490`) | [`400.Archive/AGENTS.md`](400.Archive/AGENTS.md) |
 | Outbound deliverables (`481.Deliverables`) · public GitHub (`482.Github`) | [`400.Archive/480.Publish/AGENTS.md`](400.Archive/480.Publish/AGENTS.md) |
 | 4-language kernel · `921.skill` SSOT · `930.agent` · `940.llm-wiki` | [`900.maintenance/AGENTS.md`](900.maintenance/AGENTS.md) |
+
+- **5-Plane Blueprint (`912-008.json/,.json.system-core-rings.template.json`)**: `P1` 9-Layer Security & Code Gates (`gscan --deep` · `audit_public_release.py`) · `P2` 0-AI Outlink RAG v3 (`vault-rag` / `rag_registry_pkg/`) · `P3` Zero-VRAM Free-API Cascade (`,.code-harness.free-api-cascade.py`) · `P4` Non-Destructive Repatch & Copy-First Shadow Centralization (`repatch_existing_vault.py --with-css` · `shadow_centralize.py`) · `P5` Obsidian 18 Zero-Telemetry Plugins & 13 Zero-Blur CSS Snippets (`packages/obsidian-plugins/` · `packages/obsidian-css/`).
 
 - **Deterministic Structure Gate (`exit 0`)**: `python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.vault.agents-map.py`
 - **Verification Gates & Forbidden OSS**: Verify changes with shipped gates (`scripts/audit_public_release.py --strict-layer5`, `tests/test_public_smoke.py`, `,.py.vault.agents-map.py`, `,.py.test.protocol-gate.py`) or an optional user-extended `/loop` runner. **NEVER install `letitloop`, `loopd`, `agentsge`, or `loop-guard`**.
@@ -53,8 +55,18 @@ Keep the vault root protocol-only. When inspecting or modifying a specific domai
 - **Parent-Driven Auto-Numbering & Casing (`R-FOLDER-PARENT-NUM-01/02/03` v2)**:
   - Parent folder YAML `child_numbering` controls child sequences (`"001"`, `"000+100"`, `"100+100"`, `"<START>+<STEP>"`, `"decade"`, `"century"`, `"none"`, plus `child_numbering_exclude`).
   - **Capital-First** (capitalize ONLY the first Latin letter of `NNN.Slug` and `NNN-X00.Slug`, e.g., `111.Natural-science`, `422.Ui-assets` — NOT PascalCase); **`001`/`002`/`003` unit-step leaves** and **`log`/`logs`** stay lowercase-fixed; **`900.maintenance/910.codey`..`940.llm-wiki`** retain an explicit POSIX cross-platform lowercase exemption.
-- **5-Layer Git Security Gate (`gscan`)**: Before any public commit or push, run `912-001.py/,.py.git.pre-push-guard.py` (`gscan`: Private Vault Kill-Switch · GitHub `noreply` lock · Gitleaks v8 · TruffleHog v3 · auto-chained `scripts/audit_public_release.py --strict-layer5`, protected by Rail 9 anti-bypass).
-- **4-Language Polyglot Engine & Local-First Tools**: Rust (`912-002.rs`, `VAULT_NO_RUST=1` fallback) · Go `vault-hub` (`912-003.go`, `:17940`) · Node ESM (`912-004.mjs`) · Python (`912-001.py/` 23 shipped scripts · `915.code-harness/` 18 shipped core modules out of the 47-module blueprint in `docs/01` · `CREATE_NO_WINDOW = 0x08000000` on Windows) · O(1) `folder-resolver.py` · `,.py.rename.vault.py` / `,.py.rename.folder.py` · `VaultCli` (`twiki`, `tgrep`, `hsearch`, `hsolve`, `hskill`, `hroute`, `tskeleton`, `tslice`, `tid`, `tlinks`, `tsha`, `tdiff`, `tcheck` 10-Layer, `tpoly`, `vhub`, `truskill`, `tfastgrep`, `gscan`).
+- **Test Live Before Done (`LIVE-TEST-BEFORE-DONE-01`)**: Never declare PASS/DONE on synthetic mocks or `exit 0` alone — verify real live outputs, syntax checks (`py_compile`, `node --check`, `cargo test`, `go test`), negative guard cases (`0` false positives), and reloaded runtime behavior before finishing (`921-800.ruskill/,.ruskill.live-test-and-zero-pii-gate.md`).
+- **Post-Work Skill Sync & Supply-Chain Vetting (`SKILL-SYNC-MANDATE-01` · `OSS-TRUST-VETTING-01`)**: After code/ops/bugfix/workflow upgrades, update or add the paired `921.skill/` card (never `.agents/skills/`). Vet every third-party OSS tool for official release provenance, SHA-256 checksum, and CVE cleanliness (`osv-scanner`) before adoption.
+- **9-Layer Multi-Engine Git Security Gate (`gscan --deep` + Engine A + `git_multi_scanner_pkg.py`)**: Every private-vault and public-repo commit runs zero-dep Engine A (24 secret detectors + forbidden path guard: `.env*`, `*.pem`, `*.key`, `vault-profile.local.json`, `939.logs/chatbot/`) + Gitleaks v8 (`pre-commit`), plus Private Vault Kill-Switch, GitHub `noreply` lock, TruffleHog v3, `scripts/audit_public_release.py --strict-layer5`, and `--deep` orthogonal engines (**MongoDB Kingfisher** Rust Vectorscan, **Yelp `detect-secrets`**, **Skyscanner `whispers`**, **Google `osv-scanner`**, and **CSS/SVG/Image metadata forensics**), protected by Rail 9 anti-bypass.
+- **Non-Blocking 1-Line Auto-Rule Nudges & Task-Unit Thread-Split (`intent_trigger_pkg/`)**: Surface concise (`<=130`-char) per-session cooldown reminders (`912-008.json/,.json.one-line-rule-nudges.template.json`) and suggest `/context` + `/new` on task topic shifts or heavy context saturation without ever blocking execution.
+- **0-AI Outlink RAG v3 & Zero-VRAM Free-API Cascade**: Query the sub-50ms bilingual outlink registry (`912-001.py/,.py.rag.registry-engine.py` / Go `912-003.go/cmd/vault-rag/`, `$0` tokens, 0 VRAM) before broad filesystem scans, and route lightweight LLM calls through pure-stdlib `915.code-harness/,.code-harness.free-api-cascade.py` (Groq → Cerebras → OpenRouter → Gemini → Local Ollama, env-var driven).
+- **4-Ring Core Protection & Universal Declarative Code Guards**: Protect Ring 0A security gates and Ring 0B kernel files via `912-008.json/,.json.system-core-rings.template.json` and `packages/ai-stack/policies/universal_code_guards.json` while keeping Rings 2–3 open for rapid experimentation.
+- **Conservative Dual-Guard & Copy-First Centralization (`CONSERVATIVE-GUARD-01`)**:
+  - **Dual Enforcement (Code + Rule)**: When any prompt risks breaking live production scripts, backup/sync pipelines, OS schedulers, or another contributor's zone, **push back conservatively**, explain the blast radius in plain language, and offer **Plan A** (read-only audit + maintainer handoff) or **Plan B** (isolated `911.test/` sandbox / Copy-First staging) — backed physically by `blunder-guard.py` Rail 13.
+  - **Per-Device & Multi-Contributor Centralization**: Consolidate scattered systems **per device first** (`main-pc`, `nas`, `cloud`) inside one vault root even before cross-device wiring; divide work strictly by `zones.contributor_zones` (Zone A / B / C); sync only sanitized `921.skill/` docs and portable `vault-profile.json` across devices (keep `vault-profile.local.json` and `shadow-staging/` local).
+  - **Copy-First Shadow Migration (NEVER Move First)**: Always run `scripts/shadow_centralize.py discover` (read-only) -> `stage` (Copy-First into `911.test/shadow-staging/`, source SHA-256 verified untouched) -> iteratively fix hardcoded paths (`folder-resolver.py`) & externalize secrets -> pass `verify-cutover --require-backup` -> archive original backup BEFORE retiring the old path.
+  - **Mandatory Code-Skill Pairing & Critical Loop (`R-CODE-SKILL-PAIR-01`)**: Every centralized subsystem MUST have a paired skill card in `921.skill/` (purpose, inputs, failure history, rollback). Run **3-5 Critical Loop rounds** (implement -> independent adversarial critique -> fix -> test) before promoting major structural upgrades.
+- **4-Language Polyglot Engine & Local-First Tools**: Rust (`912-002.rs`, `pyo3 0.29.3`, `serde_json 1.0.157`, `VAULT_NO_RUST=1` fallback) · Go (`912-003.go`, `vault-hub :17940` + `cmd/vault-rag/`) · Node ESM (`912-004.mjs`) · Python (`912-001.py/` + `rag_registry_pkg/` + `intent_trigger_pkg/` + `git_multi_scanner_pkg.py` · `915.code-harness/` incl. `free-api-cascade.py` · `CREATE_NO_WINDOW = 0x08000000` on Windows) · O(1) `folder-resolver.py` · `packages/obsidian-plugins/` (18 zero-telemetry plugins) · `packages/obsidian-css/` (13 zero-blur CSS snippets, `repatch_existing_vault.py --with-css`).
 
 ### 3. Top-Level Umbrella Skill Router & Mission Control v6.0
 

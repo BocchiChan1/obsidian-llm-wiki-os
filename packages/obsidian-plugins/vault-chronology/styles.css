@@ -1,0 +1,1479 @@
+/* Chronology — Daily Activity Domain Summary & Calendar UI
+ * Clean Obsidian theme tokens only; high contrast across dark & light presets.
+ */
+
+.chronology-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  padding: 6px 8px 10px 8px;
+  gap: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+/* ==================== Compact Monthly Calendar ==================== */
+
+.chronology-calendar-box {
+  width: 100%;
+  flex: 0 0 auto;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  padding: 6px 6px 5px 6px;
+  box-sizing: border-box;
+}
+
+.chronology-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 4px;
+}
+
+.chronology-calendar-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+}
+
+.chronology-calendar-nav-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.chronology-calendar-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.chronology-calendar-month-label {
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--text-normal);
+}
+
+.chronology-calendar-month-label:hover {
+  background: var(--background-modifier-hover);
+}
+
+.chronology-calendar-month-label.is-selected {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.chronology-calendar-year-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.chronology-calendar-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+}
+
+.chronology-calendar-grid th {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+  text-align: center;
+  padding: 2px 0 3px 0;
+  border: none;
+}
+
+.chronology-calendar-today-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.chronology-calendar-today-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--interactive-accent);
+}
+
+.chronology-calendar-week-row.chronology-selected td.chronology-calendar-day {
+  background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
+
+.chronology-calendar-weeknumber {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-faint);
+  cursor: pointer;
+  border-radius: 4px;
+  user-select: none;
+}
+
+.chronology-calendar-weeknumber:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.chronology-calendar-week-row.chronology-selected .chronology-calendar-weeknumber {
+  color: var(--interactive-accent);
+  font-weight: 700;
+}
+
+.chronology-calendar-day {
+  position: relative;
+  text-align: center;
+  vertical-align: middle;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 1px 1px 1px;
+  border: 1px solid transparent;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.chronology-calendar-day:hover {
+  background: var(--background-modifier-hover);
+  border-color: var(--background-modifier-border);
+}
+
+.chronology-calendar-day.chronology-other-month {
+  opacity: 0.42;
+}
+
+.chronology-calendar-day.chronology-tint-1 {
+  background: color-mix(in srgb, var(--interactive-accent) 7%, transparent);
+}
+
+.chronology-calendar-day.chronology-tint-2 {
+  background: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+}
+
+.chronology-calendar-day.chronology-tint-3 {
+  background: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+}
+
+.chronology-calendar-day.chronology-calendar-today {
+  border-color: var(--interactive-accent);
+  font-weight: 700;
+}
+
+.chronology-calendar-day.chronology-selected {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+  font-weight: 700;
+}
+
+.chronology-calendar-day.chronology-selected .chronology-day-num {
+  color: var(--text-on-accent);
+}
+
+.chronology-calendar-day.chronology-in-range {
+  background: color-mix(in srgb, var(--interactive-accent) 24%, transparent);
+}
+
+.chronology-day-num {
+  display: block;
+  font-size: 11.5px;
+  line-height: 14px;
+}
+
+.chronology-day-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 6px;
+  margin-top: 2px;
+}
+
+.chronology-domain-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.chronology-domain-dot.is-red {
+  background-color: #ff5b73;
+}
+
+.chronology-domain-dot.is-amber {
+  background-color: #f5a623;
+}
+
+.chronology-domain-dot.is-purple {
+  background-color: #a78bfa;
+}
+
+.chronology-domain-dot.is-sky {
+  background-color: #5ea9f8;
+}
+
+.chronology-domain-dot.is-mint {
+  background-color: #00dfa0;
+}
+
+.theme-light .chronology-domain-dot.is-purple {
+  background-color: #7c3aed !important;
+}
+
+.theme-light .chronology-domain-dot.is-amber {
+  background-color: #d97706 !important;
+}
+
+.chronology-calendar-day.chronology-selected .chronology-domain-dot {
+  box-shadow: 0 0 0 0.75px var(--background-primary);
+}
+
+/* ==================== Header & Mode Switch ==================== */
+
+.chronology-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 2px 2px 0 2px;
+}
+
+.chronology-date-heading {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-date-meta {
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 4px;
+  font-size: 11.5px;
+}
+
+.chronology-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.chronology-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 550;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.chronology-mode-btn:hover {
+  color: var(--text-normal);
+}
+
+.chronology-mode-btn.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 650;
+}
+
+/* ==================== AI Headline Banner ==================== */
+
+.chronology-headline-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-normal);
+}
+
+.chronology-headline-badge {
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.chronology-headline-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ==================== Scrollable Activity Body ==================== */
+
+.chronology-body-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 2px;
+}
+
+.chronology-empty-state {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  background: var(--background-secondary);
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 8px;
+}
+
+/* ==================== Domain Summary Cards ==================== */
+
+.chronology-domain-card {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--chrono-domain-color, var(--interactive-accent));
+  border-radius: 7px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.chronology-domain-header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chronology-domain-header:hover {
+  background: var(--background-modifier-hover);
+}
+
+.chronology-domain-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chronology-domain-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--chrono-domain-color, var(--interactive-accent));
+}
+
+.chronology-domain-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chronology-domain-label {
+  font-weight: 650;
+  font-size: 12.5px;
+  color: var(--text-normal);
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-domain-time {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.chronology-count-pill {
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.chronology-chevron-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-faint);
+  flex: 0 0 auto;
+  transition: transform 140ms ease;
+}
+
+.chronology-chevron-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.chronology-domain-card.is-expanded .chronology-chevron-icon {
+  transform: rotate(90deg);
+}
+
+.chronology-domain-goal {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+  padding-left: 21px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-domain-notes {
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  padding: 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* ==================== Note Row & Sub-Fold ==================== */
+
+.chronology-note-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text-normal);
+  font-size: 12px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.chronology-note-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.chronology-note-time {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 34px;
+}
+
+.chronology-note-badge {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.chronology-note-badge.is-created {
+  background: var(--color-green, #10b981);
+}
+
+.chronology-note-badge.is-modified {
+  background: var(--color-orange, #f59e0b);
+}
+
+.chronology-note-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-subfold-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 3px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px dashed var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chronology-subfold-toggle:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.chronology-subfold-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 8px;
+  margin-top: 2px;
+  border-left: 2px solid var(--background-modifier-border);
+}
+
+/* ==================== Muted Footer Drawers ==================== */
+
+.chronology-drawers-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+  flex: 0 0 auto;
+}
+
+.chronology-drawer {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-secondary);
+  overflow: hidden;
+}
+
+.chronology-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.chronology-drawer-header:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.chronology-drawer-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-drawer-body {
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  padding: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.chronology-drawer-more {
+  text-align: center;
+  padding: 4px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* ==================== Timeline & Flat Raw Modes ==================== */
+
+.chronology-hour-group {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.chronology-hour-label {
+  flex: 0 0 42px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-faint);
+  text-align: right;
+  padding-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chronology-hour-items {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chronology-domain-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  flex: 0 0 auto;
+}
+
+/* ==================== Top 2-Pillar Segmented Switcher ==================== */
+
+.chronology-pillar-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+
+.chronology-pillar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.chronology-pillar-btn:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.chronology-pillar-btn.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 650;
+}
+
+.chronology-pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.chronology-pillar-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.chronology-pillar-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 9px;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--text-normal) 12%, transparent);
+  color: inherit;
+}
+
+.chronology-pillar-btn.is-active .chronology-pillar-badge {
+  background: color-mix(in srgb, var(--text-on-accent) 22%, transparent);
+  color: var(--text-on-accent);
+}
+
+/* ==================== Calendar Header Today Pill ==================== */
+
+.chronology-calendar-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.chronology-today-pill-btn {
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.chronology-today-pill-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+
+/* ==================== Schedule KPI Filter Strip ==================== */
+
+.chronology-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.chronology-kpi-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.chronology-kpi-pill:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.chronology-kpi-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.chronology-kpi-value {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+}
+
+.chronology-kpi-pill.is-overdue .chronology-kpi-value {
+  color: #ff5b73;
+}
+
+.chronology-kpi-pill.is-overdue.has-items {
+  border-color: color-mix(in srgb, #f5a623 48%, #ff5b73);
+  background: color-mix(in srgb, #ff5b73 9%, var(--background-secondary));
+}
+
+.chronology-kpi-pill.is-overdue.has-items .chronology-kpi-label {
+  color: color-mix(in srgb, #f5a623 45%, #ff5b73);
+}
+
+.chronology-kpi-pill.is-overdue.has-items .chronology-kpi-value {
+  color: #ff5b73;
+}
+
+.chronology-kpi-pill.is-overdue.is-zero {
+  border-color: var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-faint);
+}
+
+.chronology-kpi-pill.is-overdue.is-zero .chronology-kpi-label {
+  color: var(--text-faint);
+}
+
+.chronology-kpi-pill.is-overdue.is-zero .chronology-kpi-value {
+  color: color-mix(in srgb, #00dfa0 72%, var(--text-muted));
+}
+
+.chronology-kpi-pill.is-today .chronology-kpi-value {
+  color: var(--interactive-accent);
+}
+
+.chronology-kpi-pill.is-upcoming .chronology-kpi-value {
+  color: #5ea9f8;
+}
+
+.chronology-kpi-pill.is-active {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 16%, var(--background-secondary));
+  color: var(--text-normal);
+}
+
+.chronology-kpi-pill.is-overdue.is-active {
+  border-color: #ff5b73;
+  background: color-mix(in srgb, #ff5b73 16%, var(--background-secondary));
+}
+
+.chronology-kpi-pill.is-overdue.is-zero.is-active {
+  border-color: color-mix(in srgb, #00dfa0 58%, var(--background-modifier-border));
+  background: color-mix(in srgb, #00dfa0 12%, var(--background-secondary));
+  color: var(--text-normal);
+}
+
+.chronology-kpi-pill.is-upcoming.is-active {
+  border-color: #5ea9f8;
+  background: color-mix(in srgb, #5ea9f8 16%, var(--background-secondary));
+}
+
+/* ==================== Schedule Sub-Toolbar (Date Focus & Done Toggle) ==================== */
+
+.chronology-schedule-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 0 2px;
+}
+
+.chronology-focus-chip-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.chronology-focus-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-focus-reset-btn {
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.chronology-focus-reset-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.chronology-done-toggle-btn {
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.chronology-done-toggle-btn:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.chronology-done-toggle-btn.is-active {
+  border-color: #00dfa0;
+  color: #00dfa0;
+  background: color-mix(in srgb, #00dfa0 14%, var(--background-secondary));
+}
+
+/* ==================== Quick Add TaskNote Bar ==================== */
+
+.chronology-quick-add {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 7px;
+  flex: 0 0 auto;
+  transition: border-color 120ms ease;
+}
+
+.chronology-quick-add:focus-within {
+  border-color: var(--interactive-accent);
+}
+
+.chronology-quick-add-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-size: 12px;
+  padding: 2px 3px;
+  height: 22px;
+}
+
+.chronology-quick-add-input::placeholder {
+  color: var(--text-faint);
+}
+
+.chronology-quick-add-date {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-monospace);
+  color: var(--text-muted);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  flex: 0 0 auto;
+}
+
+.chronology-quick-add-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: none;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.chronology-quick-add-submit:hover {
+  filter: brightness(1.08);
+}
+
+/* ==================== Schedule Agenda Groups & Task Cards ==================== */
+
+.chronology-agenda-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.chronology-agenda-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px 1px 2px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.chronology-agenda-group-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--text-faint);
+}
+
+.chronology-agenda-group-header.is-overdue {
+  color: #ff5b73;
+}
+
+.chronology-agenda-group-header.is-overdue .chronology-agenda-group-dot {
+  background: #ff5b73;
+}
+
+.chronology-agenda-group-header.is-today {
+  color: var(--interactive-accent);
+}
+
+.chronology-agenda-group-header.is-today .chronology-agenda-group-dot {
+  background: var(--interactive-accent);
+}
+
+.chronology-agenda-group-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-agenda-group-dday {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.chronology-task-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 8px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--chrono-task-color, var(--interactive-accent));
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+  flex: 0 0 auto;
+}
+
+.chronology-task-card:hover {
+  background: var(--background-modifier-hover);
+  border-color: color-mix(in srgb, var(--chrono-task-color, var(--interactive-accent)) 45%, var(--background-modifier-border));
+}
+
+.chronology-task-card.is-done {
+  opacity: 0.58;
+}
+
+.chronology-task-card.is-elapsed {
+  opacity: 0.62;
+}
+
+.chronology-task-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--chrono-task-color, var(--text-muted)) 70%, var(--text-muted));
+  background: var(--background-primary);
+  color: transparent;
+  cursor: pointer;
+  padding: 0;
+  flex: 0 0 auto;
+  font-size: 10px;
+  line-height: 1;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.chronology-task-check:hover {
+  border-color: var(--chrono-task-color, var(--interactive-accent));
+  background: color-mix(in srgb, var(--chrono-task-color, var(--interactive-accent)) 18%, var(--background-primary));
+}
+
+.chronology-task-check.is-checked {
+  background: var(--color-green, #00dfa0);
+  border-color: var(--color-green, #00dfa0);
+  color: var(--text-on-accent);
+}
+
+.chronology-task-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chronology-task-main-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chronology-task-time {
+  font-family: var(--font-monospace);
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.chronology-task-summary {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-normal);
+  line-height: 1.35;
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.chronology-task-card.is-done .chronology-task-summary {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.chronology-task-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chronology-task-cat-pill {
+  font-size: 10px;
+  font-weight: 650;
+  padding: 1px 6px;
+  border-radius: 4px;
+  line-height: 1.3;
+  color: var(--chrono-task-color, var(--interactive-accent));
+  background: color-mix(in srgb, var(--chrono-task-color, var(--interactive-accent)) 15%, transparent);
+}
+
+.chronology-task-cat-pill.is-red {
+  color: #ff5b73;
+  background: color-mix(in srgb, #ff5b73 16%, transparent);
+}
+
+.chronology-task-cat-pill.is-amber {
+  color: #f5a623;
+  background: color-mix(in srgb, #f5a623 16%, transparent);
+}
+
+.chronology-task-cat-pill.is-purple {
+  color: #a78bfa;
+  background: color-mix(in srgb, #a78bfa 18%, transparent);
+  border: 1px solid color-mix(in srgb, #a78bfa 32%, transparent);
+}
+
+.chronology-task-cat-pill.is-sky {
+  color: #5ea9f8;
+  background: color-mix(in srgb, #5ea9f8 16%, transparent);
+}
+
+.chronology-task-cat-pill.is-mint {
+  color: #00dfa0;
+  background: color-mix(in srgb, #00dfa0 16%, transparent);
+}
+
+.chronology-task-card.is-group-purple {
+  --chrono-task-color: #a78bfa;
+}
+
+.theme-light .chronology-task-card.is-group-purple {
+  --chrono-task-color: #7c3aed;
+}
+
+.theme-light .chronology-task-cat-pill.is-purple {
+  color: #6d28d9;
+  background: color-mix(in srgb, #7c3aed 14%, transparent);
+  border-color: color-mix(in srgb, #7c3aed 32%, transparent);
+}
+
+.theme-light .chronology-task-cat-pill.is-amber {
+  color: #b45309;
+  background: color-mix(in srgb, #d97706 14%, transparent);
+}
+
+.theme-light .chronology-task-cat-pill.is-mint {
+  color: #047857;
+  background: color-mix(in srgb, #059669 14%, transparent);
+}
+
+.chronology-dday-pill {
+  font-size: 10px;
+  font-weight: 650;
+  padding: 1px 5px;
+  border-radius: 4px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.chronology-dday-pill.is-overdue {
+  color: #ff5b73;
+  border-color: color-mix(in srgb, #ff5b73 45%, transparent);
+  background: color-mix(in srgb, #ff5b73 14%, transparent);
+}
+
+.chronology-dday-pill.is-today {
+  color: var(--interactive-accent);
+  border-color: color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+}
+
+.chronology-dday-pill.is-elapsed {
+  color: var(--text-muted);
+  border-color: var(--background-modifier-border);
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+}
+
+.chronology-empty-state.is-clear {
+  border-color: color-mix(in srgb, #00dfa0 42%, var(--background-modifier-border));
+  color: color-mix(in srgb, #00dfa0 75%, var(--text-muted));
+}
+
+/* ==================== Overdue Tab Header Action Bar ==================== */
+
+.chronology-overdue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid #f5a623;
+  flex: 0 0 auto;
+}
+
+.chronology-overdue-bar.is-zero {
+  border-left-color: #00dfa0;
+}
+
+.chronology-overdue-summary {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-normal);
+  min-width: 0;
+  flex: 1 1 auto;
+  line-height: 1.3;
+}
+
+.chronology-overdue-bar.is-zero .chronology-overdue-summary {
+  color: color-mix(in srgb, #00dfa0 78%, var(--text-normal));
+}
+
+.chronology-verify-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #f5a623 42%, var(--background-modifier-border));
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.chronology-verify-sub-btn:hover:not(:disabled) {
+  border-color: #00dfa0;
+  background: color-mix(in srgb, #00dfa0 14%, var(--background-primary));
+  color: #00dfa0;
+}
+
+.chronology-verify-sub-btn:disabled,
+.chronology-verify-sub-btn.is-loading {
+  opacity: 0.65;
+  cursor: wait;
+  border-color: #f5a623;
+  color: #f5a623;
+}
+
+.chronology-task-loc {
+  font-size: 10px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+/* ==================== Collapsible Daily Routine Card ==================== */
+
+.chronology-routine-card {
+  margin-top: 4px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid #00dfa0;
+  border-radius: 7px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.chronology-routine-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chronology-routine-header:hover {
+  background: var(--background-modifier-hover);
+}
+
+.chronology-routine-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chronology-routine-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.chronology-routine-open-btn:hover {
+  background: var(--background-primary);
+  color: var(--interactive-accent);
+}
+
+.chronology-routine-open-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.chronology-routine-body {
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  padding: 5px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.chronology-routine-period {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-faint);
+  padding: 4px 5px 1px 5px;
+  letter-spacing: 0.02em;
+}
+
+.chronology-routine-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.chronology-routine-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.chronology-routine-row.is-now {
+  background: color-mix(in srgb, #00dfa0 14%, transparent);
+  border-left: 2px solid #00dfa0;
+  padding-left: 4px;
+}
+
+.chronology-routine-time {
+  font-family: var(--font-monospace);
+  font-size: 10px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 72px;
+}
+
+.chronology-routine-row.is-now .chronology-routine-time {
+  color: #00dfa0;
+  font-weight: 700;
+}
+
+.chronology-routine-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 2. task-alarm — 안 한 숙제 모달 & 상태표시줄 --- */
+
+.task-alarm-modal h2 {
+  margin: 0 0 0.6em;
+}
+
+.task-alarm-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.45em 0.5em;
+  margin: 0 0 0.25em;
+  border: none;
+  border-radius: 6px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.task-alarm-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.task-alarm-item.is-overdue {
+  color: var(--text-error);
+}
+
+.task-alarm-due {
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.5em;
+  opacity: 0.85;
+}
+
+.task-alarm-empty {
+  color: var(--text-muted);
+}

@@ -1,0 +1,8 @@
+/* Grafika iframe size override — default is 700x700px fixed */
+/* height !important 제거 → JS frameElement.style.height가 차트별 오버라이드 */
+iframe[id^="sandbox-"] {
+  width: 100% !important;
+  height: 480px;
+  border: none !important;
+  background: transparent !important;
+}

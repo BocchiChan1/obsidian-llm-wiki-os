@@ -3,7 +3,7 @@
   "name": "Plugin Usage Tracker",
   "version": "1.1.0",
   "minAppVersion": "1.5.0",
-  "description": "Zero-lag real usage telemetry for installed community plugins (commands, custom views, UI interactions, codeblocks) to identify unused or low-use plugins accurately.",
+  "description": "옵시디언 커뮤니티 플러그인의 실제 기능 사용 여부(명령·뷰 조작·UI 클릭·노트 기능 실행)만 저부하로 자동 기록하고 안 쓰는 플러그인을 정확히 가려냅니다.",
   "author": "Obsidian LLM-Wiki OS Contributors",
   "isDesktopOnly": false
 }

@@ -1,0 +1,29 @@
+/* ============================================
+   Activity Graph 크기 프리셋
+   사용법: 원하는 scale만 활성화
+   ============================================ */
+
+/* --- 현재 적용: 1.8배 (적당히) --- */
+.block-language-activity-graph {
+  transform: scale(1.8);
+  transform-origin: top left;
+  margin-bottom: 120px; /* scale 비율에 맞춰 하단 여백 */
+}
+
+/* --- 작게: 1.2배 --- */
+/*
+.block-language-activity-graph {
+  transform: scale(1.2);
+  transform-origin: top left;
+  margin-bottom: 40px;
+}
+*/
+
+/* --- 크게: 2.5배 --- */
+/*
+.block-language-activity-graph {
+  transform: scale(2.5);
+  transform-origin: top left;
+  margin-bottom: 200px;
+}
+*/

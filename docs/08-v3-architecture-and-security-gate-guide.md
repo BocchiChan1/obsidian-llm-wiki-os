@@ -1,8 +1,8 @@
-# 08. Obsidian LLM-Wiki OS `v3.1.0` Architecture, 2-Tier Constitutions, Atlas Gates, Security Gate (`gscan`), Turbo Hybrid & Mission Control v6.0 Guide
+# 08. Obsidian LLM-Wiki OS `v3.2.0` Architecture, 2-Tier Constitutions, Atlas Gates, Security Gate (`gscan` + Engine A), Turbo Hybrid & Mission Control v6.0 Guide
 
 > **Language / 언어**: **English (`08-v3-architecture-and-security-gate-guide.md`, Current)** · **[한국어 (`08-v3-architecture-and-security-gate-guide.ko.md`)](08-v3-architecture-and-security-gate-guide.ko.md)**
 >
-> This guide documents the architectural pillars of **Obsidian LLM-Wiki OS `v3.1.0`**: the **2-Tier CLI Constitution (`VAULT.md` + 6 CLI overlays + 7 L1 `*/AGENTS.md` + `VAULT-SKILL-921-ONLY-01`)**, the **`v2.0.x → v3.1.0` Universal Folder Taxonomy & 3-Stage Output Boundary**, the **Atlas Worthiness, Pure Academic & Distillation Gates**, **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`**, **`R-FOLDER-PARENT-NUM-01/02/03` v2**, the **`gscan` 5-layer Git pre-push security gate**, **Turbo Hybrid retrieval (`bm25s` + Hub-Damped PPR + 3-Way RRF)**, the **Vault Mission Control v6.0 Architecture Blueprint (`:17945`)**, and the **zero-loss `v2.0.x / v3.0.0 → v3.1.0` upgrade checklist**.
+> This guide documents the architectural pillars of **Obsidian LLM-Wiki OS `v3.2.0`**: the **2-Tier CLI Constitution (`VAULT.md` + 6 CLI overlays + 7 L1 `*/AGENTS.md` + `VAULT-SKILL-921-ONLY-01`)**, the **`v2.0.x → v3.2.0` Universal Folder Taxonomy & 3-Stage Output Boundary**, the **Atlas Worthiness, Pure Academic & Distillation Gates**, **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`**, **`R-FOLDER-PARENT-NUM-01/02/03` v2**, the **`gscan` 5-layer Git security gate + Engine A (`git_secret_guard_pkg.py`) + Rail 13 Dual Guard**, **Turbo Hybrid retrieval (`bm25s` + Hub-Damped PPR + 3-Way RRF)**, the **Vault Mission Control v6.0 Architecture Blueprint (`:17945`)**, and the **zero-loss `v2.0.x / v3.0.0 / v3.1.0 → v3.2.0` upgrade checklist**. (For beginner centralization, Plan A/B, and `shadow_centralize.py`, see [`docs/09`](09-safe-centralization-and-beginner-guard-guide.md).)
 
 ---
 
@@ -21,7 +21,7 @@
 | **`300`** | `300.areas/` (`310.projects`, `320.domains`) | **`300.Field/`** (`310.Focus`, `320.Lounge`) | Separates active creative/project focus (`310.Focus/{311.Projects,312.Writing,313.Creative}`) from curated long-term interests (`320.Lounge/{321.Media,322.Culture,323.Hobbies,324.Practice}`). Operational troubleshooting routes to `921-200.taskill/`. |
 | **`400`** | `400.resource/` (`410.documents`, `420.source`, `430.assets`, `480.outbox`, `490.log`) | **`400.Archive/`** (`410.Library`, `420.Visuals`, `470.Finals`, **`480.Publish`**, `490.logs`) | Copy-Only source libraries (`411.Crawls` `RAW_EXEMPT`), visuals (`420.Visuals`), **Output Stage 2** (`470.Finals/471.Submissions`: read-only archived submission finals), and **Output Stage 3** (`480.Publish/{481.Deliverables,482.Github}`: external release deliverables & public GitHub staging, `482.Github` `RAW_EXEMPT`). |
 | **`500`** | `500.hub/` · `500.Hub/AGENTS.md` | **`500.Hub/`** | Flat 5-portal Warm Obsidian Bento hub (`home.md`, `today.md`, `projects.md`, `spaces.md`, `knowledge.md` ONLY — `500.Hub/AGENTS.md` retired) with **Blank-Page Root Guard (`R-VSH-BLANK-GUARD-01`)** and case-insensitive `500.Hub`/`500.hub` matching. |
-| **`900`** | `900.maintenance/` (`914.data/mobile-plugins`, `921-700.ruskill`, `921-800.wfskill`, `931-001.herdr`) | **`900.maintenance/`** (`912-001.py/` 23 shipped scripts, `915.code-harness/` 18 shipped core modules / 47-module blueprint, `914.data/` dual `{914-009.onnx,914-010.lance}` & `{onnx,lance}` auto-detect, `916.tools/mobile-plugins`, `921-400.wfskill`, `921-500.utrskill`, `921-800.ruskill`, `931-001.multi-cli`, `942-500.deep-atlas`) | Relocates mobile plugin staging to `916.tools/mobile-plugins/`, deduplicates `931-001.herdr` into `931-001.multi-cli/`, adds `942-500.deep-atlas/`, auto-detects both numbered and unnumbered `914.data/{onnx,lance}`, and keeps kernel roots (`910.codey`..`940.llm-wiki`) lowercase under an explicit POSIX cross-platform exemption. |
+| **`900`** | `900.maintenance/` (`914.data/mobile-plugins`, `921-700.ruskill`, `921-800.wfskill`, `931-001.herdr`) | **`900.maintenance/`** (`912-001.py/` 24 shipped scripts, `915.code-harness/` 18 shipped core modules / 47-module blueprint, `914.data/` dual `{914-009.onnx,914-010.lance}` & `{onnx,lance}` auto-detect, `916.tools/mobile-plugins`, `921-400.wfskill`, `921-500.utrskill`, `921-800.ruskill`, `931-001.multi-cli`, `942-500.deep-atlas`) | Relocates mobile plugin staging to `916.tools/mobile-plugins/`, deduplicates `931-001.herdr` into `931-001.multi-cli/`, adds `942-500.deep-atlas/`, auto-detects both numbered and unnumbered `914.data/{onnx,lance}`, and keeps kernel roots (`910.codey`..`940.llm-wiki`) lowercase under an explicit POSIX cross-platform exemption. |
 
 - **3-Stage Output Lifecycle Boundary**:
   1. **Stage 1 — `200.Docket/220.Work/223.Deliverables/`**: Completed active work outputs finished inside the working pipeline (still editable/iterated while the work stream is open).
@@ -108,7 +108,8 @@ flowchart LR
 | **Gate 3 — Gitleaks v8** | `gitleaks git/dir --config ~/.config/git/gitleaks.personal.toml --redact` | Catches API keys, tokens, PEM keys, and workstation-specific personal terms stored outside Git. |
 | **Gate 4 — TruffleHog v3** | `trufflehog git/filesystem --json --fail --no-verification` | Performs deep multi-detector secret scanning across outgoing commit ranges or full repository history. |
 | **Gate 5 — Auto-Chained Public Release Audit** | `scripts/audit_public_release.py --strict-layer5` | Automatically runs Layers 1, 1B, 1C, 2, 3, 4, and strict Layer 5 (`CREATE_NO_WINDOW`) whenever the target repository contains `scripts/audit_public_release.py`. |
-| **Rail 9 — AI Anti-Bypass (`blunder-guard.py`)** | Native `PreToolUse` hook (`.agents/hooks.json`) | Physically denies AI agents from running `git commit/push --no-verify`, overriding `-c core.hooksPath=...`, disabling hooks, or setting personal emails in `git config`. |
+| **Engine A — Private-Vault `pre-commit` & `audit-tracked` (`git_secret_guard_pkg.py`)** | 24 deterministic secret detectors + forbidden secret filenames (`.env*`, `*.pem`, `*.key`, `vault-profile.local.json`) + `packages/ai-stack/templates/gitleaks.vault-secrets-only.toml` | Closes the private-vault `pre-commit` gap fail-closed: blocks actual API keys, tokens, and secret files from entering local vault Git history without false-blocking ordinary private notes or local paths (`audit-tracked` audits every tracked file). |
+| **Rail 9 & Rail 13 — AI Anti-Bypass & Beginner Dual Guard (`blunder-guard.py`)** | Native `PreToolUse` hook (`.agents/hooks.json`, cross-CLI: Claude/Gemini/Cursor/Codex/OpenCode) | Blocks `git --no-verify` / `core.hooksPath` tampering (Rail 9) AND enforces `protected_zones`, `contributor_zones` (Zone A/B/C), destructive commands (`rm -rf`, `schtasks`, `robocopy /MIR`, `rsync --delete`), and plaintext secret writes (`MultiEdit` included) with bilingual Plan A/B guidance (Rail 13). |
 
 ### 2.2. Setup & Daily `gscan` Commands
 
@@ -127,6 +128,9 @@ python3 -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pu
 
 # 4) Include deep TruffleHog filesystem scan
 python3 -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py scan . --deep
+
+# 5) Audit every tracked file in the repository with Engine A (24 secret detectors)
+python3 -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py audit-tracked .
 ```
 
 *(On Windows PowerShell, substitute `python` for `python3`, or run the installed shim `gscan status` / `gscan .`.)*
@@ -199,11 +203,11 @@ flowchart TD
 
 ---
 
-## 5. Safe `v2.0.x / v3.0.0 → v3.1.0` Upgrade Checklist (`repatch_existing_vault.py`)
+## 5. Safe `v2.0.x / v3.0.0 / v3.1.0 → v3.2.0` Upgrade Checklist (`repatch_existing_vault.py`)
 
-Existing `v2.0.x` and `v3.0.0` vaults can upgrade to `v3.1.0` in-place **without moving a single note or renaming legacy folders prematurely**. `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.1.0"`) recognizes both `v3.x` (`000.Inbox`..`500.Hub`) and legacy `v2.0.x` (`000.inbox`..`500.hub`) top-level directories, non-destructively installs any missing `VAULT.md` + 6 CLI overlays + 7 canonical L1 `*/AGENTS.md` (`allow_overwrite=False`), refreshes `912-005.yaml/,.yaml.vault.agents-map.yaml`, protects both `914.data/{914-009.onnx,914-010.lance}` and unnumbered `914.data/{onnx,lance}`, detects `500.Hub`/`500.hub` case-insensitively, flags retired legacy artifacts via actionable `warnings` (without auto-deleting user files), and creates an atomic SHA-256 rollback snapshot before modifying any file.
+Existing `v2.0.x`, `v3.0.0`, and `v3.1.0` vaults can upgrade to `v3.2.0` in-place **without moving a single note or renaming legacy folders prematurely**. `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.2.0"`) recognizes both `v3.x` (`000.Inbox`..`500.Hub`) and legacy `v2.0.x` (`000.inbox`..`500.hub`) top-level directories, deep-backfills new `v3.2.0` `vault-profile.json` keys (`zones`, `safety`, `device`, `display_aliases`, `llm`) while preserving every user override, creates machine-local `vault-profile.local.json`, non-destructively installs any missing `VAULT.md` + 6 CLI overlays + 7 canonical L1 `*/AGENTS.md` + 3 starter skill cards (`allow_overwrite=False`), refreshes `912-005.yaml/,.yaml.vault.agents-map.yaml`, protects both `914.data/{914-009.onnx,914-010.lance}` and unnumbered `914.data/{onnx,lance}`, detects `500.Hub`/`500.hub` case-insensitively, flags retired legacy artifacts via actionable `warnings` (without auto-deleting user files), and creates an atomic SHA-256 rollback snapshot before modifying any file.
 
-### Step 1 — Pull `v3.1.0` & Run a Read-Only Upgrade Dry-Run
+### Step 1 — Pull `v3.2.0` & Run a Read-Only Upgrade Dry-Run
 
 ```bash
 # Inside your separately cloned obsidian-llm-wiki-os source repo:
@@ -238,10 +242,10 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 
 Record the printed `Snapshot ID` (e.g., `repatch-20261218T000000Z-xxxxxx`).
 
-### Step 3 — Run the 4-Point `v3.1.0` Verification Suite
+### Step 3 — Run the 4-Point `v3.2.0` Verification Suite
 
 ```bash
-# 1) Full 9/9 mock-vault & gscan smoke suite (from cloned source repo)
+# 1) Full 11/11 mock-vault, gscan, Shadow Centralize & Rail 13 smoke suite (from cloned source repo)
 python3 -B -X utf8 tests/test_public_smoke.py
 
 # 2) 5-Layer public release & syntax gate (from cloned source repo)
@@ -275,4 +279,5 @@ VAULT_ROOT="$OBSIDIAN_VAULT_ROOT" python3 -B -X utf8 \
 - **[`04. PMEST v2 Naming & Bootstrap Guide`](04-pmest-v2-naming-and-bootstrap-guide.md)** — `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` & `R-FOLDER-PARENT-NUM-01/02/03` v2.
 - **[`06. Existing Vault Migration & Non-Destructive Repatch Guide`](06-existing-vault-migration-and-repatch-guide.md)** — Deep-dive repatch, `vault-profile.json`, and rollback manual.
 - **[`07. Personal Spe-chan RSI Guide`](07-personal-spe-chan-rsi-guide.md)** — Zero-hardcoding personal recursive self-improvement engine.
-- **[`scripts/README.md`](../scripts/README.md)** & **[`CHANGELOG.md`](../CHANGELOG.md)** — Release verification commands and complete `v3.1.0` release notes.
+- **[`09. Safe Centralization & Beginner Dual Guard Playbook`](09-safe-centralization-and-beginner-guard-guide.md)** — `--tier starter`, Copy-First `shadow_centralize.py`, Plan A/B, Rail 13 Dual Guard, and Free Cloud API vs Local LLM matrix.
+- **[`scripts/README.md`](../scripts/README.md)** & **[`CHANGELOG.md`](../CHANGELOG.md)** — Release verification commands and complete `v3.2.0` release notes.

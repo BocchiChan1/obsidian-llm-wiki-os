@@ -1,0 +1,29 @@
+/* Graphviz: dark theme + size */
+.block-language-dot {
+  background: transparent !important;
+}
+
+.block-language-dot svg {
+  background: transparent !important;
+  min-width: 400px;
+  min-height: 200px;
+}
+
+.block-language-dot svg polygon[fill="white"],
+.block-language-dot svg polygon[fill="#ffffff"] {
+  fill: transparent !important;
+}
+
+.block-language-dot svg text {
+  fill: #cccccc !important;
+}
+
+.block-language-dot svg path,
+.block-language-dot svg polygon[stroke="black"],
+.block-language-dot svg ellipse[stroke="black"] {
+  stroke: #888888 !important;
+}
+
+.block-language-dot svg polygon[fill="none"] {
+  fill: none !important;
+}

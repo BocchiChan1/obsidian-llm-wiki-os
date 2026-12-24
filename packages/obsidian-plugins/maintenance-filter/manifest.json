@@ -3,7 +3,8 @@
   "name": "Maintenance Filter",
   "version": "1.0.0",
   "minAppVersion": "1.0.0",
-  "description": "Per-surface folder hiding across Quick Switcher, Link Suggest, Search, Graph View, Backlinks, and Outgoing Links without touching Obsidian built-in userIgnoreFilters.",
+  "description": "특정 폴더를 영역별(검색/Quick Switcher/링크 제안/Graph view/Backlinks)로 독립 토글해 숨기는 커스텀 필터.",
   "author": "Obsidian LLM-Wiki OS Contributors",
+  "authorUrl": "",
   "isDesktopOnly": false
 }

@@ -17,7 +17,7 @@ use vault_audit::{
 };
 use vault_core::ShaFileInfo;
 
-fn sha_info_to_pydict(py: Python<'_>, info: ShaFileInfo) -> PyResult<PyObject> {
+fn sha_info_to_pydict(py: Python<'_>, info: ShaFileInfo) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "sha12"), info.sha12)?;
     dict.set_item(intern!(py, "sha256"), info.sha256)?;
@@ -61,7 +61,7 @@ fn yaml_issue_to_pydict<'py>(
     Ok(dict)
 }
 
-fn ruskill_report_to_pydict(py: Python<'_>, report: RuskillAuditReport) -> PyResult<PyObject> {
+fn ruskill_report_to_pydict(py: Python<'_>, report: RuskillAuditReport) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "scanned_files"), report.scanned_files)?;
     dict.set_item(intern!(py, "total_issues"), report.total_issues)?;
@@ -94,7 +94,7 @@ fn ruskill_report_to_pydict(py: Python<'_>, report: RuskillAuditReport) -> PyRes
     Ok(dict.into_any().unbind())
 }
 
-fn agents_map_to_pydict(py: Python<'_>, rep: AgentsMapReport) -> PyResult<PyObject> {
+fn agents_map_to_pydict(py: Python<'_>, rep: AgentsMapReport) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "ok"), rep.ok)?;
     dict.set_item(intern!(py, "l1"), PyList::new(py, rep.l1)?)?;
@@ -102,7 +102,7 @@ fn agents_map_to_pydict(py: Python<'_>, rep: AgentsMapReport) -> PyResult<PyObje
     Ok(dict.into_any().unbind())
 }
 
-fn rename_result_to_pydict(py: Python<'_>, res: RenameVaultResult) -> PyResult<PyObject> {
+fn rename_result_to_pydict(py: Python<'_>, res: RenameVaultResult) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(
         intern!(py, "content_hits"),
@@ -127,7 +127,7 @@ fn rename_result_to_pydict(py: Python<'_>, res: RenameVaultResult) -> PyResult<P
     Ok(dict.into_any().unbind())
 }
 
-fn home_stats_to_pydict(py: Python<'_>, stats: HomeDashboardStats) -> PyResult<PyObject> {
+fn home_stats_to_pydict(py: Python<'_>, stats: HomeDashboardStats) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "vault_100"), stats.vault_100)?;
     dict.set_item(intern!(py, "plan_200"), stats.plan_200)?;
@@ -195,7 +195,7 @@ fn fast_grep_hit_to_pydict<'py>(py: Python<'py>, hit: FastGrepHit) -> PyResult<B
     Ok(dict)
 }
 
-fn py_tools_report_to_pydict(py: Python<'_>, rep: PyToolsAdoptionReport) -> PyResult<PyObject> {
+fn py_tools_report_to_pydict(py: Python<'_>, rep: PyToolsAdoptionReport) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "checked"), rep.checked)?;
     dict.set_item(intern!(py, "compliant"), PyList::new(py, rep.compliant)?)?;
@@ -203,7 +203,7 @@ fn py_tools_report_to_pydict(py: Python<'_>, rep: PyToolsAdoptionReport) -> PyRe
     Ok(dict.into_any().unbind())
 }
 
-fn base_audit_report_to_pydict(py: Python<'_>, rep: BaseAuditReport) -> PyResult<PyObject> {
+fn base_audit_report_to_pydict(py: Python<'_>, rep: BaseAuditReport) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "checked"), rep.checked)?;
     let mut viols = Vec::with_capacity(rep.violations.len());
@@ -291,7 +291,7 @@ fn ruskill_zone_entry_to_pydict<'py>(
     Ok(dict)
 }
 
-fn ruskill_zone_scan_to_pydict(py: Python<'_>, res: RuskillZoneScanResult) -> PyResult<PyObject> {
+fn ruskill_zone_scan_to_pydict(py: Python<'_>, res: RuskillZoneScanResult) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "raw_files_scanned"), res.raw_files_scanned)?;
     dict.set_item(intern!(py, "wiki_files_scanned"), res.wiki_files_scanned)?;
@@ -307,7 +307,7 @@ fn ruskill_zone_scan_to_pydict(py: Python<'_>, res: RuskillZoneScanResult) -> Py
 fn ruskill_complete_to_pydict(
     py: Python<'_>,
     rep: RuskillComplianceCompleteReport,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "total_checked"), rep.total_checked)?;
     dict.set_item(intern!(py, "raw_files_scanned"), rep.raw_files_scanned)?;
@@ -350,9 +350,9 @@ fn version() -> &'static str {
 
 /// Compute SHA-256, SHA12, line count, byte count, UTF-8 BOM, EOL style, and vault-relative path.
 #[pyfunction]
-fn sha256_file_info(py: Python<'_>, vault_root: PathBuf, path: PathBuf) -> PyResult<PyObject> {
+fn sha256_file_info(py: Python<'_>, vault_root: PathBuf, path: PathBuf) -> PyResult<Py<PyAny>> {
     let info = py
-        .allow_threads(|| vault_core::sha256_file_info(&vault_root, &path))
+        .detach(|| vault_core::sha256_file_info(&vault_root, &path))
         .map_err(|err| {
             let msg = format!("{err:#}");
             match err
@@ -371,7 +371,7 @@ fn sha256_file_info(py: Python<'_>, vault_root: PathBuf, path: PathBuf) -> PyRes
 #[pyfunction]
 fn resolve_target_path(py: Python<'_>, vault_root: PathBuf, target: &str) -> PyResult<String> {
     let resolved = py
-        .allow_threads(|| vault_core::resolve_target_path(&vault_root, target, None))
+        .detach(|| vault_core::resolve_target_path(&vault_root, target, None))
         .map_err(|err| PyFileNotFoundError::new_err(format!("{err:#}")))?;
     Ok(resolved.to_string_lossy().into_owned())
 }
@@ -379,15 +379,15 @@ fn resolve_target_path(py: Python<'_>, vault_root: PathBuf, target: &str) -> PyR
 /// Parallel Rayon scan of vault `file_id` -> vault-relative POSIX path mapping.
 #[pyfunction]
 fn scan_file_id_index(py: Python<'_>, vault_root: PathBuf) -> PyResult<HashMap<String, String>> {
-    let index = py.allow_threads(|| vault_core::scan_file_id_index(&vault_root));
+    let index = py.detach(|| vault_core::scan_file_id_index(&vault_root));
     Ok(index)
 }
 
 /// Scan `.note.md` entries under `941.raw` matching `,.py.graph.color-and-map.py::scan_vault`.
 #[pyfunction]
 #[pyo3(signature = (vault_root, parse_links = false))]
-fn scan_vault_graph(py: Python<'_>, vault_root: PathBuf, parse_links: bool) -> PyResult<PyObject> {
-    let notes = py.allow_threads(|| vault_audit::scan_vault_graph(&vault_root, parse_links));
+fn scan_vault_graph(py: Python<'_>, vault_root: PathBuf, parse_links: bool) -> PyResult<Py<PyAny>> {
+    let notes = py.detach(|| vault_audit::scan_vault_graph(&vault_root, parse_links));
     let out = PyDict::new(py);
     for (rel, entry) in notes {
         out.set_item(rel, graph_entry_to_pydict(py, entry)?)?;
@@ -397,8 +397,8 @@ fn scan_vault_graph(py: Python<'_>, vault_root: PathBuf, parse_links: bool) -> P
 
 /// Compute raw/surface folder fingerprints `(folder_fp_dict, stray_dirs_list)` for `raw-guard`.
 #[pyfunction]
-fn compute_raw_guard_fingerprint(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let fp = py.allow_threads(|| vault_audit::compute_raw_guard_fingerprint(&vault_root));
+fn compute_raw_guard_fingerprint(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let fp = py.detach(|| vault_audit::compute_raw_guard_fingerprint(&vault_root));
     let folder_fp_dict = PyDict::new(py);
     for (rel_dir, (md_count, max_mt_ns)) in fp.folder_fp {
         folder_fp_dict.set_item(rel_dir, (md_count, max_mt_ns))?;
@@ -418,8 +418,8 @@ fn audit_yaml_required(
     vault_root: PathBuf,
     targets: Vec<PathBuf>,
     include_folder_notes: bool,
-) -> PyResult<PyObject> {
-    let issues = py.allow_threads(|| {
+) -> PyResult<Py<PyAny>> {
+    let issues = py.detach(|| {
         vault_audit::audit_yaml_required(&vault_root, &targets, include_folder_notes)
     });
     let mut dicts = Vec::with_capacity(issues.len());
@@ -432,15 +432,15 @@ fn audit_yaml_required(
 /// Fast multi-core ruskill compliance audit returning a summary report dictionary.
 #[pyfunction]
 #[pyo3(signature = (vault_root, limit = 0))]
-fn audit_ruskill_fast(py: Python<'_>, vault_root: PathBuf, limit: usize) -> PyResult<PyObject> {
-    let report = py.allow_threads(|| vault_audit::audit_ruskill_fast(&vault_root, limit));
+fn audit_ruskill_fast(py: Python<'_>, vault_root: PathBuf, limit: usize) -> PyResult<Py<PyAny>> {
+    let report = py.detach(|| vault_audit::audit_ruskill_fast(&vault_root, limit));
     ruskill_report_to_pydict(py, report)
 }
 
 /// Phase 2: Check 4-element AGENTS.md spine contract.
 #[pyfunction]
-fn check_agents_map(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::check_agents_map(&vault_root));
+fn check_agents_map(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::check_agents_map(&vault_root));
     agents_map_to_pydict(py, rep)
 }
 
@@ -459,10 +459,10 @@ fn run_rename_vault_one(
     do_names: bool,
     skip_logs: bool,
     include_protected: bool,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let old_s = old.to_string();
     let new_s = new.to_string();
-    let res = py.allow_threads(|| {
+    let res = py.detach(|| {
         vault_audit::run_rename_vault_one(
             &vault_root,
             &scope,
@@ -488,9 +488,9 @@ fn collect_home_dashboard_stats(
     activity_days: i64,
     now_epoch_secs: f64,
     tz_offset_secs: i64,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let today_s = today_str.to_string();
-    let stats = py.allow_threads(|| {
+    let stats = py.detach(|| {
         vault_audit::collect_home_dashboard_stats(
             &vault_root,
             &today_s,
@@ -508,9 +508,9 @@ fn scan_md_modified_since(
     py: Python<'_>,
     vault_root: PathBuf,
     cutoff_epoch_secs: f64,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let hits =
-        py.allow_threads(|| vault_audit::scan_md_modified_since(&vault_root, cutoff_epoch_secs));
+        py.detach(|| vault_audit::scan_md_modified_since(&vault_root, cutoff_epoch_secs));
     let mut dicts = Vec::with_capacity(hits.len());
     for hit in hits {
         dicts.push(modified_hit_to_pydict(py, hit)?);
@@ -524,8 +524,8 @@ fn scan_live_file_metadata(
     py: Python<'_>,
     vault_root: PathBuf,
     exts: Vec<String>,
-) -> PyResult<PyObject> {
-    let metas = py.allow_threads(|| vault_audit::scan_live_file_metadata(&vault_root, &exts));
+) -> PyResult<Py<PyAny>> {
+    let metas = py.detach(|| vault_audit::scan_live_file_metadata(&vault_root, &exts));
     let mut dicts = Vec::with_capacity(metas.len());
     for meta in metas {
         dicts.push(live_file_meta_to_pydict(py, meta)?);
@@ -535,8 +535,8 @@ fn scan_live_file_metadata(
 
 /// Phase 2: Parallel `parents[N]` root-escape detector for `sentinel.py`.
 #[pyfunction]
-fn scan_parent_depth_bugs(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let hits = py.allow_threads(|| vault_audit::scan_parent_depth_bugs(&vault_root));
+fn scan_parent_depth_bugs(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let hits = py.detach(|| vault_audit::scan_parent_depth_bugs(&vault_root));
     let mut dicts = Vec::with_capacity(hits.len());
     for hit in hits {
         dicts.push(parent_depth_hit_to_pydict(py, hit)?);
@@ -557,10 +557,10 @@ fn fast_grep(
     max_hits: usize,
     ignore_case: bool,
     use_regex: bool,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let q = query.to_string();
     let hits = py
-        .allow_threads(|| {
+        .detach(|| {
             vault_audit::fast_grep(
                 &vault_root,
                 &q,
@@ -581,22 +581,22 @@ fn fast_grep(
 
 /// Phase 2: Parallel audit of 912-001.py scripts adopting code-harness generators.
 #[pyfunction]
-fn audit_py_tools_adoption(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::audit_py_tools_adoption(&vault_root));
+fn audit_py_tools_adoption(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::audit_py_tools_adoption(&vault_root));
     py_tools_report_to_pydict(py, rep)
 }
 
 /// Phase 2: Parallel `.base` schema compliance audit.
 #[pyfunction]
-fn audit_base_files_fast(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::audit_base_files_fast(&vault_root));
+fn audit_base_files_fast(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::audit_base_files_fast(&vault_root));
     base_audit_report_to_pydict(py, rep)
 }
 
 /// Phase 2: Parallel 4-zone pre-scanner for zero-I/O Python parity in `audit.ruskill-and-py-tools.py`.
 #[pyfunction]
-fn scan_ruskill_compliance_zones(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let res = py.allow_threads(|| vault_audit::scan_ruskill_compliance_zones(&vault_root));
+fn scan_ruskill_compliance_zones(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let res = py.detach(|| vault_audit::scan_ruskill_compliance_zones(&vault_root));
     ruskill_zone_scan_to_pydict(py, res)
 }
 
@@ -616,7 +616,7 @@ fn yaml_drift_issues_to_pylist<'py>(
     PyList::new(py, rows)
 }
 
-fn yaml_drift_report_to_pydict(py: Python<'_>, rep: YamlDriftScanReport) -> PyResult<PyObject> {
+fn yaml_drift_report_to_pydict(py: Python<'_>, rep: YamlDriftScanReport) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
     dict.set_item(intern!(py, "ok"), rep.ok)?;
     dict.set_item(intern!(py, "errors_count"), rep.errors_count)?;
@@ -792,9 +792,9 @@ fn audit_ruskill_compliance_complete(
     py: Python<'_>,
     vault_root: PathBuf,
     limit: usize,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let rep =
-        py.allow_threads(|| vault_audit::audit_ruskill_compliance_complete(&vault_root, limit));
+        py.detach(|| vault_audit::audit_ruskill_compliance_complete(&vault_root, limit));
     ruskill_complete_to_pydict(py, rep)
 }
 
@@ -805,8 +805,8 @@ fn scan_yaml_rule_drift(
     py: Python<'_>,
     vault_root: PathBuf,
     max_relation_ids: usize,
-) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::scan_yaml_rule_drift(&vault_root, max_relation_ids));
+) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::scan_yaml_rule_drift(&vault_root, max_relation_ids));
     yaml_drift_report_to_pydict(py, rep)
 }
 
@@ -939,7 +939,7 @@ fn outlink_scan_report_to_pydict<'py>(
 fn outlink_index_and_scan_to_pydict(
     py: Python<'_>,
     res: OutlinkIndexAndScanResult,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let d = PyDict::new(py);
     d.set_item(
         intern!(py, "index"),
@@ -958,8 +958,8 @@ fn outlink_index_and_scan_to_pydict(
 
 /// Wave-1 Coarse-FFI: Build the live vault file/stem/asset/file_id index snapshot in Rust.
 #[pyfunction]
-fn build_live_vault_index(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let idx = py.allow_threads(|| vault_audit::build_live_vault_index(&vault_root));
+fn build_live_vault_index(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let idx = py.detach(|| vault_audit::build_live_vault_index(&vault_root));
     Ok(vault_live_index_to_pydict(py, idx)?.into_any().unbind())
 }
 
@@ -971,8 +971,8 @@ fn scan_vault_outlinks(
     vault_root: PathBuf,
     target_path: Option<PathBuf>,
     min_mtime_ns: Option<u128>,
-) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| {
+) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| {
         vault_audit::scan_vault_outlinks(&vault_root, target_path.as_deref(), min_mtime_ns)
     });
     Ok(outlink_scan_report_to_pydict(py, rep)?.into_any().unbind())
@@ -986,8 +986,8 @@ fn scan_outlink_index_and_dirty_paths(
     vault_root: PathBuf,
     target_path: Option<PathBuf>,
     min_mtime_ns: Option<u128>,
-) -> PyResult<PyObject> {
-    let res = py.allow_threads(|| {
+) -> PyResult<Py<PyAny>> {
+    let res = py.detach(|| {
         vault_audit::scan_outlink_index_and_dirty_paths(
             &vault_root,
             target_path.as_deref(),
@@ -1004,9 +1004,9 @@ fn build_vault_filename_index(
     py: Python<'_>,
     vault_root: PathBuf,
     skip_dirs: Option<Vec<String>>,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let skips = skip_dirs.unwrap_or_default();
-    let res = py.allow_threads(|| vault_audit::build_vault_filename_index(&vault_root, &skips));
+    let res = py.detach(|| vault_audit::build_vault_filename_index(&vault_root, &skips));
     let out = PyDict::new(py);
     for (k, vals) in res.entries {
         out.set_item(k, PyList::new(py, vals)?)?;
@@ -1023,8 +1023,8 @@ fn scan_path_healer_codey_dirty(
     skip_dirs: Vec<String>,
     protected_names: Vec<String>,
     needles: Vec<String>,
-) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| {
+) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| {
         vault_audit::scan_path_healer_codey_dirty(
             &vault_root,
             &skip_dirs,
@@ -1049,9 +1049,9 @@ fn scan_recovery_surface_assets(
     py: Python<'_>,
     vault_root: PathBuf,
     domain_rel: &str,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let dom = domain_rel.to_string();
-    let rep = py.allow_threads(|| vault_audit::scan_recovery_surface_assets(&vault_root, &dom));
+    let rep = py.detach(|| vault_audit::scan_recovery_surface_assets(&vault_root, &dom));
     let d = PyDict::new(py);
     let mut stubs = Vec::with_capacity(rep.missing_from_raw_stubs.len());
     for it in rep.missing_from_raw_stubs {
@@ -1088,8 +1088,8 @@ fn scan_recovery_surface_assets(
 
 /// Wave-2 Coarse-FFI: Parallel PDF annotation sidecar & checkpoint pointer audit for recovery-harness.
 #[pyfunction]
-fn scan_pdf_annot_sidecars(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::scan_pdf_annot_sidecars(&vault_root));
+fn scan_pdf_annot_sidecars(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::scan_pdf_annot_sidecars(&vault_root));
     let d = PyDict::new(py);
     d.set_item(
         intern!(py, "relocated_from_raw_rels"),
@@ -1113,8 +1113,8 @@ fn scan_pdf_annot_sidecars(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyOb
 
 /// Wave-2 Coarse-FFI: Parallel Obsidian .base folded-filter repair scanner for recovery-harness.
 #[pyfunction]
-fn scan_bases_needing_repair(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::scan_bases_needing_repair(&vault_root));
+fn scan_bases_needing_repair(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::scan_bases_needing_repair(&vault_root));
     let d = PyDict::new(py);
     d.set_item(intern!(py, "scanned_bases"), rep.scanned_bases)?;
     d.set_item(
@@ -1126,8 +1126,8 @@ fn scan_bases_needing_repair(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py
 
 /// Wave-2 Coarse-FFI: Parallel wikilink & missing file_id auditor (exact parity with ,.code-harness.id.py::audit_note_links).
 #[pyfunction]
-fn audit_note_links_fast(py: Python<'_>, root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::audit_note_links_fast(&root));
+fn audit_note_links_fast(py: Python<'_>, root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::audit_note_links_fast(&root));
     let d = PyDict::new(py);
     d.set_item(intern!(py, "missing_target"), rep.missing_target)?;
     d.set_item(intern!(py, "multiple"), rep.multiple)?;
@@ -1149,8 +1149,8 @@ fn audit_note_links_fast(py: Python<'_>, root: PathBuf) -> PyResult<PyObject> {
 
 /// Wave-2 Coarse-FFI: Parallel frontmatter key + markdown alias extractor (exact parity with ,.code-harness.id.py).
 #[pyfunction]
-fn scan_id_frontmatter_and_aliases(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let rep = py.allow_threads(|| vault_audit::scan_id_frontmatter_and_aliases(&vault_root));
+fn scan_id_frontmatter_and_aliases(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let rep = py.detach(|| vault_audit::scan_id_frontmatter_and_aliases(&vault_root));
     let d = PyDict::new(py);
     let fk = PyDict::new(py);
     for (k, v) in rep.frontmatter_key_by_fid {
@@ -1172,9 +1172,9 @@ fn scandir_markdown_catalog(
     vault_root: PathBuf,
     roots: Vec<String>,
     skip_parts: Vec<String>,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let res = py
-        .allow_threads(|| vault_audit::scandir_markdown_catalog(&vault_root, &roots, &skip_parts));
+        .detach(|| vault_audit::scandir_markdown_catalog(&vault_root, &roots, &skip_parts));
     let d = PyDict::new(py);
     let files_tuples: Vec<(String, String, String, String, u128, u64)> = res
         .files
@@ -1202,15 +1202,15 @@ fn build_bm25f_csr(
     field_weights: (f64, f64, f64, f64),
     b: f64,
     b_body: f64,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     // Zero-copy PyBytes slice extraction avoids PyO3's O(N_bytes) Python int iterator on Vec<Vec<u8>>!
     let mut id_holders: Vec<Bound<'_, PyBytes>> = Vec::with_capacity(doc_ids_blobs.len());
     for item in doc_ids_blobs.iter() {
-        id_holders.push(item.downcast_into::<PyBytes>()?);
+        id_holders.push(item.cast_into::<PyBytes>()?);
     }
     let mut val_holders: Vec<Bound<'_, PyBytes>> = Vec::with_capacity(doc_vals_blobs.len());
     for item in doc_vals_blobs.iter() {
-        val_holders.push(item.downcast_into::<PyBytes>()?);
+        val_holders.push(item.cast_into::<PyBytes>()?);
     }
     let id_slices: Vec<&[u8]> = id_holders.iter().map(|b| b.as_bytes()).collect();
     let val_slices: Vec<&[u8]> = val_holders.iter().map(|b| b.as_bytes()).collect();
@@ -1254,8 +1254,8 @@ fn scan_llm_wiki_vault_batch(
     raw_domains: Vec<String>,
     skip_dirs: Vec<String>,
     raw_skip_subdirs: Vec<String>,
-) -> PyResult<PyObject> {
-    let batch = py.allow_threads(|| {
+) -> PyResult<Py<PyAny>> {
+    let batch = py.detach(|| {
         vault_audit::scan_llm_wiki_vault_batch(
             &vault_root,
             &top_domains,
@@ -1345,8 +1345,8 @@ fn scan_llm_wiki_vault_batch(
 
 /// Wave-3 Coarse-FFI: Parallel 942.wiki & 941.raw manifest/conflict audit pre-scanner for llm-wiki.engine.py.
 #[pyfunction]
-fn scan_wiki_audit_files(py: Python<'_>, vault_root: PathBuf) -> PyResult<PyObject> {
-    let batch = py.allow_threads(|| vault_audit::scan_wiki_audit_files(&vault_root));
+fn scan_wiki_audit_files(py: Python<'_>, vault_root: PathBuf) -> PyResult<Py<PyAny>> {
+    let batch = py.detach(|| vault_audit::scan_wiki_audit_files(&vault_root));
     let out = PyDict::new(py);
 
     let mut file_dicts = Vec::with_capacity(batch.files.len());
@@ -1388,9 +1388,9 @@ fn scan_code_and_skill_slices(
     raw_tokens: Vec<String>,
     q_lower: &str,
     max_candidates: usize,
-) -> PyResult<PyObject> {
+) -> PyResult<Py<PyAny>> {
     let q_low = q_lower.to_string();
-    let res = py.allow_threads(|| {
+    let res = py.detach(|| {
         vault_audit::scan_code_and_skill_slices(
             &vault_root,
             &search_dirs,
@@ -1432,8 +1432,8 @@ fn scan_rsi_raw_notes(
     raw_dir: PathBuf,
     excluded_dirs: Vec<String>,
     need_full_body: bool,
-) -> PyResult<PyObject> {
-    let recs = py.allow_threads(|| {
+) -> PyResult<Py<PyAny>> {
+    let recs = py.detach(|| {
         vault_audit::scan_rsi_raw_notes(&raw_dir, &excluded_dirs, need_full_body)
     });
     let mut dicts = Vec::with_capacity(recs.len());
@@ -1458,8 +1458,8 @@ fn scan_rsi_py_opportunities(
     py: Python<'_>,
     py_dir: PathBuf,
     cskill_dir: PathBuf,
-) -> PyResult<PyObject> {
-    let res = py.allow_threads(|| vault_audit::scan_rsi_py_opportunities(&py_dir, &cskill_dir));
+) -> PyResult<Py<PyAny>> {
+    let res = py.detach(|| vault_audit::scan_rsi_py_opportunities(&py_dir, &cskill_dir));
     let out = PyDict::new(py);
     out.set_item(
         intern!(py, "cuda_missing_alloc_conf"),

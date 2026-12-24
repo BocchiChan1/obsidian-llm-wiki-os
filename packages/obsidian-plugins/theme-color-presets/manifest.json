@@ -1,0 +1,9 @@
+{
+  "id": "theme-color-presets",
+  "name": "Theme & Background Color Presets",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Instant Obsidian theme & background color tone preset manager (Dark & Light palettes, live CSS variable preview, optional banner snippet sync, and opt-in localhost bridge OFF by default).",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

@@ -30,10 +30,16 @@ import secrets
 import sys
 from typing import Any
 
-ENGINE_VERSION = "3.1.0"
+ENGINE_VERSION = "3.3.0"
 SNAPSHOTS_REL = "900.maintenance/910.codey/919.logs/repatch-snapshots"
 PROFILE_REL = "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.json"
+LOCAL_PROFILE_REL = "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json"
 PROFILE_TEMPLATE_REL = "900.maintenance/910.codey/912.vein/912-008.json/,.json.vault-profile.template.json"
+STARTER_SKIP_PREFIXES: tuple[str, ...] = (
+    "900.maintenance/910.codey/912.vein/912-002.rs/",
+    "900.maintenance/910.codey/912.vein/912-003.go/",
+    "900.maintenance/910.codey/912.vein/912-004.mjs/",
+)
 COMMUNITY_PLUGINS_REL = ".obsidian/community-plugins.json"
 HOOKS_REL = ".agents/hooks.json"
 
@@ -119,14 +125,27 @@ UPGRADE_MANAGED_SUBTREES: tuple[str, ...] = (
 UPGRADE_MANAGED_FILES: tuple[str, ...] = (
     PROFILE_TEMPLATE_REL,
     "900.maintenance/910.codey/912.vein/912-005.yaml/,.yaml.vault.agents-map.yaml",
+    "packages/ai-stack/templates/gitleaks.vault-secrets-only.toml",
     "scripts/repatch_existing_vault.py",
+    "scripts/shadow_centralize.py",
     "scripts/audit_public_release.py",
+)
+
+STARTER_SKILL_FILES: tuple[str, ...] = (
+    "900.maintenance/920.prompt/921.skill/921-000.cskill/,.cskill.shadow-centralize.md",
+    "900.maintenance/920.prompt/921.skill/921-000.cskill/,.cskill.zero-ai-rag-and-gscan.md",
+    "900.maintenance/920.prompt/921.skill/921-200.taskill/,.taskill.safe-centralization-and-critical-loop.md",
+    "900.maintenance/920.prompt/921.skill/921-200.taskill/,.taskill.obsidian-plugins-and-css-suite.md",
+    "900.maintenance/920.prompt/921.skill/921-500.utrskill/,.utrskill.vault-core-governance.md",
+    "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.beginner-safe-dual-guard.md",
+    "900.maintenance/920.prompt/921.skill/921-800.ruskill/,.ruskill.live-test-and-zero-pii-gate.md",
 )
 
 # Relative prefixes that MUST NEVER be overwritten once present in target during repatch/upgrade
 USER_DATA_PROTECTED_PREFIXES: tuple[str, ...] = (
     "900.maintenance/940.llm-wiki/941.raw/",
     "900.maintenance/940.llm-wiki/942.wiki/",
+    "900.maintenance/910.codey/911.test/shadow-staging/",
     "900.maintenance/910.codey/914.data/914-009.onnx/",
     "900.maintenance/910.codey/914.data/914-010.lance/",
     "900.maintenance/910.codey/914.data/onnx/",
@@ -225,7 +244,19 @@ DEFAULT_GITIGNORE_LINES: tuple[str, ...] = (
     "900.maintenance/910.codey/912.vein/912-011.npz/*",
     "!900.maintenance/910.codey/912.vein/912-011.npz/.gitkeep",
     ".env",
-    ".env.local",
+    ".env.*",
+    "!.env.example",
+    "!.env.sample",
+    "!.env.template",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "*.jks",
+    "900.maintenance/910.codey/911.test/shadow-staging/",
+    "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json",
+    "900.maintenance/930.agent/939.logs/chatbot/",
+    "900.maintenance/910.codey/919.logs/chatbot/",
     "desktop.ini",
     "**/desktop.ini",
     "Thumbs.db",
@@ -255,6 +286,7 @@ class ExecutionPlan:
     with_hub: bool
     with_hooks: bool
     plugins_requested: list[str]
+    with_css: bool = False
     actions: list[PlannedAction] = field(default_factory=list)
     existing_top_level_dirs: list[str] = field(default_factory=list)
     preserved_user_dirs: list[str] = field(default_factory=list)
@@ -551,6 +583,31 @@ def _load_profile_template(source_root: Path) -> dict[str, Any]:
     }
 
 
+def _deep_backfill(target: dict[str, Any], defaults: dict[str, Any]) -> None:
+    """Recursively populate missing keys from defaults without overwriting user values."""
+    for k, v in defaults.items():
+        if k not in target:
+            target[k] = copy.deepcopy(v)
+        elif isinstance(target[k], dict) and isinstance(v, dict):
+            _deep_backfill(target[k], v)
+
+
+def _build_local_profile(
+    *,
+    target_root: Path,
+    device_id: str,
+    snapshot_id: str,
+) -> dict[str, Any]:
+    return {
+        "schema_version": "1.0.0",
+        "updated_at": _utc_iso(),
+        "device_id": device_id or "main-pc",
+        "vault_root": str(target_root),
+        "platform": platform.system().lower(),
+        "last_snapshot_id": snapshot_id,
+    }
+
+
 def _build_vault_profile(
     *,
     source_root: Path,
@@ -566,6 +623,8 @@ def _build_vault_profile(
     existing_top_dirs: list[str],
     preserved_user_dirs: list[str],
     snapshot_id: str,
+    tier: str = "full",
+    device_id: str = "main-pc",
 ) -> dict[str, Any]:
     existing_profile: dict[str, Any] | None = None
     prof_path = target_root / PROFILE_REL
@@ -577,10 +636,12 @@ def _build_vault_profile(
         except (OSError, json.JSONDecodeError):
             existing_profile = None
 
+    template = _load_profile_template(source_root)
     now = _utc_iso()
     if existing_profile is not None:
         profile = copy.deepcopy(existing_profile)
-        profile.setdefault("schema_version", "1.0.0")
+        _deep_backfill(profile, template)
+        profile["schema_version"] = template.get("schema_version", "1.1.0")
         profile["os_version"] = os_version
         profile["updated_at"] = now
         if not profile.get("created_at"):
@@ -588,17 +649,23 @@ def _build_vault_profile(
         if mode != "upgrade":
             profile["mode"] = mode
             profile["raw_mode"] = raw_mode
+            profile["tier"] = tier
         elif raw_mode:
             profile.setdefault("raw_mode", raw_mode)
 
         vinfo = profile.setdefault("vault", {})
         if isinstance(vinfo, dict):
-            vinfo["root"] = str(target_root)
+            # Keep machine-specific root/platform strictly in vault-profile.local.json for safe multi-device sync.
+            vinfo["root"] = ""
             vinfo["name"] = target_root.name
-            vinfo["platform"] = platform.system().lower()
+            vinfo["platform"] = ""
             vinfo["existing_top_level_dirs"] = existing_top_dirs
             if not vinfo.get("preserved_user_dirs"):
                 vinfo["preserved_user_dirs"] = preserved_user_dirs
+
+        dev = profile.setdefault("device", {})
+        if isinstance(dev, dict):
+            dev.setdefault("device_id", "local-override")
 
         feats = profile.setdefault("features", {})
         if isinstance(feats, dict):
@@ -615,16 +682,19 @@ def _build_vault_profile(
             rb.setdefault("snapshots_root", SNAPSHOTS_REL)
         return profile
 
-    profile = _load_profile_template(source_root)
+    profile = template
     profile["os_version"] = os_version
     profile["mode"] = mode
+    profile["tier"] = tier
     profile["raw_mode"] = raw_mode
     profile["created_at"] = now
     profile["updated_at"] = now
+    if isinstance(profile.get("device"), dict):
+        profile["device"]["device_id"] = "local-override"
     profile["vault"] = {
-        "root": str(target_root),
+        "root": "",
         "name": target_root.name,
-        "platform": platform.system().lower(),
+        "platform": "",
         "existing_top_level_dirs": existing_top_dirs,
         "preserved_user_dirs": preserved_user_dirs,
     }
@@ -762,7 +832,10 @@ def build_plan(
     with_hub: bool,
     with_hooks: bool,
     plugins_spec: str,
+    with_css: bool = False,
     snapshot_id_preview: str = "<generated-on-apply>",
+    tier: str = "standard",
+    device_id: str = "main-pc",
 ) -> ExecutionPlan:
     source_root = source_root.resolve()
     target_root = target_root.resolve()
@@ -779,7 +852,8 @@ def build_plan(
 
     existing_plugins = _read_existing_community_plugins(target_root)
     catalog = _discover_plugin_catalog(source_root)
-    effective_with_hub = with_hub or (mode == "fresh")
+    effective_with_hub = with_hub or (mode == "fresh") or (tier == "full" and mode == "repatch")
+    effective_with_hooks = with_hooks or (tier in ("starter", "full") and mode in ("fresh", "repatch"))
     plugins_to_install = _resolve_requested_plugins(
         plugins_spec,
         catalog,
@@ -795,8 +869,9 @@ def build_plan(
         target_root=target_root,
         os_version=os_version,
         with_hub=effective_with_hub,
-        with_hooks=with_hooks,
+        with_hooks=effective_with_hooks,
         plugins_requested=plugins_to_install,
+        with_css=with_css or (tier == "full" and mode in ("fresh", "repatch")),
         existing_top_level_dirs=existing_top_dirs,
         preserved_user_dirs=preserved_user_dirs,
         existing_plugins=existing_plugins,
@@ -821,6 +896,12 @@ def build_plan(
                 plan.actions, seen_rels, rel, src_p, target_root,
                 allow_overwrite=False, reason="fresh management scripts",
             )
+        for rel in UPGRADE_MANAGED_FILES:
+            src_p = source_root / rel
+            _queue_file_copy(
+                plan.actions, seen_rels, rel, src_p, target_root,
+                allow_overwrite=False, reason="fresh management tool",
+            )
         for root_doc in ROOT_CONSTITUTION_FILES:
             src_doc = source_root / root_doc
             _queue_file_copy(
@@ -831,6 +912,8 @@ def build_plan(
     elif mode == "repatch":
         # Non-destructive overlay: install 900.maintenance kernel + scripts without touching user folders
         for rel, src_p in _iter_clean_source_files(source_root, "900.maintenance"):
+            if tier == "starter" and rel.startswith(STARTER_SKIP_PREFIXES):
+                continue
             allow_ow = False
             _queue_file_copy(
                 plan.actions, seen_rels, rel, src_p, target_root,
@@ -842,7 +925,8 @@ def build_plan(
                 plan.actions, seen_rels, rel, src_p, target_root,
                 allow_overwrite=False, reason="repatch management tool",
             )
-        for root_doc in ROOT_CONSTITUTION_FILES:
+        root_docs = ("VAULT.md", "CLAUDE.md", "GEMINI.md") if tier == "starter" else ROOT_CONSTITUTION_FILES
+        for root_doc in root_docs:
             src_doc = source_root / root_doc
             _queue_file_copy(
                 plan.actions, seen_rels, root_doc, src_doc, target_root,
@@ -853,6 +937,8 @@ def build_plan(
         # In-place kernel & script refresh; preserve user data, 941.raw, 942.wiki, data.json, vault-profile.json
         for subtree in UPGRADE_MANAGED_SUBTREES:
             for rel, src_p in _iter_clean_source_files(source_root, subtree):
+                if tier == "starter" and rel.startswith(STARTER_SKIP_PREFIXES):
+                    continue
                 _queue_file_copy(
                     plan.actions, seen_rels, rel, src_p, target_root,
                     allow_overwrite=True, reason="upgrade managed kernel code",
@@ -863,18 +949,26 @@ def build_plan(
                 plan.actions, seen_rels, rel, src_p, target_root,
                 allow_overwrite=True, reason="upgrade management tool",
             )
-        # Non-destructively install missing v3.1 root constitutions & canonical L1 */AGENTS.md (never clobber customized user files)
-        for root_doc in ROOT_CONSTITUTION_FILES:
+        for rel in STARTER_SKILL_FILES:
+            src_p = source_root / rel
+            _queue_file_copy(
+                plan.actions, seen_rels, rel, src_p, target_root,
+                allow_overwrite=False, reason="upgrade starter skill card (preserve existing)",
+            )
+        # Non-destructively install missing v3.2 root constitutions & canonical L1 */AGENTS.md (respecting starter tier)
+        upg_root_docs = ("VAULT.md", "CLAUDE.md", "GEMINI.md") if tier == "starter" else ROOT_CONSTITUTION_FILES
+        for root_doc in upg_root_docs:
             src_doc = source_root / root_doc
             _queue_file_copy(
                 plan.actions, seen_rels, root_doc, src_doc, target_root,
-                allow_overwrite=False, reason="upgrade v3.1 root constitution (preserve existing)",
+                allow_overwrite=False, reason="upgrade root constitution (preserve existing)",
             )
-        for l1_doc in CANONICAL_L1_AGENTS_FILES:
+        upg_l1_docs = ("900.maintenance/AGENTS.md",) if tier == "starter" else CANONICAL_L1_AGENTS_FILES
+        for l1_doc in upg_l1_docs:
             src_l1 = source_root / l1_doc
             _queue_file_copy(
                 plan.actions, seen_rels, l1_doc, src_l1, target_root,
-                allow_overwrite=False, reason="upgrade v3.1 L1 domain AGENTS.md (preserve existing)",
+                allow_overwrite=False, reason="upgrade L1 domain AGENTS.md (preserve existing)",
             )
         # Ensure 940.llm-wiki skeleton dirs exist without touching any existing files inside 941.raw/942.wiki
         for keep_dir in (
@@ -904,7 +998,7 @@ def build_plan(
             )
 
     # 3. Optional .agents hooks & agent/plugin blueprints (VAULT-SKILL-921-ONLY-01: never sync .agents/skills or .agents/AGENTS.md)
-    if with_hooks:
+    if effective_with_hooks:
         for rel, src_p in _iter_clean_source_files(source_root, ".agents"):
             if (
                 rel == HOOKS_REL
@@ -976,6 +1070,19 @@ def build_plan(
                 )
             )
 
+    # 4B. Optional curated zero-blur CSS snippets (.obsidian/snippets/*.css)
+    if plan.with_css:
+        css_src_dir = source_root / "packages" / "obsidian-css"
+        if css_src_dir.is_dir():
+            allow_css_ow = mode == "upgrade"
+            for css_p in sorted(css_src_dir.glob("*.css"), key=lambda p: p.name.lower()):
+                rel = f".obsidian/snippets/{css_p.name}"
+                _queue_file_copy(
+                    plan.actions, seen_rels, rel, css_p, target_root,
+                    allow_overwrite=allow_css_ow,
+                    reason="curated zero-blur CSS snippet (preserve existing on repatch)",
+                )
+
     # 5. Non-destructive .gitignore merge
     gi_path = target_root / ".gitignore"
     existing_gi = _read_bytes_raw_fd(gi_path).decode("utf-8-sig", errors="replace") if gi_path.is_file() else None
@@ -991,7 +1098,7 @@ def build_plan(
             PlannedAction("merge_file", ".gitignore", "append managed ignore block (user lines preserved)", content_bytes=gi_bytes)
         )
 
-    # 6. Auto-generate / update vault-profile.json
+    # 6. Auto-generate / update portable vault-profile.json & machine-local vault-profile.local.json
     profile_obj = _build_vault_profile(
         source_root=source_root,
         target_root=target_root,
@@ -1006,6 +1113,8 @@ def build_plan(
         existing_top_dirs=existing_top_dirs,
         preserved_user_dirs=preserved_user_dirs,
         snapshot_id=snapshot_id_preview,
+        tier=tier,
+        device_id=device_id,
     )
     prof_bytes = (json.dumps(profile_obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     prof_dst = target_root / PROFILE_REL
@@ -1017,6 +1126,23 @@ def build_plan(
     else:
         plan.actions.append(
             PlannedAction("create_file", PROFILE_REL, "generate vault-profile.json", content_bytes=prof_bytes)
+        )
+
+    local_prof = _build_local_profile(
+        target_root=target_root,
+        device_id=device_id,
+        snapshot_id=snapshot_id_preview,
+    )
+    local_prof_bytes = (json.dumps(local_prof, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    local_prof_dst = target_root / LOCAL_PROFILE_REL
+    seen_rels.add(LOCAL_PROFILE_REL)
+    if local_prof_dst.is_file():
+        plan.actions.append(
+            PlannedAction("merge_file", LOCAL_PROFILE_REL, "update machine-local vault-profile.local.json", content_bytes=local_prof_bytes)
+        )
+    else:
+        plan.actions.append(
+            PlannedAction("create_file", LOCAL_PROFILE_REL, "generate machine-local vault-profile.local.json", content_bytes=local_prof_bytes)
         )
 
     return plan
@@ -1046,12 +1172,16 @@ def apply_plan(plan: ExecutionPlan) -> dict[str, Any]:
     snap_files_dir = snap_dir / "files"
     snap_files_dir.mkdir(parents=True, exist_ok=True)
 
-    # Refresh vault-profile.json bytes with real snapshot_id before writing
+    # Refresh vault-profile.json & vault-profile.local.json bytes with real snapshot_id before writing
     for act in plan.actions:
         if act.rel_path == PROFILE_REL and act.content_bytes is not None:
             prof = json.loads(act.content_bytes.decode("utf-8"))
             prof.setdefault("rollback", {})["last_snapshot_id"] = snapshot_id
             act.content_bytes = (json.dumps(prof, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        elif act.rel_path == LOCAL_PROFILE_REL and act.content_bytes is not None:
+            lprof = json.loads(act.content_bytes.decode("utf-8"))
+            lprof["last_snapshot_id"] = snapshot_id
+            act.content_bytes = (json.dumps(lprof, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
     overwritten_files: list[dict[str, str]] = []
     created_files: list[str] = []
@@ -1071,6 +1201,27 @@ def apply_plan(plan: ExecutionPlan) -> dict[str, Any]:
                     "backup_rel": backup_rel,
                     "sha256_before": _sha256_bytes(orig_bytes),
                 })
+
+    # Write in-progress manifest BEFORE Step 2 mutations so even mid-apply failures stay rollbackable
+    pre_manifest = {
+        "schema_version": "1.1.0",
+        "status": "in_progress",
+        "snapshot_id": snapshot_id,
+        "created_at": _utc_iso(),
+        "mode": plan.mode,
+        "raw_mode": plan.raw_mode,
+        "os_version": plan.os_version,
+        "target_root": str(target_root),
+        "overwritten_files": overwritten_files,
+        "created_files": [],
+        "created_dirs": [],
+        "counts": {},
+        "rolled_back_at": "",
+    }
+    _write_bytes_raw_fd(
+        snap_dir / "manifest.json",
+        (json.dumps(pre_manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+    )
 
     # Step 2: Apply mutations while recording newly created files & directories
     applied_counts = {"create_file": 0, "update_file": 0, "merge_file": 0, "ensure_dir": 0, "skip_preserved": 0}
@@ -1099,7 +1250,8 @@ def apply_plan(plan: ExecutionPlan) -> dict[str, Any]:
     created_dirs_deepest = sorted(set(created_dirs), key=lambda s: (s.count("/"), len(s)), reverse=True)
 
     manifest = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
+        "status": "completed",
         "snapshot_id": snapshot_id,
         "created_at": _utc_iso(),
         "mode": plan.mode,
@@ -1136,7 +1288,10 @@ def apply_plan(plan: ExecutionPlan) -> dict[str, Any]:
 def rollback_snapshot(target_root: Path, snapshot_id: str, *, dry_run: bool = False) -> dict[str, Any]:
     """Restore overwritten/merged files byte-for-byte and remove only files/empty dirs created by snapshot_id."""
     target_root = target_root.resolve()
-    snap_dir = target_root / SNAPSHOTS_REL / snapshot_id
+    snaps_root = (target_root / SNAPSHOTS_REL).resolve()
+    snap_dir = (snaps_root / snapshot_id).resolve()
+    if not snap_dir.is_relative_to(snaps_root) or snap_dir == snaps_root:
+        raise ValueError(f"Invalid snapshot_id path traversal blocked: {snapshot_id!r}")
     manifest_path = snap_dir / "manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Snapshot manifest not found: {manifest_path}")
@@ -1249,6 +1404,7 @@ def _plan_summary(plan: ExecutionPlan) -> dict[str, Any]:
         "target_root": str(plan.target_root),
         "with_hub": plan.with_hub,
         "with_hooks": plan.with_hooks,
+        "with_css": plan.with_css,
         "plugins_requested": plan.plugins_requested,
         "existing_plugins": plan.existing_plugins,
         "preserved_user_dirs": plan.preserved_user_dirs,
@@ -1350,10 +1506,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="Also install/merge .agents/hooks.json and .agents/{agents,plugins} blueprints non-destructively (VAULT-SKILL-921-ONLY-01: never syncs .agents/skills).",
     )
     parser.add_argument(
+        "--with-css",
+        action="store_true",
+        help="Also install the 13 curated zero-blur Obsidian CSS snippets into .obsidian/snippets/ (preserves existing files on repatch).",
+    )
+    parser.add_argument(
         "--raw-mode",
         choices=("hybrid_inplace", "strict_941_raw"),
         default="",
         help="Markdown storage policy recorded in vault-profile.json (default: hybrid_inplace for repatch, strict_941_raw for fresh).",
+    )
+    parser.add_argument(
+        "--tier",
+        choices=("starter", "standard", "full"),
+        default="",
+        help="Deployment tier: starter (beginner minimal Python core + auto Dual Guard hooks), standard (default), or full (auto hub + hooks).",
+    )
+    parser.add_argument(
+        "--device-id",
+        default="main-pc",
+        help="Device identifier recorded in vault-profile.local.json (e.g. main-pc, nas, cloud, laptop).",
     )
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON output.")
     return parser
@@ -1410,6 +1582,17 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     raw_mode = args.raw_mode or ("strict_941_raw" if args.mode == "fresh" else "hybrid_inplace")
+    resolved_tier = args.tier
+    if not resolved_tier and args.mode == "upgrade":
+        prof_file = target_root / PROFILE_REL
+        if prof_file.is_file():
+            try:
+                existing_p = json.loads(_read_bytes_raw_fd(prof_file).decode("utf-8-sig"))
+                if isinstance(existing_p, dict) and existing_p.get("tier") in ("starter", "standard", "full"):
+                    resolved_tier = str(existing_p["tier"])
+            except (OSError, json.JSONDecodeError):
+                pass
+    resolved_tier = resolved_tier or "standard"
     try:
         plan = build_plan(
             source_root=source_root,
@@ -1419,6 +1602,9 @@ def main(argv: list[str] | None = None) -> int:
             with_hub=bool(args.with_hub),
             with_hooks=bool(args.with_hooks),
             plugins_spec=args.plugins,
+            with_css=bool(args.with_css),
+            tier=resolved_tier,
+            device_id=args.device_id,
         )
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)

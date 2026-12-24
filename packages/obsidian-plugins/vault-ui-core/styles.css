@@ -1,0 +1,116 @@
+/* ==========================================================================
+ * Vault UI Core — Consolidated Desktop Micro-UI Stylesheet
+ * Preserves exact selectors & classes from:
+ *   1. status-bar-collapse
+ *   2. task-alarm
+ *   3. bases-thumbnail-action
+ *   4. native-os-file-drag
+ *   + Vault UI Core settings telemetry UI
+ * ========================================================================== */
+
+/* --- 1. status-bar-collapse — 상태표시줄 넘침 방지 + 접기/펴기 토글 --- */
+
+/* 1) 상태표시줄이 우측 본문으로 튀어나오지 않도록 가로 스크롤로 가둔다 */
+.status-bar {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.status-bar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.status-bar::-webkit-scrollbar-thumb {
+  background: var(--background-modifier-border);
+  border-radius: 999px;
+}
+
+/* 2) 토글 핸들: 좌측 끝에 고정 + 스크롤해도 항상 보이게 sticky */
+.status-bar .status-bar-item.sbc-toggle {
+  order: -9999;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  /* 펼침/접힘 어느 상태든 동일한 고정 크기 박스로 렌더 (글리프·바 높이 차이 무시) */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 6px;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border-right: 1px solid var(--background-modifier-border);
+}
+
+.status-bar .status-bar-item.sbc-toggle:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+/* 3) 접힘 상태: 토글만 남기고 나머지 항목 숨김 */
+.status-bar.sbc-collapsed > .status-bar-item:not(.sbc-toggle) {
+  display: none !important;
+}
+
+/* --- 4. native-os-file-drag — 상태표시줄 드래그 모드 배지 --- */
+
+.nofd-status-badge {
+  cursor: pointer;
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+.nofd-status-badge:hover {
+  opacity: 1;
+  color: var(--interactive-accent);
+}
+
+/* --- 5. vault-ui-core — Settings Tab Telemetry --- */
+
+.vuc-telemetry-summary {
+  margin: 0 0 1em;
+  padding: 0.6em 0.85em;
+  border-radius: 6px;
+  background: var(--background-secondary);
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.vuc-section-heading {
+  margin: 1.25em 0 0.4em;
+}
+
+.vuc-badge {
+  display: inline-block;
+  margin-left: 0.45em;
+  padding: 0.08em 0.45em;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vuc-badge-ok {
+  background: var(--background-modifier-success, rgba(46, 160, 67, 0.16));
+  color: var(--text-success, var(--text-normal));
+}
+
+.vuc-badge-off {
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.vuc-badge-err {
+  background: var(--background-modifier-error, rgba(248, 81, 73, 0.18));
+  color: var(--text-error);
+}

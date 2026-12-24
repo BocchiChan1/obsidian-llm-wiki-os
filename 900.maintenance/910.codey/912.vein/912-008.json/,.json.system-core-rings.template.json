@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-24",
+  "principle": "Iron Core (Rings 0A/0B/1) protected by declarative gates + Open Frontier (Rings 2/3) for rapid experimentation.",
+  "planes": [
+    {
+      "id": "P1_GUARD_SEC",
+      "name": "P1 · Security & Code Gates",
+      "role": "9-layer secret/PII defense, pre-push guard, and polyglot syntax/hygiene verification",
+      "constitution_refs": ["Art. 1", "Art. 9"],
+      "clis": ["gscan", "audit_public_release.py"],
+      "live_daemons": [],
+      "doctor_cmd": "gscan status"
+    },
+    {
+      "id": "P2_KNOW_RAG",
+      "name": "P2 · Knowledge & 0-AI RAG v3",
+      "role": "Sub-50ms quality-ranked outlink RAG registry, 1-hop graph boost, and near-duplicate detection",
+      "constitution_refs": ["Art. 2", "Art. 5"],
+      "clis": ["vault-rag", ",.py.rag.registry-engine.py"],
+      "live_daemons": [],
+      "doctor_cmd": "vault-rag status"
+    },
+    {
+      "id": "P3_AI_CASCADE",
+      "name": "P3 · Zero-VRAM Free-API Cascade",
+      "role": "Pure-stdlib LLM failover cascade (Groq -> Cerebras -> OpenRouter -> Gemini -> Ollama)",
+      "constitution_refs": ["Art. 6"],
+      "clis": [",.code-harness.free-api-cascade.py"],
+      "live_daemons": [],
+      "doctor_cmd": "python -B -X utf8 900.maintenance/910.codey/915.code-harness/,.code-harness.free-api-cascade.py --status"
+    },
+    {
+      "id": "P4_REPATCH_SYNC",
+      "name": "P4 · Non-Destructive Repatch & Shadow Centralize",
+      "role": "Snapshot-backed vault upgrades, rollback, and dry-run shadow centralization",
+      "constitution_refs": ["Art. 4"],
+      "clis": ["repatch_existing_vault.py", "shadow_centralize.py"],
+      "live_daemons": [],
+      "doctor_cmd": "python -B -X utf8 scripts/repatch_existing_vault.py --help"
+    },
+    {
+      "id": "P5_OBSIDIAN_UI",
+      "name": "P5 · Obsidian Plugins & CSS Suite",
+      "role": "18 zero-telemetry plugins + 13 zero-blur scoped CSS snippets for desktop & mobile",
+      "constitution_refs": ["Art. 7"],
+      "clis": ["node --check"],
+      "live_daemons": [],
+      "doctor_cmd": "python -B -X utf8 scripts/audit_public_release.py --strict-layer5"
+    }
+  ],
+  "rings": {
+    "RING0A_IMMUTABLE": {
+      "label": "Ring 0A · Immutable Security Core",
+      "policy": "Never auto-edit or weaken without explicit human review + full 9-layer security re-audit",
+      "max_shrink_ratio": 0.0,
+      "auto_snapshot": true,
+      "patterns": [
+        "scripts/audit_public_release.py",
+        "900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py",
+        "900.maintenance/910.codey/912.vein/912-001.py/git_secret_guard_pkg.py",
+        "900.maintenance/910.codey/912.vein/912-001.py/git_multi_scanner_pkg.py"
+      ]
+    },
+    "RING0B_KERNEL": {
+      "label": "Ring 0B · Vault Kernel & Repatch",
+      "policy": "Conservative edits only; requires smoke test pass + automatic rollback snapshot",
+      "max_shrink_ratio": 0.35,
+      "auto_snapshot": true,
+      "patterns": [
+        "VAULT.md",
+        "scripts/repatch_existing_vault.py",
+        "scripts/shadow_centralize.py",
+        "900.maintenance/910.codey/915.code-harness/"
+      ]
+    },
+    "RING1_CONSERVATIVE": {
+      "label": "Ring 1 · Core Engines & Plugins",
+      "policy": "Preserve public CLI contracts and verify with unit/syntax checks",
+      "max_shrink_ratio": 0.5,
+      "auto_snapshot": true,
+      "patterns": [
+        "900.maintenance/910.codey/912.vein/912-001.py/rag_registry_pkg/",
+        "900.maintenance/910.codey/912.vein/912-003.go/",
+        "packages/obsidian-plugins/",
+        "packages/obsidian-css/"
+      ]
+    },
+    "RING2_STANDARD": {
+      "label": "Ring 2 · Declarative Rules & Docs",
+      "policy": "Extend via JSON/Markdown configs without modifying Ring 0/1 code",
+      "max_shrink_ratio": 0.65,
+      "auto_snapshot": false,
+      "patterns": [
+        "900.maintenance/910.codey/912.vein/912-008.json/",
+        "900.maintenance/920.prompt/921.skill/",
+        "docs/"
+      ]
+    },
+    "RING3_SANDBOX": {
+      "label": "Ring 3 · Sandbox & Experiments",
+      "policy": "Free rapid prototyping isolated from production kernel",
+      "max_shrink_ratio": 1.0,
+      "auto_snapshot": false,
+      "patterns": [
+        "900.maintenance/910.codey/911.test/"
+      ]
+    }
+  },
+  "extension_slots": [
+    {
+      "goal": "Add a new 1-line behavioral reminder",
+      "avoid_mutating": "intent_trigger_pkg/one_line_nudges.py",
+      "plug_into": "912-008.json/,.json.one-line-rule-nudges.json"
+    },
+    {
+      "goal": "Add a new static code guard rule",
+      "avoid_mutating": "scripts/audit_public_release.py",
+      "plug_into": "packages/ai-stack/policies/universal_code_guards.json"
+    },
+    {
+      "goal": "Add a personal Gitleaks/PII rule",
+      "avoid_mutating": "public Git repository",
+      "plug_into": "~/.config/git/gitleaks.personal.toml"
+    }
+  ],
+  "essential_habits": [
+    {
+      "id": "H01_RAG_FIRST",
+      "title": "0-AI RAG First",
+      "rule": "Query the outlink RAG registry before broad filesystem scans",
+      "anchor": "vault-rag \"<query>\" --min-grade A",
+      "ssot": "VAULT.md"
+    },
+    {
+      "id": "H02_DRY_RUN",
+      "title": "Dry-Run Default",
+      "rule": "Preview repatch/centralization plans before passing --apply",
+      "anchor": "repatch_existing_vault.py --dry-run",
+      "ssot": "scripts/repatch_existing_vault.py"
+    },
+    {
+      "id": "H03_NINE_LAYER_SEC",
+      "title": "9-Layer Public Audit",
+      "rule": "Run multi-engine secret/PII/metadata scans before every public push",
+      "anchor": "gscan . --deep",
+      "ssot": "912-001.py/,.py.git.pre-push-guard.py"
+    },
+    {
+      "id": "H04_LIVE_VERIFY",
+      "title": "Live Verify Before Done",
+      "rule": "Verify real tests, syntax checks, and live outputs rather than synthetic mocks",
+      "anchor": "python -B -X utf8 tests/test_public_smoke.py",
+      "ssot": "tests/test_public_smoke.py"
+    }
+  ],
+  "mcp_servers": []
+}

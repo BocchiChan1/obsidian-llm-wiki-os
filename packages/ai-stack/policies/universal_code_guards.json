@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "description": "Universal declarative code-quality and safety guard catalog for AI coding agents and pre-release checks.",
+  "guards": [
+    {
+      "id": "G01-ZERO-PII-PUBLIC",
+      "severity": "BLOCK",
+      "applies_to": ["**/*"],
+      "summary": "Block personal names, consumer emails, local C:\\Users\\<real_user> paths, private IPs, and secrets from public repos.",
+      "verifier": "gscan . --deep"
+    },
+    {
+      "id": "G02-NO-FAKE-OK",
+      "severity": "BLOCK",
+      "applies_to": ["**/*.py"],
+      "summary": "Never swallow non-zero subprocess return codes or CalledProcessError and return literal success (exit 0 / ok=True).",
+      "verifier": "static-ast-check"
+    },
+    {
+      "id": "G03-CREATE-NO-WINDOW",
+      "severity": "BLOCK",
+      "applies_to": ["**/*.py"],
+      "summary": "Pass creationflags=CREATE_NO_WINDOW on Windows subprocess calls to prevent background console flashes.",
+      "verifier": "python -B -X utf8 scripts/audit_public_release.py --strict-layer5"
+    },
+    {
+      "id": "G04-NO-BACKDROP-BLUR",
+      "severity": "BLOCK",
+      "applies_to": ["packages/obsidian-plugins/**/*.{css,js}", "packages/obsidian-css/**/*.css"],
+      "summary": "Forbid active CSS backdrop-filter blur in Obsidian plugins/snippets (only explicit `backdrop-filter: none !important` guards allowed).",
+      "verifier": "python -B -X utf8 scripts/audit_public_release.py"
+    },
+    {
+      "id": "G05-UTF8-LF-CODE",
+      "severity": "BLOCK",
+      "applies_to": ["**/*.{py,go,rs,js,mjs,css,json,md}"],
+      "summary": "Enforce UTF-8 without BOM and LF line endings across all source code, CSS, JSON, and Markdown files.",
+      "verifier": "python -B -X utf8 scripts/audit_public_release.py"
+    },
+    {
+      "id": "G06-ASCII-CRLF-BAT",
+      "severity": "BLOCK",
+      "applies_to": ["**/*.bat"],
+      "summary": "Enforce pure 7-bit ASCII and CRLF line endings on Windows .bat launchers to prevent cmd.exe CP949/UTF-8 corruption.",
+      "verifier": "python -B -X utf8 scripts/audit_public_release.py"
+    },
+    {
+      "id": "G07-ZERO-PYC-ARTIFACTS",
+      "severity": "BLOCK",
+      "applies_to": ["**/*"],
+      "summary": "Always execute Python with `python -B -X utf8` so __pycache__ and *.pyc binaries (which embed host paths) are never committed.",
+      "verifier": "python -B -X utf8 scripts/audit_public_release.py"
+    },
+    {
+      "id": "G08-OPT-IN-LOCAL-BRIDGES",
+      "severity": "BLOCK",
+      "applies_to": ["packages/obsidian-plugins/**/main.js"],
+      "summary": "Any optional localhost HTTP diagnostic bridge in Obsidian plugins MUST default to OFF (opt-in only) and bind strictly to 127.0.0.1.",
+      "verifier": "tests/test_public_smoke.py"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+/* [설명서] 이미지 링크 뒤에 #left, #center, #right를 붙여 정렬을 조절하는 스니펫입니다. */
+
+.markdown-preview-view .image-embed[src*="#center"] {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 50%;
+}
+
+.markdown-preview-view .image-embed[src*="#left"] {
+    display: block;
+    margin-left: 0;
+    margin-right: auto;
+    width: 50%;
+}
+
+.markdown-preview-view .image-embed[src*="#right"] {
+    display: block;
+    margin-left: auto;
+    margin-right: 0;
+    width: 50%;
+}

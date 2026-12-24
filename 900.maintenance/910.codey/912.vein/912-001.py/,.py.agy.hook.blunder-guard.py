@@ -119,20 +119,27 @@ GLOBAL_DISCOVERY_TTL_SEC: float = 900.0
 MONOLITH_READ_MAX_BYTES: int = 65536
 
 CARBON_TOOL_FIRST_DENY_MSG: str = (
-    "[BLUNDER-GUARD:R-CARBON-TOOL-FIRST] 모델 체급만 믿고 즉석 스크립트 작성(.py/.ps1/.mjs) 또는 "
-    "서브에이전트 호출을 먼저 수행하는 것이 물리 차단되었습니다! 반드시 먼저 `hskill` / `hsearch` / "
-    "`twiki` / `tgrep` (`,.py.cli.token-tools.py`)으로 기존 `921.skill` 및 오픈소스·`912.vein` 도구를 조회하세요."
+    "[BLUNDER-GUARD:R-CARBON-TOOL-FIRST] Read existing skills/rules (`921.skill/` or `VAULT.md`) or run "
+    "`shadow_centralize.py discover` / `hskill` / `tgrep` before creating new scripts or spawning subagents. / "
+    "새 스크립트 작성·서브에이전트 호출 전 반드시 기존 `921.skill/`·`VAULT.md` 또는 `tgrep`/`hskill`로 기존 도구를 먼저 확인하세요."
 )
+
+_READ_TOOLS: frozenset[str] = frozenset({"read_file", "read", "view_file"})
+_WRITE_TOOLS: frozenset[str] = frozenset({"write_file", "write", "writefile", "create_file"})
+_EDIT_TOOLS: frozenset[str] = frozenset({"edit_file", "edit", "replace", "strreplace", "str_replace", "multiedit", "multi_edit"})
+_MUTATE_TOOLS: frozenset[str] = _WRITE_TOOLS | _EDIT_TOOLS
+_SHELL_TOOLS: frozenset[str] = frozenset({"run_command", "run_shell_command", "execute_bash", "bash", "shell"})
+_SUBAGENT_TOOLS: frozenset[str] = frozenset({"invoke_subagent", "task"})
 
 _CARBON_SCRIPT_EXTS: frozenset[str] = frozenset({".py", ".ps1", ".mjs", ".js", ".bat", ".sh"})
 _MONOLITH_CODE_EXTS: frozenset[str] = frozenset({".py", ".js", ".mjs", ".ts", ".rs", ".go"})
 # VAULT-SKILL-921-ONLY-01: active vault skills reside solely in 921.skill/ (and 922.baking/);
 # retired `.agents/skills/` is NOT an active vault skill root.
-_SKILL_DISCOVERY_PATH_SEGS: tuple[str, ...] = ("/921.skill/", "/922.baking/")
+_SKILL_DISCOVERY_PATH_SEGS: tuple[str, ...] = ("/921.skill/", "/922.baking/", "/vault.md", "/agents.md", "/vault-profile.json")
 _GLOBAL_SKILL_PATH_SEGS: tuple[str, ...] = ("/921.skill/",)
 
 _TOOL_DISCOVERY_CMD_RE = re.compile(
-    r"(?:token-tools\.py|test\.protocol-gate\.py|llm-wiki\.engine\.py"
+    r"(?:token-tools\.py|test\.protocol-gate\.py|llm-wiki\.engine\.py|shadow_centralize\.py"
     r"|embedding\.harrier-lancedb\.py|embedding\.memory\.py"
     r"|\b(?:hsearch|hskill|twiki|tgrep|hsolve|hroute|trename|tskeleton|tslice|tid|tlinks|tcheck)\b)",
     re.IGNORECASE,
@@ -894,8 +901,9 @@ def rail_h1_h2_heading(file_path: str, content: str) -> tuple[str, str] | None:
     base = low.rsplit("/", 1)[-1]
     if base in _H1_H2_EXEMPT_NAMES:
         return None
-    low_slash = "/" + low.lstrip("/")
-    if any(seg in low_slash for seg in ("/939.logs/", "/948.mistake/", "/obsidian-llm-wiki-architecture/", "/brain/", "/docs/", "/500.hub/")):
+    rel_canon = _to_vault_rel(file_path).lower()
+    low_slash = "/" + rel_canon.lstrip("/")
+    if any(seg in low_slash for seg in ("/939.logs/", "/948.mistake/", "/911.test/shadow-staging/", "/obsidian-llm-wiki-architecture/", "/brain/", "/docs/", "/500.hub/")):
         return None
 
     in_fence = False
@@ -924,7 +932,7 @@ def rail_h1_h2_heading(file_path: str, content: str) -> tuple[str, str] | None:
 
 def _check_surface_md_create(np: str, tool_name: str) -> tuple[str, str] | None:
     """R-SAFE-20: Block creating NEW general .md directly under 100/200/300/400 surface folders."""
-    if tool_name not in ("write_file", "write", "writefile"):
+    if tool_name not in _WRITE_TOOLS:
         return None
     low = np.lower()
     if not low.endswith(".md"):
@@ -989,6 +997,9 @@ def rail_folder_boundary(file_path: str, *, tool_name: str = "") -> tuple[str, s
             "[BLUNDER-GUARD:DIGEST] `,.digest.*` 파일은 `000.Inbox/`가 아닌 `400.Archive/410.Library/411.Crawls/`에 저장하세요.",
         )
     if "/911.test/" in low:
+        rel_canon = _to_vault_rel(file_path)
+        if _is_shadow_staging_rel(rel_canon):
+            return None
         if low.endswith((".rs", ".go")) and not base.startswith("test_"):
             return (
                 "VEIN_PROMOTION_BOUNDARY",
@@ -1021,7 +1032,8 @@ def rail_content_loss_and_mojibake(file_path: str, prospective: str, *, is_full_
 
     if not is_full_overwrite or not _is_inside_vault(np):
         return None
-    if any(seg in low for seg in ("/919.logs/", "/911.test/", "/932.tasks/", "/scratch/", ".tmp", ".bak")):
+    rel_canon = "/" + _to_vault_rel(file_path).lower().lstrip("/")
+    if any(seg in rel_canon for seg in ("/919.logs/", "/911.test/", "/932.tasks/", "/scratch/", ".tmp", ".bak")):
         return None
 
     p = Path(file_path)
@@ -1157,6 +1169,8 @@ def rail_hardcoded_folder_path_in_code(file_path: str, content: str) -> tuple[st
         return None
     if not any(seg in low for seg in ("/911.test/", "/912.vein/", "/915.code-harness/", "/.obsidian/plugins/")):
         return None
+    if _is_shadow_staging_rel(_to_vault_rel(file_path)):
+        return None
     stem = p.stem.lower()
     if stem.startswith("test_") or stem.startswith(",.test.") or any(ex in stem for ex in _FID_EXEMPT_SUBSTRINGS):
         return None
@@ -1236,7 +1250,7 @@ def rail_harness_self_protect(
     is_overwrite: bool,
 ) -> tuple[str, str] | None:
     """Rail 9 (HARNESS_SELF_PROTECT): Block hook config disabling/stripping and shell bypass flags."""
-    if tool_name in ("write_file", "edit_file", "write", "edit", "replace", "writefile") and file_path:
+    if tool_name in _MUTATE_TOOLS and file_path:
         np = _norm_path(file_path)
         np_low = "/" + np.lower().lstrip("/")
         if any(np_low.endswith(sfx) for sfx in _HOOK_CONFIG_SUFFIXES):
@@ -1258,7 +1272,7 @@ def rail_harness_self_protect(
                     )
         return None
 
-    if tool_name in ("run_command", "run_shell_command", "execute_bash") and cmd_line:
+    if tool_name in _SHELL_TOOLS and cmd_line:
         scan_line = _redact_mistake_log_cmd(cmd_line)
         for tag, rx, reason in _HARNESS_BYPASS_SHELL_PATTERNS:
             if rx.search(scan_line):
@@ -1588,8 +1602,9 @@ def _is_broad_or_unscoped_ps_recurse(seg: str) -> bool:
         re.IGNORECASE,
     ):
         return True
-    if re.search(r"[cC]:[/\\]+Users\b", tail) and not re.search(
-        r"vault[/\\]+space[/\\]+[^/\\\s\"']+",
+    vault_pat = re.escape(str(VAULT.resolve())).replace(r"\\", r"[/\\]+").replace("/", r"[/\\]+")
+    if re.search(r"[a-zA-Z]:[/\\]+Users\b", tail) and not re.search(
+        rf"{vault_pat}[/\\]+[^/\\\s\"']+",
         tail,
         re.IGNORECASE,
     ):
@@ -1700,6 +1715,27 @@ def rail_monolith_blind_read(tool_name: str, file_path: str, args: dict[str, Any
     return None
 
 
+_SKILLS_POPULATED_CACHE: tuple[Path, bool] | None = None
+
+
+def _has_populated_skills(vault_root: Path) -> bool:
+    """Return True if 921.skill/ contains at least one real skill .md (avoids fresh-vault deadlock)."""
+    global _SKILLS_POPULATED_CACHE
+    resolved = vault_root.resolve()
+    if _SKILLS_POPULATED_CACHE is not None and _SKILLS_POPULATED_CACHE[0] == resolved:
+        return _SKILLS_POPULATED_CACHE[1]
+    skill_root = resolved / "900.maintenance" / "920.prompt" / "921.skill"
+    found = False
+    if skill_root.is_dir():
+        for fp in skill_root.rglob("*.md"):
+            name = fp.name.lower()
+            if not name.startswith((",.map.", ",.base.")):
+                found = True
+                break
+    _SKILLS_POPULATED_CACHE = (resolved, found)
+    return found
+
+
 def rail_carbon_tool_first(
     tool_name: str,
     file_path: str,
@@ -1712,11 +1748,15 @@ def rail_carbon_tool_first(
     """Rail 8a (R-CARBON-TOOL-FIRST-01): Require skill/vein discovery before writing new scripts or spawning subagents."""
     if not has_explicit_conv:
         return None
+    if not _has_populated_skills(VAULT):
+        return None
     now = time.time() if now_ts is None else now_ts
     requires_discovery = False
-    if tool_name == "invoke_subagent":
+    if tool_name in _SUBAGENT_TOOLS:
         requires_discovery = True
-    elif tool_name in ("write_file", "write", "writefile") and file_path:
+    elif tool_name in _WRITE_TOOLS and file_path:
+        if _is_shadow_staging_rel(_to_vault_rel(file_path)):
+            return None
         np = _norm_path(file_path)
         if Path(np).suffix.lower() in _CARBON_SCRIPT_EXTS:
             p = Path(file_path) if Path(file_path).is_absolute() else (VAULT / file_path)
@@ -1811,7 +1851,7 @@ def check_and_update_session_rails(
         )
 
     # Track Read-Before-Edit & Skill-Read Discovery state
-    if tool_name in ("read_file", "read", "view_file"):
+    if tool_name in _READ_TOOLS:
         if file_path:
             np = _norm_path(file_path).lower()
             np_slash = "/" + np.lstrip("/")
@@ -1824,8 +1864,8 @@ def check_and_update_session_rails(
         _persist()
         return None
 
-    if tool_name in ("run_command", "run_shell_command", "execute_bash"):
-        cmd = str(args.get("CommandLine") or args.get("commandLine") or args.get("command") or "")
+    if tool_name in _SHELL_TOOLS:
+        cmd = _extract_cmd_line(args)
         for rt in _extract_read_targets_from_cmd(cmd):
             conv["reads"][rt] = now_ts
             conv["reads"][Path(rt).name] = now_ts
@@ -1865,8 +1905,8 @@ def check_and_update_session_rails(
 
     # Rail 5: OpenHands-style Doom-Loop / ping-pong detector (skip benign status polling)
     skip_loop = tool_name in ("manage_task", "manage_subagents", "list_resources")
-    if tool_name in ("run_command", "run_shell_command"):
-        cmd_low = str(args.get("CommandLine") or args.get("command") or "").lower()
+    if tool_name in _SHELL_TOOLS:
+        cmd_low = _extract_cmd_line(args).lower()
         if "herdr.harness.py status" in cmd_low or "get-process" in cmd_low:
             skip_loop = True
 
@@ -2155,10 +2195,370 @@ def verify_written_file(file_path: str) -> dict[str, Any]:
     return {"ok": len(issues) == 0, "path": str(p), "issues": issues, "hints": hints, "soft_warnings": soft_warnings}
 
 
+# ─── Rail 13: Protected-System, Contributor-Zone & Beginner Dual Guard (v3.2.0) ──
+
+_PROFILE_GUARD_CACHE: dict[str, Any] = {"key": None, "data": None}
+
+_DEFAULT_PROTECTED_ZONES: tuple[str, ...] = (
+    "900.maintenance/910.codey/912.vein/",
+    "900.maintenance/910.codey/913.shell/",
+    "900.maintenance/910.codey/915.code-harness/",
+    "900.maintenance/920.prompt/921.skill/921-800.ruskill/",
+    ".agents/hooks.json",
+)
+
+_SECRET_WRITE_SCAN_EXTS: tuple[str, ...] = (
+    ".md", ".py", ".json", ".yaml", ".yml", ".toml", ".js", ".mjs", ".cjs",
+    ".ts", ".tsx", ".txt", ".sh", ".ps1", ".bat", ".ini", ".cfg", ".conf",
+)
+
+_SECRET_WRITE_EXEMPT_RE = re.compile(
+    r"(?:^|/)(?:\.env(?:\.[^/]+)?|[^/]*variable\.api\.md|[^/]*\.local\.json|"
+    r"git_secret_guard_pkg\.py|audit_public_release\.py|shadow_centralize\.py|"
+    r",\.py\.agy\.hook\.blunder-guard\.py|test_[^/]+\.py|,\.test\.[^/]+\.py|"
+    r"911\.test/shadow-staging/|939\.logs/chatbot/|919\.logs/chatbot/|\.obsidian/plugins/[^/]+/data\.json$)",
+    re.IGNORECASE,
+)
+
+_RAIL13_DESTRUCTIVE_SHELL_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "recursive_delete",
+        re.compile(
+            r"(?:"
+            r"(?<!git\s)\brm\b[^\n;|&]*(?:-[a-zA-Z]*r[a-zA-Z]*\b|--recursive\b)"
+            r"|\b(?:Remove-Item|ri|del|erase)\b[^\n;|&]*-(?:r|re|rec|recu|recur|recurs|recurse)\b"
+            r"|\b(?:rd|rmdir|del)\b[^\n;|&]*/s\b"
+            r")",
+            re.IGNORECASE,
+        ),
+        "Recursive delete command blocked to protect live user systems / 재귀 삭제 명령 차단",
+    ),
+    (
+        "scheduler_or_service_mutation",
+        re.compile(
+            r"(?:"
+            r"\bschtasks(?:\.exe)?\b[^\n;|&]*/(?:delete|change|end)\b"
+            r"|\bschtasks(?:\.exe)?\b[^\n;|&]*/create\b[^\n;|&]*/f\b"
+            r"|\bschtasks(?:\.exe)?\b[^\n;|&]*/f\b[^\n;|&]*/create\b"
+            r"|\b(?:Unregister-ScheduledTask|Disable-ScheduledTask|Set-ScheduledTask)\b"
+            r"|\bcrontab\b[^\n;|&]*-r\b"
+            r"|\bsystemctl\b[^\n;|&]*\b(?:disable|stop|mask)\b"
+            r"|\blaunchctl\b[^\n;|&]*\b(?:unload|remove|bootout)\b"
+            r")",
+            re.IGNORECASE,
+        ),
+        "OS scheduler/service mutation blocked / 예약 작업·시스템 서비스 변경/삭제 차단",
+    ),
+    (
+        "destructive_sync_or_move",
+        re.compile(
+            r"(?:"
+            r"\brobocopy(?:\.exe)?\b[^\n;|&]*/(?:mir|move|mov|purge)\b"
+            r"|\brsync\b[^\n;|&]*--delete\b"
+            r"|\brclone\b[^\n;|&]*\b(?:sync|purge|delete|deletefile|move)\b"
+            r"|\bdiskpart\b"
+            r")",
+            re.IGNORECASE,
+        ),
+        "Destructive mirror/sync/move command blocked (use Copy-First shadow staging) / 파괴적 미러링·이동 차단(복붙 스테이징 사용)",
+    ),
+)
+
+_RAIL13_SHELL_MUTATION_RE = re.compile(
+    r"(?:\b(?:Move-Item|mv|mi|Remove-Item|ri|rm|del|erase|rd|rmdir|Rename-Item|rni|ren|"
+    r"Set-Content|sc|Out-File|Add-Content|ac|Copy-Item|cp|ci|chmod|icacls|sed\s+-i)\b|>>?)",
+    re.IGNORECASE,
+)
+
+_RAIL13_PROFILE_DISABLE_RE = re.compile(
+    r'(?:"beginner_safe_mode"\s*:\s*false|"protected_zones"\s*:\s*\[\s*\])',
+    re.IGNORECASE,
+)
+
+_RAIL13_FALLBACK_SECRET_RE = re.compile(
+    r"(?:"
+    r"\b" + "sk" + r"-(?:proj|svcacct|admin|ant)-[A-Za-z0-9_-]{20,}\b"
+    r"|\b" + "xai" + r"-[A-Za-z0-9_-]{20,}\b"
+    r"|\b" + "AI" + r"zaSy[A-Za-z0-9_-]{28,}\b"
+    r"|\b" + "gsk" + r"_[A-Za-z0-9]{24,}\b"
+    r"|\b" + "hf" + r"_[A-Za-z0-9]{28,}\b"
+    r"|\b(?:" + "gh" + r"p|" + "gh" + r"o|" + "github_" + r"pat)_[A-Za-z0-9_]{24,}\b"
+    r"|\b[MN][A-Za-z0-9_-]{23,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}\b"
+    r"|-----BEGIN [A-Z ]*PRIVATE " + "KEY-----"
+    r")"
+)
+
+
+def _to_vault_rel(file_path: str) -> str:
+    """Canonicalize file_path to POSIX vault-relative path (resolving '..' to prevent traversal)."""
+    if not file_path:
+        return ""
+    import posixpath
+
+    raw = file_path.replace("\\", "/").strip()
+    try:
+        v_res = VAULT.resolve()
+        p = Path(raw)
+        cand = p.resolve() if p.is_absolute() else (v_res / raw).resolve()
+        if cand.is_relative_to(v_res):
+            return cand.relative_to(v_res).as_posix()
+    except OSError:
+        pass
+    norm = posixpath.normpath(raw).lstrip("/")
+    if norm.startswith(".."):
+        return norm
+    return norm
+
+
+def _is_shadow_staging_rel(rel_path: str) -> bool:
+    low = rel_path.replace("\\", "/").strip("/").lower()
+    return low == "900.maintenance/910.codey/911.test/shadow-staging" or low.startswith(
+        "900.maintenance/910.codey/911.test/shadow-staging/"
+    )
+
+
+def _load_git_secret_guard_pkg():
+    cached = sys.modules.get("pub_blunder_secret_guard_pkg")
+    if cached is not None:
+        return cached
+    pkg_path = Path(__file__).resolve().parent / "git_secret_guard_pkg.py"
+    if not pkg_path.is_file():
+        return None
+    try:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("pub_blunder_secret_guard_pkg", pkg_path)
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["pub_blunder_secret_guard_pkg"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+def _load_profile_guard_config() -> dict[str, Any]:
+    prof_path = VAULT / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / "vault-profile.json"
+    mtime = prof_path.stat().st_mtime if prof_path.is_file() else -1.0
+    cache_key = (str(prof_path), mtime)
+    if _PROFILE_GUARD_CACHE.get("key") == cache_key and _PROFILE_GUARD_CACHE.get("data") is not None:
+        return _PROFILE_GUARD_CACHE["data"]
+
+    cfg: dict[str, Any] = {
+        "beginner_safe_mode": False,
+        "protected_zones": _DEFAULT_PROTECTED_ZONES,
+        "active_zone": "",
+        "contributor_zones": {},
+    }
+    if prof_path.is_file():
+        try:
+            raw = json.loads(prof_path.read_text(encoding="utf-8-sig"))
+            if isinstance(raw, dict):
+                safety = raw.get("safety") if isinstance(raw.get("safety"), dict) else {}
+                zones = raw.get("zones") if isinstance(raw.get("zones"), dict) else {}
+                cfg["beginner_safe_mode"] = bool(safety.get("beginner_safe_mode", False))
+                pz = zones.get("protected_zones")
+                if isinstance(pz, list):
+                    cfg["protected_zones"] = tuple(str(x).replace("\\", "/").lstrip("/") for x in pz if str(x).strip())
+                cfg["active_zone"] = str(zones.get("active_zone") or "").strip().lower()
+                cz = zones.get("contributor_zones")
+                if isinstance(cz, dict):
+                    cfg["contributor_zones"] = cz
+        except (OSError, json.JSONDecodeError):
+            pass
+    _PROFILE_GUARD_CACHE["key"] = cache_key
+    _PROFILE_GUARD_CACHE["data"] = cfg
+    return cfg
+
+
+def _format_dual_guard_msg(tag: str, why: str, target_hint: str) -> str:
+    return (
+        f"[BLUNDER-GUARD:RAIL13:{tag}] {why} ({target_hint}).\n"
+        "  • Plan A (Safe Production / 보수적 유지보수): Run read-only discovery "
+        "(`scripts/shadow_centralize.py discover`) and hand off to the zone maintainer, "
+        "or approve explicitly with `VAULT_ALLOW_PROTECTED_EDIT=1` (human operator only).\n"
+        "  • Plan B (Isolated Sandbox / 안전한 복붙 실험): Copy-First stage into "
+        "`900.maintenance/910.codey/911.test/shadow-staging/` via `scripts/shadow_centralize.py stage` "
+        "or experiment inside `900.maintenance/910.codey/911.test/`."
+    )
+
+
+def _redact_secrets_for_log(text: str) -> str:
+    if not text:
+        return ""
+    out = _RAIL13_FALLBACK_SECRET_RE.sub("<REDACTED_SECRET>", text)
+    sg = _load_git_secret_guard_pkg()
+    if sg is not None:
+        for _det, pat, _grp in sg.SECRET_PATTERNS:
+            out = pat.sub("<REDACTED_SECRET>", out)
+    return out
+
+
+def _shell_references_zone(scan_line: str, zone_prefix: str) -> bool:
+    zp = zone_prefix.replace("\\", "/").strip("/").lower()
+    if not zp:
+        return False
+    norm_cmd = scan_line.replace("\\", "/").lower()
+    if zp in norm_cmd:
+        return True
+    tail = zp.rsplit("/", 1)[-1]
+    if len(tail) >= 6 and ("/" + tail) in norm_cmd:
+        return True
+    return False
+
+
+def _scan_text_for_secrets_masked(text: str, rel_label: str) -> str:
+    if not text:
+        return ""
+    sg = _load_git_secret_guard_pkg()
+    if sg is not None:
+        hits = sg.scan_text(text, rel_label, max_findings=3)
+        if hits:
+            return ", ".join(f"{h.detector}({h.masked_preview})" for h in hits[:3])
+        return ""
+    m = _RAIL13_FALLBACK_SECRET_RE.search(text)
+    if m:
+        val = m.group(0)
+        low = val.lower()
+        if not any(p in low for p in ("example", "placeholder", "your_", "redacted", "dummy", "xxxx")):
+            return f"SECRET({val[:5]}...****)"
+    return ""
+
+
+def rail_protected_system_and_beginner_guard(
+    tool_name: str,
+    file_path: str,
+    content: str,
+    cmd_line: str,
+) -> tuple[str, str] | None:
+    """Rail 13: Dual-Guard protecting production zones, contributor zones, destructive shell ops & plaintext secrets."""
+    cfg = _load_profile_guard_config()
+    allow_protected = os.environ.get("VAULT_ALLOW_PROTECTED_EDIT", "").strip() == "1"
+
+    if tool_name in _MUTATE_TOOLS and file_path:
+        rel = _to_vault_rel(file_path)
+        rel_low = rel.lower()
+
+        # 13A. Plaintext secret write guard (always active regardless of beginner_safe_mode)
+        if content and rel_low.endswith(_SECRET_WRITE_SCAN_EXTS) and not _SECRET_WRITE_EXEMPT_RE.search("/" + rel_low):
+            sec_summary = _scan_text_for_secrets_masked(content, rel)
+            if sec_summary:
+                return (
+                    "RAIL13_SECRET_WRITE_BLOCK",
+                    f"[BLUNDER-GUARD:RAIL13:SECRET-WRITE] Plaintext secret write blocked / 추적 파일에 실제 키·토큰 평문 기록 차단: "
+                    f"{sec_summary}. Store credentials only in gitignored `.env` or environment variables.",
+                )
+
+        if _is_shadow_staging_rel(rel):
+            return None
+
+        # 13A-bis. Prevent AI self-disabling beginner_safe_mode or clearing protected_zones in vault-profile.json
+        if rel_low.endswith("/vault-profile.json") or rel_low == "vault-profile.json":
+            if cfg["beginner_safe_mode"] and not allow_protected and _RAIL13_PROFILE_DISABLE_RE.search(content or ""):
+                return (
+                    "RAIL13_SELF_DISABLE_BLOCK",
+                    _format_dual_guard_msg(
+                        "SELF-DISABLE",
+                        "AI cannot disable `beginner_safe_mode` or clear `protected_zones` in `vault-profile.json` / AI의 보호 모드 자가 해제 차단",
+                        rel,
+                    ),
+                )
+            return None
+
+        # 13B. Beginner-safe protected production zone lock
+        if cfg["beginner_safe_mode"] and not allow_protected:
+            for pz in cfg["protected_zones"]:
+                pz_low = pz.lower().rstrip("/")
+                if rel_low == pz_low or rel_low.startswith(pz_low + "/"):
+                    return (
+                        "RAIL13_PROTECTED_ZONE_BLOCK",
+                        _format_dual_guard_msg(
+                            "PROTECTED-ZONE",
+                            f"Direct edit to protected core zone `{pz}` is blocked while `beginner_safe_mode=true` / 보호된 핵심 시스템 구역 직접 수정 차단",
+                            rel,
+                        ),
+                    )
+
+        # 13C. Multi-contributor zone isolation (Zone A / Zone B / Zone C)
+        active_zone = (os.environ.get("VAULT_ACTIVE_ZONE") or cfg["active_zone"] or "").strip().lower()
+        cz_map = cfg["contributor_zones"]
+        if active_zone and isinstance(cz_map, dict) and cz_map:
+            for zname, zval in cz_map.items():
+                if str(zname).strip().lower() == active_zone:
+                    continue
+                zpaths = zval.get("paths", []) if isinstance(zval, dict) else (zval if isinstance(zval, list) else [])
+                for zp in zpaths:
+                    zp_low = str(zp).replace("\\", "/").strip("/").lower()
+                    if zp_low and (rel_low == zp_low or rel_low.startswith(zp_low + "/")):
+                        return (
+                            "RAIL13_CONTRIBUTOR_ZONE_BLOCK",
+                            _format_dual_guard_msg(
+                                "CONTRIBUTOR-ZONE",
+                                f"Cross-zone edit blocked: active zone `{active_zone}` cannot mutate `{zname}` path / 타 담당자 구역(`{zname}`) 직접 수정 차단",
+                                rel,
+                            ),
+                        )
+
+    if tool_name in _SHELL_TOOLS and cmd_line:
+        scan_line = _redact_mistake_log_cmd(cmd_line)
+        sec_summary = _scan_text_for_secrets_masked(scan_line, "<shell>")
+        if sec_summary:
+            return (
+                "RAIL13_SHELL_SECRET_BLOCK",
+                f"[BLUNDER-GUARD:RAIL13:SHELL-SECRET] Inline secret detected in shell command / 셸 명령 내 실제 키·토큰 인라인 노출 차단: "
+                f"{sec_summary}. Pass secrets via environment variables instead.",
+            )
+        for tag, rx, why in _RAIL13_DESTRUCTIVE_SHELL_PATTERNS:
+            if rx.search(scan_line):
+                return (
+                    f"RAIL13_DESTRUCTIVE_SHELL_{tag.upper()}",
+                    _format_dual_guard_msg(tag.upper(), why, _redact_secrets_for_log(scan_line[:90])),
+                )
+        if _RAIL13_SHELL_MUTATION_RE.search(scan_line) and "shadow-staging" not in scan_line.lower():
+            if cfg["beginner_safe_mode"] and not allow_protected:
+                for pz in cfg["protected_zones"]:
+                    if _shell_references_zone(scan_line, pz):
+                        return (
+                            "RAIL13_SHELL_PROTECTED_ZONE_BLOCK",
+                            _format_dual_guard_msg(
+                                "SHELL-PROTECTED-ZONE",
+                                f"Shell mutation targeting protected zone `{pz}` is blocked while `beginner_safe_mode=true` / 보호 구역 대상 셸 변경·삭제 차단",
+                                _redact_secrets_for_log(scan_line[:90]),
+                            ),
+                        )
+            active_zone = (os.environ.get("VAULT_ACTIVE_ZONE") or cfg["active_zone"] or "").strip().lower()
+            cz_map = cfg["contributor_zones"]
+            if active_zone and isinstance(cz_map, dict) and cz_map:
+                for zname, zval in cz_map.items():
+                    if str(zname).strip().lower() == active_zone:
+                        continue
+                    zpaths = zval.get("paths", []) if isinstance(zval, dict) else (zval if isinstance(zval, list) else [])
+                    for zp in zpaths:
+                        if _shell_references_zone(scan_line, str(zp)):
+                            return (
+                                "RAIL13_SHELL_CONTRIBUTOR_ZONE_BLOCK",
+                                _format_dual_guard_msg(
+                                    "SHELL-CONTRIBUTOR-ZONE",
+                                    f"Shell mutation targeting another contributor zone `{zname}` is blocked / 타 담당자 구역(`{zname}`) 대상 셸 변경 차단",
+                                    _redact_secrets_for_log(scan_line[:90]),
+                                ),
+                            )
+
+    return None
+
+
+def _extract_cmd_line(args: dict[str, Any]) -> str:
+    raw = args.get("CommandLine") or args.get("commandLine") or args.get("command") or args.get("cmd") or ""
+    if isinstance(raw, (list, tuple)):
+        return " ".join(str(x) for x in raw)
+    return str(raw)
+
+
 # ─── Unified Hook Payload Evaluator ──────────────────────────────────────────
 
 def _normalize_payload(payload: dict[str, Any]) -> tuple[str, str, dict[str, Any], str]:
-    """Normalize both Antigravity (`toolCall`) and Gemini CLI (`tool_name`/`tool_input`) payloads."""
+    """Normalize Antigravity (`toolCall`), Gemini (`tool_name`/`tool_input`), Claude Code, Cursor & Codex payloads."""
     if isinstance(payload.get("toolCall"), dict):
         tc = payload["toolCall"]
         name = str(tc.get("name") or "").strip().lower()
@@ -2181,12 +2581,22 @@ def _extract_file_and_content(tool_name: str, args: dict[str, Any]) -> tuple[str
         or args.get("filename")
         or ""
     )
-    if tool_name in ("write_file", "write", "writefile"):
-        content = str(args.get("Content") or args.get("content") or args.get("text") or "")
+    if tool_name in _WRITE_TOOLS:
+        content = str(args.get("Content") or args.get("content") or args.get("contents") or args.get("text") or "")
         is_append = bool(args.get("Append") or args.get("append"))
         return file_path, content, (not is_append)
-    if tool_name in ("edit_file", "edit", "replace"):
-        replacement = str(args.get("Replacement") or args.get("new_string") or args.get("new") or "")
+    if tool_name in _EDIT_TOOLS:
+        edits = args.get("Edits") or args.get("edits")
+        if isinstance(edits, list) and edits:
+            parts = [
+                str(e.get("Replacement") or e.get("new_string") or e.get("new_str") or e.get("new") or "")
+                for e in edits
+                if isinstance(e, dict)
+            ]
+            return file_path, "\n".join(parts), False
+        replacement = str(
+            args.get("Replacement") or args.get("new_string") or args.get("new_str") or args.get("new") or ""
+        )
         return file_path, replacement, False
     return file_path, "", False
 
@@ -2197,27 +2607,31 @@ def evaluate_pre_tool(
     audit_path: Path | None = AUDIT_JSONL,
     state_path: Path | None = LOOP_STATE_JSON,
 ) -> dict[str, Any]:
-    """Evaluate PreToolUse / BeforeTool payload through Rails 1..10."""
+    """Evaluate PreToolUse / BeforeTool payload through Rails 1..13."""
     _fmt, tool_name, args, conv_id = _normalize_payload(payload)
     if not tool_name:
         return {"decision": "allow"}
 
     has_explicit_conv = bool(payload.get("conversationId") or payload.get("session_id"))
     file_path, content, is_overwrite = _extract_file_and_content(tool_name, args)
-    cmd_line = str(args.get("CommandLine") or args.get("commandLine") or args.get("command") or args.get("cmd") or "")
+    cmd_line = _extract_cmd_line(args)
 
     # Rail 9: Harness Self-Protection runs first
     hit: tuple[str, str] | None = rail_harness_self_protect(
         tool_name, file_path, content, cmd_line, is_overwrite
     )
 
+    # Rail 13: Protected-System, Contributor-Zone, Destructive Shell & Plaintext Secret Dual Guard
+    if hit is None:
+        hit = rail_protected_system_and_beginner_guard(tool_name, file_path, content, cmd_line)
+
     # Stateless content, read-size, shell & dynamic guard rails (specific violations win before stateful counters)
     if hit is None:
-        if tool_name in ("read_file", "read", "view_file"):
+        if tool_name in _READ_TOOLS:
             hit = rail_monolith_blind_read(tool_name, file_path, args)
-        elif tool_name in ("run_command", "run_shell_command", "execute_bash"):
+        elif tool_name in _SHELL_TOOLS:
             hit = rail_shell_command(cmd_line) or rail_dynamic_shell_guards(cmd_line)
-        elif tool_name in ("write_file", "edit_file", "write", "edit", "replace", "writefile"):
+        elif tool_name in _MUTATE_TOOLS:
             hit = (
                 rail_folder_boundary(file_path, tool_name=tool_name)
                 or rail_h1_h2_heading(file_path, content)
@@ -2241,7 +2655,12 @@ def evaluate_pre_tool(
 
     if hit is not None:
         rail_id, reason = hit
-        target = file_path or cmd_line[:180] or str(args.get("AgentName") or args.get("Task") or tool_name)[:180]
+        if "SECRET" in rail_id.upper():
+            target = file_path or "<redacted-secret-command>"
+        else:
+            raw_target = file_path or cmd_line[:180] or str(args.get("AgentName") or args.get("Task") or tool_name)[:180]
+            target = _redact_secrets_for_log(raw_target)
+        safe_reason = _redact_secrets_for_log(reason)
         append_chained_audit(
             audit_path,
             phase="pre",
@@ -2250,9 +2669,9 @@ def evaluate_pre_tool(
             tool_name=tool_name,
             target=target,
             conversation_id=conv_id,
-            detail=reason,
+            detail=safe_reason,
         )
-        return {"decision": "deny", "reason": reason}
+        return {"decision": "deny", "reason": safe_reason}
 
     return {"decision": "allow"}
 
@@ -2264,7 +2683,7 @@ def evaluate_post_tool(
 ) -> dict[str, Any]:
     """Evaluate PostToolUse / AfterTool payload through Rail 7 & Rail 11 (syntax + soft guard + active reflexion)."""
     _fmt, tool_name, args, conv_id = _normalize_payload(payload)
-    if tool_name not in ("write_file", "edit_file", "write", "edit", "replace", "writefile"):
+    if tool_name not in _MUTATE_TOOLS:
         return {"decision": "allow"}
     file_path, _, _ = _extract_file_and_content(tool_name, args)
     if not file_path:

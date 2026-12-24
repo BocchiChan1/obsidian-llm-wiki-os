@@ -1,0 +1,9 @@
+{
+  "id": "vault-freedraw-pdf",
+  "name": "InkPDF Studio",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "올인원 PDF 필기·실시간 주석 병합(_merged.pdf)·스마트 인용 콜아웃·Alt+드래그 벡터 크롭·페이지별 백링크·목차/북마크 통합 스튜디오.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}
