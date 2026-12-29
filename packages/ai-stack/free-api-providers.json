@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "3.4.0",
+  "architecture": "zero-vram-free-api-cascade",
+  "localModelsRetired": true,
+  "retrievalEngine": "0-ai-outlink-rag-v3",
+  "defaultTier": "balanced",
+  "notes": "Zero-VRAM $0 Free-API Cascade manifest for Obsidian LLM-Wiki OS v3.4.0. Local Ollama/LanceDB/3-Model CoT/OpenDecider are retired as primary architecture. All API keys are loaded exclusively from environment variables — never commit real keys.",
+  "tiers": {
+    "fast": {
+      "purpose": "Ultra-fast classification, tagging, System-1 JSON routing, and triage",
+      "groqModel": "openai/gpt-oss-20b"
+    },
+    "balanced": {
+      "purpose": "General wiki Q&A, distillation, note synthesis, and daily workflows",
+      "groqModel": "qwen/qwen3.8-27b"
+    },
+    "deep": {
+      "purpose": "Complex reasoning, architectural critique, and long-form synthesis",
+      "groqModel": "openai/gpt-oss-120b"
+    }
+  },
+  "providers": [
+    {
+      "id": "groq",
+      "priority": 1,
+      "envVar": "GROQ_API_KEY",
+      "apiStyle": "openai",
+      "baseUrl": "https://api.groq.com/openai/v1/chat/completions",
+      "cost": "$0 free tier (Zero Data Retention configurable in Groq console)",
+      "zdrCapable": true,
+      "tierModels": {
+        "fast": "openai/gpt-oss-20b",
+        "balanced": "qwen/qwen3.8-27b",
+        "deep": "openai/gpt-oss-120b"
+      }
+    },
+    {
+      "id": "cerebras",
+      "priority": 2,
+      "envVar": "CEREBRAS_API_KEY",
+      "apiStyle": "openai",
+      "baseUrl": "https://api.cerebras.ai/v1/chat/completions",
+      "cost": "$0 free tier",
+      "zdrCapable": false,
+      "tierModels": {
+        "fast": "llama-3.3-70b",
+        "balanced": "llama-3.3-70b",
+        "deep": "llama-3.3-70b"
+      }
+    },
+    {
+      "id": "openrouter",
+      "priority": 3,
+      "envVar": "OPENROUTER_API_KEY",
+      "apiStyle": "openai",
+      "baseUrl": "https://openrouter.ai/api/v1/chat/completions",
+      "cost": "$0 (:free models)",
+      "zdrCapable": false,
+      "tierModels": {
+        "fast": "google/gemma-3-27b-it:free",
+        "balanced": "google/gemma-3-27b-it:free",
+        "deep": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      }
+    },
+    {
+      "id": "gemini",
+      "priority": 4,
+      "envVar": "GEMINI_API_KEY",
+      "apiStyle": "gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+      "cost": "$0 free tier (Google AI Studio)",
+      "zdrCapable": false,
+      "tierModels": {
+        "fast": "gemini-2.5-flash",
+        "balanced": "gemini-2.5-flash",
+        "deep": "gemini-2.5-flash"
+      }
+    }
+  ],
+  "optionalCustomEndpoint": {
+    "id": "custom-openai",
+    "baseUrlEnvVar": "CUSTOM_OPENAI_BASE_URL",
+    "apiKeyEnvVar": "CUSTOM_OPENAI_API_KEY",
+    "modelEnvVar": "CUSTOM_OPENAI_MODEL",
+    "notes": "Opt-in only. Activated strictly when CUSTOM_OPENAI_BASE_URL is set by the user (e.g., private gateway or self-hosted OpenAI-compatible server)."
+  }
+}

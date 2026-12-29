@@ -1,37 +1,38 @@
-# Obsidian LLM-Wiki OS (`obsidian-llm-wiki-os`) · v3.3.0 0-AI RAG v3 · 18종 플러그인 & 13종 CSS 스니펫 · 9중 Git 보안 게이트(`gscan --deep`) · 무료 API 캐스케이드 · 안전 중앙집중화 & 초보자 이중 가드
+# Obsidian LLM-Wiki OS (`obsidian-llm-wiki-os`) · v3.4.0 무-VRAM `$0` 무료 API 캐스케이드 · 0-AI RAG v3 · 21종 플러그인 & 13종 CSS 스니펫 · YAML/PMEST 게이트 · 9중 보안 게이트(`gscan --deep`)
 
 [![Repository](https://img.shields.io/badge/repo-obsidian--llm--wiki--os-24201c?style=flat-square)](https://github.com/BocchiChan1/obsidian-llm-wiki-os)
-[![Architecture Version](https://img.shields.io/badge/version-3.3.0-e2b86b?style=flat-square)](VERSION)
-[![Release Date](https://img.shields.io/badge/updated-2026--12--24-1c1916?style=flat-square)](CHANGELOG.md)
+[![Architecture Version](https://img.shields.io/badge/version-3.4.0-e2b86b?style=flat-square)](VERSION)
+[![Release Date](https://img.shields.io/badge/updated-2026--12--29-1c1916?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6bbf8a?style=flat-square)](LICENSE)
 ![Platform: Windows 10/11 · macOS · Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078d6?style=flat-square)
 ![Obsidian 1.7+](https://img.shields.io/badge/obsidian-1.7%2B-7c3aed?style=flat-square)
+![Zero GPU Required](https://img.shields.io/badge/GPU-0%20VRAM%20%7C%20Free--API%20%2B%200--AI%20RAG-16a34a?style=flat-square)
 
 > 🌐 **Language / 언어**: **[🇺🇸 English (`README.md`)](README.md)** · **🇰🇷 한국어 (`README.ko.md`, 현재 문서)**
 
-### ✨ Obsidian LLM-Wiki OS v3.3.0 핵심 특징
+### ✨ Obsidian LLM-Wiki OS v3.4.0 핵심 특징
 
-- **9중 다층 오픈소스 보안·개인정보 게이트 (`gscan --deep`, `v3.3.0` 신규)**: `git_multi_scanner_pkg.py`(**MongoDB Kingfisher Rust Vectorscan** + **Yelp `detect-secrets`** + **Skyscanner `whispers`** + **Google `osv-scanner`** + **CSS/SVG/이미지 메타데이터 스캔**)를 기존 신원 잠금 + Engine A(24종) + Gitleaks v8 + TruffleHog v3 + `audit_public_release.py --strict-layer5` 위에 중첩 통합 ([`docs/10`](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md))
-- **18종 제로-텔레메트리 옵시디언 플러그인 & 13종 무블러 CSS 스니펫 (`v3.3.0` 신규)**: [`packages/obsidian-plugins/`](packages/obsidian-plugins/README.md)에 정제된 신규 플러그인 7종(`vault-file-tree`, `vault-freedraw-pdf`, `vault-chronology`, `vault-ui-core`, `theme-color-presets`, `vault-upstream-patches`, `graph-tag-selector`) 추가 + `safe-startup-mediator`(`v1.3.5`) · `llm-wiki-chat`(`v1.2.0` 영어 기본 UI) 최신화 + **13종 엄선 CSS 스니펫** [`packages/obsidian-css/`](packages/obsidian-css/README.md) 수록 (`repatch_existing_vault.py --with-css`)
-- **0-AI 품질 랭킹 아웃링크 RAG v3 (Python + Go) & 무-VRAM 무료 API 캐스케이드 (`v3.3.0` 신규)**: `912-001.py/,.py.rag.registry-engine.py` + `rag_registry_pkg/` + `912-003.go/cmd/vault-rag/`(50ms 미만 검색·1-hop 부스트·유사/중복 탐지·`atlas`), 순수 stdlib `915.code-harness/,.code-harness.free-api-cascade.py`(Groq→Cerebras→OpenRouter→Gemini→Ollama), 비차단 1줄 규칙 넛지·스레드 분리 훅(`intent_trigger_pkg/`), 4-Ring 코어 보호 템플릿 수록
-- **복사 우선(Copy-First) 그림자 중앙집중화 · 초보자 이중 가드 · 스타터 티어 (`v3.2.0`)**: [`scripts/shadow_centralize.py`](scripts/shadow_centralize.py)(`discover` → 원본 SHA-256 무변경 증명·스킬 초안 자동 생성 `stage` → 백업 검증 `verify-cutover`), **이중 가드(Dual Guard)**(`blunder-guard.py` **Rail 13** — `protected_zones` · `Zone A/B/C` 기여자 구역 격리 · `rm -rf`/`schtasks`/`robocopy /MIR`/`rsync --delete` · 평문 시크릿 쓰기 물리 차단 + `VAULT.md` `CONSERVATIVE-GUARD-01` Plan A / Plan B 안내 + 입문 스킬 카드 3종), **`--tier starter | standard | full`**, 기기 전용 `vault-profile.local.json`, 무료 클라우드 API vs 로컬 LLM 선택표를 담은 [`docs/09`](docs/09-safe-centralization-and-beginner-guard-guide.ko.md) 기본 탑재
-- **5-Layer 오픈소스 Git 보안 게이트 (`gscan`) + Engine A 개인 볼트 `pre-commit` (`v3.2.0` 강화)**: `912-001.py/,.py.git.pre-push-guard.py` + `git_secret_guard_pkg.py`(24종 결정론적 시크릿 탐지기)로 개인 볼트 로컬 `pre-commit` 맹점까지 fail-closed 차단 + `gitleaks.vault-secrets-only.toml` + `audit-tracked` + `noreply` 이메일 강제 + **Gitleaks v8** + **TruffleHog v3** + `audit_public_release.py --strict-layer5` + Rail 9/13 우회 차단 ([`docs/08`](docs/08-v3-architecture-and-security-gate-guide.ko.md))
+- **무-VRAM `$0` 무료 API 캐스케이드 전면 전환 & 로컬 모델 기본 스택 퇴역 (`v3.4.0` 신규)**: 무거운 로컬 GPU 모델 스택(`Ollama`, `LanceDB`, `3-Model CoT`, `OpenDecider :8000`, `ollama-models.json`, `docker-compose.ai.yml`)을 기본 아키텍처에서 공식 퇴역했습니다! 일상 검색은 CPU에서 `50ms` 미만으로 동작하는 **0-AI 품질 랭킹 아웃링크 RAG v3**(Python + Go `vault-rag`)가 전담하고, LLM 추론과 System-1 JSON 라우팅은 순수 stdlib `915.code-harness/,.code-harness.free-api-cascade.py`(**Groq Zero-Data-Retention `fast`/`balanced`/`deep` → Cerebras → OpenRouter `:free` → Google Gemini**, 선택형 `CUSTOM_OPENAI_BASE_URL`) + [`packages/ai-stack/free-api-providers.json`](packages/ai-stack/free-api-providers.json) · [`env.free-api.example`](packages/ai-stack/env.free-api.example)로 동작합니다 ([`docs/11`](docs/11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md))
+- **21종 제로-텔레메트리 옵시디언 플러그인(`+3` 신규 · `+4` 업그레이드) & 13종 무블러 CSS 스니펫 최신화 (`v3.4.0` 신규)**: 신규 플러그인 3종(**`core-perf-engine`** `v1.2.0`, **`custom-plugin-manager`** `v1.0.0`, **`vault-control-center`** `v2.0.0`) 추가 + 4종 업그레이드(**`safe-startup-mediator`** `v1.5.0`, **`vault-freedraw-pdf`** `v1.1.1`, **`plugin-usage-tracker`** `v1.2.0`, **`llm-wiki-chat`** `v2.0.0`) + [`packages/obsidian-css/`](packages/obsidian-css/README.md) CSS 스니펫 7종 최신화 ([`packages/obsidian-plugins/`](packages/obsidian-plugins/README.md))
+- **신규 결정론적 YAML · PMEST 품질 게이트 3종 (`v3.4.0` 신규)**: `915.code-harness/,.code-harness.yaml-frontmatter-layout.py`(표준 키 순서·쌍따옴표 정규화), `912-001.py/,.py.yaml.strict-validator.py`(볼트 전역 YAML 스키마 검증), `912-001.py/,.py.yaml.pmest-master-gate.py`(PMEST v2 파일명↔YAML·`file_id` 일치 검증) 기본 탑재 — AI 토큰 `0원` · VRAM `0GB`
+- **9중 다층 오픈소스 보안·개인정보 게이트 (`gscan --deep`)**: `git_multi_scanner_pkg.py`(**MongoDB Kingfisher Rust Vectorscan** + **Yelp `detect-secrets`** + **Skyscanner `whispers`** + **Google `osv-scanner`** + **CSS/SVG/이미지 메타데이터 스캔**)를 신원 잠금 + Engine A(24종) + Gitleaks v8 + TruffleHog v3 + `audit_public_release.py --strict-layer5` 위에 중첩 통합 ([`docs/10`](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md))
+- **복사 우선(Copy-First) 그림자 중앙집중화 · 초보자 이중 가드 · 스타터 티어**: [`scripts/shadow_centralize.py`](scripts/shadow_centralize.py), **이중 가드(Dual Guard)**(`blunder-guard.py` **Rail 13** + `VAULT.md` `CONSERVATIVE-GUARD-01`), **`--tier starter | standard | full`**, 기기 전용 `vault-profile.local.json`, [`docs/09`](docs/09-safe-centralization-and-beginner-guard-guide.ko.md) 기본 탑재
 - **2계층 CLI 헌법 & 단일 스킬 루트 (`VAULT-SKILL-921-ONLY-01`)**: Tier-1 **[`VAULT.md`](VAULT.md)** + **6종 Tier-2 CLI 오버레이**([`CLAUDE.md`](CLAUDE.md) · [`GEMINI.md`](GEMINI.md) · [`CURSOR.md`](CURSOR.md) · [`CODEX.md`](CODEX.md) · [`OPENCODE.md`](OPENCODE.md) · [`GROK.md`](GROK.md)) + **7개 L1 도메인 `*/AGENTS.md`**, `R-SKILL-LANG-01`, `921.skill/` 단일 정본 체계 확립
-- **보편 폴더 분류체계 · PMEST v2 최종 연산자 & 아틀라스 게이트**: **`000.Inbox` · `100.Atlas`(`ATLAS-WORTHINESS-GATE-01` + `ATLAS-ACADEMIC-110-120-GATE-01` + `PURE-KNOWLEDGE-DISTILL-01` + `KOREAN-DISTILL-GATE-01`) · `200.Docket`(`220.Work/{221.Mats → 222.Drafts → 223.Deliverables}`) · `300.Field` · `400.Archive`(`410.Library`/`420.Visuals`/`470.Finals`/`480.Publish`) · `500.Hub` · `900.maintenance`(`916.tools/mobile-plugins` · `921-500.utrskill` · `921-800.ruskill` · `942-500.deep-atlas`)**, **Capital-First** `R-FOLDER-PARENT-NUM-01/02/03` v2 및 **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`** 비태그 부제 슬롯 ([`docs/04`](docs/04-pmest-v2-naming-and-bootstrap-guide.md) · [`docs/08`](docs/08-v3-architecture-and-security-gate-guide.ko.md))
-- **Turbo Hybrid 검색 & Vault Mission Control v6.0 블루프린트**: `bm25s` mmap + SciPy CSR Hub-Damped PPR + 3-Way RRF(`VAULT_NO_TURBO_HYBRID=1` 1초 롤백) + **Vault Mission Control v6.0** 아키텍처 블루프린트/로컬 앱(`127.0.0.1:17945` · 14-Theme 1.0x 네이티브 2D Flowboard · `X-VMC-Token` CSRF · `POST /api/action/cancel` · 제로-렉 CSS 호버 스포트라이트 · `14-Theme ↔ 18-Utrskill` 바인딩) + `vault-site-hub` 빈 화면 방지 가드(`R-VSH-BLANK-GUARD-01`)
-- **기존 볼트 무손실 리패치 & `v2/v3.0/v3.1 → v3.2.0` 업그레이드**: 운영 중인 옵시디언 볼트에 노트 삭제 `0건`으로 덧씌우고 `vault-profile.json` 딥 백필·`--tier starter`·플러그인/gitignore 무손실 병합·macOS/Linux `.sh`·원클릭 `--rollback` 지원 ([`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md) · [`scripts/repatch_existing_vault.py`](scripts/repatch_existing_vault.py))
-- **4언어 폴리글롯 커널 & 500.Hub Bento**: Rust·Go·Python·Node 폴리글롯 커널 + `500.Hub/` Bento 포털(무료 WeatherNext 3 포함) + 18종 실용 플러그인 + 13종 CSS 스니펫 *(구 개인용 스페짱 RSI는 `v3.3.1`에서 0-AI RAG v3 · 무료 API 캐스케이드로 완전 대체·퇴역)*
+- **보편 폴더 분류체계 · PMEST v2 최종 연산자 & 아틀라스 게이트**: **`000.Inbox` · `100.Atlas` · `200.Docket`(`220.Work/{221.Mats → 222.Drafts → 223.Deliverables}`) · `300.Field` · `400.Archive`(`410.Library`/`420.Visuals`/`470.Finals`/`480.Publish`) · `500.Hub` · `900.maintenance`**, **Capital-First** `R-FOLDER-PARENT-NUM-01/02/03` v2 및 **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`** ([`docs/04`](docs/04-pmest-v2-naming-and-bootstrap-guide.md) · [`docs/08`](docs/08-v3-architecture-and-security-gate-guide.ko.md))
+- **기존 볼트 무손실 리패치 & 원자적 `--rollback`**: 운영 중인 옵시디언 볼트에 노트 삭제 `0건`으로 덧씌우고 `vault-profile.json` 딥 백필·`--tier starter`·`--with-css`·플러그인/gitignore 무손실 병합·macOS/Linux `.sh`·원클릭 `--rollback` 지원 ([`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md) · [`scripts/repatch_existing_vault.py`](scripts/repatch_existing_vault.py))
+- **4언어 폴리글롯 커널 & 500.Hub Bento**: Rust(`pyo3 0.29.3`, `serde_json 1.0.157`, CVE 0건)·Go(`vault-hub :17940` + `vault-rag`)·Python·Node 폴리글롯 커널 + `500.Hub/` Bento 포털(무료 WeatherNext 3 포함) + **21종 실용 플러그인** + **13종 무블러 CSS 스니펫** *(자매 프라이버시/광고차단 오픈소스 프로젝트: [`BocchiChan1/uguard-zero`](https://github.com/BocchiChan1/uguard-zero))*
 
-> **[🏛️ Repository Overview | 보편 오픈소스 아키텍처 설계도 — `obsidian-llm-wiki-os` v3.2.0]**
-> 누구나 신규 볼트뿐 아니라 **이미 운영 중인 자신의 옵시디언(Obsidian) 지식 볼트**에도 즉시 무손실 이식할 수 있도록 설계된 **'`v3.2.0` 보편 폴더 구조(`000.Inbox` ~ `500.Hub` ~ `900.maintenance`) · 복사 우선 그림자 중앙집중화(`shadow_centralize.py`) · 초보자 이중 가드(`Rail 13` + `CONSERVATIVE-GUARD-01`) · 2계층 CLI 헌법(`VAULT.md` + 6종 오버레이 + 7개 L1 `*/AGENTS.md`) · 5-Layer Git 보안 게이트(`gscan` + Engine A 24종 개인 볼트 `pre-commit`) · 기존 볼트 무손실 리패치(`--tier starter|standard|full`) · 개인용 스페짱 RSI · Turbo Hybrid RAG + 로컬 3-Model CoT · 4언어 폴리글롯 커널(`Rust`/`Go`/`Node`/`Python` — Python 스크립트 24종 기본 탑재) · `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` 명명 헌법 · 8계층 단일 스킬 SSOT(`VAULT-SKILL-921-ONLY-01`: `921-500.utrskill` + `921-800.ruskill` + 입문 스킬 카드 3종) · 18종 기본 탑재 코어 하네스(`docs/01` 47모듈 풀 레퍼런스 블루프린트) · `500.Hub/` Zero-Lag Bento 포털 · 11종 번들 옵시디언 플러그인'** 공개 블루프린트입니다.
+> **[🏛️ Repository Overview | 보편 오픈소스 아키텍처 설계도 — `obsidian-llm-wiki-os` v3.4.0]**
+> 누구나 신규 볼트뿐 아니라 **이미 운영 중인 자신의 옵시디언(Obsidian) 지식 볼트**에도 **GPU `0GB` VRAM** 환경에서 즉시 무손실 이식할 수 있도록 설계된 **'`v3.4.0` 보편 폴더 구조(`000.Inbox` ~ `500.Hub` ~ `900.maintenance`) · 0-AI 품질 랭킹 아웃링크 RAG v3(Python+Go, `<50ms`, `$0`) · 무-VRAM `$0` 무료 API 캐스케이드(`Groq ZDR → Cerebras → OpenRouter Free → Gemini`) · 복사 우선 그림자 중앙집중화(`shadow_centralize.py`) · 초보자 이중 가드(`Rail 13` + `CONSERVATIVE-GUARD-01`) · 2계층 CLI 헌법(`VAULT.md` + 6종 오버레이 + 7개 L1 `*/AGENTS.md`) · 9중 Git 보안 게이트(`gscan --deep` + Engine A 24종) · 결정론적 YAML/PMEST 품질 게이트 3종 · 4언어 폴리글롯 커널(`Rust`/`Go`/`Node`/`Python` — 최상위 Python 26종 + 코어 하네스 20종 기본 탑재) · 8계층 단일 스킬 SSOT(입문 스킬 카드 7종) · `500.Hub/` Zero-Lag Bento 포털 · 21종 제로-텔레메트리 옵시디언 플러그인 · 13종 무블러 CSS 스니펫'** 공개 블루프린트입니다.
 > - **신규 볼트 클론**: `git clone https://github.com/BocchiChan1/obsidian-llm-wiki-os.git my-vault`
-> - **기존 볼트 무손실 리패치 (사전 드라이런)**: `python -B -X utf8 scripts/repatch_existing_vault.py --target "/path/to/your-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --plugins minimal --dry-run`
-> - **비개발자·기획자**는 각 섹션의 **아키텍처 다이어그램, 리패치·개인 RSI·v3.1 보안 안내서(`docs/06`~`08`), 하드웨어 사양표, 바로가기 패키지(`packages/`)**만으로 전체 작동 원리와 지식 분류 체계를 즉시 도입할 수 있습니다.
-> - **엔지니어·시스템 아키텍트**는 기존 볼트에 무손실 리패치하거나 표준 폴더 골격(`000.Inbox` ~ `500.Hub` ~ `900.maintenance`), 2계층 지연 로딩 헌법([`VAULT.md`](VAULT.md) + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md`), 상세 명세서(`docs/01`~`08`), 스타터 패키지(`packages/`)를 그대로 적용하여 **기존 로컬 환경·외부 서버와 포트·코드 충돌(`0%`) 없이 독립된 자율형 지식 볼트**를 구축할 수 있습니다.
-> - **릴리즈 무결성 게이트**: `python -B -X utf8 scripts/audit_public_release.py --strict-layer5` + `python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py scan .` (Gitleaks + TruffleHog + `noreply` 신원 검증 + 5-Layer 개인정보·시크릿·폴리글롯 구문·구조·무창 실행 게이트).
+> - **기존 볼트 무손실 리패치 (사전 드라이런)**: `python -B -X utf8 scripts/repatch_existing_vault.py --target "/path/to/your-vault" --mode repatch --raw-mode hybrid_inplace --with-hub --with-css --plugins minimal --dry-run`
+> - **비개발자·기획자**는 별도 GPU 없이 일반 노트북에서도 각 섹션의 **아키텍처 다이어그램, 가이드(`docs/06`~`11`), 무-GPU 사양표, 스타터 패키지(`packages/`)**만으로 전체 지식 체계를 즉시 도입할 수 있습니다.
+> - **엔지니어·시스템 아키텍트**는 기존 볼트에 무손실 리패치하거나 표준 폴더 골격(`000.Inbox` ~ `500.Hub` ~ `900.maintenance`), 2계층 지연 로딩 헌법([`VAULT.md`](VAULT.md) + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md`), 상세 명세서(`docs/01`~`11`), 스타터 패키지(`packages/`)를 그대로 적용하여 **기존 로컬 환경·외부 서버와 포트·코드 충돌(`0%`) 없이 독립된 자율형 지식 볼트**를 구축할 수 있습니다.
+> - **릴리즈 무결성 게이트**: `python -B -X utf8 scripts/audit_public_release.py --strict-layer5` + `python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-push-guard.py scan . --deep` (Kingfisher + detect-secrets + whispers + osv-scanner + Gitleaks + TruffleHog + `noreply` 신원 검증 + 5-Layer 개인정보·시크릿·폴리글롯 구문·구조·무창 실행 게이트).
 
 > **[📚 Deep-Dive Documentation Index | 심층 레퍼런스 & 스타터 패키지 바로가기]**
-> - **[`docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md`](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)** ([🇺🇸 EN](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)) — **`v3.3.0` 가이드: 9중 `gscan --deep` 보안 스택(Kingfisher·detect-secrets·whispers·osv-scanner·메타데이터) · 13종 CSS 스니펫(`packages/obsidian-css/`) · 18종 플러그인 · 0-AI RAG v3(Python+Go) · 무료 API 캐스케이드 · 1줄 규칙 넛지**
+> - **[`docs/11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md`](docs/11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md)** ([🇺🇸 EN](docs/11-v34-free-api-architecture-21plugins-and-yaml-gates.md)) — **`v3.4.0` 가이드 (신규): 무-VRAM `$0` 무료 API 캐스케이드(로컬 Ollama/LanceDB 퇴역) · 21종 제로-텔레메트리 플러그인(`+3` 신규 · `+4` 업그레이드) · CSS 7종 최신화 · YAML/PMEST 결정론적 품질 게이트 3종**
+> - **[`docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md`](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)** ([🇺🇸 EN](docs/10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)) — **`v3.3.0` 가이드: 9중 `gscan --deep` 보안 스택(Kingfisher·detect-secrets·whispers·osv-scanner·메타데이터) · 13종 CSS 스니펫(`packages/obsidian-css/`) · 0-AI RAG v3(Python+Go) · 1줄 규칙 넛지**
 > - **[`docs/09-safe-centralization-and-beginner-guard-guide.ko.md`](docs/09-safe-centralization-and-beginner-guard-guide.ko.md)** ([🇺🇸 EN](docs/09-safe-centralization-and-beginner-guard-guide.md)) — **`v3.2.0` 안전 중앙집중화 · 초보자 이중 가드(`Rail 13` + `CONSERVATIVE-GUARD-01`) · 복사 우선 `shadow_centralize.py` · `--tier starter` · 다중 기여자 Zone A/B/C · Plan A/B & 무료 API vs 로컬 LLM 가이드**
 > - **[`docs/08-v3-architecture-and-security-gate-guide.ko.md`](docs/08-v3-architecture-and-security-gate-guide.ko.md)** ([🇺🇸 EN](docs/08-v3-architecture-and-security-gate-guide.md)) — **`v3.2.0` 아키텍처 가이드: 2계층 `VAULT.md` 헌법 · `v2 → v3.2` 폴더 개편 · 아틀라스 게이트 · `R-FOLDER-PARENT-NUM-01/02/03` v2 · `gscan` 5-Layer + Engine A 보안 게이트 · Turbo Hybrid RAG · Vault Mission Control v6.0 블루프린트**
 > - **[`docs/06-existing-vault-migration-and-repatch-guide.ko.md`](docs/06-existing-vault-migration-and-repatch-guide.ko.md)** ([🇺🇸 EN](docs/06-existing-vault-migration-and-repatch-guide.md)) — **`v3.2.0` 기존 볼트 무손실 이식·리패치·`--tier starter`·버전 업그레이드(`v2.0.x/v3.0.0/v3.1.0→v3.2.0`)·macOS/Linux 이식성·원자적 롤백 완전 안내서**
@@ -41,21 +42,21 @@
 > - **[`docs/04-pmest-v2-naming-and-bootstrap-guide.md`](docs/04-pmest-v2-naming-and-bootstrap-guide.md)** — **`PMEST-KEBAB-AMP-DOLLAR-01` + `$alias` 명명법 · `R-FOLDER-PARENT-NUM-01/02/03` v2 Capital-First · 노트 & 영구 폴더 `file_id` O(1) 해석(`folder-resolver.py`) · 안전 리네임 & 8대상 연쇄 최신화**
 > - **[`docs/05-polyglot-kernel-and-obsidian-plugin-architecture.md`](docs/05-polyglot-kernel-and-obsidian-plugin-architecture.md)** — **4언어 폴리글롯 가속(`Rust` 4-크레이트 · `Go` `:17940` · `Node ESM` · `Python`) · OSK 커널 · Zero-Lag 하드포크 옵시디언 플러그인 생태계 & Mission Control v6.0 블루프린트**
 > - **[`packages/homepage-hub/README.md`](packages/homepage-hub/README.md)** — **`500.Hub/` Warm Obsidian Bento 홈페이지 구조 & 무료 Google DeepMind WeatherNext 3 (`WN3→WN2→OM`) 스타터 패키지**
-> - **[`packages/ai-stack/README.md`](packages/ai-stack/README.md)** — **0-AI Outlink RAG v3 · 무-VRAM 무료 API 캐스케이드 · 선택형 로컬 3-Model CoT · 10-Layer `tcheck` · 6-역할 멀티 CLI 원클릭 패키징**
-> - **[`packages/obsidian-plugins/README.md`](packages/obsidian-plugins/README.md)**, **[`packages/obsidian-css/README.md`](packages/obsidian-css/README.md)** & **[`packages/spe-chan-obsidian-plugin/README.md`](packages/spe-chan-obsidian-plugin/README.md)** — **범용 실용 옵시디언 플러그인 18종 · 무블러 CSS 스니펫 13종 · 스페짱 Read-Only 위키 챗 플러그인 패키지**
-> - **[`scripts/README.md`](scripts/README.md) · [`VAULT.md`](VAULT.md) / [`CLAUDE.md`](CLAUDE.md) / [`GEMINI.md`](GEMINI.md) / [`CURSOR.md`](CURSOR.md) / [`CODEX.md`](CODEX.md) / [`OPENCODE.md`](OPENCODE.md) / [`GROK.md`](GROK.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`VERSION`](VERSION)** — **리패치 CLI · `shadow_centralize.py` · `gscan` & 5-Layer 공개 검수기 · 2계층 루트 헌법 + 7개 L1 `*/AGENTS.md` & `v3.2.0` 변경 이력**
+> - **[`packages/ai-stack/README.md`](packages/ai-stack/README.md)** — **무-VRAM 0-AI Outlink RAG v3 · `$0` 무료 API 캐스케이드(`free-api-providers.json` + `env.free-api.example`) · 10-Layer `tcheck` · 6-역할 멀티 CLI 원클릭 패키징**
+> - **[`packages/obsidian-plugins/README.md`](packages/obsidian-plugins/README.md)**, **[`packages/obsidian-css/README.md`](packages/obsidian-css/README.md)** & **[`packages/spe-chan-obsidian-plugin/README.md`](packages/spe-chan-obsidian-plugin/README.md)** — **범용 실용 옵시디언 플러그인 21종 · 무블러 CSS 스니펫 13종 · 스페짱 AI Read-Only 위키 챗 플러그인(`v2.0.0`)**
+> - **[`scripts/README.md`](scripts/README.md) · [`VAULT.md`](VAULT.md) / [`CLAUDE.md`](CLAUDE.md) / [`GEMINI.md`](GEMINI.md) / [`CURSOR.md`](CURSOR.md) / [`CODEX.md`](CODEX.md) / [`OPENCODE.md`](OPENCODE.md) / [`GROK.md`](GROK.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`VERSION`](VERSION)** — **리패치 CLI · `shadow_centralize.py` · `gscan --deep` & 5-Layer 공개 검수기 · 2계층 루트 헌법 + 7개 L1 `*/AGENTS.md` & `v3.4.0` 변경 이력**
 
 ---
 
-## 0. Windows 기준 시스템·하드웨어 권장사양 (3-Tier System & Hardware Requirements)
+## 0. 시스템·하드웨어 권장사양 (3-Tier System & Hardware Requirements — 전 티어 GPU 불필요)
 
-도입 목적과 보유 하드웨어에 따라 **GPU 없는 경량 볼트(Tier 1)**부터 **스페짱 로컬 AI(Tier 2)**, **풀 프로덕션 3-Model CoT + 6-패널 멀티 CLI + Rust/Go 로컬 빌드(Tier 3)**까지 단계적으로 선택 도입할 수 있습니다.
+도입 목적과 보유 PC에 따라 일반 Windows·macOS·Linux 노트북에서 **NVIDIA GPU·Ollama·LanceDB 없이(`0GB` VRAM)** 단계적으로 도입할 수 있습니다.
 
 | 도입 티어 | 권장 대상 워크로드 | OS · CPU · RAM | GPU · 저장공간 | 필수 런타임 스택 |
 |:---|:---|:---|:---|:---|
-| **Tier 1 (경량 · GPU 불필요)** | 표준 볼트 골격 · `500.Hub/` 홈페이지 · 11종 옵시디언 플러그인 · Python/Node 스크립트 (Rust/Go 빌드 불필요 — 프리빌드 바이너리는 미포함) | **Windows 10/11 64-bit**<br/>4코어 CPU · **8GB RAM** | GPU 불필요<br/>**2GB SSD** | Python 3.12+ · Node 20+ · Obsidian 1.7+ |
-| **Tier 2 (권장 표준)** | **스페짱(Spe-chan) 로컬 AI** · `Harrier-OSS-v1-0.6B` / `Jina-Reranker-v3.5` CUDA · `LanceDB` · `OpenDecider-small` · **8GB VRAM에서도 `airq` 프로파일로 3-Model CoT 구동 가능** (`ImaJev-2B`는 CPU `num_gpu=0`, `Qwen3.8-4B`·`Spark-X2.6-1.7B`는 `keep_alive=0`으로 GPU 교대 로드) | **Windows 11 64-bit**<br/>8코어 CPU (Ryzen 5 / i5 이상) · **16~32GB RAM** | **NVIDIA GPU 8GB VRAM** (RTX 3060 / 4060+ CUDA 12)<br/>**15GB NVMe SSD** | Tier 1 + Ollama + ONNX CUDA 12 |
-| **Tier 3 (풀 프로덕션)** | **스페짱 3-Model CoT** (`Qwen3.8-4B`→`ImaJev-2B`→`Spark-X2.6-1.7B`) **동시 상주**(교대 로드 불필요) · **6-패널 멀티 CLI** · Rust/Go **고속 로컬 컴파일**(`tpoly`) | **Windows 11 64-bit**<br/>12~16코어 CPU · **32~64GB RAM** | **NVIDIA GPU 12~16GB+ VRAM** (RTX 4070 Ti / 4080+)<br/>**30GB NVMe SSD** | Tier 2 + **Rust 1.88+** · **Go 1.24+ (Windows x64 전용)** · Ollama |
+| **Tier 1 (스타터 · GPU 불필요)** | 표준 볼트 골격 · `500.Hub/` 홈페이지 · **21종 제로-텔레메트리 플러그인** & **13종 CSS 스니펫** · 0-AI 아웃링크 RAG v3 · YAML/PMEST 품질 게이트 | **Windows 10/11 · macOS · Linux**<br/>4코어 CPU · **8GB RAM** | **GPU 불필요 (`0GB` VRAM)**<br/>**1~2GB SSD** | Python 3.12+ · Node 20+ · Obsidian 1.7+ |
+| **Tier 2 (권장 표준 · 무료 API · GPU 불필요)** | Tier 1 + **`$0` 무료 API 캐스케이드 (`fast`/`balanced`/`deep` + System-1 JSON 라우터 · Groq ZDR → Cerebras → OpenRouter `:free` → Gemini)** · 10-Layer `tcheck` · 9-Layer `gscan --deep` | **Windows 11 · macOS · Linux**<br/>6~8코어 CPU · **16GB RAM** | **GPU 불필요 (`0GB` VRAM)**<br/>**3GB SSD** | Tier 1 + 무료 API 키 (`GROQ_API_KEY` 등 환경변수) |
+| **Tier 3 (풀 폴리글롯 · GPU 불필요)** | Tier 2 + **Rust 4-크레이트 Coarse-FFI 가속(`21.9x–38.6x`)** + **Go `vault-hub`(`:17940`) & `vault-rag`** + **멀티 CLI 오케스트레이션** | **Windows 11 · macOS · Linux**<br/>8~16코어 CPU · **16~32GB RAM** | **GPU 불필요 (`0GB` VRAM)**<br/>**5GB SSD** | Tier 2 + **Rust 1.88+** · **Go 1.24+** |
 
 > **빠른 시작 A — 신규 볼트 (`git clone`)**:
 > ```bash
@@ -64,7 +65,7 @@
 > python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only
 > ```
 >
-> **빠른 시작 B — 이미 쓰는 내 옵시디언 볼트에 무손실 리패치 (`v3.2.0` · 초보자 `--tier starter` 지원)**:
+> **빠른 시작 B — 이미 쓰는 내 옵시디언 볼트에 무손실 리패치 (`v3.4.0` · 초보자 `--tier starter` 지원)**:
 > ```bash
 > git clone https://github.com/BocchiChan1/obsidian-llm-wiki-os.git os-source
 > # 1. 변경 예정 항목 사전 확인 (기본 dry-run · 디스크 쓰기 0건 · 초보자는 --tier starter 권장)
@@ -80,7 +81,7 @@
 
 ---
 
-## 1. 시스템 전체 작동 구조 (한눈에 보는 v3.2.0 아키텍처)
+## 1. 시스템 전체 작동 구조 (한눈에 보는 v3.4.0 아키텍처)
 
 ```mermaid
 flowchart TD
@@ -94,16 +95,16 @@ flowchart TD
         R2["942.wiki (도메인별 아웃링크 위키 허브 & 6대 온톨로지 축)<br/>llm-wiki.engine.py 자동 컴파일 · 949.logs 상태 기록"]
     end
 
-    subgraph AI_ENGINE["3. 무료 로컬 Turbo Hybrid RAG + 3-Model CoT 판단 계층 (클라우드 토큰 0원)"]
-        A1["Turbo Hybrid (bm25s mmap + SciPy CSR Hub-Damped PPR + 3-Way RRF) + Harrier-OSS-v1-0.6B (1024d) + LanceDB + Jina-Reranker"]
-        A2["3-Model CoT Wiki Manager: Qwen3.8-4B -> ImaJev-2B (ThinkBooster/CePO) -> Spark-X2.6-1.7B (Pi-Wiki)"]
-        A3["OpenDecider-small (:8000 · P>=0.85 코드직행) & Read-Only Wiki Jail (:18793 · sys.addaudithook)"]
+    subgraph AI_ENGINE["3. 무-VRAM 0-AI 아웃링크 RAG v3 + $0 무료 API 캐스케이드 계층 (GPU 0GB)"]
+        A1["0-AI 품질 랭킹 아웃링크 RAG v3 (Python rag_registry_pkg + Go vault-rag · <50ms · 1-hop 그래프 부스트 · S/A/B/C 등급)"]
+        A2["무-VRAM $0 무료 API 캐스케이드 (Groq ZDR fast/balanced/deep -> Cerebras -> OpenRouter :free -> Google Gemini)"]
+        A3["System-1 JSON 라우터 (decide_systemone_free) & Read-Only Wiki Jail (:18793 · 선택형 CUSTOM_OPENAI_BASE_URL)"]
     end
 
-    subgraph OSK_KERNEL["4. 4-언어 폴리글롯 OSK 커널 (24 Py + 18 코어 하네스 / 47 블루프린트) · 5-Layer Git 보안 게이트 (910.codey)"]
-        K1["Rust 912-002.rs (vault-rs 4-crate · Coarse-FFI 21.9x-38.6x · VAULT_NO_RUST=1 즉시 롤백)"]
-        K2["Go 912-003.go (vault-hub :17940 · ~4MB heap · <2ms 캐시 & 데몬 감시) + 미션 관제 (:17945)"]
-        K3["Python 912-001.py (gscan 5-Layer + Engine A 24종 탐지기 포함) + Node ESM 912-004.mjs + folder-resolver.py (100% O(1))"]
+    subgraph OSK_KERNEL["4. 4-언어 폴리글롯 OSK 커널 (26 Py + 20 코어 하네스) · YAML/PMEST 게이트 · 9중 보안 게이트 (910.codey)"]
+        K1["Rust 912-002.rs (vault-rs 4-crate · Coarse-FFI 21.9x-38.6x · CVE 0건 · VAULT_NO_RUST=1 즉시 롤백)"]
+        K2["Go 912-003.go (vault-hub :17940 ~4MB 힙 <2ms + cmd/vault-rag) + 미션 관제 블루프린트 (:17945)"]
+        K3["Python 912-001.py (gscan --deep 9중 보안 + YAML 엄격 검증기 + PMEST 마스터 게이트) + folder-resolver.py (100% O(1))"]
         K4["911.test 10-Layer tcheck + shadow-staging + 13-Rail 이중 가드 (Rail 9 + Rail 13 보호구역/초보자 잠금) + sentinel.py"]
     end
 
@@ -132,17 +133,18 @@ flowchart TD
 
 ---
 
-## 2. 아키텍처 핵심 진화 및 경로 통합 이력 (`v1.0.0 → v2.0.x → v3.1.0`)
+## 2. 아키텍처 핵심 진화 및 경로 통합 이력 (`v1.0.0 → v2.0.x → v3.4.0`)
 
-`v1.0.0`, `v2.0.x`, `v3.0.0`을 거쳐 **`v3.1.0` (2026-12-18)**에서는 2계층 CLI 헌법(`VAULT.md` + 6종 오버레이 + 7개 L1 `*/AGENTS.md`), 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`), `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`, 아틀라스 가치·순수학문·정제 게이트, GitHub 푸시 전 자동 보안 게이트(`gscan`), 그리고 Turbo Hybrid 검색을 통합했습니다. 모든 퇴역 경로는 `scripts/audit_public_release.py` Layer 4와 `blunder-guard.py` Rail 2가 물리 차단합니다.
+`v1.0.0`, `v2.0.x`, `v3.0`~`v3.3`을 거쳐 **`v3.4.0` (2026-12-29)**에서는 **0-AI 아웃링크 RAG v3 + 무-VRAM `$0` 무료 API 캐스케이드**, 2계층 CLI 헌법(`VAULT.md` + 6종 오버레이 + 7개 L1 `*/AGENTS.md`), 단일 스킬 루트(`VAULT-SKILL-921-ONLY-01`), 결정론적 YAML/PMEST 품질 게이트, 9중 GitHub 푸시 보안 게이트(`gscan --deep`), 그리고 21종 제로-텔레메트리 플러그인으로 완성했습니다. 모든 퇴역 경로는 `scripts/audit_public_release.py` Layer 4와 `blunder-guard.py` Rail 2가 물리 차단합니다.
 
-| 진화 축 | 구 `v1/v2/v3.0` 경로 (퇴역) | **`v3.1.0` 정본 경로 / 신 아키텍처 (2026-12-18)** | 통합 이유 및 효과 |
+| 진화 축 | 구 `v1/v2/v3.0~3.3` 경로 (퇴역) | **`v3.4.0` 정본 경로 / 아키텍처 (2026-12-29)** | 통합 이유 및 효과 |
 |:---|:---|:---|:---|
 | **① 지식 아틀라스 · 가치·학문·정제 게이트** | `100.vault/` (`120.humanity`, `140.nonacademic` 4구역, `150.occupation`, `160.calendar`) | **`100.Atlas/`** (`110.Science` [46리프], `120.Humanities`, `130.Protoscience`, `140.Unproven` [2구역], `150.Practice` [`151.Expertise`~`154.Peers`]) | `ATLAS-WORTHINESS-GATE-01`(`REJECT_NON_INFORMATIVE` 전면 차단·`origin_chat:` 보호), `ATLAS-ACADEMIC-110-120-GATE-01`, `PURE-KNOWLEDGE-DISTILL-01`, `KOREAN-DISTILL-GATE-01` 적용; `160.calendar`는 `200.Docket/230.Timeline`으로 통합 |
 | **② 3단계 작업 파이프라인 & 3단계 출고 경계** | `200.plan/220.tasks/221.workpaper/` · `400.resource/480.outbox/` | **`200.Docket/220.Work/`** (`221.Mats` → `222.Drafts` → `223.Deliverables`, `RAW_EXEMPT`) → **`400.Archive/470.Finals/471.Submissions`** → **`400.Archive/480.Publish/{481.Deliverables,482.Github}`** | 완료 작업물(`223.Deliverables`) → 읽기 전용 제출 확정 아카이브(`471.Submissions`) → 외부·공개 배포(`481.Deliverables` 외부 정본 · `482.Github` 공개 스테이징) 3단계 경계 정립 |
 | **③ 2계층 CLI 헌법 & 단일 스킬 루트** | 루트 `AGENTS.md` · `.agents/AGENTS.md` · `500.Hub/AGENTS.md` · `.agents/skills/` · `931-001.herdr` · `914.data/mobile-plugins` | **`VAULT.md`** + **6종 CLI 오버레이**(`CLAUDE`~`GROK`) + **7개 L1 `*/AGENTS.md`** · **`VAULT-SKILL-921-ONLY-01`**(`921.skill/` 단일 루트) · `931-001.multi-cli` · `916.tools/mobile-plugins` · `942-500.deep-atlas` | 루트 규칙 중복과 `.agents/skills/` 미러 드리프트 영구 제거, `R-SKILL-LANG-01` · H3+ `PAT-SKILL-12` · Layer 4 회귀 검사 강제 |
 | **④ 우산 컨트롤 플레인 · `gscan` 5-Layer 보안 · Mission Control v6.0** | 6계층 `921.skill/`(`921-700.ruskill`, `921-800.wfskill`) · 본문 전용 PII 스캔 · 기본 BM25 | **8계층 `921.skill/`(`921-500.utrskill` + `921-800.ruskill`)** · **`gscan`(`Gitleaks`+`TruffleHog`+`noreply` 강제+Rail 9)** · **Turbo Hybrid(`bm25s`+PPR+RRF)** · **Vault Mission Control v6.0 블루프린트(`:17945`)** | GitHub 배포 시 이메일·비밀키 유출 `0건` 물리 보장 + CPU 50ms 미만 렉시컬 검색 + 14-Theme 1.0x 2D Flowboard 관제(`14-Theme ↔ 18-Utrskill`) |
 | **⑤ 최상위 Bento 포털 (`500.Hub`)** | `900.maintenance/950.UI/` → `500.hub/` · `500.Hub/AGENTS.md` | **`500.Hub/`** (플랫 5포털 전용 + 빈 화면 방지 가드 `R-VSH-BLANK-GUARD-01`) | 대소문자 무시 매칭 + `:has(.vsh-portal-block .vsh-root)` CSS 격리로 일반 노트 빈 화면 버그 원천 차단 |
+| **⑥ 무-VRAM 무료 API 전환 (`v3.4.0`)** | `packages/ai-stack/{ollama-models.json,docker-compose.ai.yml}` · 구 로컬 `Ollama`/`LanceDB`/`OpenDecider :8000` 기본 스택 | **0-AI 아웃링크 RAG v3**(`912-001.py/,.py.rag.registry-engine.py` + Go `vault-rag`) + **`$0` 무료 API 캐스케이드**(`free-api-providers.json`, `,.code-harness.free-api-cascade.py`) + **YAML/PMEST 게이트** | 전 티어 NVIDIA GPU 요구 사양을 **`0GB` VRAM**으로 제거하고 `<50ms` 결정론적 검색 + 고속 무료 클라우드 페일오버(`Groq ZDR → Cerebras → OpenRouter → Gemini`) 구현 |
 
 ---
 
@@ -153,25 +155,26 @@ flowchart TD
 > 2. **표면(Surface) 뷰와 원본(Raw) 데이터의 물리적 분리 (`RAW_EXEMPT_PREFIXES`)**: 표면 폴더(`000.Inbox`~`400.Archive`)에는 폴더 노트·맵·베이스 뷰·L1 `AGENTS.md`만 두고, 일반 마크다운(`.md`) 본문은 **`900.maintenance/940.llm-wiki/941.raw/<원래경로>/`**로 자동 이관합니다 (`200.Docket/220.Work/{221.Mats,222.Drafts,223.Deliverables}`, `400.Archive/410.Library/411.Crawls/`, `400.Archive/480.Publish/482.Github/`, `500.Hub/` 예외).
 > 3. **2계층 루트 헌법 + 7개 L1 `*/AGENTS.md` 지연 로딩 & 영구 폴더 `file_id`**: Tier-1 [`VAULT.md`](VAULT.md) + 6종 Tier-2 CLI 오버레이는 가볍게 유지하고 7개 L1 `*/AGENTS.md`만 지연 로딩하며, 코드는 `folder-resolver.py` + `vault-profile.json`으로 O(1) 접근합니다.
 
-### 3.1. 전체 볼트 마스터 디렉토리 트리 (`v3.1.0`)
+### 3.1. 전체 볼트 마스터 디렉토리 트리 (`v3.4.0`)
 
 ```text
-my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
+my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.4.0)
 ├─ VERSION / CHANGELOG.md / LICENSE / README.md / README.ko.md  ← [공개 블루프린트 메타·버전·변경이력]
 ├─ VAULT.md                                      ← [Tier-1 공통 기준선] 전 CLI 공통 프로토콜 및 7개 도메인 L1 Load Map (루트 AGENTS.md 퇴역)
 ├─ CLAUDE.md / GEMINI.md / CURSOR.md / CODEX.md / OPENCODE.md / GROK.md  ← [Tier-2 CLI 오버레이] 역할별 특화 6종 오버레이
 ├─ .agents/                                      ← [네이티브 훅·포크 하네스 허브 — VAULT-SKILL-921-ONLY-01: .agents/skills/ 및 .agents/AGENTS.md 금지]
-│  ├─ hooks.json                                 ← 네이티브 PreToolUse/PostToolUse 훅 블루프린트 (13-Rail · Rail 9 Git 우회차단 · 모델라우팅)
+│  ├─ hooks.json                                 ← 네이티브 PreToolUse/PostToolUse 훅 블루프린트 (13-Rail · Rail 9/13 우회차단 · 모델라우팅)
 │  ├─ agents/                                    ← 서브에이전트 정의 (leader, builder, worker, drone, search, grep, audit)
-│  └─ plugins/decider-fork-harness/              ← 4-Stage OpenDecider Fork Layer (sharp P>=0.85 코드직행 vs split 세션분기)
+│  └─ plugins/decider-fork-harness/              ← 4-Stage Fork Layer (sharp P>=0.85 코드직행 vs split 세션분기 · Free-API System-1)
 ├─ .cursor/ & .obsidian/                         ← [IDE 플레이스홀더 디렉터리 (.cursor/hooks.json은 사용자 선택 생성 -> ,.py.intent.constraint-gate.py) & 옵시디언 플러그인 생태계]
-├─ docs/                                         ← [심층 아키텍처·리패치·개인 RSI·보안·초보자 안전 중앙집중화 명세서 9권: 01~09 (06~09 영/한 이중언어)]
+├─ docs/                                         ← [심층 아키텍처·리패치·보안·초보자 안전 중앙집중화·v3.4 무료 API 명세서 11권: 01~11 (06, 08~11 영/한 이중언어)]
 ├─ scripts/                                      ← [리패치 CLI (`repatch_existing_vault.py`), 복사 우선 그림자 중앙집중화 (`shadow_centralize.py`) & 5-Layer 공개 검수기]
-├─ packages/                                     ← [원클릭 도입 스타터 & 플러그인 패키지 4종]
+├─ packages/                                     ← [원클릭 도입 스타터·CSS·플러그인 패키지 5종]
 │  ├─ homepage-hub/                              ← 500.Hub Warm Obsidian Bento CSS + 레이아웃 스키마 + 무료 WeatherNext 3 클라이언트
-│  ├─ ai-stack/                                  ← 로컬 3-Model CoT · Turbo Hybrid RAG · 개인용 스페짱 RSI · LanceDB · OpenDecider · 10-Layer tcheck
-│  ├─ spe-chan-obsidian-plugin/                  ← 스페짱 Read-Only 위키 챗 옵시디언 플러그인 (Harrier 1024d + Jina + 3-Model CoT)
-│  └─ obsidian-plugins/                          ← 범용 제로-텔레메트리 실용 옵시디언 플러그인 11종 카탈로그 (Tier 1 GPU 불필요)
+│  ├─ ai-stack/                                  ← 무-VRAM 무료 API 캐스케이드(`free-api-providers.json` + `env.free-api.example`) · 10-Layer tcheck · 6-역할 CLI 패키징
+│  ├─ spe-chan-obsidian-plugin/                  ← 스페짱 AI Read-Only 위키 챗 플러그인(`v2.0.0`, 0-AI RAG v3 + 무료 API 캐스케이드)
+│  ├─ obsidian-plugins/                          ← 범용 제로-텔레메트리 실용 옵시디언 플러그인 20종 (+ `llm-wiki-chat` = 총 21종, 무-GPU Tier 1)
+│  └─ obsidian-css/                              ← 엄선 무블러 스코프 격리 CSS 스니펫 13종 (`--with-css`)
 │
 ├─ 000.Inbox/                                    ← [임시 수집함] 리서치·메모 임시 유입 (상주 0개 · Flat 원칙 · 000.Inbox/AGENTS.md)
 │
@@ -207,7 +210,7 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 │  └─ home.md / today.md / projects.md / spaces.md / knowledge.md
 │
 └─ 900.maintenance/                              ← [OSK 자율 운영체제 커널 심장부] (900.maintenance/AGENTS.md · POSIX 소문자 예외)
-   ├─ 910.codey/                                 ← 911.test (10-Layer tcheck + shadow-staging) · 912.vein (12대 폴리글롯 혈관 · 24종 기본 .py, gscan + Engine A 포함) · 913.shell · 914.data (914-009.onnx/914-010.lance + onnx/lance 이중 자동감지) · 915.code-harness (18 기본 / 47 블루프린트) · 916.tools/mobile-plugins · 919.logs
+   ├─ 910.codey/                                 ← 911.test (10-Layer tcheck + shadow-staging) · 912.vein (12대 폴리글롯 혈관 · 최상위 .py 26종, gscan --deep·0-AI RAG v3·YAML/PMEST 게이트 포함) · 913.shell · 914.data (rag-registry/) · 915.code-harness (20종 코어 하네스, free-api-cascade·yaml-frontmatter-layout 포함) · 916.tools/mobile-plugins · 919.logs
    ├─ 920.prompt/                                ← 921.skill (VAULT-SKILL-921-ONLY-01 8계층 SSOT: 921-500.utrskill + 921-800.ruskill + 921-300.corskill) · 922.baking · 928.custom
    ├─ 930.agent/                                 ← 931.session/931-001.multi-cli (6-역할 공유) · 932.tasks · 939.logs (불변 감사)
    └─ 940.llm-wiki/                              ← 941.raw (무손실 원본) · 942.wiki (942-100~400 + 942-500.deep-atlas + Turbo Hybrid RAG) · 949.logs
@@ -275,10 +278,10 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 | 하위 폴더 | 폴더 기능 및 아키텍처 역할 | 내부 핵심 파일 · 엔진 · 도구 |
 |:---|:---|:---|
 | **`911.test/`**<br/>10-Layer 코드 검수·스테이징 허브 | • 신규·수정 코드를 본진(`912.vein/`)에 승격하기 전 시험 가동하는 격리 검증소 (`R-VEIN-01`)<br/>• **10-Layer `tcheck`**: `ast`/`encoding`/`ruff`/`pyflakes`/`mypy`/`bandit`/`vulture`/`pytest`/`R-PY-01..24`/`radon`(CC·MI)/`hypothesis`(경로 퍼징) 통과 후 4언어 자동 승격 | • `tcheck <파일> [--autofix] [--promote]`<br/>• `912-001.py/,.py.test.protocol-gate.py`<br/>• `.ruff.toml` · `,.test.status.md` (`CLAIM`/`COORD` 공용 상태판) |
-| **`912.vein/` (`912-001` ~ `912-012`)**<br/>4-언어 폴리글롯 12대 코드·데이터 혈관 | • **`912-001.py/` (Python 스크립트 22종 기본 탑재)**: Python 오케스트레이션, 0-AI 아웃링크 RAG v3(`rag.registry-engine.py`), `gscan --deep` + Engine A + 9중 멀티스캐너(`git_multi_scanner_pkg.py`), `VaultCli`, `agents-map`, `VAULT_NO_RUST=1` 즉시 폴백<br/>• **`912-002.rs/`**: **Rust 4-크레이트 워크스페이스** (`vault-core`/`vault-audit`/`vault-cli`/`vault-accel` PyO3 Coarse-FFI **`21.9x–38.6x` 가속**, 외부 `%TEMP%\vault-rs-target` 강제)<br/>• **`912-003.go/`**: **Go 무의존성 제어 평면** (`vault-hub.exe` `127.0.0.1:17940`, ~4MB 힙, `<2ms` 캐시 조회 & `/daemons` RAM 감시)<br/>• **`912-004.mjs/`**: Node.js ESM 워크스페이스 *(기본 탑재 ESM 클라이언트는 `packages/homepage-hub/weathernext3-client.mjs`, 모바일 빌드 파이프라인 설계 참조는 `docs/05`)*<br/>• **`912-005.yaml/` ~ `912-012.csv/`**: YAML 계약(`agents-map.yaml`, `stem-leaf.yaml`), 프롬프트 조각, HTML, JSON(`vault-profile.template.json`, 영구 폴더 `file_id` 맵), Bases, RAG 번들, 768d NPZ, CSV | • `tpoly build-all --prune-debug` (`912-001.py/,.py.polyglot.build-and-prune.py`)<br/>• `vhub query /health` · `vhub daemons` · `truskill` · `tfastgrep`<br/>• `,.py.git.pre-push-guard.py` (`gscan --deep`) · `,.py.rag.registry-engine.py`<br/>• `,.py.rename.vault.py` · `,.py.rename.folder.py`<br/>• `,.py.workpaper.modularizer.py` *(설계 참조)* · `,.py.canvas.lean-math-decomposer.py` *(설계 참조)* · `,.py.rename.guardian.py` *(설계 참조)* |
+| **`912.vein/` (`912-001` ~ `912-012`)**<br/>4-언어 폴리글롯 12대 코드·데이터 혈관 | • **`912-001.py/` (최상위 Python 스크립트 26종 + 서브패키지)**: Python 오케스트레이션, 0-AI 아웃링크 RAG v3(`rag.registry-engine.py` + `rag_registry_pkg/`), YAML·PMEST 게이트(`,.py.yaml.strict-validator.py`, `,.py.yaml.pmest-master-gate.py`), `gscan --deep` + Engine A + 9중 멀티스캐너(`git_multi_scanner_pkg.py`), `VaultCli`, `agents-map`, `VAULT_NO_RUST=1` 즉시 폴백<br/>• **`912-002.rs/`**: **Rust 4-크레이트 워크스페이스** (`vault-core`/`vault-audit`/`vault-cli`/`vault-accel` PyO3 Coarse-FFI **`21.9x–38.6x` 가속**, `pyo3 0.29.3`, `serde_json 1.0.157`, CVE `0건`, 외부 `%TEMP%\vault-rs-target` 강제)<br/>• **`912-003.go/`**: **Go 무의존성 제어 평면** (`vault-hub.exe` `127.0.0.1:17940`, ~4MB 힙, `<2ms` 캐시 조회 + `cmd/vault-rag/` 초고속 0-AI RAG CLI)<br/>• **`912-004.mjs/`**: Node.js ESM 워크스페이스 *(기본 탑재 ESM 클라이언트는 `packages/homepage-hub/weathernext3-client.mjs`, 모바일 빌드 파이프라인 설계 참조는 `docs/05`)*<br/>• **`912-005.yaml/` ~ `912-012.csv/`**: YAML 계약(`agents-map.yaml`, `stem-leaf.yaml`), 프롬프트 조각, HTML, JSON(`vault-profile.template.json`, 4-Ring·1줄 넛지 템플릿, 영구 폴더 `file_id` 맵), Bases, RAG 번들, NPZ, CSV | • `tpoly build-all --prune-debug` (`912-001.py/,.py.polyglot.build-and-prune.py`)<br/>• `vhub query /health` · `vhub daemons` · `truskill` · `tfastgrep`<br/>• `,.py.git.pre-push-guard.py` (`gscan --deep`) · `,.py.rag.registry-engine.py`<br/>• `,.py.yaml.strict-validator.py` · `,.py.yaml.pmest-master-gate.py`<br/>• `,.py.rename.vault.py` · `,.py.rename.folder.py` |
 | **`913.shell/`**<br/>무창 런처 & 스케줄러 | • Windows `pythonw.exe` + `CREATE_NO_WINDOW (0x08000000)` + `.vbs` 무창 래퍼 및 POSIX `sh`(`913-005.sh/`)로 콘솔 깜빡임 `0건` 보장 | • `913-001.bat/` ~ `913-006.icon/` (`913-004.ps1/,.ps1.bootstrap-windows.ps1`, `913-005.sh/bootstrap-unix.sh`) |
 | **`914.data/` & `916.tools/`**<br/>0-AI RAG 샤드 · 선택 모델 · 모바일 34KB 플러그인 | • **`914.data/` 이중 경로 자동 감지**: 0-AI RAG 샤드(`rag-registry/`) 및 선택 로컬 모델(`914-009.onnx/`/`onnx/`, `.gitignore` 및 `repatch_existing_vault.py` 보호 대상)<br/>• **`916.tools/mobile-plugins/`**: Android WebView 전용 **34KB 모바일 네이티브 분할 플러그인** 워크스페이스 (`R-MOBILE-PLUGIN-OVERLAY-01`, 구 `914.data/mobile-plugins/`에서 이전) | • `,.py.rag.registry-engine.py build` (0-AI RAG v3 샤드 빌드)<br/>• `,.mjs.mobile-plugins.build-and-test.mjs` *(설계 참조)* |
-| **`915.code-harness/`**<br/>**18종 기본 탑재 코어 하네스** *(풀 프로덕션 47모듈 레퍼런스 블루프린트: `docs/01`)* | • **본 저장소 기본 탑재 18종 코어 모듈**: `folder-resolver.py`(영구 폴더 `file_id` **`100%` O(1)** 해석, `~1.6µs/call`), `sentinel.py`, `safety-governor.py`, `raw-guard.py`, `yaml.py`(`gen_vault_note_from_title()`), `file-tracker.py`, `file-resolver.py`, `decider-engine.py`, `harrier-decider.py`, `helper.py`, `id.py`, `lookup-paths.py`, `model-lifecycle.py`, `preop-backup.py`, `registry-lock.py`, `registry.py`, `test-gate.py`, `variable.py`<br/>• **확장 프로덕션 설계 참조 (추가 29모듈 카탈로그: [`docs/01`](docs/01-baseline-system-configuration.md))**: `control-tower.py` *(설계 참조)*, `outlink-healer.py` *(설계 참조)*, `safety-governor.shadow.py` *(설계 참조)* 등 | • `,.code-harness.folder-resolver.py`<br/>• `,.code-harness.sentinel.py`<br/>• `,.code-harness.safety-governor.py`<br/>• `,.code-harness.raw-guard.py` · `,.code-harness.yaml.py`<br/>• `,.code-harness.control-tower.py` *(설계 참조)* |
+| **`915.code-harness/`**<br/>**20종 기본 탑재 코어 하네스** | • **본 저장소 기본 탑재 20종 코어 모듈**: `free-api-cascade.py`(무-VRAM `$0` Groq ZDR·Cerebras·OpenRouter·Gemini 라우터 + `decide_systemone_free`), `yaml-frontmatter-layout.py`(표준 YAML 키 순서·쌍따옴표 정규화), `folder-resolver.py`(영구 폴더 `file_id` **`100%` O(1)** 해석, `~1.6µs/call`), `sentinel.py`, `safety-governor.py`, `raw-guard.py`, `yaml.py`(`gen_vault_note_from_title()`), `file-tracker.py`, `file-resolver.py`, `decider-engine.py`, `harrier-decider.py`, `helper.py`, `id.py`, `lookup-paths.py`, `model-lifecycle.py`, `preop-backup.py`, `registry-lock.py`, `registry.py`, `test-gate.py`, `variable.py` | • `,.code-harness.free-api-cascade.py`<br/>• `,.code-harness.yaml-frontmatter-layout.py`<br/>• `,.code-harness.folder-resolver.py`<br/>• `,.code-harness.sentinel.py` · `,.code-harness.safety-governor.py`<br/>• `,.code-harness.raw-guard.py` · `,.code-harness.yaml.py` |
 | **`919.logs/`**<br/>감사·스냅샷·실행 로그 | • 코드 데몬, `tcheck` 리포트, `repatch-snapshots/`, SHA-256 해시 체인 `blunder-guard` 감사 로그 및 처벌 원장 보관 (`.gitignore` 제외) | • `,.json.cli-punishment-ledger.json` · `repatch-snapshots/` |
 
 ---
@@ -310,32 +313,21 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 
 ---
 
-### 4.4. `940.llm-wiki/` — 2계층 지식 엔진 (`941.raw` · `942.wiki`) & 로컬 3-Model CoT 위키 매니저
+### 4.4. `940.llm-wiki/` — 2계층 지식 엔진 (`941.raw` · `942.wiki`) · 0-AI 아웃링크 RAG v3 & `$0` 무료 API 캐스케이드
 
-| 하위 폴더 | 핵심 기능 및 자동화 메커니즘 | 전용 도구 및 로컬 AI 스택 |
+| 하위 폴더 | 핵심 기능 및 자동화 메커니즘 | 전용 도구 및 무-VRAM AI 스택 |
 |:---|:---|:---|
-| **`941.raw/`**<br/>무손실 원본 마크다운 정본 창고 | • `000.Inbox`~`400.Archive`의 모든 일반 마크다운(`.md`) 노트가 실제 저장되는 무손실 격리 보존소 (`RAW_EXEMPT_PREFIXES`: `220.Work/{221.Mats,222.Drafts,223.Deliverables}`, `411.Crawls`, `500.Hub`, `482.Github`)<br/>• 도메인별 인벤토리 매니페스트(`,.raw.folders-overview.md`, `,.raw.list.<domain>.md`)를 위키링크 오염 없이 자동 유지 | • `,.code-harness.raw-guard.py` (실시간 자동 이관 및 `,.map.*`/`,.base.*` 동기화)<br/>• `gen_vault_note_from_title()` (원클릭 표준 생성) |
-| **`942.wiki/`**<br/>아웃링크 위키 허브 & Turbo Hybrid RAG | • **`942-100.overview/`**: 전체 위키 총괄·그래프·린트·합성 허브<br/>• **`942-200.entities/`**: PMEST 6대 온톨로지 축(`personality`, `space`, `target`, `matter`, `energy`, `concepts`) + `code-ontology` 자동 분류 위키<br/>• **`942-300.sources/`**: `400.Archive` 외부 출처 매핑 허브<br/>• **`942-400.refinery/`**: 최상위 도메인별 정제 아웃링크 허브<br/>• **`942-500.deep-atlas/`**: 도메인 교차 심층 아틀라스 합성 허브 | • **Turbo Hybrid 검색 (`v3.1.0`)**: `bm25s` mmap + SciPy CSR Hub-Damped PPR + 3-Way RRF(`VAULT_NO_TURBO_HYBRID=1` 즉시 롤백)<br/>• **로컬 3-Model CoT 위키 매니저 (토큰 0원)**: `Qwen3.8-4B` → `ImaJev-2B` → `Spark-X2.6-1.7B` + **`Harrier-OSS-v1-0.6B` (1024d) + `LanceDB` + `Jina-Reranker-v3.5` + `OpenDecider-small`**<br/>• `twiki "<질의>" --top 6` · `tgrep "<질의>" --top 6` |
-| **`949.logs/`** | • LLM-Wiki 컴파일러 및 로컬 추론 엔진의 빌드 상태·소요 시간·토큰 절감률 기록 | • `,.py.llm-wiki.engine.py status` |
+| **`941.raw/`**<br/>무손실 원본 마크다운 정본 창고 | • `000.Inbox`~`400.Archive`의 모든 일반 마크다운(`.md`) 노트가 실제 저장되는 무손실 격리 보존소 (`RAW_EXEMPT_PREFIXES`: `220.Work/{221.Mats,222.Drafts,223.Deliverables}`, `411.Crawls`, `500.Hub`, `482.Github`)<br/>• 도메인별 인벤토리 매니페스트(`,.raw.folders-overview.md`, `,.raw.list.<domain>.md`)를 위키링크 오염 없이 자동 유지 | • `,.code-harness.raw-guard.py` (실시간 자동 이관 및 `,.map.*`/`,.base.*` 동기화)<br/>• `gen_vault_note_from_title()` · `,.py.yaml.strict-validator.py` · `,.py.yaml.pmest-master-gate.py` |
+| **`942.wiki/`**<br/>아웃링크 위키 허브 & 0-AI 아웃링크 RAG v3 | • **`942-100.overview/`**: 전체 위키 총괄·그래프·린트·합성 허브<br/>• **`942-200.entities/`**: PMEST 6대 온톨로지 축(`personality`, `space`, `target`, `matter`, `energy`, `concepts`) + `code-ontology` 자동 분류 위키<br/>• **`942-300.sources/`**: `400.Archive` 외부 출처 매핑 허브<br/>• **`942-400.refinery/`**: 최상위 도메인별 정제 아웃링크 허브<br/>• **`942-500.deep-atlas/`**: 도메인 교차 심층 아틀라스 합성 허브 | • **0-AI 아웃링크 RAG v3 (`<50ms`, `$0`, `0` VRAM)**: `,.py.rag.registry-engine.py` + `rag_registry_pkg/` + Go `cmd/vault-rag/` (한/영 S/A/B/C 품질 랭킹, 1-hop 그래프 부스트, `similar`/`dupes`/`atlas`)<br/>• **무-VRAM `$0` 무료 API 캐스케이드**: `,.code-harness.free-api-cascade.py` (**Groq ZDR `fast`/`balanced`/`deep` → Cerebras → OpenRouter `:free` → Google Gemini** + `decide_systemone_free` System-1 라우터 · 선택형 `CUSTOM_OPENAI_BASE_URL`) |
+| **`949.logs/`** | • LLM-Wiki 컴파일러 빌드 상태·소요 시간·토큰 절감률 기록 | • `,.py.llm-wiki.engine.py status` |
 
-#### 스페짱(Spe-chan) AI OSK 4-Step 최신 최적화 실측 벤치마크 & 3대 1초 롤백 스위치
+#### 코딩 CLI 하네스 vs 무-VRAM 0-AI RAG v3 · `$0` 무료 API 캐스케이드 이원화 비교표
 
-로컬 하이브리드 검색과 규범 무결성 검증을 실전 대규모 볼트(Windows NTFS)에서 스트레스 테스트하여 검증한 **OSK 4-Step 최적화 실측치**입니다. 각 계층은 환경변수 1개로 **1초 내 즉시 롤백**할 수 있습니다.
-
-| OSK 단계 | 핵심 최적화 메커니즘 | 실측 벤치마크 결과 (Windows NTFS) | 1초 즉시 롤백 환경변수 |
-|:---:|:---|:---|:---|
-| **Step 1** | Windows NTFS SQLite WAL 동시성 잠금 최적화 | 동시 읽기 **`14,034`회 오류 `0`건** (`0.00%` lock contention) | 기본 SQLite WAL 활성 |
-| **Step 2** | 외부 `%LOCALAPPDATA%` SQLite BM25 사이드카 인덱스 | 콜드 쿼리 **`1.11~3.52 ms`** (**`25×` 가속**) · 1파일 증분 갱신 **`8.39 ms`** | `VAULT_NO_LEXICAL_SQLITE=1` |
-| **Step 3** | OSK Fusion + `Harrier-OSS-v1-0.6B` 실측 코사인 하한(`0.624`) | **`Hit@1` `20→22/30`** · **`MRR` `0.7242→0.7589`** (`+0.0347`) · 음성대조(Negative Control) 기권 **`10/10`** (`100%` 환각 차단) | `VAULT_NO_OSK_FUSION=1` |
-| **Step 4** | SHA-256 규범 노후화 추적기 (`recheck-tracker`) | 헌법·스킬·코드 변경 시 연관 문서 노후화 즉시 탐지 및 재검증 유도 (규범 연결 **`1,434`** 엣지 추적, **오탐 `0`건**) | `VAULT_NO_STALENESS_LINT=1` |
-
-#### 클라우드 CLI 하네스 vs 무료 로컬 3-Model CoT · 벡터 DB 하네스 이원화 비교표
-
-| 비교 항목 | ① 클라우드 CLI 하네스 (`Leader`~`Peon`) | ② 로컬 3-Model CoT · 벡터 DB · OSK 폴리글롯 하네스 |
+| 비교 항목 | ① 코딩 CLI 하네스 (`Leader`~`Peon`) | ② 0-AI 아웃링크 RAG v3 · `$0` 무료 API 캐스케이드 · OSK 폴리글롯 하네스 |
 |:---|:---|:---|
-| **담당 역할** | 고난도 아키텍처 설계, 복합 폴리글롯 구현, 심층 팩트체크, 최종 보고서 집필 | **대규모 문서·스킬 밀리초 검색**, 노트 분류, 아웃링크 추천, 단순 명령 자동 실행, 읽기 전용 각주 질의응답 |
-| **토큰 비용** | API/구독 쿼터 소모 (`tskeleton`/`tslice`로 85~95% 절감) | **클라우드 토큰 소모 `0원` (100% 로컬 추론 & 네이티브 실행)** |
-| **핵심 구성 요소** | • `VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md` & 15편 분자 헌법<br/>• 네이티브 `PreToolUse` **13-Rail `blunder-guard.py`** + 모델 라우팅 강제 + `intent.constraint-gate.py`<br/>• **`safety-governor.py`**: `file_id` 무단 삭제 커널 차단<br/>• **`sentinel.py`**: `921-300.corskill` + `921.skill` 이중 기록 누락 시 `COMPLIANCE_BLOCKED`<br/>• **`tcheck`**: `911.test` **10-Layer** 승격 게이트 | • **로컬 3-Model CoT**: `Qwen3.8-4B` → `ImaJev-2B` (ThinkBooster/CePO) → `Spark-X2.6-1.7B` (Pi-Wiki)<br/>• **하이브리드 RAG**: `Harrier-OSS-v1-0.6B` (1024d) + `LanceDB` (`914-010.lance` / `lance`) + `Jina-Reranker-v3.5` + `OpenDecider-small` (`:8000`, $P \ge 0.85$ `sharp`)<br/>• **Read-Only Jail (`:18793`)**: `sys.addaudithook` 커널 감옥<br/>• **폴리글롯 가속**: Rust `vault-rs` (`21.9x–38.6x`) + Go `vault-hub` (`:17940`, `<2ms`) |
+| **담당 역할** | 고난도 아키텍처 설계, 복합 폴리글롯 구현, 심층 팩트체크, 최종 보고서 집필 | **대규모 문서·스킬 50ms 미만 결정론적 검색**, YAML/PMEST 정합성 검증, System-1 JSON 분류·라우팅, 읽기 전용 각주 질의응답 |
+| **비용 · 하드웨어** | 사용 중인 코딩 CLI 쿼터 활용 (`trag`/`tskeleton`/`tslice`로 85~95% 절감) | **API 비용 `$0` · GPU VRAM `0GB` (일반 CPU 노트북에서 즉시 실행)** |
+| **핵심 구성 요소** | • `VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md` & 15편 분자 헌법<br/>• 네이티브 `PreToolUse` **13-Rail `blunder-guard.py`** + 모델 라우팅 강제 + `intent.constraint-gate.py`<br/>• **`safety-governor.py`** + **`sentinel.py`** + **`tcheck`**(10-Layer 승격 게이트) | • **0-AI 아웃링크 RAG v3**: `,.py.rag.registry-engine.py` + Go `vault-rag`(`<50ms`, 1-hop 부스트, `similar`/`dupes`/`atlas`)<br/>• **무-VRAM 무료 API 캐스케이드**: Groq ZDR(`gpt-oss-20b`/`qwen3.8-27b`/`gpt-oss-120b`) → Cerebras → OpenRouter `:free` → Gemini + 선택형 `CUSTOM_OPENAI_BASE_URL`<br/>• **결정론적 YAML/PMEST 게이트**: `yaml-frontmatter-layout.py` · `yaml.strict-validator.py` · `yaml.pmest-master-gate.py`<br/>• **폴리글롯 가속**: Rust `vault-rs` (`21.9x–38.6x`) + Go `vault-hub` (`:17940`, `<2ms`) |
 
 ---
 
@@ -349,40 +341,53 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 | **`vault-site-hub`**<br/>(`500.Hub/` Bento 포털) | Tier A (자체 제작 · 번들) | • `500.Hub/{home,today,projects,spaces,knowledge}.md`를 **Warm Obsidian Bento** 7-Section 대시보드로 렌더링<br/>• **빈 화면 방지 근본 가드 (`R-VSH-BLANK-GUARD-01`)**: `:has(.vsh-portal-block .vsh-root)` CSS 격리 + `try/catch` 렌더 폴백 + 대소문자 무시 `500.Hub` 매칭<br/>• **무료 Google DeepMind WeatherNext 3 슬림 날씨 스트립 (~115px)**: API 키 `0개`, **`WN3 → WN2 → OM`** 자동 폴백 + 4등급 AQI + 글로벌 도시 검색 + 20분 SWR 캐시 ([`packages/homepage-hub/`](packages/homepage-hub/README.md)) |
 | **`vault-file-tree` v2** *(설계 참조)*<br/>(+ 모바일 34KB 분리) | Tier B (독립 포크) | • $O(\text{Folders})$ 바텀업 집계(`<0.4ms`), PMEST v2 4계층 중복 패싯 생략, **`220.Work` 파이프라인 배지**, 시맨틱폭 가드(`<=29.5` 폭, 오버플로우 `0.00%`), `941.raw` 스마트 미러 드래그<br/>• **모바일 34KB 네이티브 분할 (`R-MOBILE-PLUGIN-OVERLAY-01`)**: 폴더 토글 시 스크롤 위치 영구 보존, 폴더 CRUD 메뉴, Node/Electron 의존성 `0건` |
 | **`safe-startup-mediator`**<br/>(4계층 컴포지터 + `:27129`) | Tier A (자체 제작 · 번들) | • **4계층 무렉 방화벽**: 이벤트 스로틀링(`R-SSM-NO-DROP-01` 구조 이벤트 0드롭) · `4ms` 프레임 예산 거버너 · 컴포지터 CSS 방화벽 · **Ghost Bridge (`127.0.0.1:27129`)** 무간섭 리로드·`data.json` 안전 언로드(`R-DATA-RACE-01`)·DOM 감사 |
-| **`llm-wiki-chat`**<br/>(`:18793` Read-Only Jail) | Tier A (자체 제작 · 번들) | • `sys.addaudithook` 커널 레벨 Read-Only 감옥 위에서 로컬 **3-Model CoT** + `Harrier 1024d` + `Jina Reranker`로 근거 각주(`[1]`, `[2]`)만 정밀 응답 |
+| **`llm-wiki-chat`**<br/>(`:18793` Read-Only Jail · `v2.0.0`) | Tier A (자체 제작 · 번들) | • `sys.addaudithook` 커널 레벨 Read-Only 감옥 위에서 **0-AI 아웃링크 RAG v3** + **무-VRAM `$0` 무료 API 캐스케이드**로 근거 각주(`[1]`, `[2]`)만 정밀 응답 |
 | **`vault-chronology`** & **`vault-freedraw-pdf`** *(설계 참조)* | Tier B (독립 포크) | • 2축 볼트 캘린더·루틴 자동 검증·우측 사이드바 단일 통합 + 60fps PDF 잉크 필기(`±8` 페이지 버퍼 · 7-Layer `_merged.pdf` 락 · 3-Way 외부 디스크 병합) |
 | **`media-studio`** *(번들)* · **`memory-palace-3d`** & **`rpg-spaced-repetition`** *(설계 참조)* | Tier A (자체 제작) | • RSS/HLS VOD 구간반복·타임스탬프 미디어 노트 스튜디오(`packages/obsidian-plugins/media-studio/`) + `.glb` 3D 지식의 궁전 및 PMEST v2 FSRS/RPG 간격 반복 설계 참조 |
 
 ---
 
-## 6. 즉시 도입 가능한 v3.1.0 스타터 패키지 (`packages/`) & 범용 실용 옵시디언 플러그인 11종 카탈로그
+## 6. 즉시 도입 가능한 v3.4.0 스타터 패키지 (`packages/`) & 범용 실용 옵시디언 플러그인 21종 카탈로그
 
-복잡한 설명을 처음부터 직접 구현할 필요 없이, 핵심 모듈 4종 패키지, **개인용 스페짱 RSI 프로파일 템플릿**, 그리고 **11종 범용 실용 옵시디언 플러그인**을 바로 꺼내 쓸 수 있습니다:
+복잡한 설명을 처음부터 직접 구현할 필요 없이, 핵심 모듈 5종 패키지(**21종 제로-텔레메트리 옵시디언 플러그인** + **13종 무블러 CSS 스니펫**)를 GPU 없는 일반 PC에서 바로 꺼내 쓸 수 있습니다:
 
 ### 6.1. 패키지 인덱스 (`packages/`)
 
 | 패키지 경로 | 포함 내용 | 빠른 검증 명령 |
 |:---|:---|:---|
 | **[`packages/homepage-hub/`](packages/homepage-hub/README.md)** | `home-layout-schema.json` (7-Section Bento 스키마) · `styles.warm-obsidian.css` (`R-UI-01`/`R-UI-04` 준수) · `weathernext3-client.mjs` (독립형 무료 `WN3→WN2→OM` + AQI + Geocoding + SWR 클라이언트) · `manifest.starter.json` | `node --check packages/homepage-hub/weathernext3-client.mjs` |
-| **[`packages/ai-stack/`](packages/ai-stack/README.md)** | `pyproject.toml` · `requirements-ai.txt` · `ollama-models.json` · `docker-compose.ai.yml` · `bootstrap-ai-stack.py` · `templates/{hooks.json,cli-roles.yaml}` | `python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only` |
-| **[`packages/spe-chan-obsidian-plugin/`](packages/spe-chan-obsidian-plugin/README.md)** | **스페짱(Spe-chan) Read-Only 위키 챗 옵시디언 플러그인** (`manifest.json`, `main.js`, `styles.css` — `Harrier 1024d` + `Jina Reranker v3.5` + 3-Model CoT + Read-Only Jail) | `node --check packages/spe-chan-obsidian-plugin/main.js` |
-| **[`packages/obsidian-plugins/`](packages/obsidian-plugins/README.md)** | **범용 실용 옵시디언 플러그인 11종 카탈로그** (본 폴더 `10`종 + 상단 `llm-wiki-chat` = 총 `11`종 · Tier 1 GPU 불필요 설치 가이드 & Zero-Lag 규격) | `node --check <plugin-dir>/main.js` |
+| **[`packages/ai-stack/`](packages/ai-stack/README.md)** | `free-api-providers.json` · `env.free-api.example` · `pyproject.toml` · `requirements-ai.txt` · `bootstrap-ai-stack.py` · `templates/{hooks.json,cli-roles.yaml,gitleaks.vault-secrets-only.toml}` · `policies/universal_code_guards.json` | `python -B -X utf8 packages/ai-stack/bootstrap-ai-stack.py --check-only` |
+| **[`packages/spe-chan-obsidian-plugin/`](packages/spe-chan-obsidian-plugin/README.md)** | **스페짱(Spechan) AI Read-Only 위키 챗 옵시디언 플러그인 (`v2.0.0`)** (`manifest.json`, `main.js`, `styles.css` — 0-AI 아웃링크 RAG v3 + 무-VRAM `$0` 무료 API 캐스케이드 + Read-Only Jail) | `node --check packages/spe-chan-obsidian-plugin/main.js` |
+| **[`packages/obsidian-plugins/`](packages/obsidian-plugins/README.md)** | **범용 실용 옵시디언 플러그인 21종 카탈로그** (본 폴더 `20`종 + 상단 `llm-wiki-chat` = 총 `21`종 · 무-GPU Tier 1 설치 가이드 & Zero-Lag 규격) | `node --check <plugin-dir>/main.js` |
+| **[`packages/obsidian-css/`](packages/obsidian-css/README.md)** | **엄선 무블러 CSS 스니펫 13종** (`plugin.perf-compositor-guard.css`, `style.home-bento.css`, `theme.color-tone.preset.css`, `style.hide-yaml.css` 등) | `python -B -X utf8 scripts/repatch_existing_vault.py --with-css --dry-run` |
 
-### 6.2. 범용 실용 옵시디언 플러그인 11종 요약 표
+### 6.2. 범용 실용 옵시디언 플러그인 21종 요약 표
+
+*(플랫폼별 상세 카탈로그: [`packages/obsidian-plugins/README.md`](packages/obsidian-plugins/README.md))*
 
 | 순번 | 플러그인 ID | 분류 | 핵심 기능 및 실전 활용 |
 |:---:|:---|:---|:---|
-| `01` | **`media-studio`** | 미디어 · 학습 | RSS 기반 비디오·HLS VOD 통합 플레이어, Live Preview 인라인 시크, `#t=시작,끝` 구간반복, 타임스탬프·스크린샷 삽입 |
-| `02` | **`llm-wiki-chat`** | 로컬 AI 위키 | **스페짱(Spe-chan)** Read-Only Jail(`:18793`) 사이드바 챗봇 — `Harrier 1024d` + `Jina Reranker v3.5` + 3-Model CoT 근거 각주 질의응답 |
-| `03` | **`vault-site-hub`** | 대시보드 · UI | `500.Hub/` 5종 플랫 Warm Obsidian Bento 포털 + 빈 화면 방지 가드 + 무료 **Google DeepMind WeatherNext 3** (`WN3→WN2→OM`) 슬림 날씨 스트립 |
-| `04` | **`safe-startup-mediator`** | 성능 · 관제 | 4계층 Zero-Lag 컴포지터 방화벽, `4ms` 프레임 거버너, 구조 이벤트 0드롭(`R-SSM-NO-DROP-01`), Ghost Bridge (`:27129`) |
-| `05` | **`empty-save-guard`** | 데이터 보호 | 에디터 경쟁 상태(race condition)로 내용이 있는 마크다운 파일이 `0B` 빈 파일로 덮어쓰이는 사고 원천 차단 |
-| `06` | **`maintenance-filter`** | 탐색 · 필터 | `900.maintenance`·`941.raw` 시스템 영역을 검색·Quick Switcher·링크 제안·그래프·백링크별로 독립 토글해 숨김 |
-| `07` | **`native-os-file-drag`** | 파일 연동 | 옵시디언 탐색기·에디터의 파일을 OS 네이티브 파일 탐색기·외부 앱으로 드래그 앤 드롭 교환 |
-| `08` | **`pdf-power-enhancer`** | PDF · 리서치 | 대용량 PDF 고속 탐색·확대·텍스트 인용 추출 및 주석 워크플로우 강화 |
-| `09` | **`media-speed-controller`** | 미디어 제어 | 볼트 내 임베드된 오디오·비디오 재생 속도 단축키 정밀 제어 (`0.5x`~`5.0x`) |
-| `10` | **`plugin-usage-tracker`** | 진단 · 계측 | 설치된 플러그인의 실제 사용 빈도와 기동·메모리 비용을 로컬 계측해 미사용 플러그인 정리 지원 |
-| `11` | **`status-bar-collapse`** | 레이아웃 가드 | 상태표시줄 항목이 본문을 침범할 때 원클릭 토글로 깔끔하게 접었다 펼치는 UI 가드 |
+| `01` | **`core-perf-engine`** *(신규 `v1.2.0`)* | 성능 · 엔진 | 대형 볼트를 위한 적응형 유휴 프레임 거버너, 레이아웃 스래싱 방지 및 워크스페이스 반응성 최적화 |
+| `02` | **`custom-plugin-manager`** *(신규 `v1.0.0`)* | 플러그인 · 프리셋 | 프로필 기반 플러그인 그룹 원클릭 전환, 일괄 활성/비활성 및 기동 진단 |
+| `03` | **`vault-control-center`** *(신규 `v2.0.0`)* | 관제 · 거버넌스 | 볼트 헬스체크·거버넌스 루틴·멀티 CLI 상태를 통합 관제하는 사이드바 커맨드 센터 |
+| `04` | **`safe-startup-mediator`** *(`v1.5.0`)* | 성능 · 관제 | 4계층 Zero-Lag 컴포지터 방화벽, `4ms` 프레임 거버너, Split-Brain 자동 복구, Ghost Bridge (`:27129`, 기본 OFF) |
+| `05` | **`vault-freedraw-pdf`** *(`v1.1.1`)* | PDF · 필기 스튜디오 | 올인원 PDF 잉크 필기, 5색 인용 콜아웃, 벡터 크롭 임베드, 주석 병합 및 텍스트 추출 |
+| `06` | **`vault-file-tree`** *(`v3.0.0`)* | 탐색 · 파일 트리 | 초고속 듀얼-패널 폴더·파일 트리, `941.raw` 스마트 미러 드래그 및 신호-노이즈 필터링 |
+| `07` | **`vault-chronology`** *(`v2.0.0`)* | 일정 · 타임라인 | Primary/Feed/Noise 티어 분류 기반 활동 크로놀로지 사이드바 및 가독성 제목 정규화 |
+| `08` | **`vault-ui-core`** *(`v1.1.0`)* | UI · OS 쉴드 | Windows `CF_HDROP` 네이티브 드래그아웃, 접이식 상태표시줄 및 컴포지터 안전 UI 가드 통합 |
+| `09` | **`theme-color-presets`** *(`v1.0.0`)* | 테마 · 프리셋 | 다크/라이트 컬러 톤 프리셋(`Warm Amber`, `Slate Cool Blue`) 즉시 전환 및 실시간 미리보기 |
+| `10` | **`vault-upstream-patches`** *(`v1.0.0`)* | 안전 · 파수꾼 | 업스트림 커뮤니티 플러그인 안전 패치, 포크 공존 및 `plugin.perf-compositor-guard.css` 상태 감시 |
+| `11` | **`graph-tag-selector`** *(`v1.0.0`)* | 그래프 · 필터 | 옵시디언 그래프 뷰용 경량 다중 태그 슬라이스 토글 패널 |
+| `12` | **`media-studio`** | 미디어 · 학습 | RSS·HLS VOD 플레이어, YouTube No-Cookie 임베드, `#t=시작,끝` 구간반복, 플로팅 PiP 및 타임스탬프 삽입 |
+| `13` | **`vault-site-hub`** | 대시보드 · UI | `500.Hub/` 5종 플랫 Warm Obsidian Bento 포털 + 빈 화면 방지 가드 + 무료 **WeatherNext 3**(`WN3→WN2→OM`) 날씨 스트립 |
+| `14` | **`llm-wiki-chat`** *(`v2.0.0`)* | AI 위키 · 챗봇 | **스페짱 AI** Read-Only Jail(`:18793`) 사이드바 챗봇 — 0-AI 아웃링크 RAG v3 + 무-VRAM `$0` 무료 API 캐스케이드 연동 |
+| `15` | **`empty-save-guard`** *(`v1.1.0`)* | 데이터 보호 | 우발적 `0B` 빈 파일 덮어쓰기 및 `>85%` 본문 유실 물리 차단 + 즉시 디스크 복원 |
+| `16` | **`maintenance-filter`** *(`v1.0.0`)* | 탐색 · 필터 | `900.maintenance`·`941.raw` 시스템 영역을 검색·Quick Switcher·링크 제안·그래프·백링크별로 독립 숨김 |
+| `17` | **`plugin-usage-tracker`** *(`v1.2.0`)* | 진단 · 계측 | 설치된 플러그인의 실제 사용 빈도와 기동 비용을 로컬 계측해 미사용 플러그인 정리 지원 (외부 전송 0건) |
+| `18` | **`native-os-file-drag`** | 파일 연동 | 단독형 Windows `CF_HDROP` 파일 드래그아웃 도우미 (`vault-ui-core`에도 통합) |
+| `19` | **`pdf-power-enhancer`** | PDF · 리서치 | 단독형 5색 PDF 인용 팔레트 및 벡터 크롭 (`vault-freedraw-pdf`로 확장 통합) |
+| `20` | **`media-speed-controller`** | 미디어 제어 | 단독형 재생 속도 정밀 제어(`0.5x`~`5.0x`, `media-studio`에도 통합) |
+| `21` | **`status-bar-collapse`** | 레이아웃 가드 | 단독형 상태표시줄 접기/펼치기 가드 (`vault-ui-core`에도 통합) |
 
 ---
 
@@ -427,13 +432,13 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 
 | 카테고리 | 단축 명령어 | 핵심 동작 및 사용 예시 |
 |:---|:---|:---|
-| **로컬 3-Model CoT & 벡터 검색 (6종)** | `twiki` · `tgrep` · `hsearch` · `hsolve` · `hskill` · `hroute` | • `twiki "941.raw와 500.Hub 분리 원리" --top 6` (로컬 3-Model CoT 0원 브리핑)<br/>• `tgrep "dir_by_id" --top 6` (AST + LanceDB 정밀 줄 번호 반환)<br/>• `hsolve "깨진 아웃링크 자동 복구" --execute` (`OpenDecider` $P \ge 0.85$ 직행) |
+| **0-AI RAG v3 · 무료 API 캐스케이드 · YAML/PMEST 게이트 (`v3.4.0`)** | `trag` (`vault-rag`) · `free-api-cascade` · `yaml.strict-validator` · `yaml.pmest-master-gate` | • `trag search "보안 게이트" --min-grade A` (`<50ms`, `$0` 토큰, `0` VRAM)<br/>• `free-api-cascade --ask "..." --tier fast --json-mode` (Groq ZDR → Cerebras → OpenRouter → Gemini)<br/>• `,.py.yaml.strict-validator.py` · `,.py.yaml.pmest-master-gate.py` (결정론적 YAML·PMEST 정합성 검증) |
 | **마이크로 자동화 (4종)** | `houtlink` · `hspec` · `hclassify` · `hcode` | • `houtlink <파일> --apply --fast` (`ids_outlink`/`code_id` 자동 채움)<br/>• `hclassify "Lean Math Canvas Audit" --body "..."` (PMEST 패싯·목적지 자동 분류) |
 | **토큰 90% 절감 열람 & 10-Layer 검수 (7종)** | `tskeleton` · `tslice` · `tid` · `tlinks` · `tsha` · `tdiff` · **`tcheck`** | • `tskeleton <파일> --max-lines 80` → `tslice <파일> 100:180`<br/>• `tsha <파일>` (SHA12 + UTF-8 no BOM + LF 1줄 증명)<br/>• `tcheck <파일.py> --autofix --promote` (**10-Layer 정적·동적·복잡도·퍼징 승격 게이트**) |
 | **폴리글롯·보안 & OSK 커널 심 (5종)** | **`tpoly`** · **`vhub`** · **`truskill`** · **`tfastgrep`** · **`gscan`** | • `tpoly build-all --prune-debug` (Rust `%TEMP%\vault-rs-target` + Go 통합 빌드·정리)<br/>• `vhub query /health` · `vhub daemons` (Go `:17940` `<2ms` 조회·RAM 감사)<br/>• `truskill --json` · `tfastgrep "<패턴>"` · **`gscan <저장소> --deep`** (5-Layer Git Pre-Push 보안 게이트: Gitleaks + TruffleHog + `noreply` 강제) |
 
 ### 4대 실전 인터페이스 패턴
-1. **옵시디언 내장 Read-Only 위키 챗봇 (`llm-wiki-chat` · `:18793`)**: `sys.addaudithook` 커널 Read-Only 감옥 위에서 로컬 3-Model CoT + BM25F + `LanceDB` + `Jina Reranker`로 근거 각주(`[1]`, `[2]`)만 응답.
+1. **옵시디언 내장 Read-Only 위키 챗봇 (`llm-wiki-chat` `v2.0.0` · `:18793`)**: `sys.addaudithook` 커널 Read-Only 감옥 위에서 **0-AI 아웃링크 RAG v3** + **무-VRAM `$0` 무료 API 캐스케이드**로 근거 각주(`[1]`, `[2]`)만 응답.
 2. **브라우저 북마크 ↔ 볼트 동기화 (`Search-First` 사이드패널)**: 북마크 벡터 검색 + 백그라운드 본문 수집 + 옵시디언 폴더 트리 1:1 양방향 동기화.
 3. **비동기 원격 작업 큐 브릿지 (`931.session/.../.remote/`)**: 외부 기기 작업 투입 → 6-패널 멀티 CLI 수행 → 검증된 최종 정본을 `400.Archive/480.Publish/`로 배출.
 4. **에이전트 전용 격리 브라우저 (`:9210/mcp` · CDP `:9110`)**: 사용자 일상 브라우저와 프로필·프로세스 100% 물리 격리(`R-SAFE-14`, 포커스 스틸 0건).
@@ -447,7 +452,7 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 | 계층 구분 | 권장 구성 요소 (데몬 · 포트 · 도구) | 핵심 운영 원칙 |
 |:---|:---|:---|
 | **OS · 무창 데몬 · 스케줄러** | `VaultCli` 17+5종 · Windows `pythonw.exe` + `CREATE_NO_WINDOW (0x08000000)` + `.vbs` / POSIX `systemd`·`launchd` | 콘솔 깜빡임 `0건` · 커널 네임드 뮤텍스 싱글톤으로 중복 실행 및 Commit Charge 고갈 차단 |
-| **로컬 AI · 벡터 DB · Go 허브** | `Ollama :11434` (3-Model CoT · `opendecider-small` · `nomic`) · `OpenDecider :8000` · **Go `vault-hub :17940`** · Read-Only Jail `:18793` · ONNX (`Harrier 1024d` · `Jina Reranker`) · `LanceDB` | 클라우드 토큰 `0원` · 30분 주기 무창 증분 임베딩 후 `:18793/reload` 무중단 핫리로드 · Go `~4MB` 힙 `<2ms` 서빙 |
+| **0-AI RAG · 무료 API 캐스케이드 · Go 허브** | **0-AI 아웃링크 RAG v3**(`trag` / Go `vault-rag`) · **`$0` 무료 API 캐스케이드**(`Groq ZDR → Cerebras → OpenRouter → Gemini`) · **Go `vault-hub :17940`** · 선택형 Read-Only Jail `:18793` | VRAM `0GB` · API 비용 `$0` · `<50ms` 결정론적 검색 · Go `~4MB` 힙 `<2ms` 서빙 *(로컬 Ollama/LanceDB 기본 스택 퇴역)* |
 | **멀티 CLI · 15편 헌법 · 훅** | 6-역할 패널(`Leader`~`Peon`) · `Alt+M` live steer · `.agents/hooks.json` 13-Rail `blunder-guard` · `sync.cli.py` | `921.skill` SSOT 단방향 동기화 · 실수 시 `921-300.corskill` + `921.skill` 이중 기록 `COMPLIANCE_BLOCKED` 강제 |
 | **옵시디언 · 3-Tier 하드포크** | `500.Hub/` 5포털 (`vault-site-hub` + 무료 WeatherNext 3) · `vault-file-tree` v2 (+ 모바일 34KB `916.tools/mobile-plugins`) · `safe-startup-mediator` (`:27129`) | `R-PLUGIN-FORK-01` 업데이트 충돌 차단 · `R-UI-04` `backdrop-filter` 0건 · Electron `Partitions` 보존 |
 | **동기화 · 보안 금고** | Git 싱글톤 데몬 + P2P/클라우드 미러(`_inbox` Copy-Only) + 볼트 외부 `zstd` 사전 스냅샷 + `<EXTERNAL_PRIVATE_VAULT>` AES-256 | 민감 키·인증서 메인 볼트 외부 물리 분리(`0%` Git·AI 노출) |
@@ -463,11 +468,11 @@ my-vault/ (<VAULT_ROOT> — Obsidian Autonomous LLM-Wiki OS v3.1.0)
 | **데이터 교환 경계** | **수신**: `000.Inbox/` → `941.raw` 지식 흡수 / **발신**: **`400.Archive/480.Publish/`** (`481.Deliverables` · `482.Github`) 단일 정본 배출 | 지식화 대상만 `000.Inbox/` 드롭 · 검증된 최종 정본만 `480.Publish/`에서 소비 | API 강결합 없이 **순수 파일 드롭 느슨한 결합** |
 | **장애 격리** | 옵시디언·로컬 AI·`vault-hub` 중단 시에도 외부 서버 영향 `0%` | 외부 서버 점검·재배포 중에도 로컬 지식 탐색·편집 100% 정상 | **상호 장애 전파 `0%`** |
 
-### 9.3. 실패 없는 4단계 단계별 구축 체크리스트 (Step-by-Step Roadmap — v3.2.0)
+### 9.3. 실패 없는 4단계 단계별 구축 체크리스트 (Step-by-Step Roadmap — v3.4.0)
 
-- [ ] **Step 1 — 신규 볼트 클론 OR 기존 볼트 무손실 리패치 / `v2/v3.0/v3.1 → v3.2.0` 업그레이드 (소요: 즉시)**
-  - **신규 볼트**: `v3.2.0`을 `<VAULT_ROOT>`로 클론해 `000.Inbox` ~ `500.Hub` ~ `900.maintenance` 표준 폴더 트리, 2계층 헌법(`VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md`), 입문 스킬 카드 3종, `.agents/hooks.json`을 확보합니다.
-  - **기존 볼트**: `scripts/repatch_existing_vault.py --target <내_볼트> --mode repatch --tier starter --device-id main-pc --raw-mode hybrid_inplace --with-hooks --dry-run` → `--apply` (또는 `v2.0.x`/`v3.0.0`/`v3.1.0`에서 `--mode upgrade`)로 기존 노트 삭제 `0건`·원자적 스냅샷 롤백을 보장하며 이식하고, 흩어진 기존 스크립트는 `scripts/shadow_centralize.py`로 복사 우선(Copy-First) 중앙집중화합니다 ([`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md) · [`docs/08`](docs/08-v3-architecture-and-security-gate-guide.ko.md) · [`docs/09`](docs/09-safe-centralization-and-beginner-guard-guide.ko.md)).
+- [ ] **Step 1 — 신규 볼트 클론 OR 기존 볼트 무손실 리패치 / `v2/v3.x → v3.4.0` 업그레이드 (소요: 즉시)**
+  - **신규 볼트**: `v3.4.0`을 `<VAULT_ROOT>`로 클론해 `000.Inbox` ~ `500.Hub` ~ `900.maintenance` 표준 폴더 트리, 2계층 헌법(`VAULT.md` + 6종 CLI 오버레이 + 7개 L1 `*/AGENTS.md`), 입문 스킬 카드 7종, `.agents/hooks.json`을 확보합니다.
+  - **기존 볼트**: `scripts/repatch_existing_vault.py --target <내_볼트> --mode repatch --tier starter --device-id main-pc --raw-mode hybrid_inplace --with-hooks --with-css --dry-run` → `--apply` (또는 `v2.0.x`/`v3.x`에서 `--mode upgrade`)로 기존 노트 삭제 `0건`·원자적 스냅샷 롤백을 보장하며 이식합니다 ([`docs/06`](docs/06-existing-vault-migration-and-repatch-guide.ko.md) · [`docs/09`](docs/09-safe-centralization-and-beginner-guard-guide.ko.md) · [`docs/11`](docs/11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md)).
 - [ ] **Step 2 — `500.Hub/` Warm Obsidian Bento 홈페이지 · `vault-profile.json` · `gscan` 보안 게이트 활성화**
   - [`packages/homepage-hub/`](packages/homepage-hub/README.md)로 `500.Hub/` 5종 플랫 포털과 무료 WeatherNext 3 날씨 스트립을 가동하고, `912-008.json/vault-profile.json`, `921-500.utrskill`, `921-800.ruskill`, `folder-resolver.py`, `gscan`(`912-001.py/,.py.git.pre-push-guard.py`)을 연결합니다.
 - [ ] **Step 3 — 0-AI 아웃링크 RAG v3 · 무-VRAM 무료 API 캐스케이드 · 10-Layer `tcheck` 장착**

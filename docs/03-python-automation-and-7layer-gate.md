@@ -10,12 +10,10 @@
 
 | 카테고리 | 단축 명령 | 내부 연결 엔진 | 핵심 동작 및 토큰·시간 절감 효과 |
 |:---|:---|:---|:---|
-| **로컬 AI 검색·결심 (6종)** | `twiki "<질의>" [--top 6]` | 로컬 **3-Model CoT** + `942.wiki` | 클라우드 토큰 `0원`으로 온톨로지 위키 허브 + 1-hop 아웃링크 요약 브리핑 |
-| 로컬 AI 검색·결심 | `tgrep "<질의\|심볼>" [--top 6]` | 로컬 3-Model CoT + Python AST + `LanceDB` | 무차별 `grep` 대신 정확한 함수·섹션 줄 번호(`Lstart-Lend`)와 `tslice` 명령 반환 |
-| 로컬 AI 검색·결심 | `hsearch "<질의>" [--table auto]` | `Turbo Hybrid` (`bm25s`+PPR+RRF) + `Harrier-OSS-v1-0.6B` + `LanceDB` + `Jina-Reranker-v3.5` | 위키·스킬·헌법·문서 노드 하이브리드 시맨틱·그래프 검색 (`VAULT_NO_TURBO_HYBRID=1` 즉시 롤백) |
-| 로컬 AI 검색·결심 | `hsolve "<질의>" [--execute]` | 임베딩 + `OpenDecider-small` (`P>=0.85`) | 신뢰도 85% 이상(`sharp`) 시 LLM 개입 없이 매칭된 `.py` 스크립트 즉시 자동 실행 |
-| 로컬 AI 검색·결심 | `hskill "<질의>" [--top 5]` | `skills_compact.lance` | 현재 작업에 필요한 `921.skill` 매뉴얼과 `code_id` 연결 스크립트 선별 |
-| 로컬 AI 검색·결심 | `hroute "<질의>" [--fast]` | `OpenDecider` + `922.baking` | 작업 성격에 맞는 상위 베이킹 프롬프트 및 실행 모드(`sharp`/`split`) 라우팅 |
+| **0-AI RAG · 무료 API (4종, `v3.4.0`)** | **`trag` / `vault-rag`** | `912-001.py/,.py.rag.registry-engine.py` · Go `cmd/vault-rag/` | **VRAM `0GB` · 토큰 `$0`**으로 `<50ms` 한/영 노트·스킬·코드 검색, 1-hop 아웃링크 부스트, `similar`/`dupes`/`atlas` |
+| 0-AI RAG · 무료 API | **`free-api-cascade`** | `915.code-harness/,.code-harness.free-api-cascade.py` | **무-VRAM `$0` 무료 API 캐스케이드** (`Groq ZDR fast/balanced/deep → Cerebras → OpenRouter Free → Gemini` + System-1 JSON 라우터) |
+| 0-AI RAG · 무료 API | **`yaml.strict-validator`** | `912-001.py/,.py.yaml.strict-validator.py` | 볼트 전역 YAML 프론트매터 키 순서·쌍따옴표·스키마 정합성 결정론적 검증 (`v3.4.0` 신규) |
+| 0-AI RAG · 무료 API | **`yaml.pmest-master-gate`** | `912-001.py/,.py.yaml.pmest-master-gate.py` | PMEST v2 파일명↔YAML 패싯·`file_id` 일치율 전수 검증 게이트 (`v3.4.0` 신규) |
 | **마이크로 자동화 (4종)** | `houtlink <파일> [--apply]` | `outlink.by-embedding.py` | YAML `ids_outlink`, `rule_id`, `skill_id`, `code_id` 임베딩 기반 자동 채움 |
 | 마이크로 자동화 | `hspec <파일>` | `skill-standardizer.py` | 스킬/규칙 문서 상단 `skill_spec` / `rule_spec` 머신 리더블 블록 자동 생성 |
 | 마이크로 자동화 | `hclassify <제목> [--body "..."]` | `harrier-decider.py` | 신규 노트의 PMEST `personality`, `tags`, 목적지 폴더, 아웃링크 자동 판별 |

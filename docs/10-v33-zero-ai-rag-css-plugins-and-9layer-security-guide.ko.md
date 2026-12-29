@@ -27,7 +27,7 @@
 4. **0-AI 품질 랭킹 아웃링크 RAG v3 (`trag` / `vault-rag` — Python + Go)**:
    - `912-001.py/,.py.rag.registry-engine.py` + `rag_registry_pkg/` 9개 모듈과 Go 고속 CLI `912-003.go/cmd/vault-rag/main.go`(단위 테스트 포함)를 보편화해 수록했습니다. AI 토큰 `$0` · VRAM `0GB`로 50ms 미만 한/영 검색, S/A/B/C 품질 랭킹, 1-hop 아웃링크 부스트, 유사 문서/중복 탐지, 1-shot `atlas` 지도를 제공합니다.
 5. **무-VRAM 무료 API 캐스케이드 클라이언트 (`915.code-harness/,.code-harness.free-api-cascade.py`)**:
-   - 순수 Python 표준 라이브러리 기반 멀티 프로바이더 자동 페일오버 라우터(`Groq → Cerebras → OpenRouter → Gemini → Local Ollama`). 표준 환경변수만 사용하며 `--status`, `--dry-run`, `--json-mode`를 지원합니다.
+   - 순수 Python 표준 라이브러리 기반 멀티 프로바이더 자동 페일오버 라우터(`Groq ZDR → Cerebras → OpenRouter Free → Gemini`, `v3.4.0`에서 선택형 `CUSTOM_OPENAI_BASE_URL` 지원). 표준 환경변수만 사용하며 `--tier fast|balanced|deep`, `--status`, `--dry-run`, `--json-mode`를 지원합니다. *(`v3.4.0` 무료 API 전환 및 21종 플러그인 가이드는 [`docs/11`](11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md) 참조.)*
 6. **비차단 1줄 자동 규칙 넛지 · 작업 단위 스레드 분리 훅 · 4-Ring 코어 블루프린트**:
    - `912-001.py/intent_trigger_pkg/{one_line_nudges.py,thread_split_nudge.py}`, `912-008.json/,.json.one-line-rule-nudges.template.json`, `912-008.json/,.json.system-core-rings.template.json`, `packages/ai-stack/policies/universal_code_guards.json`을 수록했습니다.
 

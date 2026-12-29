@@ -1,0 +1,246 @@
+/* ==========================================================================
+ * Custom Plugin Manager (custom-plugin-manager) v1.0.0 — Theme-Native CSS
+ * ========================================================================== */
+
+.cpm-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 24px;
+  height: 100%;
+  overflow-y: auto;
+  contain: layout style;
+}
+
+.cpm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.cpm-title-wrap h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.cpm-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.cpm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cpm-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cpm-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cpm-btn-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: transparent;
+}
+
+.cpm-btn-cta:hover {
+  opacity: 0.92;
+}
+
+.cpm-btn-warn {
+  border-color: var(--color-orange, #d97706);
+  color: var(--color-orange, #d97706);
+}
+
+.cpm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cpm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.cpm-kpi-card {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.cpm-kpi-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.cpm-kpi-lbl {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.cpm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpm-search {
+  flex: 1 1 200px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 0.82rem;
+}
+
+.cpm-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cpm-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.cpm-pill.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: transparent;
+}
+
+.cpm-fleet-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.cpm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.cpm-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cpm-card-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-normal);
+}
+
+.cpm-card-id {
+  font-family: var(--font-monospace);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.cpm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cpm-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+}
+
+.cpm-badge-ok {
+  color: var(--text-success, #3fb950);
+}
+
+.cpm-badge-update {
+  color: var(--color-orange, #e5a00d);
+}
+
+.cpm-badge-alert {
+  color: var(--text-error, #f85149);
+}
+
+.cpm-badge-info {
+  color: var(--text-accent, #58a6ff);
+}
+
+.cpm-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.cpm-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.cpm-log-box {
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  padding: 8px 10px;
+  font-family: var(--font-monospace);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  max-height: 180px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.cpm-settings-banner {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: var(--background-secondary);
+  border-left: 3px solid var(--interactive-accent);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}

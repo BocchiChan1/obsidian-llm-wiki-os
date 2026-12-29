@@ -47,7 +47,7 @@
 |:---|:---|:---|
 | **`starter`** *(초보자·단일 기기 권장)* | 필수 커널·안전 가드(`blunder-guard` + `gscan` + `shadow_centralize`), 네이티브 훅 자동 활성화, `vault-profile.json`, 최소 안전 플러그인(`minimal`), 입문 스킬 카드 3종 (기존 PARA 폴더 보존 · Rust/Go 미설치) | 컴퓨터·CLI가 처음이거나, 기존 볼트를 **가장 안전하게** 정리부터 시작하고 싶은 사용자 |
 | **`standard`** *(기본값)* | `starter` + `500.Hub/` 대시보드 + 리패치/업그레이드 풀 하네스 + 개인 RSI 오프라인 지원 | 일상 지식 관리 + AI CLI(Claude/Gemini/Codex/Cursor 등)를 함께 쓰는 사용자 |
-| **`full`** | `standard` + 11종 전체 플러그인 + 네이티브 훅 + 로컬 3-Model CoT / Turbo Hybrid / Rust·Go 가속 블루프린트 | 파워 유저·엔지니어·멀티 에이전트 상시 자동화 환경 |
+| **`full`** | `standard` + 21종 전체 플러그인 + 13종 CSS 스니펫 + 네이티브 훅 + 0-AI RAG v3 / `$0` 무료 API 캐스케이드 / Rust·Go 가속 | 파워 유저·엔지니어·멀티 CLI 상시 자동화 환경 |
 
 ```powershell
 # 초보자 권장 첫 실행: 드라이런으로 먼저 확인(변경 0건) 후 --apply 적용
@@ -236,15 +236,14 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
 
 ---
 
-## 8. 무료 클라우드 API vs 로컬 LLM 선택 가이드 (`vault-profile.json` `llm.mode`)
+## 8. 무-VRAM 무료 클라우드 API vs 선택형 게이트웨이 가이드 (`vault-profile.json` `llm.mode` — `v3.4.0`)
 
-AI를 쓰기 위해 처음부터 비싼 GPU PC를 살 필요는 없습니다. `vault-profile.json`의 `llm.mode`로 내 하드웨어와 보안 요구에 맞는 방식을 고르세요:
+AI 기능을 쓰기 위해 비싼 GPU PC가 전혀 필요하지 않습니다. `v3.4.0`부터 **0-AI 아웃링크 RAG v3 + `$0` 무료 API 캐스케이드**가 전 티어 기본값입니다 (로컬 Ollama/LanceDB는 기본 스택에서 퇴역):
 
 | `llm.mode` | 하드웨어 조건 | 장단점 | 추천 상황 |
 |:---|:---|:---|:---|
-| **`free_api`** | **GPU 불필요** (일반 노트북 · Tier 1 8GB RAM) | 무료 클라우드 티어로 빠르게 시작 가능(하드웨어 투자 `0원`). 단, 외부 전송이 금지된 민감 기밀 문서는 보내지 않아야 함. | 초보자 첫 시작, 공개 자료 정리, 일반 학습·문서 구조화 |
-| **`local_ollama`** | **NVIDIA 8GB+ VRAM 권장** (Tier 2/3) | 완전 오프라인 실행 — 문서가 외부 인터넷으로 단 1바이트도 나가지 않음. | 민감 개인 기록·사내 비공개 자료, 완전 오프라인 환경 |
-| **`hybrid`** *(기본값)* | Tier 1~3 모두 가능 | 민감 문서는 로컬에서 처리하고, 비민감 일반 정제·요약은 무료 API를 선택 활용. | 비용 효율과 프라이버시 균형을 맞추고 싶은 실무 환경 |
+| **`free_api`** *(기본값, `v3.4.0`)* | **GPU 불필요 (0GB VRAM)** (일반 노트북 · 8GB RAM) | 하드웨어 투자 `0원`, 로컬 `<50ms` 0-AI RAG v3 검색 + Groq ZDR(`fast`/`balanced`/`deep`) → Cerebras → OpenRouter `:free` → Gemini 자동 페일오버. 단, 비밀키·자격증명은 외부 전송 금지. | 전 사용자 기본 권장 — 연구·학습·코딩·일상 지식 관리 |
+| **`custom_openai`** *(선택 opt-in)* | 사용자 자체 게이트웨이/서버 사양 | `CUSTOM_OPENAI_BASE_URL`을 설정해 사내 프라이빗 게이트웨이나 자가 호스팅 OpenAI 호환 서버로 라우팅. | 완전 폐쇄망·사내 전용 게이트웨이가 필요한 환경 |
 
 ---
 
@@ -252,5 +251,6 @@ AI를 쓰기 위해 처음부터 비싼 GPU PC를 살 필요는 없습니다. `v
 
 - **기존 볼트 무손실 리패치 & `.stignore` 가이드**: [`06. 기존 옵시디언 볼트 마이그레이션 및 무파괴 리패치 가이드`](06-existing-vault-migration-and-repatch-guide.ko.md)
 - **v3 아키텍처 & `gscan` 5-Layer 보안 게이트**: [`08. v3 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md)
-- **0-AI RAG v3 · 18종 플러그인 · 9중 보안 (`v3.3.x`)**: [`10. v3.3 0-AI RAG · CSS · 플러그인 · 9중 보안 가이드`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)
+- **0-AI RAG v3 · CSS · 9중 보안 (`v3.3.x`)**: [`10. v3.3 0-AI RAG · CSS · 플러그인 · 9중 보안 가이드`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.ko.md)
+- **무-VRAM 무료 API · 21종 플러그인 · YAML/PMEST 게이트 (`v3.4.0`)**: [`11. v3.4 무료 API·21종 플러그인·YAML/PMEST 가이드`](11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md)
 - **스크립트 실행 치트시트**: [`scripts/README.md`](../scripts/README.md)

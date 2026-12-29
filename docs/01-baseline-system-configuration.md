@@ -1,16 +1,16 @@
-# 01. 상시 운영 기본 시스템 구성 백과사전 (Obsidian LLM-Wiki OS Baseline — v3.1.0)
+# 01. 상시 운영 기본 시스템 구성 백과사전 (Obsidian LLM-Wiki OS Baseline — v3.4.0)
 
-> 본 문서는 **Obsidian LLM-Wiki OS (`https://github.com/BocchiChan1/obsidian-llm-wiki-os.git`)**를 무중단으로 운영하기 위한 **Windows 3-Tier 시스템·하드웨어 권장사양 · OS 무창 데몬·스케줄러(`913.shell`) · 스페짱(Spe-chan) 로컬 3-Model CoT · Turbo Hybrid(`bm25s`+Hub-Damped PPR+3-Way RRF) & OSK 4-Step 실측 최적화(`914.data`) · 6-패널 멀티 CLI 오케스트레이션 · Unified Domain Supervisor Fleet · Vault Mission Control v6.0 블루프린트(`:17945`) · `OpenDecider` 4-Stage · `915.code-harness` 18종 기본 탑재 코어 / 47모듈 풀 레퍼런스 카탈로그 · `gscan` 5-Layer Git Pre-Push 보안 게이트 · 11종 번들 범용 & 3-Tier 하드포크 플러그인 · 격리 브라우저/동기화/보안 백업**의 보편 레퍼런스 명세서입니다. (`v3.1.0` 구조 개편 및 보안 게이트 상세: [`08. v3.1.0 아키텍처 & 보안 게이트 가이드`](08-v3-architecture-and-security-gate-guide.ko.md))
+> **v3.4.0 아키텍처 전환 안내 (`2026-12-29`)**: 로컬 무거운 모델 스택(`Ollama`, `LanceDB`, `3-Model CoT`, `OpenDecider :8000`)은 기본 아키텍처에서 공식 퇴역했습니다. 기본 검색은 **0-AI 아웃링크 RAG v3 (`<50ms`, 0 VRAM, `$0`)**가 담당하고, LLM 추론 및 System-1 JSON 라우팅은 **무-VRAM `$0` 무료 API 캐스케이드**(`915.code-harness/,.code-harness.free-api-cascade.py`, `Groq ZDR → Cerebras → OpenRouter Free → Google Gemini`, 선택형 `CUSTOM_OPENAI_BASE_URL`)로 실행됩니다. 상세: [`11. v3.4 무료 API·21종 플러그인·YAML/PMEST 가이드`](11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md).
 
 ---
 
-## 0. Windows 기준 시스템·하드웨어 권장사양 (3-Tier Baseline)
+## 0. 시스템·하드웨어 권장사양 (3-Tier Baseline — 전 티어 GPU 불필요)
 
 | 도입 티어 | 적용 범위 | OS · CPU · RAM | GPU · 디스크 | 런타임 요구사항 |
 |:---|:---|:---|:---|:---|
-| **Tier 1 (경량 · GPU 불필요)** | 볼트 골격 · `500.Hub/` 홈페이지 · 11종 옵시디언 플러그인 · Python/Node 스크립트 (Rust/Go 빌드 불필요 — 프리빌드 바이너리는 미포함) | Windows 10/11 64-bit · 4코어 CPU · **8GB RAM** | GPU 불필요 · **2GB SSD** | Python 3.12+ · Node 20+ · Obsidian 1.7+ |
-| **Tier 2 (권장 표준)** | 스페짱 로컬 AI · `Harrier`/`Jina` CUDA · `LanceDB` · `OpenDecider` · **8GB VRAM에서도 `airq` 프로파일로 3-Model CoT 구동 가능** (`ImaJev-2B` CPU `num_gpu=0` + `Qwen3.8-4B`/`Spark-X2.6-1.7B` `keep_alive=0` GPU 교대 로드) | Windows 11 64-bit · 8코어 CPU (Ryzen 5 / i5 이상) · **16~32GB RAM** | **NVIDIA GPU 8GB VRAM** (RTX 3060/4060+ CUDA 12) · **15GB NVMe SSD** | Tier 1 + Ollama + ONNX CUDA 12 |
-| **Tier 3 (풀 프로덕션)** | 스페짱 3-Model CoT **동시 상주**(교대 로드 불필요) · 6-패널 멀티 CLI · Rust/Go **고속 로컬 컴파일**(`tpoly`) | Windows 11 64-bit · 12~16코어 CPU · **32~64GB RAM** | **NVIDIA GPU 12~16GB+ VRAM** (RTX 4070 Ti/4080+) · **30GB NVMe SSD** | Tier 2 + Rust 1.88+ · Go 1.24+ (Windows x64 전용) · Ollama |
+| **Tier 1 (스타터 · GPU 불필요)** | 볼트 골격 · `500.Hub/` 홈페이지 · 21종 제로-텔레메트리 플러그인 & 13종 CSS 스니펫 · 0-AI RAG v3 · YAML/PMEST 품질 게이트 | Windows 10/11 · macOS · Linux · 4코어 CPU · **8GB RAM** | **GPU 불필요 (0GB VRAM)** · 1~2GB SSD | Python 3.12+ · Node 20+ · Obsidian 1.7+ |
+| **Tier 2 (권장 표준 · 무료 API · GPU 불필요)** | Tier 1 + **`$0` 무료 API 캐스케이드 (`fast`/`balanced`/`deep` + System-1 JSON 라우터)** · 10-Layer `tcheck` · 9-Layer `gscan --deep` | Windows 11 · macOS · Linux · 6~8코어 CPU · **16GB RAM** | **GPU 불필요 (0GB VRAM)** · 3GB SSD | Tier 1 + 무료 API 키 (`GROQ_API_KEY` 등 환경변수) |
+| **Tier 3 (풀 폴리글롯 · GPU 불필요)** | Tier 2 + Rust 4-크레이트 Coarse-FFI(`21.9x–38.6x`) + Go `vault-hub`(`:17940`) & `vault-rag` + 6-패널 멀티 CLI 오케스트레이션 | Windows 11 · macOS · Linux · 8~16코어 CPU · **16~32GB RAM** | **GPU 불필요 (0GB VRAM)** · 5GB SSD | Tier 2 + Rust 1.88+ · Go 1.24+ |
 
 ---
 
@@ -30,14 +30,12 @@
 
 | 바인딩 주소 및 포트 | 권장 프로세스 / 데몬 | 핵심 프로토콜 및 아키텍처 역할 |
 |:---|:---|:---|
-| **`127.0.0.1:8000`** | `opendecider serve` (Calibrated SLM) | **Stage 1 System-One 확률 라우터** (`/v1/systemone`): 단일 순전파 신뢰도 `p >= 0.85` 시 LLM 없이 파이썬 코드로 즉시 직행(`sharp`) |
 | **`127.0.0.1:9110`** | Isolated Agent Browser CDP (`cdp_lock` 보호) | 에이전트 전용 격리 브라우저의 숨김 백그라운드 탭 DOM 추출 전용 포트 |
 | **`127.0.0.1:9210`** | Isolated Agent Browser MCP (`/mcp`) | 멀티 CLI가 공용으로 연결하는 **Streamable HTTP 브라우저 MCP 서버** |
-| **`127.0.0.1:11434`** | `Ollama` 싱글톤 | 로컬 **3-Model CoT** (`Qwen3.8-4B` / `ImaJev-2B` / `Spark-X2.6-1.7B`), `opendecider-small`, `nomic-embed-text-v1.5` 상시 서빙 |
 | **`127.0.0.1:17940`** | **`vault-hub.exe` (Go 무의존성 제어 평면)** | **4MB 힙 · `<2ms` 인메모리 캐시 & 데몬 관제 허브** (`/health`, `/id`, `/agents-map`, `/home-stats`, `/grep`, `/ruskill`, `/daemons`, `/refresh`) |
 | **`127.0.0.1:17945`** | **Vault Mission Control v6.0 *(Blueprint / Local App)*** | **14-Theme 1.0x Obsidian Native 2D Flowboard · `14-Theme ↔ 18-Utrskill` 바인딩 · 세션별 `X-VMC-Token` CSRF · `POST /api/action/cancel` · 제로-렉 CSS 호버 스포트라이트(`backdrop-filter` 0건)** (`vault-control-center` 연동) |
-| **`127.0.0.1:18793`** | `llm-wiki-readonly-chat.py` (Read-Only 웜 데몬) | **`sys.addaudithook` 커널 레벨 Read-Only 감옥** 위에서 Turbo Hybrid (`bm25s` + Hub-Damped PPR + 3-Way RRF) + `LanceDB` + 3-Model CoT 하이브리드 검색 및 `/reload` 무중단 인덱스 핫리로드 수행 |
-| **`127.0.0.1:27129`** | `safe-startup-mediator` Ghost Bridge | 포커스 탈취 없는 옵시디언 플러그인 무중단 리로드(`reload-plugin`) · `data.json` 안전 비활성화 · DOM 시각 QA 브릿지 |
+| **`127.0.0.1:18793`** | `llm-wiki-readonly-chat.py` (Read-Only 웜 데몬, 선택) | **`sys.addaudithook` 커널 레벨 Read-Only 감옥** 위에서 0-AI 아웃링크 RAG v3 + `$0` 무료 API 캐스케이드 연동 사이드바 챗 브릿지 |
+| **`127.0.0.1:27129`** | `safe-startup-mediator` Ghost Bridge (기본 OFF · opt-in) | 포커스 탈취 없는 옵시디언 플러그인 무중단 리로드(`reload-plugin`) · `data.json` 안전 비활성화 · DOM 시각 QA 브릿지 |
 
 ### 1.3. `913.shell` 셸 계층 구조 & 보편 스케줄러 블루프린트 (10대 표준 작업)
 - **`913-001.bat/`**: CLI 단축 명령어 래퍼 및 원클릭 운영 런처 (Windows)
@@ -61,35 +59,26 @@
 
 ---
 
-## 2. Local 3-Model CoT Wiki Manager · Vector DB · Hybrid RAG Baseline (`914.data`)
+## 2. 0-AI Outlink RAG v3 & Zero-VRAM `$0` Free-API Cascade Baseline (`v3.4.0`)
 
-### 2.1. 보편 로컬 AI 3-Model CoT + 하이브리드 RAG 스택 (클라우드 API 비용 `0원`)
+### 2.1. `$0` 무료 API 캐스케이드 3-Tier 라우팅 (`packages/ai-stack/free-api-providers.json`)
 
-단일 대형 모델에 의존하지 않고, **추론(Step 1) → 자기비평·보상검증(Step 2) → 각주 규율 합성(Step 3)**의 **3-Model CoT 파이프라인**과 ONNX 고밀도 벡터 검색을 결합해 소비자용 로컬 GPU/CPU에서도 높은 정확도와 빠른 응답을 동시에 달성합니다. 원클릭 패키징은 [`packages/ai-stack/`](../packages/ai-stack/README.md)에 수록되어 있습니다.
+`v3.4.0`부터 무거운 로컬 GPU 모델(`Ollama`, `3-Model CoT`, `OpenDecider :8000`, `LanceDB`)은 기본 스택에서 퇴역하고, **0-AI CPU 아웃링크 RAG v3 + 무-VRAM `$0` 무료 API 캐스케이드**로 전환되었습니다. 원클릭 패키징과 환경 진단기는 [`packages/ai-stack/`](../packages/ai-stack/README.md)에 수록되어 있습니다.
 
-| 역할 구분 | 대표 오픈소스 모델 | 권장 런타임 / 가속 | 차원 / 규격 | 볼트 내 전담 역할 |
+| 우선순위 / 티어 | 프로바이더 / 엔진 | 모델 (Tier별 기본값) | 비용 · VRAM | 볼트 내 전담 역할 |
 |:---|:---|:---|:---|:---|
-| **CoT Step 1 — 심층 추론·설계** | **`Qwen3.8-4B`** (`qwen3.8-4b:latest`) | Ollama (`:11434`) / `:18793` | `4B` | `ThinkBooster` (`DeepConf` / `MUR` 모멘텀 불확실성 측정) 기반 다중 문서 근거 추론 및 구조화 JSON 계획 수립 |
-| **CoT Step 2 — PRM·CePO 비평 검증** | **`ImaJev-2B`** (`imajev-2b-gguf:latest`) | Ollama (`:11434`) | `2B` GGUF | `ThinkBooster PRM` + `CePO` 반성 비평가(Reflection Critic)로 환각·근거 누락을 출력 직전 사전 검증 |
-| **CoT Step 3 — 초고속 각주 합성** | **`Spark-X2.6-1.7B`** (`spark-x2.6-1.7b:latest`) | Ollama (`:11434`) | `1.7B` | `Pi-Wiki` 인용 규율 기반 초고속 최종 응답 합성, 문맥 압축 및 `twiki`/`tgrep` 로컬 브리핑 생성 |
-| **주력 고밀도 임베딩** | **`Harrier-OSS-v1-0.6B`** (대체: `BGE-M3`) | ONNX / CUDA / DirectML / CPU | `1024d` | `940.llm-wiki`·`921.skill`·볼트 문서 전수 하이브리드 벡터 검색(`hsearch`, `houtlink`, `hclassify`) |
-| **교차 리랭커** | **`Jina-Reranker-v3.5`** (대체: `BGE-Reranker-v2`) | ONNX / CUDA Cross-Encoder | Cross-Encoder | 1차 BM25F + LanceDB 후보군을 정밀 교차 재순위화하여 상위 정답 정확도 극대화 |
-| **확률 라우터 (SLM)** | **`OpenDecider-small`** (`opendecider-small:latest`) | Ollama (`:11434`) → `:8000` | Calibrated SLM | 단일 순전파 확률 `p` 산출 (`p >= 0.85` `sharp` 시 LLM 없이 파이썬 도구 즉시 실행 `hsolve`) |
-| **경량 블런더 원장 임베딩** | **`nomic-embed-text-v1.5`** | Ollama (`:11434`) + `912-011.npz` | `768d` | `921-300.corskill/*-blunders.md` 통합 블런더 SSOT 초고속 유사도 회상(`embedding.memory.py`) |
+| **0순위 (검색 · 0-AI)** | **`0-AI Outlink RAG v3`** (Python + Go `vault-rag`) | 결정론적 토큰+1-hop 그래프+품질등급(S/A/B/C) | `$0` · **0 VRAM** | `<50ms` 한/영 노트·스킬·코드 검색, `similar`/`dupes`, 1-shot `atlas` |
+| **1순위 (S0 ZDR 기본)** | **`Groq`** (`GROQ_API_KEY`) | `fast`: `openai/gpt-oss-20b` · `balanced`: `qwen/qwen3.8-27b` · `deep`: `openai/gpt-oss-120b` | `$0` · **0 VRAM** (ZDR 설정 가능) | System-1 JSON 의사결정 라우팅(`decide_systemone_free`), 지식 정제, 위키 요약·비평 |
+| **2순위 페일오버** | **`Cerebras`** (`CEREBRAS_API_KEY`) | `llama-3.3-70b` | `$0` · **0 VRAM** | 고속 자동 페일오버 슬롯 |
+| **3순위 페일오버** | **`OpenRouter Free`** (`OPENROUTER_API_KEY`) | `google/gemma-3-27b-it:free` · `nvidia/nemotron-3-ultra-550b-a55b:free` | `$0` · **0 VRAM** | 커뮤니티 `:free` 모델 페일오버 |
+| **4순위 페일오버** | **`Google Gemini`** (`GEMINI_API_KEY`) | `gemini-2.5-flash` | `$0` · **0 VRAM** | Google AI Studio 무료 티어 페일오버 |
+| **선택형 (Opt-in)** | **`custom-openai`** (`CUSTOM_OPENAI_BASE_URL`) | 사용자 지정 (`CUSTOM_OPENAI_MODEL`) | 사용자 환경 | 사내 프라이빗 게이트웨이 또는 자가 호스팅 OpenAI 호환 서버가 필요한 경우에만 선택 활성화 |
 
-### 2.2. `LanceDB` (`914-010.lance/` · `lance/` 이중 자동 감지) 3대 하이브리드 테이블 & 무중단 증분 동기화 구조
-> **이중 경로 자동 감지 (`914.data/`)**: 로컬 모델 및 벡터 DB는 번호형 `914.data/{914-009.onnx, 914-010.lance}`와 비번호형 `914.data/{onnx, lance}` 레이아웃을 **모두 자동 감지**하며, 두 경로 모두 `.gitignore`와 `scripts/repatch_existing_vault.py` 보호 대상입니다.
-1. **`llm_wiki.lance`**: `942.wiki` 허브 + `941.raw` 정본 마크다운 본문/헤딩 청크 하이브리드 인덱스 (Dense Vector + BM25 Full-Text).
-2. **`skills_compact.lance`**: `920.prompt/921.skill` 8계층 스킬(`921-000.cskill`..`921-500.utrskill`..`921-800.ruskill`) + `912-001.py` 도구 매핑 전용 압축 인덱스 (`hskill`, `hcode` 0.1초 응답).
-3. **`selective_docs.lance`**: 15편 분자 헌법(`921-800.ruskill`) 및 핵심 아키텍처 정밀 검색 테이블.
-- **0-AI RAG v3 전환 (`v3.3.1`)**: 로컬 LanceDB 증분 동기화(`embedding.auto-sync.py`)는 퇴역되었으며, 0-AI 아웃링크 RAG v3(`912-001.py/,.py.rag.registry-engine.py`)가 50ms 미만·0 VRAM으로 대체합니다.
-
-### 2.3. 스페짱(Spe-chan) AI OSK 4-Step + `v3.1.0` Turbo Hybrid 최적화 & 1초 롤백
-1. **Step 1 — Windows NTFS WAL 동시성 검증**: SQLite WAL 모드 동시 읽기 **`14,034`회 오류 `0`건** 달성.
-2. **Step 2 — 외부 `%LOCALAPPDATA%` SQLite BM25 사이드카**: 볼트 외부 로컬 SSD에 배치하여 콜드 쿼리 **`1.11~3.52 ms` (`25×` 가속)**, 1파일 증분 갱신 **`8.39 ms`** 달성 (즉시 롤백: `VAULT_NO_LEXICAL_SQLITE=1`).
-3. **Step 3 — OSK Fusion + `Harrier-OSS-v1-0.6B` 실측 코사인 하한(`0.624`)**: **`MRR +0.0347`** 개선 및 음성대조(Negative Control) 기권 **`10/10`** (`100%` 근거 외 추측 차단, 즉시 롤백: `VAULT_NO_OSK_FUSION=1`).
-4. **Step 4 — SHA-256 규범 노후화 추적기(`recheck-tracker`)**: 헌법·스킬·코드 변경 시 종속 문서 노후화 자동 검출 (즉시 롤백: `VAULT_NO_STALENESS_LINT=1`).
-5. **`v3.1.0` Turbo Hybrid Retrieval (`bm25s` + SciPy CSR Hub-Damped PPR + 3-Way RRF)**: `bm25s` mmap 어휘 검색 + 허브 차수 감쇠 개인화 페이지랭크(Hub-Damped PPR) + 3-Way RRF(`k=30`) + mtime 캐시 결합 (즉시 롤백: `VAULT_NO_TURBO_HYBRID=1`, 상세: [`docs/08`](08-v3-architecture-and-security-gate-guide.ko.md)).
+### 2.2. `914.data/rag-registry/` 0-AI 샤드 레지스트리 & OSK 무결성 추적
+- **0-AI Outlink RAG v3 (`912-001.py/,.py.rag.registry-engine.py` + `912-003.go/cmd/vault-rag/`)**: 볼트 노트·스킬·코드를 `914.data/rag-registry/`에 경량 JSON 샤드로 컴파일하여 GPU·벡터 DB 없이 `<50ms`에 검색합니다.
+- **YAML & PMEST 결정론적 게이트 (`v3.4.0` 신규)**: `915.code-harness/,.code-harness.yaml-frontmatter-layout.py`, `912-001.py/,.py.yaml.strict-validator.py`, `912-001.py/,.py.yaml.pmest-master-gate.py`가 LLM 호출 없이 프론트매터 순서·따옴표·PMEST 파일명 정합성을 전수 검증합니다.
+- **SHA-256 규범 노후화 추적기 (`recheck-tracker`)**: 헌법·스킬·코드 변경 시 종속 문서 노후화를 자동 검출합니다 (롤백: `VAULT_NO_STALENESS_LINT=1`).
+- *(참고: 구버전 `LanceDB` / `Ollama` 로컬 벡터 인프라는 `v3.4.0`에서 퇴역되었으며, 기존 볼트 업그레이드 시 사용자의 기존 `914.data/` 로컬 파일은 삭제하지 않고 보존합니다.)*
 
 ---
 

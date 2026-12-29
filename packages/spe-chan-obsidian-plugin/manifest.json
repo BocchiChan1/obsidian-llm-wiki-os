@@ -1,9 +1,9 @@
 {
   "id": "llm-wiki-chat",
   "name": "Spechan AI Chat · LLM Wiki Read-Only Chat",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "minAppVersion": "1.5.0",
-  "description": "Read-only (Read-Only Jail) local AI sidebar chatbot for 940.llm-wiki + 921.skill (English-default UI, hybrid vector RAG + reranker + 3-Model CoT).",
+  "description": "Read-only (Read-Only Jail) AI sidebar chatbot for 940.llm-wiki + 921.skill (English-default UI, 0-AI Outlink RAG v3 + Zero-VRAM $0 Free-API Cascade).",
   "author": "Obsidian LLM-Wiki OS Contributors",
   "isDesktopOnly": true
 }

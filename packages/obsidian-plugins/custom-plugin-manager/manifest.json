@@ -1,0 +1,9 @@
+{
+  "id": "custom-plugin-manager",
+  "name": "Custom Plugin Manager",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Global update, SHA-256 parity, pre-deploy test gate, atomic backup/rollback, mobile projection audit, and hot-reload manager for all custom (gemini) Obsidian plugins.",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

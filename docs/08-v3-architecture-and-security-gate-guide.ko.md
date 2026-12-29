@@ -137,7 +137,9 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
 
 ---
 
-## 3. Turbo Hybrid 검색 아키텍처 (`bm25s` + Hub-Damped PPR + 3-Way RRF)
+## 3. 검색 아키텍처 (`v3.4.0` 0-AI 아웃링크 RAG v3 기본 & 구 Turbo Hybrid 참고)
+
+> **v3.4.0 업데이트 (`2026-12-29`)**: 무거운 로컬 모델·벡터 DB 의존성(`Ollama`, `LanceDB`, `Harrier-OSS-v1-0.6B`, `Jina-Reranker-v3.5`, `OpenDecider :8000`)은 **기본 아키텍처에서 공식 퇴역**했습니다. 일상 검색은 **VRAM `0GB` · 토큰 `$0`**의 **0-AI 아웃링크 RAG v3**(`912-001.py/,.py.rag.registry-engine.py` + Go `912-003.go/cmd/vault-rag/`)가 CPU에서 `<50ms`로 처리하고, LLM 추론은 **무-VRAM `$0` 무료 API 캐스케이드**(`915.code-harness/,.code-harness.free-api-cascade.py`)로 실행됩니다. 상세: [`docs/11`](11-v34-free-api-architecture-21plugins-and-yaml-gates.ko.md). 아래 섹션은 어휘+그래프 하이브리드 설계 참고용으로 보존됩니다.
 
 대규모 지식 볼트에서 순수 벡터 검색은 고유 약어·심볼 정확 매칭을 놓치기 쉽고, 일반 페이지랭크(PageRank)는 아웃링크가 수백 개인 목차(MOC)·허브 노트에 점수가 쏠려 정작 핵심 원자 노트가 밀리는 문제가 발생합니다.
 

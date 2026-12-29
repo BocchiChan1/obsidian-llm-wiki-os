@@ -1,0 +1,9 @@
+{
+  "id": "core-perf-engine",
+  "name": "Core Perf Engine",
+  "version": "1.2.0",
+  "minAppVersion": "1.5.0",
+  "description": "Version-independent Obsidian runtime performance & kernel engine: O(1) file_id links (hyphen-safe), ids_outlink hydration, heavy path firewall, Graph PIXI lazy fast-path (tag-beacon & identity-guard safe), Event instanceOf guard, idle blur throttling & long-task lag telemetry (zero ASAR patching required).",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": true
+}

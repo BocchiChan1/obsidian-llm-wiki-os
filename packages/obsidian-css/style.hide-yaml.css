@@ -24,7 +24,10 @@
  *   ❌ .leaf:has(.hide-yaml) ...    — embed 노트가 트리거하면 main 도 영향
  *   ❌ 무조건 selector              — class 조건 없으면 전체 노트 영향
  *
- * Scope discipline: strictly class-scoped to `.hide-yaml` (zero global bleed).
+ * 관련:
+ *   ,.txskill.css.scope-discipline  (CSS scope 규칙)
+ *   ,.memory.fb.css-unconditional   (광역 selector 금지)
+ *   ,.memory.fb.bulk-apply-confirm  (cssclass 일괄 부여 절차)
  * ============================================================================ */
 
 

@@ -928,8 +928,9 @@ def test_08_personal_spe_chan_rsi_closed_loop() -> None:
         assert not (REPO_ROOT / rel).exists(), f"Retired v3.3.1 artifact unexpectedly present: {rel}"
 
     version_txt = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    assert version_txt == "3.3.1", f"Expected VERSION 3.3.1, got {version_txt!r}"
+    assert version_txt == "3.4.0", f"Expected VERSION 3.4.0, got {version_txt!r}"
     changelog_txt = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## [3.4.0]" in changelog_txt
     assert "## [3.3.1]" in changelog_txt
     assert "](docs/07-personal-spe-chan-rsi-guide" not in changelog_txt
 
@@ -1415,11 +1416,11 @@ def test_12_v33_css_plugins_rag_cascade_nudges_and_multiscanner() -> None:
         raw = cf.read_bytes()
         assert not raw.startswith(b"\xef\xbb\xbf") and b"\r" not in raw, f"Non-UTF8-LF CSS: {cf.name}"
 
-    # 12B: All 18 universal plugins (manifest JSON, node --check, zero data.json, bridges OFF by default)
+    # 12B: All 21 universal plugins (manifest JSON, node --check, zero data.json, bridges OFF by default)
     plugins_dir = REPO_ROOT / "packages" / "obsidian-plugins"
     spe_dir = REPO_ROOT / "packages" / "spe-chan-obsidian-plugin"
     plugin_dirs = sorted(p for p in plugins_dir.iterdir() if p.is_dir()) + [spe_dir]
-    assert len(plugin_dirs) == 18, f"Expected 18 public plugins, found {len(plugin_dirs)}"
+    assert len(plugin_dirs) == 21, f"Expected 21 public plugins, found {len(plugin_dirs)}"
     node_bin = shutil.which("node")
     assert node_bin is not None, "node required for plugin syntax check"
     for pdir in plugin_dirs:
@@ -1501,6 +1502,93 @@ def test_12_v33_css_plugins_rag_cascade_nudges_and_multiscanner() -> None:
         assert len(css_actions) == 13, f"Expected 13 snippet actions, got {len(css_actions)}"
 
 
+def test_13_v34_free_api_zero_ollama_21plugins_and_yaml_gates() -> None:
+    # 13A: Retired local-model manifests stay absent; Free-API manifests present & valid
+    ai_dir = REPO_ROOT / "packages" / "ai-stack"
+    assert not (ai_dir / "ollama-models.json").exists(), "Retired ollama-models.json still present!"
+    assert not (ai_dir / "docker-compose.ai.yml").exists(), "Retired docker-compose.ai.yml still present!"
+    fa_manifest = json.loads((ai_dir / "free-api-providers.json").read_text(encoding="utf-8"))
+    assert fa_manifest.get("localModelsRetired") is True
+    assert [p["id"] for p in fa_manifest.get("providers", [])] == ["groq", "cerebras", "openrouter", "gemini"]
+    assert (ai_dir / "env.free-api.example").is_file()
+
+    # 13B: bootstrap-ai-stack.py reports v3.4.0 Zero-VRAM Free-API mode
+    p_boot = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(BOOTSTRAP_SCRIPT), "--check", "--json"],
+        cwd=str(REPO_ROOT), capture_output=True, text=True, encoding="utf-8",
+        timeout=30, creationflags=CREATE_NO_WINDOW, check=False,
+    )
+    assert p_boot.returncode == 0, f"bootstrap v3.4 failed: {p_boot.stderr}"
+    boot_doc = json.loads(p_boot.stdout)
+    assert boot_doc.get("version") == "3.4.0" and boot_doc.get("gpu_required") is False
+    assert boot_doc.get("architecture") == "zero-vram-free-api-cascade"
+
+    # 13C: Free-API Cascade v3.4 (zero ollama-local in default cascade, 3-tier routing, think-strip & JSON extract)
+    cascade_py = HARNESS_DIR / ",.code-harness.free-api-cascade.py"
+    p_fast = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(cascade_py), "--ask", "tier check", "--tier", "fast", "--dry-run"],
+        capture_output=True, text=True, encoding="utf-8", timeout=20, creationflags=CREATE_NO_WINDOW, check=False,
+    )
+    assert p_fast.returncode == 0, f"cascade --tier fast failed: {p_fast.stderr}"
+    fast_doc = json.loads(p_fast.stdout)
+    prov_names = [p["provider"] for p in fast_doc.get("cascade_plan", [])]
+    assert prov_names[:4] == ["groq", "cerebras", "openrouter", "gemini"]
+    assert "ollama-local" not in prov_names
+    assert fast_doc["cascade_plan"][0]["model"] == "openai/gpt-oss-20b"
+
+    spec_c = importlib.util.spec_from_file_location("v34_cascade_mod", cascade_py)
+    assert spec_c is not None and spec_c.loader is not None
+    cmod = importlib.util.module_from_spec(spec_c)
+    sys.modules["v34_cascade_mod"] = cmod
+    spec_c.loader.exec_module(cmod)
+    assert cmod.strip_think_tags("<think>secret</think>{\"ok\": true}") == '{"ok": true}'
+    assert cmod.extract_json_object("<think>r</think>```json\n{\"a\": 1}\n```") == {"a": 1}
+
+    # 13D: Portable vault profile template defaults to free_api and omits retired ollama/opendecider ports
+    tpl_p = REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / ",.json.vault-profile.template.json"
+    tpl = json.loads(tpl_p.read_text(encoding="utf-8"))
+    assert tpl["os_version"] == "3.4.0" and tpl["llm"]["mode"] == "free_api"
+    assert "ollama" not in tpl["ports"] and "opendecider" not in tpl["ports"]
+
+    # 13E: Newly added plugins & upgraded versions present
+    plugins_dir = REPO_ROOT / "packages" / "obsidian-plugins"
+    for pid, min_ver in (
+        ("core-perf-engine", "1.2.0"),
+        ("custom-plugin-manager", "1.0.0"),
+        ("vault-control-center", "2.0.0"),
+        ("safe-startup-mediator", "1.5.0"),
+        ("vault-freedraw-pdf", "1.1.1"),
+        ("plugin-usage-tracker", "1.2.0"),
+    ):
+        mf = json.loads((plugins_dir / pid / "manifest.json").read_text(encoding="utf-8"))
+        assert mf["version"] == min_ver, f"Expected {pid}=={min_ver}, got {mf['version']}"
+
+    # 13F: Newly added YAML/PMEST quality gates & grammar SSOT execute cleanly
+    vein_py = REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-001.py"
+    ssot_p = REPO_ROOT / "900.maintenance" / "910.codey" / "912.vein" / "912-008.json" / ",.json.pmest.grammar-ssot.json"
+    assert json.loads(ssot_p.read_text(encoding="utf-8")).get("schema_id") == "pmest-v2.1-grammar-ssot"
+    assert (HARNESS_DIR / ",.code-harness.yaml-frontmatter-layout.py").is_file()
+
+    env = dict(os.environ)
+    env["VAULT_ROOT"] = str(REPO_ROOT)
+    env["OBSIDIAN_VAULT_ROOT"] = str(REPO_ROOT)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    p_yv = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(vein_py / ",.py.yaml.strict-validator.py"), "--path", "VAULT.md", "--json"],
+        cwd=str(REPO_ROOT), env=env, capture_output=True, text=True, encoding="utf-8",
+        timeout=30, creationflags=CREATE_NO_WINDOW, check=False,
+    )
+    assert p_yv.returncode == 0, f"yaml.strict-validator failed: {p_yv.stderr}\n{p_yv.stdout}"
+    p_pm = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(vein_py / ",.py.yaml.pmest-master-gate.py"), "check"],
+        cwd=str(REPO_ROOT), env=env, capture_output=True, text=True, encoding="utf-8",
+        timeout=60, creationflags=CREATE_NO_WINDOW, check=False,
+    )
+    assert p_pm.returncode == 0 and json.loads(p_pm.stdout).get("ok") is True, (
+        f"pmest-master-gate check failed: {p_pm.stderr}\n{p_pm.stdout}"
+    )
+
+
 def main() -> int:
     tests = [
         test_01_mock_vault_skeleton_invariants,
@@ -1515,6 +1603,7 @@ def main() -> int:
         test_10_shadow_centralize_copy_first_and_cutover_e2e,
         test_11_dual_guard_rail13_and_vault_secret_precommit_e2e,
         test_12_v33_css_plugins_rag_cascade_nudges_and_multiscanner,
+        test_13_v34_free_api_zero_ollama_21plugins_and_yaml_gates,
     ]
     failed = 0
     for fn in tests:

@@ -5,10 +5,10 @@ aliases:
   - "Claude Code 특화 오버레이 (심층 아키텍처·비평·고품질 서술)"
 type: "cli"
 ai_model: "claude"
-version: "3.3.0"
+version: "3.4.0"
 lang: "en"
 ---
-### Claude Code — Deep Architecture, Critique & High-Craft Prose Overlay (v3.3.0)
+### Claude Code — Deep Architecture, Critique & High-Craft Prose Overlay (v3.4.0)
 
 - **Inherited Tier-1 Baseline**: Inherits all vault common rules (L1→L2 Load Map, 5-Plane Blueprint, GUARDIAN, UTF-8/LF, `VAULT-SKILL-921-ONLY-01`, H3+ `PAT-SKILL-12`, `PMEST-KEBAB-AMP-DOLLAR-01` + `$alias`, `ATLAS-WORTHINESS-GATE-01` + `ATLAS-ACADEMIC-110-120-GATE-01`, `R-FOLDER-PARENT-NUM-01/02/03` v2, `LIVE-TEST-BEFORE-DONE-01`, `SKILL-SYNC-MANDATE-01`, 9-Layer `gscan --deep` + Engine A, `CONSERVATIVE-GUARD-01` Dual-Guard & Copy-First Shadow Centralization, 0-AI Outlink RAG v3, Free-API Cascade, 4-Ring Core Protection, `R-CODE-SKILL-PAIR-01`, 4-language engine, `921-500.utrskill`, `921-800.ruskill`) from [`VAULT.md`](VAULT.md) and [`900.maintenance/AGENTS.md`](900.maintenance/AGENTS.md).
 - **Dedicated Role**:

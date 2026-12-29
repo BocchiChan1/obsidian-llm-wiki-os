@@ -322,6 +322,8 @@ RETIRED_REL_PATHS: tuple[str, ...] = (
     "300.areas",
     "400.resource",
     "900.maintenance/920.prompt/921.skill/921-700.ruskill",
+    "packages/ai-stack/ollama-models.json",
+    "packages/ai-stack/docker-compose.ai.yml",
 )
 REQUIRED_ROOT_CONSTITUTION_FILES: tuple[str, ...] = (
     "VAULT.md",

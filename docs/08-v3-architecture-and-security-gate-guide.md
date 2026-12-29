@@ -137,7 +137,9 @@ python3 -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pu
 
 ---
 
-## 3. Turbo Hybrid Retrieval Architecture (`bm25s` + Hub-Damped PPR + 3-Way RRF)
+## 3. Retrieval Architecture (`v3.4.0` 0-AI Outlink RAG v3 Default & Legacy Turbo Hybrid Reference)
+
+> **v3.4.0 Update (`2026-12-29`)**: Local heavy model / vector DB dependencies (`Ollama`, `LanceDB`, `Harrier-OSS-v1-0.6B`, `Jina-Reranker-v3.5`, `OpenDecider :8000`) are **retired as the primary stack**. Everyday search runs deterministically on CPU in `<50 ms` at **0 VRAM / $0 tokens** via **0-AI Outlink RAG v3** (`912-001.py/,.py.rag.registry-engine.py` + Go `912-003.go/cmd/vault-rag/`), paired with the **Zero-VRAM `$0` Free-API Cascade** (`915.code-harness/,.code-harness.free-api-cascade.py`). See [`docs/11`](11-v34-free-api-architecture-21plugins-and-yaml-gates.md) for full details. The section below is retained as historical design reference for hybrid lexical+graph fusion.
 
 Large knowledge vaults suffer from two opposing retrieval failure modes: pure dense embeddings miss exact acronyms/identifiers, while standard PageRank over-promotes hub/MOC index pages that link to hundreds of notes.
 

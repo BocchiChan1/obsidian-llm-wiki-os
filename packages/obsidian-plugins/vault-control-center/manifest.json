@@ -1,0 +1,9 @@
+{
+  "id": "vault-control-center",
+  "name": "System Control",
+  "version": "2.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "14-theme unified vault control center (utrskill 1:1 binding, 0-AI Outlink RAG, $0 Free-API Cascade & multi-CLI status UI).",
+  "author": "Obsidian LLM-Wiki OS Contributors",
+  "isDesktopOnly": false
+}

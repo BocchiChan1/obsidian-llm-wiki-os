@@ -1,0 +1,714 @@
+{
+  "schema_id": "pmest-v2.1-grammar-ssot",
+  "schema_version": "2.2.0",
+  "rule_ids": [
+    "PMEST-KEBAB-AMP-DOLLAR-01",
+    "PMEST-ALIAS-SLOT-01",
+    "NO-UNDERSCORE-NOTE-01",
+    "PRAC-ARTS-UNIFICATION-01",
+    "ALIAS-DISPLAY-SSOT-01",
+    "R-RENAME-HUB-ALIAS-SYNC-01",
+    "YAML-DOUBLE-QUOTE-01",
+    "BODY-BYTE-IDENTITY-01"
+  ],
+  "updated_at": "2026-12-20T15:10:00+09:00",
+  "grammar_ebnf": ",{L1}[,,{L2}][{target}][~{space}][;{matter}][!{energy}][={time}][@{method}][${alias}].{type}",
+  "facets": [
+    {
+      "symbol": "~",
+      "name": "space",
+      "order": 1,
+      "yaml_key": "space",
+      "tag_prefix": "space/",
+      "join_word": "-",
+      "multi_ops": [
+        "+"
+      ]
+    },
+    {
+      "symbol": ";",
+      "name": "matter",
+      "order": 2,
+      "yaml_key": "matter",
+      "tag_prefix": "matter/",
+      "join_word": "-",
+      "multi_ops": [
+        "&",
+        "+"
+      ]
+    },
+    {
+      "symbol": "!",
+      "name": "energy",
+      "order": 3,
+      "yaml_key": "energy",
+      "tag_prefix": "energy/",
+      "join_word": "-",
+      "multi_ops": [
+        "&",
+        "+"
+      ]
+    },
+    {
+      "symbol": "=",
+      "name": "time",
+      "order": 4,
+      "yaml_key": null,
+      "tag_prefix": null,
+      "join_word": "-",
+      "multi_ops": [
+        "+"
+      ]
+    },
+    {
+      "symbol": "@",
+      "name": "method",
+      "order": 5,
+      "yaml_key": "method",
+      "tag_prefix": "method/",
+      "join_word": "-",
+      "multi_ops": [
+        "+"
+      ]
+    },
+    {
+      "symbol": "$",
+      "name": "alias",
+      "order": 6,
+      "yaml_key": null,
+      "tag_prefix": null,
+      "join_word": "-",
+      "multi_ops": []
+    }
+  ],
+  "operators": {
+    "single_concept_joiner": "-",
+    "intersection": {
+      "filename": "&",
+      "yaml": "∩"
+    },
+    "union": {
+      "filename": "+",
+      "yaml": "∪"
+    },
+    "mixed": {
+      "yaml": "∩∪"
+    },
+    "entity_joiner": "-",
+    "non_tag_alias_prefix": "$"
+  },
+  "matter_set_operators": [
+    "∩",
+    "∪",
+    "∩∪"
+  ],
+  "allowed_methods": [
+    "case-study",
+    "case_study",
+    "catalog",
+    "causal",
+    "checklist",
+    "chronological",
+    "comparative",
+    "critical",
+    "data",
+    "deductive",
+    "dic",
+    "empirical",
+    "guide",
+    "inductive",
+    "lecture",
+    "news",
+    "profile",
+    "qa",
+    "review",
+    "solution",
+    "spec",
+    "statistical",
+    "structural",
+    "taxonomic",
+    "term"
+  ],
+  "banned_ambiguous_types": [
+    "analysis",
+    "career",
+    "default",
+    "draft",
+    "etc",
+    "folder-note",
+    "form",
+    "handover",
+    "info",
+    "map",
+    "matlab",
+    "md",
+    "misc",
+    "none",
+    "null",
+    "raw",
+    "session-log",
+    "summary",
+    "task",
+    "task-report",
+    "tbd",
+    "temp",
+    "test-report",
+    "theme",
+    "todo",
+    "unknown",
+    "untitled",
+    "webp"
+  ],
+  "yaml_policy": {
+    "date_scalar_keys_unquoted": [
+      "calender",
+      "created_date",
+      "modified_date",
+      "last_viewed",
+      "date",
+      "created",
+      "due",
+      "scheduled"
+    ],
+    "numeric_scalar_keys_unquoted": [
+      "view_count"
+    ],
+    "bool_scalar_keys_unquoted": [
+      "pinned",
+      "archived",
+      "published"
+    ],
+    "omit_empty_keys": [
+      "ids_outlink",
+      "target",
+      "space",
+      "matter",
+      "energy",
+      "method",
+      "category",
+      "form",
+      "info"
+    ],
+    "enforce_double_quotes_on_strings_and_lists": true
+  },
+  "conformance_vectors": [
+    {
+      "id": "V01_single_kebab_energy_alias",
+      "legacy_read_compat": true,
+      "stem": ",s_sci,,juris;national-security-law!abolition$bill-progress.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "national-security-law"
+        ],
+        "energy": [
+          "abolition"
+        ],
+        "method": [],
+        "time": [],
+        "alias_slug": "bill-progress",
+        "must_include_tags": [
+          "social-science/jurisprudence",
+          "matter/national-security-law",
+          "energy/abolition"
+        ],
+        "must_exclude_tag_substrings": [
+          "bill",
+          "progress",
+          "matter/national",
+          "matter/security",
+          "matter/law"
+        ]
+      }
+    },
+    {
+      "id": "V02_intersection_amp_two_concepts",
+      "legacy_read_compat": true,
+      "stem": ",n_sci,,astro;dyson-swarm&game-model.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "∩",
+          "dyson-swarm",
+          "game-model"
+        ],
+        "energy": [],
+        "method": [],
+        "time": [],
+        "alias_slug": "",
+        "must_include_tags": [
+          "natural-science/astronomy",
+          "matter/dyson-swarm",
+          "matter/game-model"
+        ],
+        "must_exclude_tag_substrings": [
+          "matter/dyson",
+          "matter/swarm",
+          "matter/game",
+          "matter/model"
+        ]
+      }
+    },
+    {
+      "id": "V03_union_plus_two_concepts",
+      "legacy_read_compat": true,
+      "stem": ",a_sci,,eng;liquid-rocket+solid-rocket@comparative.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "∪",
+          "liquid-rocket",
+          "solid-rocket"
+        ],
+        "energy": [],
+        "method": [
+          "comparative"
+        ],
+        "time": [],
+        "alias_slug": "",
+        "must_include_tags": [
+          "applied-science/engineering",
+          "matter/liquid-rocket",
+          "matter/solid-rocket",
+          "method/comparative"
+        ],
+        "must_exclude_tag_substrings": [
+          "matter/liquid",
+          "matter/solid"
+        ]
+      }
+    },
+    {
+      "id": "V04_mixed_amp_and_plus",
+      "legacy_read_compat": true,
+      "stem": ",a_sci,,eng;solar-power&battery-storage+hydrogen-fuel.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "∩∪",
+          "solar-power",
+          "battery-storage",
+          "hydrogen-fuel"
+        ],
+        "energy": [],
+        "method": [],
+        "time": [],
+        "alias_slug": "",
+        "must_include_tags": [
+          "matter/solar-power",
+          "matter/battery-storage",
+          "matter/hydrogen-fuel"
+        ],
+        "must_exclude_tag_substrings": [
+          "matter/solar",
+          "matter/hydrogen"
+        ]
+      }
+    },
+    {
+      "id": "V05_full_7_slot_pipeline",
+      "legacy_read_compat": true,
+      "stem": ",f_sci,,cs{pytorch}~arxiv;voice-synth&stream-ai!latency-fix=2026-12@empirical$benchmark-v2.note",
+      "valid": true,
+      "expect": {
+        "target": [
+          "pytorch"
+        ],
+        "space": [
+          "arxiv"
+        ],
+        "matter": [
+          "∩",
+          "voice-synth",
+          "stream-ai"
+        ],
+        "energy": [
+          "latency-fix"
+        ],
+        "time": [
+          "2026-12"
+        ],
+        "method": [
+          "empirical"
+        ],
+        "alias_slug": "benchmark-v2",
+        "must_include_tags": [
+          "target/pytorch",
+          "space/arxiv",
+          "matter/voice-synth",
+          "matter/stream-ai",
+          "energy/latency-fix",
+          "method/empirical"
+        ],
+        "must_exclude_tag_substrings": [
+          "benchmark",
+          "2026-12"
+        ]
+      }
+    },
+    {
+      "id": "V06_target_space_time_method_no_alias",
+      "legacy_read_compat": true,
+      "stem": ",occ,,tech{elon_musk}~tesla;stock-outlook=2026@deductive.note",
+      "valid": true,
+      "expect": {
+        "target": [
+          "elon-musk"
+        ],
+        "space": [
+          "tesla"
+        ],
+        "matter": [
+          "stock-outlook"
+        ],
+        "energy": [],
+        "time": [
+          "2026"
+        ],
+        "method": [
+          "deductive"
+        ],
+        "alias_slug": "",
+        "must_include_tags": [
+          "expertise/tech",
+          "target/elon-musk",
+          "space/tesla",
+          "matter/stock-outlook",
+          "method/deductive"
+        ],
+        "must_exclude_tag_substrings": [
+          "matter/stock",
+          "matter/outlook"
+        ]
+      }
+    },
+    {
+      "id": "V07_method_case_study_underscore_with_alias",
+      "legacy_read_compat": true,
+      "stem": ",f_sci,,cs;distributed-lock@case_study$etcd-raft.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "distributed-lock"
+        ],
+        "energy": [],
+        "method": [
+          "case-study"
+        ],
+        "time": [],
+        "alias_slug": "etcd-raft",
+        "must_include_tags": [
+          "formal-science/computer-science",
+          "matter/distributed-lock",
+          "method/case-study"
+        ],
+        "must_exclude_tag_substrings": [
+          "etcd",
+          "raft"
+        ]
+      }
+    },
+    {
+      "id": "V08_energy_amp_dual_action",
+      "legacy_read_compat": true,
+      "stem": ",f_sci,,cs;kernel-scheduler!audit&bug-fix$linux-6-12.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "kernel-scheduler"
+        ],
+        "energy": [
+          "audit",
+          "bug-fix"
+        ],
+        "method": [],
+        "time": [],
+        "alias_slug": "linux-6-12",
+        "must_include_tags": [
+          "matter/kernel-scheduler",
+          "energy/audit",
+          "energy/bug-fix"
+        ],
+        "must_exclude_tag_substrings": [
+          "linux",
+          "6-12"
+        ]
+      }
+    },
+    {
+      "id": "V09_multi_target_and_multi_space",
+      "legacy_read_compat": true,
+      "stem": ",s_sci,,geog~china+europe;arctic-route$direct-voyage.note",
+      "valid": true,
+      "expect": {
+        "space": [
+          "china",
+          "europe"
+        ],
+        "matter": [
+          "arctic-route"
+        ],
+        "energy": [],
+        "method": [],
+        "time": [],
+        "alias_slug": "direct-voyage",
+        "must_include_tags": [
+          "space/china",
+          "space/europe",
+          "matter/arctic-route"
+        ],
+        "must_exclude_tag_substrings": [
+          "direct",
+          "voyage"
+        ]
+      }
+    },
+    {
+      "id": "V10_target_only_no_matter",
+      "legacy_read_compat": true,
+      "stem": ",f_sci,,cs{rust_lang}@profile$edition-2024.note",
+      "valid": true,
+      "expect": {
+        "target": [
+          "rust-lang"
+        ],
+        "matter": [],
+        "energy": [],
+        "method": [
+          "profile"
+        ],
+        "time": [],
+        "alias_slug": "edition-2024",
+        "must_include_tags": [
+          "target/rust-lang",
+          "method/profile"
+        ],
+        "must_exclude_tag_substrings": [
+          "edition",
+          "2024"
+        ]
+      }
+    },
+    {
+      "id": "V11_err_duplicate_alias",
+      "stem": ",s_sci,,juris;law$first$second.note",
+      "valid": false,
+      "error_contains": "Duplicate '$alias'"
+    },
+    {
+      "id": "V12_err_order_alias_before_method",
+      "stem": ",s_sci,,juris;law$bill@critical.note",
+      "valid": false,
+      "error_contains": "order violation"
+    },
+    {
+      "id": "V13_err_order_energy_before_matter",
+      "stem": ",f_sci,,cs!bug-fix;kernel.note",
+      "valid": false,
+      "error_contains": "order violation"
+    },
+    {
+      "id": "V14_err_order_time_before_energy",
+      "stem": ",f_sci,,cs;kernel=2026-12!bug-fix.note",
+      "valid": false,
+      "error_contains": "order violation"
+    },
+    {
+      "id": "V15_err_empty_alias",
+      "stem": ",f_sci,,cs;kernel$.note",
+      "valid": false,
+      "error_contains": "Empty facet value"
+    },
+    {
+      "id": "V16_err_invalid_method",
+      "stem": ",f_sci,,cs;kernel@not_a_method.note",
+      "valid": false,
+      "error_contains": "Invalid or abolished"
+    },
+    {
+      "id": "V17_err_banned_role_type",
+      "stem": ",f_sci,,cs;kernel.analysis",
+      "valid": false,
+      "error_contains": "Invalid or banned role type"
+    },
+    {
+      "id": "V18_err_unclosed_target_brace",
+      "stem": ",f_sci,,cs{rust_lang;ai.note",
+      "valid": false,
+      "error_contains": "Unclosed"
+    },
+    {
+      "id": "V19_err_missing_comma_prefix",
+      "stem": "f_sci,,cs;kernel.note",
+      "valid": false,
+      "error_contains": "must start with comma"
+    },
+    {
+      "id": "V20_err_invalid_time_dotdot",
+      "stem": ",f_sci,,cs;kernel=2025..2026.note",
+      "valid": false,
+      "error_contains": "Invalid '=T' time facet"
+    },
+    {
+      "id": "V21_kebab_n_sci_intersection",
+      "stem": ",n-sci,,astro;dyson-swarm&game-model.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "∩",
+          "dyson-swarm",
+          "game-model"
+        ],
+        "energy": [],
+        "method": [],
+        "time": [],
+        "alias_slug": "",
+        "must_include_tags": [
+          "natural-science/astronomy",
+          "matter/dyson-swarm",
+          "matter/game-model"
+        ],
+        "must_exclude_tag_substrings": [
+          "matter/dyson",
+          "matter/swarm"
+        ]
+      }
+    },
+    {
+      "id": "V22_kebab_f_sci_case_study",
+      "stem": ",f-sci,,cs;distributed-lock@case-study$etcd-raft.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "distributed-lock"
+        ],
+        "energy": [],
+        "method": [
+          "case-study"
+        ],
+        "time": [],
+        "alias_slug": "etcd-raft",
+        "must_include_tags": [
+          "formal-science/computer-science",
+          "matter/distributed-lock",
+          "method/case-study"
+        ],
+        "must_exclude_tag_substrings": [
+          "etcd",
+          "raft"
+        ]
+      }
+    },
+    {
+      "id": "V23_kebab_a_sci_union",
+      "stem": ",a-sci,,eng;liquid-rocket+solid-rocket@comparative.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "∪",
+          "liquid-rocket",
+          "solid-rocket"
+        ],
+        "energy": [],
+        "method": [
+          "comparative"
+        ],
+        "time": [],
+        "alias_slug": "",
+        "must_include_tags": [
+          "applied-science/engineering",
+          "matter/liquid-rocket",
+          "matter/solid-rocket",
+          "method/comparative"
+        ],
+        "must_exclude_tag_substrings": [
+          "matter/liquid",
+          "matter/solid"
+        ]
+      }
+    },
+    {
+      "id": "V24_kebab_s_sci_energy_alias",
+      "stem": ",s-sci,,juris;national-security-law!abolition$bill-progress.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "national-security-law"
+        ],
+        "energy": [
+          "abolition"
+        ],
+        "method": [],
+        "time": [],
+        "alias_slug": "bill-progress",
+        "must_include_tags": [
+          "social-science/jurisprudence",
+          "matter/national-security-law",
+          "energy/abolition"
+        ],
+        "must_exclude_tag_substrings": [
+          "bill",
+          "progress"
+        ]
+      }
+    },
+    {
+      "id": "V25_kebab_prac_cli",
+      "stem": ",prac,,cli;codex-workflow@guide$pure-kebab.note",
+      "valid": true,
+      "expect": {
+        "matter": [
+          "codex-workflow"
+        ],
+        "energy": [],
+        "method": [
+          "guide"
+        ],
+        "time": [],
+        "alias_slug": "pure-kebab",
+        "must_include_tags": [
+          "expertise/cli",
+          "matter/codex-workflow",
+          "method/guide"
+        ],
+        "must_exclude_tag_substrings": [
+          "pure",
+          "kebab"
+        ]
+      }
+    },
+    {
+      "id": "V26_kebab_target_space_case_study",
+      "stem": ",f-sci,,cs{obsidian-core}~github;plugin-loader@case-study$pure-kebab.note",
+      "valid": true,
+      "expect": {
+        "target": [
+          "obsidian-core"
+        ],
+        "space": [
+          "github"
+        ],
+        "matter": [
+          "plugin-loader"
+        ],
+        "energy": [],
+        "method": [
+          "case-study"
+        ],
+        "time": [],
+        "alias_slug": "pure-kebab",
+        "must_include_tags": [
+          "formal-science/computer-science",
+          "target/obsidian-core",
+          "space/github",
+          "matter/plugin-loader",
+          "method/case-study"
+        ],
+        "must_exclude_tag_substrings": [
+          "pure",
+          "kebab"
+        ]
+      }
+    }
+  ]
+}

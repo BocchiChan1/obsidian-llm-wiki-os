@@ -46,8 +46,8 @@ You never need to install every plugin, GPU model, or compiler on day one. `v3.2
 | Tier (`--tier`) | What Gets Installed | Best For |
 |:---|:---|:---|
 | **`starter`** *(Recommended for beginners / first device)* | Core safety guards (`blunder-guard`, `gscan`, `shadow_centralize`), native hooks auto-enabled, `vault-profile.json`, minimal Obsidian plugins, 3 starter skill cards (preserves PARA layout; skips Rust/Go) | Non-developers and first-time adopters organizing one machine safely |
-| **`standard`** *(Default)* | `starter` + `500.Hub/` portals + full repatch/upgrade harness + offline Personal RSI | Daily Obsidian + AI CLI users (Claude, Gemini, Codex, Cursor, OpenCode) |
-| **`full`** | `standard` + all 11 plugins + native hooks + local 3-Model CoT / Turbo Hybrid / Rust & Go blueprints | Power users, engineers, and multi-agent automation workstations |
+| **`standard`** *(Default)* | `starter` + `500.Hub/` portals + full repatch/upgrade harness + 0-AI Outlink RAG v3 & `$0` Free-API Cascade | Daily Obsidian + AI CLI users (Claude, Gemini, Codex, Cursor, OpenCode) |
+| **`full`** | `standard` + all 21 plugins + 13 CSS snippets + native hooks + Rust & Go polyglot acceleration | Power users, engineers, and multi-agent automation workstations |
 
 ```powershell
 # Beginner-safe first run: preview with --dry-run (0 disk mutations) before --apply
@@ -211,15 +211,14 @@ python -B -X utf8 900.maintenance/910.codey/912.vein/912-001.py/,.py.git.pre-pus
 
 ---
 
-## 8. Free Cloud API vs Local LLM Decision Matrix (`vault-profile.json` `llm.mode`)
+## 8. Zero-VRAM Free Cloud API vs Custom Gateway Matrix (`vault-profile.json` `llm.mode` — `v3.4.0`)
 
-You do not need an expensive GPU workstation to benefit from this vault architecture. Pick the right mode in `vault-profile.json`:
+You do not need any GPU workstation to run Obsidian LLM-Wiki OS. Starting in `v3.4.0`, **0-AI Outlink RAG v3 + `$0` Free-API Cascade** is the default across all tiers (local Ollama/LanceDB retired as primary stack):
 
 | `llm.mode` | Hardware Needed | Trade-Offs | Recommended When |
 |:---|:---|:---|:---|
-| **`free_api`** | **No GPU required** (Tier 1 laptop, 8GB RAM) | `$0` hardware investment and fast setup; avoid sending confidential private records to third-party APIs. | Starting out, organizing public research, learning workflows |
-| **`local_ollama`** | **NVIDIA 8GB+ VRAM recommended** (Tier 2/3) | 100% offline — zero bytes leave your machine. | Confidential personal or internal notes, air-gapped workflows |
-| **`hybrid`** *(Default)* | Tier 1–3 | Keeps private notes local while allowing optional free-tier APIs for non-sensitive distillation. | Balanced cost, speed, and privacy |
+| **`free_api`** *(Default, `v3.4.0`)* | **No GPU required (0 GB VRAM)** (Tier 1–3 laptop, 8GB RAM) | `$0` hardware investment, `<50ms` local 0-AI RAG v3 search, and Groq Zero-Data-Retention (`fast`/`balanced`/`deep`) → Cerebras → OpenRouter `:free` → Gemini failover. Never send secrets/credentials. | Default for all users — research, learning, coding, and daily PKM |
+| **`custom_openai`** *(Opt-in)* | Depends on your own gateway/server | Set `CUSTOM_OPENAI_BASE_URL` to route through a private enterprise gateway or self-hosted OpenAI-compatible server. | Strictly air-gapped or private enterprise gateway requirements |
 
 ---
 
@@ -227,5 +226,6 @@ You do not need an expensive GPU workstation to benefit from this vault architec
 
 - **Existing-Vault Non-Destructive Repatch & `.stignore`**: [`06. Existing Vault Migration & Repatch Guide`](06-existing-vault-migration-and-repatch-guide.md)
 - **v3 Architecture & `gscan` 5-Layer Security Gate**: [`08. v3 Architecture & Security Gate Guide`](08-v3-architecture-and-security-gate-guide.md)
-- **0-AI RAG v3, 18 Plugins & 9-Layer Security (`v3.3.x`)**: [`10. v3.3 Zero-AI RAG, CSS, Plugins & 9-Layer Security Guide`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)
+- **0-AI RAG v3, CSS & 9-Layer Security (`v3.3.x`)**: [`10. v3.3 Zero-AI RAG, CSS, Plugins & 9-Layer Security Guide`](10-v33-zero-ai-rag-css-plugins-and-9layer-security-guide.md)
+- **Zero-VRAM Free-API, 21 Plugins & YAML/PMEST Gates (`v3.4.0`)**: [`11. v3.4 Free-API Architecture, 21 Plugins & YAML Gates`](11-v34-free-api-architecture-21plugins-and-yaml-gates.md)
 - **Script CLI Cheat Sheet**: [`scripts/README.md`](../scripts/README.md)

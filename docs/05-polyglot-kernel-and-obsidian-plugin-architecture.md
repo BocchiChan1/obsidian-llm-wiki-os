@@ -30,7 +30,7 @@ flowchart LR
     end
 
     subgraph PY["912-001.py & 915.code-harness"]
-        P1["Local AI Glue (3-Model CoT · Harrier · LanceDB · ONNX)"]
+        P1["0-AI Outlink RAG v3 · $0 Free-API Cascade · YAML/PMEST Gates"]
         P2["12-Test Shadow Diff Oracle & VAULT_NO_RUST=1 Rollback"]
     end
 
@@ -50,7 +50,7 @@ flowchart LR
 | **Rust** | `912-002.rs/` (`vault-rs` 4-크레이트) | `vault-rs.exe` + `vault_accel.pyd` (PyO3) | `100+` 파일 병렬 스캔, Rayon YAML/아웃링크/헌법 전수 감사, 대량 원자 치환, 고속 텍스트 검색(`tfastgrep`) | • **Coarse-FFI 원칙**: Python↔Rust 간 1만 건 이상 dict 직렬화 병목을 제거하고 Rust 내부에서 완결 집계(`~470ms`, **`21.9x–38.6x` 가속**)<br/>• 외부 빌드 디렉터리(`%TEMP%\vault-rs-target`) 강제로 볼트 내부 `target/` 오염 `0B` |
 | **Go** | `912-003.go/` (`vault-hub`) | `vault-hub.exe` (100% Go stdlib, `CGO_ENABLED=0`) | `127.0.0.1:17940` 루프백 상주 인메모리 캐시 & 백그라운드 데몬 RAM 감시(`/daemons`) | • **~4MB 힙** · **`<2ms`** `/id`·`/agents-map`·`/home-stats` 응답<br/>• 동시성 상한(`grep cap=4`, `ruskill cap=2`) 및 Windows `HideWindow` + `CREATE_NO_WINDOW` |
 | **Node.js ESM** | `912-004.mjs/` + `.obsidian/plugins/` | `,.mjs.*` + 플러그인 번들 | 옵시디언 데스크톱·모바일 플러그인 UI, `916.tools/mobile-plugins/` 34KB 모바일 분할 빌드 및 자동 회귀 테스트 | • `node --check` 0 오류 · 외부 웹 호출은 CORS 안전 `obsidian.requestUrl` 어댑터 사용 |
-| **Python** | `912-001.py/` (23종 기본 탑재) + `915.code-harness/` (18종 코어 / 47 블루프린트) | `,.py.<domain>.<action>.py` + 18 코어 하네스 | 로컬 AI/ML (`3-Model CoT`·`Harrier`·`LanceDB`·`Jina Reranker`·`OpenDecider`), PDF/수식/문서 변환, 10-Layer `tcheck`, Shadow Diff Oracle | • **즉시 롤백(`VAULT_NO_RUST=1`)**: 환경변수 1개로 Rust 경로를 즉시 우회해 순수 Python 정본으로 100% 폴백 |
+| **Python** | `912-001.py/` (26종 기본 탑재) + `915.code-harness/` (20종 코어) | `,.py.<domain>.<action>.py` + 20 코어 하네스 | **0-AI Outlink RAG v3**, **`$0` 무료 API 캐스케이드**, YAML/PMEST 검증 게이트, 9-Layer `gscan --deep`, 10-Layer `tcheck`, Shadow Diff Oracle | • **즉시 롤백(`VAULT_NO_RUST=1`)**: 환경변수 1개로 Rust 경로를 즉시 우회해 순수 Python 정본으로 100% 폴백 |
 
 ### 1.2. Rust 4-크레이트 워크스페이스(`912-002.rs/`) 구조
 1. **`crates/vault-core`**: `VAULT_ROOT` 앵커 탐색, `file_id`·영구 폴더 `file_id`(`folder_id::{dir_by_id, rel_by_id, name_by_id}`) 해석, SHA-256/BOM/EOL 검사, YAML 프론트매터 분리기.

@@ -240,8 +240,6 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
     "wiki": "900.maintenance/940.llm-wiki/942.wiki"
   },
   "ports": {
-    "ollama": 11434,
-    "opendecider": 8000,
     "vault_hub": 17940,
     "mission_control": 17945,
     "llm_wiki_chat": 18793,
@@ -268,7 +266,7 @@ python3 -B -X utf8 scripts/repatch_existing_vault.py \
 스크립트: [`900.maintenance/910.codey/913.shell/913-004.ps1/,.ps1.bootstrap-windows.ps1`](../900.maintenance/910.codey/913.shell/913-004.ps1/,.ps1.bootstrap-windows.ps1)
 
 ```powershell
-# 1) 툴체인 점검만 수행 (Python, Rust, Go, Node.js, Ollama)
+# 1) 툴체인 점검만 수행 (Python, Rust, Go, Node.js)
 powershell -ExecutionPolicy Bypass -File `
   "C:\Users\<USER>\Documents\<YOUR_VAULT>\900.maintenance\910.codey\913.shell\913-004.ps1\,.ps1.bootstrap-windows.ps1" `
   -VaultRoot "C:\Users\<USER>\Documents\<YOUR_VAULT>"

@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1.0",
-  "os_version": "3.2.0",
+  "schema_version": "1.2.0",
+  "os_version": "3.4.0",
   "mode": "repatch",
   "tier": "standard",
   "raw_mode": "hybrid_inplace",
@@ -25,8 +25,7 @@
       "local_only": [
         "900.maintenance/910.codey/911.test/shadow-staging",
         "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json",
-        "900.maintenance/910.codey/914.data/914-009.onnx",
-        "900.maintenance/910.codey/914.data/914-010.lance",
+        "900.maintenance/910.codey/914.data/rag-registry",
         "900.maintenance/910.codey/914.data/_runtime",
         "900.maintenance/910.codey/919.logs",
         "900.maintenance/930.agent/939.logs"
@@ -61,7 +60,7 @@
     "911.test": "Test Sandbox (Safe Experiments)",
     "912.vein": "Production Code",
     "913.shell": "Launchers & Schedulers",
-    "914.data": "Data & Local Indexes",
+    "914.data": "Data & 0-AI RAG Shards",
     "915.code-harness": "Core Shared Engines",
     "916.tools": "External & Mobile Tools",
     "921.skill": "AI Manuals & Rules (Skills)"
@@ -85,9 +84,12 @@
     "sandbox_rel": "900.maintenance/910.codey/911.test"
   },
   "llm": {
-    "mode": "hybrid",
-    "available_modes": ["free_api", "local_ollama", "hybrid"],
-    "notes": "Choose free_api for zero-GPU machines, local_ollama for offline privacy, or hybrid."
+    "mode": "free_api",
+    "available_modes": ["free_api", "custom_openai"],
+    "default_tier": "balanced",
+    "cascade_order": ["groq", "cerebras", "openrouter", "gemini"],
+    "retrieval_engine": "0_ai_outlink_rag_v3",
+    "notes": "Zero-VRAM $0 Free-API Cascade + 0-AI Outlink RAG v3 default (local Ollama/LanceDB retired as primary stack; set CUSTOM_OPENAI_BASE_URL for opt-in self-hosted gateways)."
   },
   "features": {
     "with_hub": false,
@@ -97,8 +99,6 @@
     "preserved_existing_plugins": []
   },
   "ports": {
-    "ollama": 11434,
-    "opendecider": 8000,
     "vault_hub": 17940,
     "mission_control": 17945,
     "llm_wiki_chat": 18793,
@@ -108,5 +108,5 @@
     "last_snapshot_id": "",
     "snapshots_root": "900.maintenance/910.codey/919.logs/repatch-snapshots"
   },
-  "notes": "Canonical portable vault profile (v3.2.0). Keep machine-specific root/platform overrides in gitignored vault-profile.local.json when syncing across devices."
+  "notes": "Canonical portable vault profile (v3.4.0). Keep machine-specific root/platform overrides in gitignored vault-profile.local.json when syncing across devices."
 }

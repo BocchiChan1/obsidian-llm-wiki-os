@@ -791,7 +791,7 @@ class SafeStartupMediatorPlugin extends Plugin {
           }
         }
       }
-      if (manifests['vault-upstream-patches'] && !pm.enabledPlugins.has('vault-upstream-patches')) {
+      if (manifests['vault-upstream-patches'] && !pm.enabledPlugins.has('vault-upstream-patches') && !pm.enabledPlugins.has('space-engine') && !pm.enabledPlugins.has('vault-ui-core')) {
         try {
           if (typeof pm.enablePluginAndSave === 'function') await pm.enablePluginAndSave('vault-upstream-patches');
           else if (typeof pm.enablePlugin === 'function') await pm.enablePlugin('vault-upstream-patches');
@@ -834,6 +834,33 @@ class SafeStartupMediatorPlugin extends Plugin {
     this.releaseBulkShield();
   }
 
+  _resolveSafePngOutputPath(rawPath) {
+    try {
+      const s = String(rawPath || '').trim();
+      if (!s || !/\.png$/i.test(s) || s.includes('\0')) return null;
+      const pathMod = require('path');
+      const osMod = require('os');
+      const resolved = pathMod.resolve(s);
+      const lowRes = resolved.toLowerCase();
+      const basePath = (this.app && this.app.vault && this.app.vault.adapter && (typeof this.app.vault.adapter.getBasePath === 'function' ? this.app.vault.adapter.getBasePath() : this.app.vault.adapter.basePath)) || '';
+      const allowedRoots = [
+        basePath,
+        osMod.tmpdir(),
+        process.env.TEMP || '',
+        process.env.TMP || '',
+        process.env.LOCALAPPDATA ? pathMod.join(process.env.LOCALAPPDATA, 'VaultCli') : '',
+        osMod.homedir ? pathMod.join(osMod.homedir(), '.gemini') : '',
+      ].filter(Boolean).map((r) => pathMod.resolve(r).toLowerCase());
+      for (const root of allowedRoots) {
+        const prefix = root.endsWith(pathMod.sep) ? root : (root + pathMod.sep);
+        if (lowRes.startsWith(prefix)) return resolved;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   installGhostCursorBridge() {
     if (this._ghostServer) return;
     try {
@@ -841,6 +868,7 @@ class SafeStartupMediatorPlugin extends Plugin {
       const MAX_GHOST_BODY_BYTES = 1024 * 1024;
       const server = http.createServer((req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
         const sendJson = (status, payload, closeAfter) => {
           if (res.headersSent || res.writableEnded || res.destroyed) return false;
           try {
@@ -864,6 +892,18 @@ class SafeStartupMediatorPlugin extends Plugin {
             return false;
           }
         };
+        // Strict CSRF guard: block browser cross-origin/cross-site requests while allowing local CLI/loopback callers
+        const hdrs = (req && req.headers) || {};
+        const secFetchSite = String(hdrs['sec-fetch-site'] || '').trim().toLowerCase();
+        const originHdr = String(hdrs.origin || '').trim().toLowerCase();
+        if (secFetchSite && secFetchSite !== 'none' && secFetchSite !== 'same-origin') {
+          sendJson(403, { ok: false, error: 'Forbidden cross-site request' }, true);
+          return;
+        }
+        if (originHdr && originHdr !== 'app://obsidian.md') {
+          sendJson(403, { ok: false, error: 'Forbidden cross-origin request' }, true);
+          return;
+        }
         if (req.method !== 'POST' && req.method !== 'GET') {
           sendJson(405, { ok: false, error: 'Method not allowed' }, false);
           return;
@@ -992,7 +1032,7 @@ class SafeStartupMediatorPlugin extends Plugin {
   }
 
   collectGhostUiTelemetry() {
-    const treeWrap = document.querySelector('.oz-folders-tree-wrapper') || document.querySelector('.nav-files-container');
+    const treeWrap = document.querySelector('.oz-folders-tree-wrapper') || document.querySelector('.workspace-leaf-content[data-type="file-explorer"] .view-content') || document.querySelector('.nav-files-container');
     const allFolderEls = Array.from(document.querySelectorAll('.oz-folder-element'));
     const visibleFolderEls = allFolderEls.filter((el) => el.offsetParent !== null);
     const visibleFolders = visibleFolderEls.map((el) => ({
@@ -1045,6 +1085,7 @@ class SafeStartupMediatorPlugin extends Plugin {
     const scrollSelectors = [
       '.oz-folder-pane',
       '.oz-folders-tree-wrapper',
+      '.workspace-leaf-content[data-type="file-explorer"] .view-content',
       '.nav-files-container',
       '.oz-file-list-pane',
       '.oz-file-tree-files-wrapper',
@@ -1066,7 +1107,7 @@ class SafeStartupMediatorPlugin extends Plugin {
         });
       });
     }
-    const activeLeaf = this.app.workspace.activeLeaf;
+    const activeLeaf = this.getActiveLeafSafe();
     let activeLeafViewState = null;
     try {
       if (activeLeaf && typeof activeLeaf.getViewState === 'function') {
@@ -1115,7 +1156,7 @@ class SafeStartupMediatorPlugin extends Plugin {
       this.app.workspace.iterateAllLeaves((leaf) => {
         if (leaf && leaf.id === snap.activeLeafId) targetLeaf = leaf;
       });
-      if (!targetLeaf) targetLeaf = this.app.workspace.activeLeaf;
+      if (!targetLeaf) targetLeaf = this.getActiveLeafSafe();
       if (targetLeaf && snap.activeLeafViewState) {
         const curState = targetLeaf.getViewState ? targetLeaf.getViewState() : null;
         if (JSON.stringify(curState) !== JSON.stringify(snap.activeLeafViewState)) {
@@ -1211,7 +1252,7 @@ class SafeStartupMediatorPlugin extends Plugin {
     }
     if (action === 'scroll') {
       const containerMap = {
-        'file-tree': '.oz-folder-pane, .oz-folders-tree-wrapper, .nav-files-container',
+        'file-tree': '.oz-folder-pane, .oz-folders-tree-wrapper, .workspace-leaf-content[data-type="file-explorer"] .view-content, .nav-files-container',
         'file-list': '.oz-file-list-pane, .oz-file-tree-files-wrapper',
         'editor': '.workspace-leaf.mod-active .cm-scroller, .workspace-leaf.mod-active .markdown-preview-view',
         'bases': '.workspace-leaf.mod-active .fc-scroller, .workspace-leaf.mod-active .bases-view, .workspace-leaf.mod-active .view-content',
@@ -1504,15 +1545,16 @@ class SafeStartupMediatorPlugin extends Plugin {
       let capturedPngSaved = false;
       if (cmd.pngPath) {
         try {
+          const safePng = this._resolveSafePngOutputPath(cmd.pngPath);
           const fs = require('fs');
           const electron = require('electron');
           const remote = electron.remote || (() => { try { return require('@electron/remote'); } catch (_) { return null; } })();
           const win = (remote && remote.getCurrentWindow && remote.getCurrentWindow()) || null;
-          if (win && win.webContents && typeof win.webContents.capturePage === 'function') {
+          if (safePng && win && win.webContents && typeof win.webContents.capturePage === 'function') {
             const img = await win.webContents.capturePage();
             const pngBuf = img.toPNG();
             if (pngBuf && pngBuf.length > 0) {
-              fs.writeFileSync(String(cmd.pngPath), pngBuf);
+              fs.writeFileSync(safePng, pngBuf);
               capturedPngSaved = true;
             }
           }
@@ -1535,7 +1577,8 @@ class SafeStartupMediatorPlugin extends Plugin {
     }
     if (action === 'wiki-chat-graph-test') {
       const chatPlugin = this.app.plugins && this.app.plugins.plugins && this.app.plugins.plugins['llm-wiki-chat'];
-      const mfPlugin = this.app.plugins && this.app.plugins.plugins && this.app.plugins.plugins['maintenance-filter'];
+      const _ps = this.app.plugins && this.app.plugins.plugins;
+      const mfPlugin = _ps && (_ps['space-engine'] || _ps['vault-ui-core'] || _ps['graph-tag-selector'] || _ps['maintenance-filter']);
       if (!chatPlugin) return { ok: false, error: 'llm-wiki-chat plugin not loaded' };
       await chatPlugin.activateView(true);
       const chatLeaf = (this.app.workspace.getLeavesOfType('llm-wiki-readonly-chat') || [])[0];
@@ -1571,14 +1614,15 @@ class SafeStartupMediatorPlugin extends Plugin {
       let windowPngSaved = false;
       if (cmd.windowPngPath) {
         try {
+          const safeWinPng = this._resolveSafePngOutputPath(cmd.windowPngPath);
           const fs = require('fs');
           const electron = require('electron');
           const win = (electron.remote && electron.remote.getCurrentWindow && electron.remote.getCurrentWindow()) || null;
-          if (win && win.webContents && typeof win.webContents.capturePage === 'function') {
+          if (safeWinPng && win && win.webContents && typeof win.webContents.capturePage === 'function') {
             const img = await win.webContents.capturePage();
             const pngBuf = img.toPNG();
             if (pngBuf && pngBuf.length > 0) {
-              fs.writeFileSync(String(cmd.windowPngPath), pngBuf);
+              fs.writeFileSync(safeWinPng, pngBuf);
               windowPngSaved = true;
             }
           }
@@ -1604,16 +1648,18 @@ class SafeStartupMediatorPlugin extends Plugin {
     if (action === 'graph-audit') {
       const electron = (() => { try { return require('electron'); } catch (e) { return null; } })();
       const win = (electron && electron.remote && electron.remote.getCurrentWindow && electron.remote.getCurrentWindow()) || null;
+      let bgThrottleDisabled = false;
       if (win && win.webContents && typeof win.webContents.setBackgroundThrottling === 'function') {
-        try { win.webContents.setBackgroundThrottling(false); } catch (e) {}
+        try { win.webContents.setBackgroundThrottling(false); bgThrottleDisabled = true; } catch (e) {}
       }
+      try {
       if (cmd.syncRawNotesMetadata) {
         try {
           const fs = require('fs');
           const pathMod = require('path');
           const basePath = (this.app.vault.adapter && this.app.vault.adapter.basePath) || '';
           const mdFiles = (this.app.vault.getMarkdownFiles() || []).filter(
-            (f) => f && f.path && f.path.includes('/941.raw/') && f.path.endsWith('.note.md')
+            (f) => f && f.path && /\/941\.raw\//i.test(f.path) && f.path.endsWith('.note.md')
           );
           const batchSize = 250;
           for (let b = 0; b < mdFiles.length; b += batchSize) {
@@ -1648,7 +1694,7 @@ class SafeStartupMediatorPlugin extends Plugin {
           const lookup = mc0.fileIdLookup;
           if (lookup && typeof lookup.get === 'function') {
             const mdFiles = (this.app.vault.getMarkdownFiles() || []).filter(
-              (f) => f && f.path && f.path.includes('/941.raw/') && f.path.endsWith('.note.md')
+              (f) => f && f.path && /\/941\.raw\//i.test(f.path) && f.path.endsWith('.note.md')
             );
             const itemRe = /^\s*-\s*["']?([A-Za-z0-9_-]{6,32})["']?/;
             for (let i = 0; i < mdFiles.length; i++) {
@@ -1731,7 +1777,7 @@ class SafeStartupMediatorPlugin extends Plugin {
             }
           }
         } catch (e) {}
-        const prevLeaf = this.app.workspace.activeLeaf;
+        const prevLeaf = this.getActiveLeafSafe();
         const t0 = performance.now();
         const leaf = this.app.workspace.getLeaf('tab');
         await leaf.setViewState({ type: 'graph', active: true, state: diskOpts ? { options: diskOpts } : {} });
@@ -1897,15 +1943,19 @@ class SafeStartupMediatorPlugin extends Plugin {
             }
             const dataUrl = cvs.toDataURL('image/png');
             const b64 = dataUrl.replace(/^data:image\/png;base64,/, '');
-            fs.writeFileSync(String(cmd.canvasPngPath), Buffer.from(b64, 'base64'));
-            canvasPngSaved = true;
+            const safeCanvasPng = this._resolveSafePngOutputPath(cmd.canvasPngPath);
+            if (safeCanvasPng) {
+              fs.writeFileSync(safeCanvasPng, Buffer.from(b64, 'base64'));
+              canvasPngSaved = true;
+            }
           } catch (e) {}
         }
         const colorGroupsDomCount = view && view.containerEl
           ? view.containerEl.querySelectorAll('.graph-color-group').length
           : 0;
         const tagSelectorDomPresent = Boolean(view && view.containerEl && view.containerEl.querySelector('.agy-graph-tag-selector'));
-        const mfPlugin = this.app.plugins && this.app.plugins.plugins && this.app.plugins.plugins['maintenance-filter'];
+        const _ps = this.app.plugins && this.app.plugins.plugins;
+      const mfPlugin = _ps && (_ps['space-engine'] || _ps['vault-ui-core'] || _ps['graph-tag-selector'] || _ps['maintenance-filter']);
         const tagSelectorTelemetry = (mfPlugin && typeof mfPlugin.getGraphTagSelectorTelemetry === 'function')
           ? mfPlugin.getGraphTagSelectorTelemetry()
           : null;
@@ -1957,7 +2007,8 @@ class SafeStartupMediatorPlugin extends Plugin {
           for (let i = 0; i < links.length; i++) {
             if (links[i].arrow) arrowObjectsAllocated++;
           }
-          const mfPlugin = this.app.plugins && this.app.plugins.plugins && this.app.plugins.plugins['maintenance-filter'];
+          const _ps = this.app.plugins && this.app.plugins.plugins;
+      const mfPlugin = _ps && (_ps['space-engine'] || _ps['vault-ui-core'] || _ps['graph-tag-selector'] || _ps['maintenance-filter']);
           const tagSelectorTelemetry = (mfPlugin && typeof mfPlugin.getGraphTagSelectorTelemetry === 'function')
             ? mfPlugin.getGraphTagSelectorTelemetry()
             : null;
@@ -1989,6 +2040,11 @@ class SafeStartupMediatorPlugin extends Plugin {
         unresolvedSample,
         bench,
       };
+      } finally {
+        if (bgThrottleDisabled && win && win.webContents && typeof win.webContents.setBackgroundThrottling === 'function') {
+          try { win.webContents.setBackgroundThrottling(true); } catch (_) {}
+        }
+      }
     }
     if (action === 'heal-live-indexing-and-pdf') {
       return await this.healLiveIndexingAndPdf(cmd);
@@ -2712,7 +2768,7 @@ class SafeStartupMediatorPlugin extends Plugin {
         const lp = String(p || '').toLowerCase();
         if (lp.includes('/200.docket/') || lp.startsWith('200.docket/')) return 0;
         if (lp.startsWith('500.hub/') || lp.startsWith('000.inbox/')) return 1;
-        if (lp.includes('/941.raw/')) return 2;
+        if (/\/941\.raw\//i.test(lp)) return 2;
         return 3;
       };
       missingFiles.sort((a, b) => {
@@ -3667,9 +3723,23 @@ ${viewRules}
     }
   }
 
+  getActiveLeafSafe() {
+    const ws = this.app && this.app.workspace;
+    if (!ws) return null;
+    try {
+      if (typeof ws.getMostRecentLeaf === 'function') {
+        const mrl = ws.getMostRecentLeaf();
+        if (mrl) return mrl;
+      }
+    } catch (_e) {}
+    return ws.activeLeaf || null;
+  }
+
   getActiveViewType() {
     try {
-      return this.app.workspace.activeLeaf?.view?.getViewType?.() || '';
+      const leaf = this.getActiveLeafSafe();
+      if (!leaf || leaf.isDeferred) return '';
+      return leaf.view?.getViewType?.() || '';
     } catch (e) {
       return '';
     }
@@ -3677,7 +3747,9 @@ ${viewRules}
 
   getActiveFilePath() {
     try {
-      return this.app.workspace.activeLeaf?.view?.file?.path || '';
+      const leaf = this.getActiveLeafSafe();
+      if (!leaf || leaf.isDeferred) return '';
+      return leaf.view?.file?.path || '';
     } catch (e) {
       return '';
     }

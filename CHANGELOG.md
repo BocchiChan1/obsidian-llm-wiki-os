@@ -6,6 +6,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [3.4.0] - 2026-12-29
+
+### Changed / Retired — Zero-VRAM `$0` Free-API Architecture (`v3.3.1 → v3.4.0`)
+- **Retired Local Heavy Model Stack as Primary Architecture**:
+  - Removed `packages/ai-stack/ollama-models.json` and `packages/ai-stack/docker-compose.ai.yml`.
+  - Replaced with [`packages/ai-stack/free-api-providers.json`](packages/ai-stack/free-api-providers.json) and [`packages/ai-stack/env.free-api.example`](packages/ai-stack/env.free-api.example) (zero secrets, placeholder env vars only).
+  - Stripped heavy local GPU/vector dependencies (`lancedb`, `onnxruntime`, `pyarrow`) from `packages/ai-stack/pyproject.toml` and `packages/ai-stack/requirements-ai.txt`.
+  - Upgraded `packages/ai-stack/bootstrap-ai-stack.py` (`v3.4.0`) to check Zero-VRAM core packages, 0-AI Outlink RAG v3, Free-API env readiness (without printing secrets), Go `vault-hub` (`:17940`), and `gscan --deep` (`gpu_required: false`).
+  - Upgraded `900.maintenance/910.codey/915.code-harness/,.code-harness.free-api-cascade.py` (`v3.4.0`): removed `ollama-local` from `DEFAULT_CASCADE`, added 3-tier routing (`--tier fast|balanced|deep` for Groq ZDR `gpt-oss-20b` / `qwen3.8-27b` / `gpt-oss-120b` → Cerebras → OpenRouter `:free` → Google Gemini), added `strip_think_tags()`, `extract_json_object()`, `decide_systemone_free()` (replacing retired local OpenDecider `:8000`), in-memory cooldown circuit breaker, and opt-in `CUSTOM_OPENAI_BASE_URL`.
+  - Updated `912-008.json/,.json.vault-profile.template.json` (`schema_version: "1.2.0"`, `os_version: "3.4.0"`, `llm.mode: "free_api"`, removed `ollama`/`opendecider` required ports) and refreshed `README.md`, `README.ko.md`, `VAULT.md`, all 6 Tier-2 CLI overlays, `900.maintenance/AGENTS.md`, `packages/ai-stack/README.md`, `packages/spe-chan-obsidian-plugin/`, `docs/01`–`10`, and new bilingual [`docs/11`](docs/11-v34-free-api-architecture-21plugins-and-yaml-gates.md).
+
+### Added — 21 Zero-Telemetry Obsidian Plugins (`+3` New · `+4` Upgraded), Refreshed CSS & 3 Deterministic YAML/PMEST Quality Gates
+- **3 New Universal Obsidian Plugins (`packages/obsidian-plugins/` — `18 → 21` Total)**:
+  - `core-perf-engine` (**Core Performance Engine `v1.2.0`**): Adaptive idle-frame governor and layout-thrash prevention for large vaults.
+  - `custom-plugin-manager` (**Custom Plugin Manager `v1.0.0`**): Profile-driven plugin preset switcher and startup diagnostics.
+  - `vault-control-center` (**System Control Center `v2.0.0`**): Unified sidebar governance & multi-CLI status panel (sanitized to zero PII / zero personal paths).
+- **4 Upgraded Universal Obsidian Plugins**:
+  - `safe-startup-mediator` (`v1.3.5 → v1.5.0`): Hardened startup firewall and event coalescing (strictly preserving `enableGhostBridge: false` and `disableCoreFileExplorer: false`, zero personal refs).
+  - `vault-freedraw-pdf` (`v1.0.0 → v1.1.1`): Enhanced InkPDF workflow with dynamic `process.env.LOCALAPPDATA` Python discovery (zero hardcoded user paths).
+  - `plugin-usage-tracker` (`v1.1.0 → v1.2.0`): Improved real-usage instrumentation and reporting.
+  - `llm-wiki-chat` (`v1.2.0 → v2.0.0`): Updated manifest and README for 0-AI Outlink RAG v3 + `$0` Free-API Cascade.
+- **7 Refreshed Zero-Blur CSS Snippets (`packages/obsidian-css/`, 13 Total)**:
+  - Updated `image.alignment.css`, `plugin.tabs.css`, `style.hide-title-bar.css`, `style.hide-yaml.css`, `style.home-bento.css`, `plugin.perf-compositor-guard.css`, and `theme.color-tone.preset.css` (all UTF-8 LF, zero active `backdrop-filter: blur(...)`, zero personal refs).
+- **3 New Universal YAML & PMEST Quality-Gate Scripts (`915.code-harness/` → 20 Modules · `912-001.py/` → 26 Scripts)**:
+  - `915.code-harness/,.code-harness.yaml-frontmatter-layout.py`: Canonical YAML frontmatter key order, double-quoted string normalization, and lossless reformatting engine.
+  - `912-001.py/,.py.yaml.strict-validator.py`: Vault-wide strict YAML schema, quoting, and structural validator.
+  - `912-001.py/,.py.yaml.pmest-master-gate.py`: Deterministic PMEST v2 filename-to-YAML facet parity & `file_id` consistency gate.
+- **Hardened Release Gate, Repatch Engine & E2E Smoke Suite (`13/13 PASS`)**:
+  - Upgraded `scripts/repatch_existing_vault.py` (`ENGINE_VERSION = "3.4.0"`, default Free-API profile ports), added retired `packages/ai-stack/{ollama-models.json,docker-compose.ai.yml}` guards to `scripts/audit_public_release.py`, updated `test_12` for 21 plugins, and added `test_13_v34_free_api_zero_ollama_21plugins_and_yaml_gates` to `tests/test_public_smoke.py`.
+
+---
+
 ## [3.3.1] - 2026-12-25
 
 ### Removed / Retired — Legacy Personal Spe-chan RSI & Unused Legacy Daemons (`v3.3.0 → v3.3.1`)

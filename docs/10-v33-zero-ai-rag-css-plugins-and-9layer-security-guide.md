@@ -26,7 +26,7 @@
 4. **0-AI Quality-Ranked Outlink RAG v3 (`trag` / `vault-rag` — Python + Go)**:
    - Ships `912-001.py/,.py.rag.registry-engine.py` + 9 modular `rag_registry_pkg/` files AND the ultra-fast Go CLI `912-003.go/cmd/vault-rag/main.go` (+ unit tests) for sub-50ms bilingual search, S/A/B/C quality ranking, 1-hop outlink graph boost, similarity/near-duplicate detection, and 1-shot `atlas` architecture inspection — with **$0 LLM tokens and 0 VRAM**.
 5. **Zero-VRAM Free-API Cascade Client (`915.code-harness/,.code-harness.free-api-cascade.py`)**:
-   - Pure Python standard-library failover router (`Groq → Cerebras → OpenRouter → Google Gemini → Local Ollama`) driven strictly by standard environment variables (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_BASE_URL`) with `--status`, `--dry-run`, `--json-mode`, and zero hardcoded secrets.
+   - Pure Python standard-library failover router (`Groq ZDR → Cerebras → OpenRouter Free → Google Gemini`, plus opt-in `CUSTOM_OPENAI_BASE_URL` in `v3.4.0`) driven strictly by standard environment variables (`GROQ_API_KEY`, `CEREBRAS_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`) with `--tier fast|balanced|deep`, `--status`, `--dry-run`, `--json-mode`, and zero hardcoded secrets. *(See [`docs/11`](11-v34-free-api-architecture-21plugins-and-yaml-gates.md) for the `v3.4.0` Free-API architecture & 21-plugin upgrade.)*
 6. **Non-Blocking 1-Line Auto-Rule Nudges + Task-Unit Thread-Split Hook + 4-Ring Core Blueprint**:
    - Ships `912-001.py/intent_trigger_pkg/{one_line_nudges.py,thread_split_nudge.py}`, `912-008.json/,.json.one-line-rule-nudges.template.json`, `912-008.json/,.json.system-core-rings.template.json`, and `packages/ai-stack/policies/universal_code_guards.json`.
 

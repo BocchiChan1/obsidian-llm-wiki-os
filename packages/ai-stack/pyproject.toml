@@ -4,16 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obsidian-llm-wiki-os-ai-stack"
-version = "3.1.0"
-description = "Local 3-Model CoT (Spe-chan OSK), Turbo Hybrid BM25s+PPR+3-Way RRF, LanceDB Hybrid RAG, OpenDecider, and 10-Layer tcheck stack for Obsidian LLM-Wiki OS"
+version = "3.4.0"
+description = "Zero-VRAM 0-AI Outlink RAG v3, $0 Free-API Cascade (Groq/Cerebras/OpenRouter/Gemini), YAML/PMEST Quality Gates, and 10-Layer tcheck stack for Obsidian LLM-Wiki OS"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
-  "lancedb>=0.17.0",
-  "onnxruntime>=1.20.0",
-  "pyarrow>=18.0.0",
-  "numpy>=2.0.0",
   "httpx>=0.28.0",
   "pydantic>=2.10.0",
   "pyyaml>=6.0.2",
@@ -21,10 +17,6 @@ dependencies = [
 
 [project.optional-dependencies]
 ai = [
-  "lancedb>=0.17.0",
-  "onnxruntime>=1.20.0",
-  "pyarrow>=18.0.0",
-  "numpy>=2.0.0",
   "httpx>=0.28.0",
   "pydantic>=2.10.0",
   "pyyaml>=6.0.2",

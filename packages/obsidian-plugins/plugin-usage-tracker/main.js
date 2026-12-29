@@ -92,7 +92,7 @@ const CODEBLOCK_TO_PLUGIN = {
   '3d': '3d_embeds',
   '3d-embed': '3d_embeds',
   'activity-graph': 'activity-graph',
-  'chronos': 'chronos',
+  'chronos': 'space-engine',
   'dot': 'obsidian-graphviz',
   'echarts-js': 'grafika',
   'embed3d': '3d_embeds',
@@ -104,7 +104,7 @@ const CODEBLOCK_TO_PLUGIN = {
   'leaflet': 'zoom-map',
   'maps-timeline': 'maps-timeline',
   'markwhen': 'markwhen',
-  'plotly': 'obsidian-plotly',
+  'plotly': 'space-engine',
   'routine-timeline': 'routine-timeline',
   'rpg-manager': 'rpg-manager',
   'solo-rpg': 'solo-rpg-toolkit',
@@ -112,15 +112,15 @@ const CODEBLOCK_TO_PLUGIN = {
   'stock': 'stock-blocks',
   'stock-block': 'stock-blocks',
   'tasks': 'obsidian-tasks-plugin',
-  'timeline': 'obsidian-timeline',
-  'timeline-labeled': 'obsidian-timeline',
+  'timeline': 'space-engine',
+  'timeline-labeled': 'space-engine',
   'tradingview': 'tradingview-widget',
-  'vocal-growth': 'vocal-growth-live',
+  'vocal-growth': 'space-engine',
   'zoommap': 'zoom-map',
 };
 
 const FRONTMATTER_TO_PLUGIN = {
-  'banner': 'obsidian-banners',
+  'banner': 'space-engine',
   'excalidraw-plugin': 'obsidian-excalidraw-plugin',
   'kanban-plugin': 'obsidian-kanban',
   'mindmap-plugin': 'obsidian-markmind',
@@ -1369,7 +1369,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
   }
 
   _handleActiveLeaf(leaf) {
-    if (this._unloaded || !leaf || !leaf.view) return;
+    if (this._unloaded || !leaf || leaf.isDeferred || !leaf.view) return;
     // Ignore automatic workspace restoration events immediately after Obsidian startup
     if (Date.now() < this._readyAtMs) {
       this._lastActiveLeaf = leaf;
@@ -1397,7 +1397,7 @@ class PluginUsageTrackerPlugin extends obsidian.Plugin {
     }
 
     if (this.store.settings.trackCodeblocks) {
-      const file = leaf.view.file;
+      const file = leaf && !leaf.isDeferred && leaf.view ? leaf.view.file : null;
       if (file && file.path) {
         this._scanNoteForPluginBlocks(file, installedIds).catch(() => {});
       }

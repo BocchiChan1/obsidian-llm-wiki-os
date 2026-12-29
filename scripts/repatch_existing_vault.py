@@ -30,7 +30,7 @@ import secrets
 import sys
 from typing import Any
 
-ENGINE_VERSION = "3.3.0"
+ENGINE_VERSION = "3.4.0"
 SNAPSHOTS_REL = "900.maintenance/910.codey/919.logs/repatch-snapshots"
 PROFILE_REL = "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.json"
 LOCAL_PROFILE_REL = "900.maintenance/910.codey/912.vein/912-008.json/vault-profile.local.json"
@@ -569,8 +569,6 @@ def _load_profile_template(source_root: Path) -> dict[str, Any]:
             "preserved_existing_plugins": [],
         },
         "ports": {
-            "ollama": 11434,
-            "opendecider": 8000,
             "vault_hub": 17940,
             "mission_control": 17945,
             "llm_wiki_chat": 18793,
